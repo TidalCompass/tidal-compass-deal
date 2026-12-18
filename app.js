@@ -1,0 +1,344 @@
+// Tidal Compass · 3D Beach Forecast · Deal beta (web).
+// A port of William's "3D Sea Forecast" widget for Deal: the sea seen from the beach, with the tidal stream,
+// wind, swell and tide drawn together. Each element keeps one colour: wind yellow, stream light blue, swell navy, tide white.
+{
+const ZONE = "Europe/London", LANG = "en-GB", HOUR = 3600000, DAY = 86400000, AHEAD = 24;
+const SPOT = { lat: 51.22, lon: 1.42 };
+
+// Open-Meteo (fallback source): swell, wind, weather, water temperature, and 15 days of sea level for the tidal coefficient.
+const OM_WHERE = `latitude=${SPOT.lat}&longitude=${SPOT.lon}&timeformat=unixtime&timezone=GMT&forecast_days=3`;
+const MARINE = "https://marine-api.open-meteo.com/v1/marine?" + OM_WHERE + "&past_days=15&cell_selection=sea&hourly=sea_level_height_msl,swell_wave_height,swell_wave_period,swell_wave_direction,wave_height,sea_surface_temperature";
+const SKY = "https://api.open-meteo.com/v1/forecast?" + OM_WHERE + "&past_days=1&wind_speed_unit=kn&hourly=temperature_2m,weather_code,is_day,wind_speed_10m,wind_gusts_10m,wind_direction_10m";
+// Met Office 1.5 km North-West Shelf model (Copernicus Marine) for the sea just off Deal beach, 51.216 N 1.424 E:
+// hourly sea level (zos, m) and northward current (vo, m/s), one value per request.
+const MO = "https://wmts.marine.copernicus.eu/teroWmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetFeatureInfo&LAYER=NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy-";
+const MO_AT = "&STYLE=&TILEMATRIXSET=EPSG:3857&TILEMATRIX=12&TILEROW=1367&TILECOL=2064&I=69&J=67&INFOFORMAT=application/json&TIME=";
+const moUrl = (v, t) => MO + (v === "vo" ? "cur" : "ssh") + "_anfc_1.5km-2D_PT1H-i_202511/" + v + MO_AT + new Date(t).toISOString().slice(0, 19) + "Z";
+
+const C = { ink: "#20243F", sand: "#E9C686", stream: "#9FE4FF", swell: "#0C285A", tide: "#FFFFFF", wind: "#FFD700", accent: "#12459C" };
+const num = v => (typeof v === "number" && isFinite(v) ? v : null);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// ---------- Time and units (24-hour, metric) ----------
+const fmt = (o) => new Intl.DateTimeFormat(LANG, { timeZone: ZONE, ...o });
+const F_CLOCK = fmt({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const F_DAY = fmt({ weekday: "short", day: "numeric", month: "short" });
+const F_YMD = fmt({ year: "numeric", month: "2-digit", day: "2-digit" });
+const clock = ms => F_CLOCK.format(new Date(ms));
+const dayKey = ms => F_YMD.format(new Date(ms));
+const kmh = kn => Math.round(kn * 1.852);
+const metres = m => m.toFixed(1) + "m";
+const signed = m => (m >= 0 ? "+" : "−") + Math.abs(m).toFixed(1) + "m";
+const ROSE = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+const compass = d => (d == null ? "" : ROSE[Math.round(d / 22.5) % 16]);
+const until = ms => { const m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60); return h ? h + "h" + (m % 60 ? " " + (m % 60) + "m" : "") : m + "m"; };
+
+// ---------- Data ----------
+// Wave sizes are the largest waves you will meet: 1.8 x the forecast's total wave height (swell and wind waves together).
+const big = v => (v == null ? null : v * 1.8);
+
+// Highs and lows from evenly spaced levels: the top of a parabola through the 3 points around each turn.
+const turns = pts => pts.flatMap((p, i) => {
+  if (i < 3 || i > pts.length - 4) return [];
+  const near = pts.slice(i - 3, i + 4).map(q => q.h), k = p.h === Math.max(...near) ? 1 : p.h === Math.min(...near) ? -1 : 0;
+  if (!k || pts[i - 1].h === p.h) return [];
+  const a = pts[i - 1].h, c = pts[i + 1].h, bend = a - 2 * p.h + c, x = bend ? (a - c) / (2 * bend) : 0;
+  return [{ t: Math.round(p.t + x * (pts[i + 1].t - p.t)), h: p.h - (a - c) * x / 4, k }];
+});
+
+const getJson = async url => { const r = await fetch(url); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };
+// Run many small requests, a few at a time.
+const pool = async (items, n, fn) => { const out = new Array(items.length); let next = 0;
+  await Promise.all(Array.from({ length: n }, async () => { while (next < items.length) { const i = next++; out[i] = await fn(items[i]); } })); return out; };
+const moSeries = async (v, from, to) => { const ts = []; for (let t = from; t <= to; t += HOUR) ts.push(t);
+  const vals = await pool(ts, 8, t => fetch(moUrl(v, t)).then(r => (r.ok ? r.json() : null)).then(j => num(j?.features?.[0]?.properties?.value)).catch(() => null));
+  return ts.map((t, k) => ({ t, h: vals[k] })).filter(p => p.h != null); };
+
+let D = null; // the loaded forecast
+const CACHE = "tc-deal-v1";
+const save = d => { try { localStorage.setItem(CACHE, JSON.stringify(d)); } catch {} };
+const restore = () => { try { const d = JSON.parse(localStorage.getItem(CACHE)); return d && d.at ? d : null; } catch { return null; } };
+
+async function load() {
+  const now = Date.now(), h0 = Math.floor(now / HOUR) * HOUR, old = D;
+  const [om, mo] = await Promise.all([
+    Promise.all([getJson(MARINE), getJson(SKY)]).catch(e => { console.warn("Open-Meteo", e); return null; }),
+    Promise.all([moSeries("zos", h0 - 10 * HOUR, h0 + 40 * HOUR), moSeries("vo", h0 - 3 * HOUR, h0 + 40 * HOUR)]).catch(e => { console.warn("Met Office", e); return null; }),
+  ]);
+  const d = { at: now, hours: old?.hours ?? [], omTides: old?.omTides ?? [], level: old?.level ?? null, moTides: old?.moTides ?? null, flow: old?.flow ?? null, src: { ...(old?.src ?? {}) } };
+  if (om) {
+    const [marine, air] = om, m = marine.hourly, a = air.hourly, row = new Map(m.time.map((x, n) => [x, n]));
+    d.hours = a.time.map((x, n) => { const k = row.get(x); return { t: x * 1000, c: num(a.temperature_2m?.[n]), code: num(a.weather_code?.[n]), day: num(a.is_day?.[n]),
+      w: num(m.swell_wave_height?.[k]), sea: num(m.sea_surface_temperature?.[k]), x: big(num(m.wave_height?.[k]) ?? num(m.swell_wave_height?.[k])),
+      p: num(m.swell_wave_period?.[k]), d: num(m.swell_wave_direction?.[k]), k: num(a.wind_speed_10m?.[n]), g: num(a.wind_gusts_10m?.[n]), from: num(a.wind_direction_10m?.[n]) }; });
+    d.omTides = turns(m.time.map((x, n) => ({ t: x * 1000, h: num(m.sea_level_height_msl?.[n]) })).filter(p => p.h != null));
+    d.omLevel = m.time.map((x, n) => ({ t: x * 1000, h: num(m.sea_level_height_msl?.[n]) })).filter(p => p.h != null && p.t > now - 8 * HOUR && p.t < now + 40 * HOUR);
+    d.src.om = now;
+  }
+  if (mo) {
+    const [zs, vs] = mo, tt = zs.length > 20 ? turns(zs) : [];
+    if (tt.length >= 3 && vs.length > 20) { d.moTides = tt; d.level = zs; d.flow = vs.map(p => ({ t: p.t, v: p.h })); d.src.mo = now; }
+  }
+  if (!d.level && d.omLevel) d.level = d.omLevel;
+  if (!om && !mo && !old) throw new Error("No forecast");
+  D = d; save(d);
+}
+
+// ---------- Rules (ported from the widget) ----------
+const hourAt = T => (D?.hours ?? []).filter(h => h.t <= T && T - h.t < 2 * HOUR).pop() ?? null;
+const tidesOf = () => D?.moTides ?? D?.omTides ?? [];
+// The sea level now, from the hourly levels (relative, so chart datum does not matter).
+const levelAt = T => { const L = D?.level ?? []; const i = L.findIndex(p => p.t >= T); if (i < 1) return null; const a = L[i - 1], b = L[i]; return a.h + (b.h - a.h) * (T - a.t) / (b.t - a.t || 1); };
+// Today's tidal coefficient, 20 (deepest neaps) to 120 (biggest springs): today's largest rise or fall against the smallest and largest
+// in the last 15 days and next 3 days. From Open-Meteo's sea level, the only source with 18 days.
+const coefOf = T => { const tt = D?.omTides ?? []; if (tt.length < 8 || (tt[tt.length - 1].t - tt[0].t) / DAY < 12) return null;
+  const rs = tt.slice(1).map((p, i) => ({ t: (p.t + tt[i].t) / 2, r: Math.abs(p.h - tt[i].h) })), all = rs.map(x => x.r), lo = Math.min(...all), hi = Math.max(...all);
+  const today = rs.filter(x => dayKey(x.t) === dayKey(T)).map(x => x.r); if (!today.length || hi - lo < 0.05) return null;
+  return Math.round(20 + 100 * (Math.max(...today) - lo) / (hi - lo)); };
+
+// Deal's tidal stream rule (William): north from HW-2h to HW+4.5h, then south until the next HW-2h.
+// It builds for about 3 h after slack, then eases for about 3 h to the next slack. v is its share of the top speed, 0 to 1.
+const ruleStream = T => { const hw = tidesOf().filter(p => p.k > 0), i = hw.findLastIndex(p => p.t - 2 * HOUR <= T); if (i < 0) return null;
+  const x = (T - hw[i].t) / HOUR, cycle = hw[i + 1] ? (hw[i + 1].t - hw[i].t) / HOUR : 12.42, end = cycle - 2; if (x >= end) return null;
+  const v = x < 4.5 ? Math.sin(Math.PI * (x + 2) / 6.5) : Math.sin(Math.PI * (x - 4.5) / (end - 4.5));
+  return { v: Math.max(0, Math.min(1, v)), north: x < 4.5, turn: hw[i].t + (x < 4.5 ? 4.5 : end) * HOUR }; };
+// The stream: direction and turn from the rule; strength from the Met Office current when it agrees on direction (full = 0.9 m/s, about 1.8 kn).
+// Without a rule, the Met Office current alone.
+const streamAt = T => { const f = D?.flow, r = ruleStream(T), inF = f && f.length >= 2 && T >= f[0].t && T <= f[f.length - 1].t;
+  const vAt = () => { const i = Math.max(1, f.findIndex(p => p.t >= T)), a = f[i - 1], b = f[i]; return [i, a.v + (b.v - a.v) * (T - a.t) / ((b.t - a.t) || 1)]; };
+  if (r && inF) { const [, v] = vAt(); return { ...r, v: (v > 0) === r.north ? Math.max(0, Math.min(1, Math.abs(v) / 0.9)) : r.v }; }
+  if (r || !inF) return r;
+  const [i, v] = vAt(); let turn = null, pv = v, pt = T;
+  for (let k = i; k < f.length && turn == null; k++) { const q = f[k]; if (pv * q.v < 0) turn = pt + (q.t - pt) * pv / (pv - q.v); pv = q.v; pt = q.t; }
+  return { v: Math.max(0, Math.min(1, Math.abs(v) / 0.9)), north: v > 0, turn: turn ?? T + 6 * HOUR }; };
+const tideAt = T => { const all = tidesOf(), i = all.findIndex(p => p.t > T); if (i < 1) return null; const a = all[i - 1], b = all[i];
+  const f = (1 - Math.cos(Math.PI * (T - a.t) / (b.t - a.t))) / 2; return { rising: b.k > 0, full: b.k > 0 ? f : 1 - f, next: b }; };
+
+// Sea state by rule of thumb. Deal faces east: north is to the left along the shore; + along the shore is south, + onshore is toward the beach.
+const seaState = (h, st) => { if (!h || h.k == null) return null;
+  const rad = d => (d ?? 0) * Math.PI / 180, sw = h.w ?? 0, k = h.k, wx = Math.cos(rad(h.from)) * k, wy = Math.sin(rad(h.from)) * k;
+  const sx = st ? (st.north ? -st.v : st.v) : 0, swx = h.d != null ? Math.cos(rad(h.d)) : 0;
+  if (k >= 25 || sw >= 2) return ["Rough", "Rough: a big sea", 4];
+  if (wx * sx < 0 && Math.abs(wx) >= 8 && Math.abs(sx) >= 0.4) return ["Choppy", "Choppy: wind against tide", 3];
+  if (swx * sx < -0.25 && sw >= 0.5 && Math.abs(sx) >= 0.4) return ["Steep", "Steep: swell against tide", 2];
+  if (wy >= 10) return ["Messy", "Messy: onshore wind", 2];
+  if (k < 6 && sw < 0.3) return ["Calm", "Flat calm", 0];
+  if (wy <= -6 && sw < 1) return ["Clean", "Clean: offshore wind", 0];
+  if (wx * sx > 0 && Math.abs(wx) >= 8) return ["Smooth", "Smooth: wind with tide", 1];
+  return sw >= 1 ? ["Lively", "Lively: swell running", 2] : ["Fair", "Fair: moderate sea", 1]; };
+const WATER = [["#2A8FB0", "#6CCAD4"], ["#24809F", "#58B9C7"], ["#1E7090", "#4AA6B8"], ["#1C6683", "#4596A8"], ["#4A6878", "#7A96A2"]];
+
+const streamHTML = (st, T) => !st ? "<b>Streams</b> <span>–</span>" : `<b>Streams</b> <span>flowing ${st.north ? "N" : "S"} · slack in ${until(st.turn - T)}, then ${st.north ? "S" : "N"}</span>`;
+const tideHTML = (td, T) => !td ? "<b>Tide</b> <span>–</span>" : `<b>Tide</b> <span>${td.rising ? "rising · High in " : "falling · Low in "}${until(td.next.t - T)}</span>`;
+
+// ---------- Drawing ----------
+const arrowPts = (x0, y0, x1, y1, th, hd) => { const L = Math.hypot(x1 - x0, y1 - y0) || 1, u = [(x1 - x0) / L, (y1 - y0) / L], n = [-u[1], u[0]], b = [x1 - u[0] * hd, y1 - u[1] * hd], at = (p, s) => [p[0] + n[0] * s, p[1] + n[1] * s];
+  return [at([x0, y0], th / 2), at(b, th / 2), at(b, hd * 0.75), [x1, y1], at(b, -hd * 0.75), at(b, -th / 2), at([x0, y0], -th / 2)]; };
+const path = pts => pts.map(([x, y], i) => (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1)).join("") + "Z";
+const BODY = [[0.58, 0.14], [0.64, 0.17], [0.8, 0.19], [0.88, 0.23], [0.92, 0.33], [0.96, 0.52], [0.93, 0.56], [0.88, 0.55], [0.84, 0.38], [0.8, 0.31], [0.78, 0.48], [0.76, 0.57], [0.75, 0.95], [0.71, 1], [0.58, 1], [0.55, 0.63], [0.5, 0.59]];
+const FIGURE = [...BODY, ...BODY.slice(0, -1).reverse().map(([x, y]) => [1 - x, y])];
+
+function drawScene(T) {
+  const el = $("scene"), svg = $("sceneSvg"), w = Math.round(el.clientWidth), h = Math.round(el.clientHeight);
+  if (!w || !h) return;
+  const hr = hourAt(T), st = streamAt(T), td = tideAt(T), sea = seaState(hr, st), rad = d => d * Math.PI / 180;
+  const foot = 30, bend = Math.min(8, h * 0.05), base = Math.min(h - foot - 3 - bend, h * 0.75), shore = base - 6 * (1 - (td?.full ?? 0.5));
+  const yAt = x => shore + bend * Math.sin(Math.PI * x / w * 1.4 - 0.5);
+  const curve = Array.from({ length: 25 }, (_, i) => [i * w / 24, yAt(i * w / 24)]);
+  const water = WATER[sea ? sea[2] : 1];
+  const out = [];
+  out.push(`<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${water[0]}"/><stop offset="1" stop-color="${water[1]}"/></linearGradient></defs>`);
+  out.push(`<rect width="${w}" height="${h}" fill="${C.sand}"/>`);
+  out.push(`<path d="M0 0L${w} 0${curve.slice().reverse().map(([x, y]) => "L" + x.toFixed(1) + " " + y.toFixed(1)).join("")}Z" fill="url(#sea)"/>`);
+
+  // Swell (navy): shadowed faces of the swell lines, spaced by the period, thinner toward the horizon, darker as the swell grows.
+  if (hr?.w != null && hr.w >= 0.05) {
+    const hgt = Math.min(hr.w, 3), per = hr.p ?? 7, ux = hr.d != null ? Math.cos(rad(hr.d)) : 0, slope = -ux * 0.05, lam = w / 2.3, d = [];
+    const n = Math.max(3, Math.min(10, Math.round((shore - 14) / (4 + per * 1.3)))), amp = 1 + hgt * 1.2;
+    for (let k = 1; k <= n; k++) { const s0 = k / (n + 0.6), y = 4 + (shore - 16) * Math.pow(s0, 1.5), f = 0.3 + 0.7 * s0, th = (2.4 + hgt * 3.2) * f, a = amp * f, ph = k * 1.9;
+      const edge = (dy, s) => Array.from({ length: 13 }, (_, i) => { const x = i * w / 12; return [x, Math.min(yAt(x) - 7, y + dy + slope * (x - w / 2) + a * Math.sin(2 * Math.PI * x / lam + ph + s))]; });
+      d.push(path([...edge(0, 0), ...edge(th, 0.7).reverse()])); }
+    out.push(`<path d="${d.join("")}" fill="${C.swell}" opacity="${(0.22 + 0.33 * hgt / 3).toFixed(2)}"/>`);
+  }
+  // Tidal stream (light blue): 4 rows of flat arrows, left for north and right for south; longer and bolder as it runs faster.
+  if (st) {
+    const dir = st.north ? -1 : 1, len = 6 + 20 * st.v, th = 1.6 + 2.4 * st.v, hd = 4 + 5 * st.v, cols = Math.min(7, Math.max(4, Math.round(w / 52))), step = Math.max(9, Math.min(24, (shore - 40) / 3.4)), d = [];
+    for (let r = 0; r < 4; r++) for (let c = 0; c < cols; c++) { const cx = (c + 0.5 + (r % 2 ? 0.5 : 0)) * w / cols; if (cx > w - 8) continue; const y = yAt(cx) - 12 - r * step;
+      const k = 0.65 + 0.35 * Math.min(1, y / shore), flat = ([x, yy]) => [cx + (x - cx) * k, y + (yy - y) * k * 0.6];
+      d.push(path(arrowPts(cx - dir * len / 2, y, cx + dir * len / 2, y, th * 1.6, hd * 1.3).map(flat))); }
+    out.push(`<path d="${d.join("")}" fill="${C.stream}" opacity="${(0.7 + 0.3 * st.v).toFixed(2)}"/>`);
+  }
+  // Tide (white): the waterline.
+  out.push(`<path d="${curve.map(([x, y], i) => (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1)).join("")}" fill="none" stroke="${C.tide}" stroke-width="4" stroke-linecap="round"/>`);
+
+  // Fixed places: the wind badge (left) and the swell box, centred between the strips with equal gaps.
+  const Dm = w < 340 ? 58 : 64, sw = w < 340 ? 100 : 112, sh = 58, top = 34, wTop = base - 6 - bend, midY = Math.round((top + wTop) / 2);
+  const gap = Math.round((w - Dm - sw) / 3), sx0 = w - gap - sw, sy = Math.round(midY - sh / 2), cx = gap + Dm / 2;
+  // You, on the sand below the swell box, with a compass ring at your feet pointing N to the left.
+  $("streamStrip").innerHTML = streamHTML(st, T);
+  $("tideStrip").innerHTML = tideHTML(td, T);
+  const stripR = 6 + $("tideStrip").offsetWidth;
+  const ph0 = Math.max(30, Math.min(84, h * 0.3)), cr0 = Math.max(18, Math.min(ph0 / 2.4 * 1.5, 46));
+  const px = Math.min(w - cr0 - 6, Math.max(sx0 + sw / 2, stripR + cr0 + 30)), sand = h - 2 - (yAt(px) + 3), ph = Math.max(30, Math.min(84, h * 0.3, h - 12 - (sy + sh) - 6)), pw = ph / 2.4;
+  const cr = Math.max(18, Math.min(pw * 1.5, 46)), feet = Math.min(h - cr * 0.32 - 4, yAt(px) + 3 + (sand + ph) / 2);
+  out.push(`<ellipse cx="${px}" cy="${feet}" rx="${pw * 0.8}" ry="3" fill="#C9A465"/>`);
+  out.push(`<ellipse cx="${px}" cy="${feet}" rx="${cr}" ry="${cr * 0.32}" fill="none" stroke="${C.ink}" stroke-width="1.2" opacity="0.7"/>`);
+  out.push(`<path d="M${px - cr - 7} ${feet}L${px - cr + 1} ${feet - 3.5}L${px - cr + 1} ${feet + 3.5}Z" fill="${C.ink}"/>`);
+  out.push(`<text x="${px - cr - 20}" y="${feet + 5}" font-size="14" font-weight="700" fill="${C.ink}">N</text>`);
+  out.push(`<path d="${path(FIGURE.map(([x, y]) => [px - pw / 2 + x * pw, feet - ph + y * ph]))}" fill="${C.ink}"/>`);
+  out.push(`<circle cx="${px}" cy="${feet - ph + pw * 0.18}" r="${pw * 0.18}" fill="${C.ink}"/>`);
+
+  // Wind (yellow, navy rim): a round badge with an arrowhead coming out of its rim the way the wind blows.
+  const windLabel = hr?.k != null ? kmh(hr.k) + (hr.g != null && kmh(hr.g) > kmh(hr.k) ? "-" + kmh(hr.g) : "") : "–";
+  if (hr?.from != null && hr.k != null) {
+    const g = [Math.cos(rad(hr.from)), Math.sin(rad(hr.from))], m = ([a, b]) => [a, b * 0.5], mg = m(g), L = Math.hypot(...mg) || 1, u = [mg[0] / L, mg[1] / L];
+    const b0 = [cx + u[0] * (Dm / 2 - 3), midY + u[1] * (Dm / 2 - 3)], hl = 26, hw = 15, nrm = m([-g[1], g[0]]);
+    const tip = [b0[0] + mg[0] * hl / Math.max(L, 0.5), b0[1] + mg[1] * hl / Math.max(L, 0.5)];
+    out.push(`<path d="${path([[b0[0] - nrm[0] * hw, b0[1] - nrm[1] * hw], tip, [b0[0] + nrm[0] * hw, b0[1] + nrm[1] * hw]])}" fill="${C.wind}" stroke="${C.ink}" stroke-width="1.8" stroke-linejoin="round"/>`);
+  }
+  out.push(`<circle cx="${cx}" cy="${midY}" r="${Dm / 2}" fill="${C.wind}" stroke="${C.ink}" stroke-width="2"/>`);
+  out.push(`<text x="${cx}" y="${midY - 7}" text-anchor="middle" font-size="13" fill="${C.ink}"><tspan font-weight="700">Wind</tspan><tspan x="${cx}" dy="15">${esc(windLabel)}</tspan><tspan x="${cx}" dy="14" font-size="12">km/h</tspan></text>`);
+  // Swell (navy box): Swell, the largest waves, the period.
+  const swLines = hr?.x != null ? ["up to " + metres(hr.x), ...(hr.p != null ? [Math.round(hr.p) + "s period"] : [])] : ["–"];
+  out.push(`<rect x="${sx0}" y="${sy}" width="${sw}" height="${sh}" rx="11" fill="${C.swell}"/>`);
+  out.push(`<text x="${sx0 + 10}" y="${sy + 18}" font-size="13" fill="#fff"><tspan font-weight="700">Swell</tspan>${swLines.map(s => `<tspan x="${sx0 + 10}" dy="16">${esc(s)}</tspan>`).join("")}</text>`);
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  svg.innerHTML = out.join("");
+  svg.setAttribute("aria-label", "Sea at Deal: " + (sea ? sea[1] : "no forecast") + ".");
+
+  Object.assign($("windHit").style, { left: cx - Dm / 2 - 8 + "px", top: midY - Dm / 2 - 8 + "px", width: Dm + 16 + "px", height: Dm + 16 + "px" });
+  Object.assign($("swellHit").style, { left: sx0 + "px", top: sy + "px", width: sw + "px", height: sh + "px" });
+}
+
+// ---------- Weather icons ----------
+const ICON = {
+  sun: '<circle cx="12" cy="12" r="4.5" fill="#20243F"/><g stroke="#20243F" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g>',
+  moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="#20243F"/>',
+  cloud: '<path d="M7 19h10.5a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 19z" fill="#20243F"/>',
+  "cloud-sun": '<circle cx="8" cy="8" r="3.2" fill="#20243F"/><g stroke="#20243F" stroke-width="1.8" stroke-linecap="round"><path d="M8 1.5v1.5M1.5 8H3M3.4 3.4l1 1M12.6 3.4l-1 1"/></g><path d="M8 20h9.5a3.6 3.6 0 0 0 .4-7.2 5.4 5.4 0 0 0-10.3 1.3A3 3 0 0 0 8 20z" fill="#20243F" stroke="#FFD700" stroke-width="1.2"/>',
+  fog: '<path d="M7 13h10.5a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 13z" fill="#20243F"/><g stroke="#20243F" stroke-width="2" stroke-linecap="round"><path d="M4 17h16M6 21h12"/></g>',
+  rain: '<path d="M7 15h10.5a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 15z" fill="#20243F"/><g stroke="#20243F" stroke-width="2" stroke-linecap="round"><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/></g>',
+  snow: '<path d="M7 15h10.5a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 15z" fill="#20243F"/><g fill="#20243F"><circle cx="8" cy="19" r="1.3"/><circle cx="12" cy="21" r="1.3"/><circle cx="16" cy="19" r="1.3"/></g>',
+  storm: '<path d="M7 15h10.5a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 15z" fill="#20243F"/><path d="M12.5 15l-2.5 4h3l-2 4" fill="none" stroke="#20243F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+const weather = h => { const c = h?.code; if (c == null) return ["cloud", "Weather"];
+  if (c <= 1) return h.day === 0 ? ["moon", "Clear"] : ["sun", "Sunny"];
+  if (c === 2) return h.day === 0 ? ["cloud", "Part cloud"] : ["cloud-sun", "Part cloud"];
+  if (c === 3) return ["cloud", "Cloudy"];
+  if (c < 50) return ["fog", "Fog"];
+  if (c < 70) return ["rain", c < 60 ? "Drizzle" : "Rain"];
+  if (c < 80 || c === 85 || c === 86) return ["snow", "Snow"];
+  return c < 90 ? ["rain", "Showers"] : ["storm", "Storm"]; };
+const ARROW = { left: '<path d="M20 12H5M11 6l-6 6 6 6"/>', right: '<path d="M4 12h15M13 6l6 6-6 6"/>', slack: '<path d="M6 12h12"/>' };
+
+// ---------- Page ----------
+let step = 0;
+const viewAt = () => (step ? Math.floor(Date.now() / HOUR) * HOUR + step * HOUR : Date.now());
+
+function render() {
+  if (!D) return;
+  const now = Date.now(), T = viewAt(), tides = tidesOf();
+  // Header: weather, air temperature, tide line from 6 h ago to 18 h ahead, next high and low as "+/- m from now".
+  const hn = hourAt(now), [icon, word] = weather(hn);
+  $("wxIcon").innerHTML = `<svg viewBox="0 0 24 24" role="img" aria-label="${word}">${ICON[icon]}</svg>`;
+  $("airT").textContent = hn?.c != null ? Math.round(hn.c) + "°C" : "–";
+  const here = levelAt(now);
+  const nextOf = k => tides.find(p => p.t > now && p.k === k);
+  const turnTxt = k => { const p = nextOf(k); if (!p) return ""; const diff = here != null ? " · " + signed(p.h - here) : ""; return `<span><b>${k > 0 ? "High" : "Low"}</b> ${clock(p.t)}${diff}</span>`; };
+  const order = [1, -1].map(k => [k, nextOf(k)]).filter(x => x[1]).sort((a, b) => a[1].t - b[1].t).map(x => turnTxt(x[0]));
+  $("turns").innerHTML = order.join("") || "<span>Tides –</span>";
+  drawCurve(now);
+
+  $("when").textContent = F_DAY.format(new Date(T)) + " · " + (step ? clock(T) : "Now");
+  const seaTs = (D.hours ?? []).filter(h => dayKey(h.t) === dayKey(T) && h.sea != null).map(h => h.sea);
+  $("waterT").textContent = seaTs.length ? Math.round(Math.min(...seaTs)) + "°C" : "–";
+  $("earlier").disabled = step <= 0; $("later").disabled = step >= AHEAD;
+
+  drawScene(T);
+  $("status").hidden = true;
+
+  // Today's Tidal Intensity: a calm red gauge from the tidal coefficient; no number shown.
+  const cf = coefOf(T), f = cf == null ? 0 : (cf - 20) / 100, mix = (a, b, t) => "#" + [0, 2, 4].map(i => Math.round(parseInt(a.slice(1 + i, 3 + i), 16) * (1 - t) + parseInt(b.slice(1 + i, 3 + i), 16) * t).toString(16).padStart(2, "0")).join("");
+  const gf = $("gaugeFill"); gf.style.width = cf == null ? "0" : Math.max(4, f * 100) + "%"; gf.style.background = `linear-gradient(90deg, #E8A397, ${mix("#E8A397", "#A9443B", f)})`;
+  $("gaugeTrack").setAttribute("aria-label", cf == null ? "Today's tidal intensity: not known yet" : `Today's tidal intensity: coefficient ${cf} of 120`);
+
+  // Next 12 hours, 2 hours apart: time, stream arrow, sea state word.
+  $("cols").innerHTML = Array.from({ length: 6 }, (_, i) => { const at = Math.floor(now / HOUR) * HOUR + (i + 1) * 2 * HOUR, st = streamAt(at), ss = seaState(hourAt(at), st), still = !st || st.v < 0.15;
+    const a = still ? "slack" : st.north ? "left" : "right", lab = still ? "Slack water" : st.north ? "Stream north" : "Stream south";
+    return `<div><span class="t">${clock(at)}</span><svg viewBox="0 0 24 24" role="img" aria-label="${lab}" fill="none" stroke="${C.accent}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${ARROW[a]}</svg><span class="v">${ss ? ss[0] : "–"}</span></div>`; }).join("");
+
+  const parts = [];
+  if (D.src.mo) parts.push("Met Office " + clock(D.src.mo)); else parts.push("Met Office model not reached: tide and stream from Open-Meteo and the Deal rule");
+  if (D.src.om) parts.push("Open-Meteo " + clock(D.src.om)); else parts.push("Open-Meteo not reached");
+  $("updated").textContent = "Updated: " + parts.join(" · ") + ".";
+}
+
+function drawCurve(now) {
+  const svg = $("tideCurve"), w = svg.clientWidth || 300, h = 24, N = 48;
+  const all = Array.from({ length: N + 1 }, (_, i) => [i / N * w, levelAt(now + (i / N * 24 - 6) * HOUR)]).filter(p => p[1] != null), here = levelAt(now);
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  if (all.length < 8 || here == null) { svg.innerHTML = `<path d="M0 ${h / 2}H${w}" stroke="${C.accent}" stroke-width="2.5"/>`; return; }
+  const vs = all.map(p => p[1]), lo = Math.min(...vs), span = Math.max(0.3, Math.max(...vs) - lo), y = v => (0.9 - 0.8 * (v - lo) / span) * h;
+  svg.innerHTML = `<path d="${all.map(([x, v], i) => (i ? "L" : "M") + x.toFixed(1) + " " + y(v).toFixed(1)).join("")}" fill="none" stroke="${C.accent}" stroke-width="2.5" stroke-linecap="round"/><circle cx="${w / 4}" cy="${y(here)}" r="4.5" fill="${C.ink}"/>`;
+}
+
+// ---------- Lessons (first drafts from the brief, for William to rewrite) ----------
+const LESSONS = {
+  streams: ["Tidal streams", [
+    ["What it is", "The tide doesn't only rise and fall: it also moves water along the coast. At Deal the stream runs north for about six and a half hours, from 2 hours before high water, then south until 2 hours before the next high water."],
+    ["How it shows here", "Light blue arrows lie flat on the sea: left for north, right for south. The longer and bolder they are, the faster the stream. The strip at the top says which way it flows and when it next turns."],
+    ["What to look out for", "It's strongest in the middle of each run and around spring tides, up to about 1.8 knots going north at Deal. That's faster than most people can swim. Swim against the stream first, so it brings you home."],
+    ["How it combines", "Stream against the wind, or against the swell, makes the sea short, steep and choppy."]]],
+  wind: ["Wind", [
+    ["What it is", "Wind pushes the surface of the sea and builds small, short waves on top of any swell."],
+    ["How it shows here", "The round yellow badge gives the wind speed and gusts in km/h. Its arrowhead points the way the wind is blowing."],
+    ["What to look out for", "An offshore wind (blowing out to sea) makes the shore look calm but carries inflatables, paddleboards and swimmers away from the beach. Read the gusts, not just the average."],
+    ["How it combines", "Wind against the tidal stream makes short, steep, choppy seas. Wind with the stream smooths them."]]],
+  swell: ["Swell", [
+    ["What it is", "Swell is waves made by wind far away, arriving as long, regular lines."],
+    ["How it shows here", "The navy box gives the largest waves you're likely to meet (1.8 × the forecast wave height) and the period in seconds. Navy shadows on the sea show the swell lines: closer together for short periods, darker as they grow."],
+    ["What to look out for", "Waves arrive in sets, so the biggest are well above the average. A longer period carries more power and surge at the shore."],
+    ["How it combines", "Swell running against the tidal stream stands up into steep, dangerous waves."]]],
+  tide: ["Tide", [
+    ["What it is", "The sea rises and falls twice a day. At Deal the difference between low and high water can be more than 5 metres at springs."],
+    ["How it shows here", "The white waterline moves down the beach as the tide comes in. The strip at the bottom says if the tide is rising or falling and when it turns. At the top, the next high and low show how much higher or lower the sea will be than now."],
+    ["What to look out for", "The tide rises fastest in its middle hours. Know if it's rising or falling before you walk round a headland or along a beach that can be cut off."],
+    ["How it combines", "The tide sets where the waves break and how far the sea comes up the beach. Bigger tides (see Today's Tidal Intensity) mean stronger streams."]]],
+};
+function openLesson(key) {
+  const [title, parts] = LESSONS[key];
+  $("sheetTitle").textContent = title;
+  $("sheetBody").innerHTML = parts.map(([h, p]) => `<h3>${h}</h3><p>${p}</p>`).join("") + '<p class="draft">Draft lesson for the beta. Full animated lessons are coming.</p>';
+  $("sheet").hidden = false; $("sheetClose").focus();
+}
+
+// ---------- Wiring ----------
+let busy = false;
+async function refresh() {
+  if (busy) return; busy = true; $("refresh").classList.add("spin");
+  try { await load(); render(); }
+  catch (e) { console.warn(e); if (!D) { $("status").textContent = "Can't reach the forecast right now. Check your signal and tap refresh."; $("status").hidden = false; } }
+  finally { busy = false; $("refresh").classList.remove("spin"); }
+}
+$("earlier").addEventListener("click", () => { step = Math.max(0, step - 1); render(); });
+$("later").addEventListener("click", () => { step = Math.min(AHEAD, step + 1); render(); });
+$("refresh").addEventListener("click", refresh);
+document.querySelectorAll("[data-lesson]").forEach(b => b.addEventListener("click", () => openLesson(b.dataset.lesson)));
+$("sheetClose").addEventListener("click", () => { $("sheet").hidden = true; });
+$("sheet").addEventListener("click", e => { if (e.target.id === "sheet") $("sheet").hidden = true; });
+const showDisc = () => { $("disclaimer").hidden = false; $("discOk").focus(); };
+$("discOk").addEventListener("click", () => { $("disclaimer").hidden = true; try { localStorage.setItem("tc-disclaimer", "1"); } catch {} });
+$("infoBtn").addEventListener("click", showDisc);
+addEventListener("keydown", e => { if (e.key === "Escape") { $("sheet").hidden = true; } });
+new ResizeObserver(() => render()).observe($("scene"));
+// Refresh when the app comes back to the front and the data is over 30 minutes old; redraw each minute.
+document.addEventListener("visibilitychange", () => { if (!document.hidden && (!D || Date.now() - D.at > 30 * 60000)) refresh(); });
+setInterval(() => { if (!document.hidden) render(); }, 60000);
+
+let seen = null; try { seen = localStorage.getItem("tc-disclaimer"); } catch {}
+if (!seen) showDisc();
+D = restore();
+if (D) render();
+if (!D || Date.now() - D.at > 30 * 60000) refresh();
+}

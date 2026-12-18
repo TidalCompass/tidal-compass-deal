@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tidal Compass · Deal</title>
+<meta name="description" content="Tidal Compass 3D Beach Forecast for Deal, Kent: tidal streams, wind, swell and tide drawn together, as seen from the beach. Beta.">
+<meta name="theme-color" content="#FFD700">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Tidal Compass">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <header class="top">
+    <div class="brand"><b>Tidal Compass</b> <span class="beta">Beta</span></div>
+    <button id="infoBtn" class="link" type="button">About &amp; safety</button>
+  </header>
+
+  <section class="place" id="place" aria-live="polite">
+    <div class="place-row">
+      <div class="place-name">Deal</div>
+      <div class="wx"><span id="wxIcon" class="wx-icon"></span><span id="airT" class="air">–</span></div>
+    </div>
+    <svg id="tideCurve" class="tide-curve" aria-label="Tide from 6 hours ago to 18 hours ahead"></svg>
+    <div class="turns" id="turns"><span>Tides loading…</span></div>
+  </section>
+
+  <section class="daterow">
+    <div class="when" id="when">–</div>
+    <div class="water" id="water" aria-label="Water temperature, lowest of the day">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2 8c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 13c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 18c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span id="waterT">–</span>
+    </div>
+    <button class="icon" id="earlier" type="button" aria-label="An hour earlier"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button>
+    <button class="icon" id="later" type="button" aria-label="An hour later"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></button>
+    <button class="icon" id="refresh" type="button" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" /></svg></button>
+  </section>
+
+  <section class="scene" id="scene" aria-label="Sea at Deal">
+    <svg id="sceneSvg" role="img"></svg>
+    <button class="strip stream-strip" id="streamStrip" type="button" data-lesson="streams"></button>
+    <button class="strip tide-strip" id="tideStrip" type="button" data-lesson="tide"></button>
+    <button class="hit" id="windHit" type="button" data-lesson="wind" aria-label="Wind lesson"></button>
+    <button class="hit" id="swellHit" type="button" data-lesson="swell" aria-label="Swell lesson"></button>
+    <div class="status" id="status">Loading the Deal forecast…</div>
+  </section>
+  <p class="tap-hint">Tap Streams, Wind, Swell or Tide to learn how to read it.</p>
+
+  <section class="gauge">
+    <div class="gauge-label">Today's Tidal Intensity</div>
+    <div class="gauge-track" id="gaugeTrack"><div class="gauge-fill" id="gaugeFill"></div></div>
+  </section>
+
+  <section class="outlook">
+    <h2>Next 12 hours at Deal</h2>
+    <div class="cols" id="cols"></div>
+  </section>
+
+  <section class="learn">
+    <h2>Learn to read the sea</h2>
+    <div class="lessons">
+      <button type="button" data-lesson="streams" class="l-streams"><b>Tidal streams</b><span>Light blue arrows</span></button>
+      <button type="button" data-lesson="wind" class="l-wind"><b>Wind</b><span>Yellow badge</span></button>
+      <button type="button" data-lesson="swell" class="l-swell"><b>Swell</b><span>Navy box and lines</span></button>
+      <button type="button" data-lesson="tide" class="l-tide"><b>Tide</b><span>White waterline</span></button>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p><b>A guide, not a guarantee.</b> Forecasts come from computer models and can be wrong, especially close to the shore. Look at the sea yourself before you go in, and know your limits. In an emergency call 999 and ask for the Coastguard.</p>
+    <p class="credits">Tide and tidal streams: Met Office North-West Shelf model, generated using E.U. Copernicus Marine Service Information. Swell, wind, weather and water temperature: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). Tide times from the model can differ from Admiralty tables by up to about 30 minutes.</p>
+    <p class="credits" id="updated"></p>
+  </footer>
+</main>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h2 id="sheetTitle"></h2>
+    <div id="sheetBody"></div>
+    <button type="button" class="primary" id="sheetClose">Close</button>
+  </div>
+</div>
+
+<div class="sheet" id="disclaimer" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="discTitle">
+    <h2 id="discTitle">Before you use Tidal Compass</h2>
+    <p>This is an early test version for Deal, Kent, shared with a small group of testers.</p>
+    <p><b>It is a guide, not a guarantee.</b> The tide, tidal streams, wind and swell come from computer forecasts. They can be wrong, and they don't see local effects such as the pier, groynes or rip currents.</p>
+    <p>Always look at the sea yourself, check the official tide tables, and stay within your limits. You are responsible for your own safety and anyone in your care.</p>
+    <p>In an emergency call <b>999</b> and ask for the <b>Coastguard</b>.</p>
+    <button type="button" class="primary" id="discOk">I understand</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
