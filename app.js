@@ -143,7 +143,8 @@ const seaState = (h, st) => { if (!h || h.k == null) return null;
   if (wy <= -6 && sw < 1) return ["Clean", "Clean: offshore wind", 0];
   if (wx * sx > 0 && Math.abs(wx) >= 8) return ["Smooth", "Smooth: wind with tide", 1];
   return sw >= 1 ? ["Lively", "Lively: swell running", 2] : ["Fair", "Fair: moderate sea", 1]; };
-const WATER = [["#2A8FB0", "#6CCAD4"], ["#24809F", "#58B9C7"], ["#1E7090", "#4AA6B8"], ["#1C6683", "#4596A8"], ["#4A6878", "#7A96A2"]];
+// Sea colours from the horizon to the shallows (deep blue, turquoise, pale aqua), calm to rough: deeper, then greyer.
+const WATER = [["#2C7DB5", "#33B8C6", "#9BE6D6"], ["#2A72A8", "#2EA9BC", "#86DACF"], ["#24659A", "#2896AE", "#72C9C4"], ["#215A8A", "#25869E", "#62B6B6"], ["#3E5D73", "#4F8494", "#86A9AC"]];
 
 const streamHTML = (st, T) => !st ? "<b>Streams</b> <span>–</span>" : `<b>Streams</b> <span>flowing ${st.north ? "N" : "S"} · slack in ${until(st.turn - T)}, then ${st.north ? "S" : "N"}</span>`;
 const tideHTML = (td, T) => !td ? "<b>Tide</b> <span>–</span>" : `<span><b>Tide</b> ${td.rising ? "rising" : "falling"}</span><span>${td.rising ? "High in " : "Low in "}${until(td.next.t - T)}</span>`;
@@ -166,9 +167,22 @@ function drawScene(T) {
   const yAt = x => shore + bend * Math.sin(Math.PI * x / w * 1.4 - 0.5);
   const curve = Array.from({ length: 25 }, (_, i) => [i * w / 24, yAt(i * w / 24)]);
   const water = WATER[sea ? sea[2] : 1], out = [];
-  out.push(`<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${water[0]}"/><stop offset="1" stop-color="${water[1]}"/></linearGradient></defs>`);
+  out.push(`<defs><linearGradient id="sea" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${shore.toFixed(0)}"><stop offset="0" stop-color="${water[0]}"/><stop offset="0.6" stop-color="${water[1]}"/><stop offset="1" stop-color="${water[2]}"/></linearGradient></defs>`);
   out.push(`<rect width="${w}" height="${h}" fill="${C.sand}"/>`);
   out.push(`<path d="M0 0L${w} 0${curve.slice().reverse().map(([x, y]) => "L" + x.toFixed(1) + " " + y.toFixed(1)).join("")}Z" fill="url(#sea)"/>`);
+  // Surface texture: fine streaky light and shade (stretched noise), finer toward the horizon, plus soft ripple lines.
+  {
+    const seaD = `M0 0L${w} 0${curve.slice().reverse().map(([x, y]) => "L" + x.toFixed(1) + " " + y.toFixed(1)).join("")}Z`;
+    const rnd = s => { const x = Math.sin(s * 57.3 + 19.1) * 43758.5453; return x - Math.floor(x); };
+    out.push(`<defs><clipPath id="seaClip"><path d="${seaD}"/></clipPath>
+      <filter id="texL" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.11" numOctaves="3" seed="7"/><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 2.2 -1.05"/></filter>
+      <filter id="texD" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="21"/><feColorMatrix type="matrix" values="0 0 0 0 0.05  0 0 0 0 0.2  0 0 0 0 0.35  0 0 0 -2.2 1.15"/></filter></defs>`);
+    out.push(`<g clip-path="url(#seaClip)"><rect width="${w}" height="${shore}" filter="url(#texD)" opacity="0.35"/><rect width="${w}" height="${shore}" filter="url(#texL)" opacity="0.45"/>`);
+    const rip = [];
+    for (let i = 0; i < 46; i++) { const u = Math.pow(rnd(i), 0.8), y = top + (shore - top - 10) * u, x = rnd(i + 99) * w, L = 10 + 34 * u * (0.6 + rnd(i + 7)), c = 1 + 1.5 * u;
+      rip.push(`M${(x - L / 2).toFixed(1)} ${y.toFixed(1)}Q${x.toFixed(1)} ${(y - c).toFixed(1)} ${(x + L / 2).toFixed(1)} ${y.toFixed(1)}`); }
+    out.push(`<path d="${rip.join("")}" fill="none" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round" opacity="0.28"/></g>`);
+  }
 
   // Swell (navy shadows only): soft broad bands, the troughs between swell lines as wide, blurred navy bands, like light
   // and shade on a swell. The bands lie across the way the swell travels (from its forecast direction, seen from the
@@ -183,13 +197,13 @@ function drawScene(T) {
     const m0 = Math.max(-0.75, Math.min(0.75, -tx / ty));        // slope of the crests far out
     const n = Math.max(3, Math.min(8, Math.round(44 / (per + 1)))), gap = (shore - top - 14) / n, extra = Math.ceil(Math.abs(m0) * w / 2 / gap) + 1, d = [];
     for (let k = -extra; k < n + extra; k++) { const s0 = (k + 0.6) / (n + 0.1), sc = Math.max(0, Math.min(1, s0)), y = top + (shore - top - 14) * Math.sign(s0) * Math.pow(Math.abs(s0), 1.3);
-      const f = 0.35 + 0.65 * sc, th = gap * 0.42 * f * 1.6, am = (2 + hgt * 1.5) * f;
+      const f = 0.35 + 0.65 * sc, th = gap * 0.4 * f, am = (2 + hgt * 1.5) * f;
       const edge = dy => Array.from({ length: 25 }, (_, i) => { const x = -20 + (w + 40) * i / 24, yb = y + dy, near = Math.max(0, Math.min(1, (yb - top) / (shore - top)));
         const m = m0 * (1 - 0.75 * Math.pow(near, 1.5));            // refraction: crests turn parallel to the beach close in
         return [x, Math.min(yAt(x) - 6, yb + m * (x - w / 2) + am * Math.sin(2 * Math.PI * x / (w * 0.9) + k * 2.3))]; });
       d.push(path([...edge(0), ...edge(th).reverse()])); }
-    out.push(`<defs><filter id="swB" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="${(5 + hgt * 1.5).toFixed(1)}"/></filter></defs>`);
-    out.push(`<path d="${d.join("")}" fill="${C.swell}" opacity="${Math.min(0.75, 0.3 + 0.14 * hgt).toFixed(2)}" filter="url(#swB)"/>`);
+    out.push(`<defs><filter id="swB" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="${(14 + hgt * 3).toFixed(1)} ${(3 + hgt * 1.5).toFixed(1)}"/></filter></defs>`);
+    out.push(`<path d="${d.join("")}" fill="${C.swell}" opacity="${Math.min(0.5, 0.14 + 0.1 * hgt).toFixed(2)}" filter="url(#swB)"/>`);
   }
   // Tidal stream (light blue): flat arrows lying on the sea, in rows across the whole sea, seen from above the beach:
   // further out they are smaller, squashed (foreshortened) and closer together. Left for north, right for south;
