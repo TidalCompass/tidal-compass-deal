@@ -152,8 +152,8 @@ const tideHTML = (td, T) => !td ? "<b>Tide</b> <span>–</span>" : `<span><b>Tid
 const arrowPts = (x0, y0, x1, y1, th, hd) => { const L = Math.hypot(x1 - x0, y1 - y0) || 1, u = [(x1 - x0) / L, (y1 - y0) / L], n = [-u[1], u[0]], b = [x1 - u[0] * hd, y1 - u[1] * hd], at = (p, s) => [p[0] + n[0] * s, p[1] + n[1] * s];
   return [at([x0, y0], th / 2), at(b, th / 2), at(b, hd * 0.75), [x1, y1], at(b, -hd * 0.75), at(b, -th / 2), at([x0, y0], -th / 2)]; };
 const path = pts => pts.map(([x, y], i) => (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1)).join("") + "Z";
-const BODY = [[0.58, 0.14], [0.64, 0.17], [0.8, 0.19], [0.88, 0.23], [0.92, 0.33], [0.96, 0.52], [0.93, 0.56], [0.88, 0.55], [0.84, 0.38], [0.8, 0.31], [0.78, 0.48], [0.76, 0.57], [0.75, 0.95], [0.71, 1], [0.58, 1], [0.55, 0.63], [0.5, 0.59]];
-const FIGURE = [...BODY, ...BODY.slice(0, -1).reverse().map(([x, y]) => [1 - x, y])];
+// A person standing seen from behind (wetsuit), in a 100 x 240 box: smooth curves, mirrored left and right.
+const PERSON = "M50 40C55 40 57 41 57.5 44C64 47 74 47 79 51C84 55 85.5 63 85.5 72C86.5 88 88 104 88.5 116C89 128 89 138 87.5 146C86.5 152 84 155 82 153C80 151 79.5 146 79.5 140C79 128 77.5 108 76 92C75 84 74.5 80 73.5 82C73 96 71.5 108 71.5 116C71.5 124 73.5 130 73.5 138C73.5 160 70.5 182 69.5 200C69 212 68.5 222 67.5 229C70 232 69 237 64 237.5C60 238 57 237 56.5 233C56.5 222 57 210 56.5 196C56 176 55 156 53 144C52 140 51 139 50 139C49 139 48 140 47 144C45 156 44 176 43.5 196C43 210 43.5 222 43.5 233C43 237 40 238 36 237.5C31 237 30 232 32.5 229C31.5 222 31 212 30.5 200C29.5 182 26.5 160 26.5 138C26.5 130 28.5 124 28.5 116C28.5 108 27 96 26.5 82C25.5 80 25 84 24 92C22.5 108 21 128 20.5 140C20.5 146 20 151 18 153C16 155 13.5 152 12.5 146C11 138 11 128 11.5 116C12 104 13.5 88 14.5 72C14.5 63 16 55 21 51C26 47 36 47 42.5 44C43 41 45 40 50 40Z";
 
 function drawScene(T) {
   const el = $("scene"), svg = $("sceneSvg"), w = Math.round(el.clientWidth), h = Math.round(el.clientHeight);
@@ -196,15 +196,18 @@ function drawScene(T) {
   // longer and broader as the stream runs faster.
   if (st) {
     const dir = st.north ? -1 : 1, v = st.v, d = [], y0 = top + 12, y1 = shore - 14;
-    const Lg = 26 + 44 * v, sh_ = 8 + 7 * v, hw = 24 + 12 * v, hl = 16 + 8 * v;   // arrow on the sea surface: length, shaft, head width, head length
-    const shape = [[-Lg / 2, -sh_ / 2], [Lg / 2 - hl, -sh_ / 2], [Lg / 2 - hl, -hw / 2], [Lg / 2, 0], [Lg / 2 - hl, hw / 2], [Lg / 2 - hl, sh_ / 2], [-Lg / 2, sh_ / 2]];
+    // Arrow on the sea surface: a swept-back head and a long tail that tapers and fades away behind it.
+    const Lg = 46 + 64 * v, sh_ = 9 + 5 * v, hw = 30 + 14 * v, hl = 19 + 8 * v, tip = Lg / 2;
+    const shape = [[tip, 0], [tip - hl * 1.15, -hw / 2], [tip - hl * 0.72, -sh_ / 2], [-Lg / 2, -sh_ * 0.16], [-Lg / 2, sh_ * 0.16], [tip - hl * 0.72, sh_ / 2], [tip - hl * 1.15, hw / 2]];
+    out.push(`<defs><linearGradient id="stA" x1="${dir > 0 ? 0 : 1}" y1="0" x2="${dir > 0 ? 1 : 0}" y2="0"><stop offset="0" stop-color="${C.stream}" stop-opacity="0"/><stop offset="0.5" stop-color="${C.stream}" stop-opacity="0.75"/><stop offset="0.75" stop-color="${C.stream}"/></linearGradient></defs>`);
     // Five evenly spaced rows in a regular staggered grid: 3 arrows, then 2 between them, and so on (13 big arrows).
+    // The faded tails may run under the next arrow, so only the solid front part is kept clear.
     const rows = 5, cols = 3;
-    for (let r = 0; r < rows; r++) { const u = r / (rows - 1), y = y0 + (y1 - y0) * u, k = Math.min(0.9 + 1.0 * u, (w / cols - 14) / Lg), fore = 0.3 + 0.35 * u;
-      for (let c = 0; c < (r % 2 ? cols - 1 : cols); c++) { const cx = w * (c + (r % 2 ? 1 : 0.5)) / cols;
+    for (let r = 0; r < rows; r++) { const u = r / (rows - 1), y = y0 + (y1 - y0) * u, k = Math.min(0.9 + 1.0 * u, (w / cols - 10) / (Lg * 0.75)), fore = 0.3 + 0.35 * u;
+      for (let c = 0; c < (r % 2 ? cols - 1 : cols); c++) { const cx = w * (c + (r % 2 ? 1 : 0.5)) / cols + dir * Lg * k * 0.12;
         // Perspective: the arrow's far edge is a little narrower than its near edge.
-        d.push(path(shape.map(([sx, sz]) => { const kz = k * (1 + 0.06 * sz / hw); return [cx + dir * sx * kz, y + sz * kz * fore]; }))); } }
-    out.push(`<path d="${d.join("")}" fill="${C.stream}" opacity="${(0.8 + 0.2 * v).toFixed(2)}"/>`);
+        d.push(`<path d="${path(shape.map(([sx, sz]) => { const kz = k * (1 + 0.06 * sz / hw); return [cx + dir * sx * kz, y + sz * kz * fore]; }))}"/>`); } }
+    out.push(`<g fill="url(#stA)">${d.join("")}</g>`);
   }
   // Tide (white): a realistic waterline. Wet sand just above the water, a thin bright edge where the water meets the sand,
   // white foam fading back into the sea, and bubbles. The foam is wider with bigger waves.
@@ -241,8 +244,11 @@ function drawScene(T) {
   out.push(`<ellipse cx="${px}" cy="${feet}" rx="${cr}" ry="${cr * 0.28}" fill="none" stroke="${C.ink}" stroke-width="1.6" opacity="0.75"/>`);
   out.push(`<path d="M${px - cr - 9} ${feet}L${px - cr + 1} ${feet - 4.5}L${px - cr + 1} ${feet + 4.5}Z" fill="${C.ink}"/>`);
   out.push(`<text x="${px - cr - 24}" y="${feet + 6}" font-size="16" font-weight="700" fill="${C.ink}">N</text>`);
-  out.push(`<path d="${path(FIGURE.map(([x, y]) => [px - pw / 2 + x * pw, feet - ph + y * ph]))}" fill="${C.ink}"/>`);
-  out.push(`<circle cx="${px}" cy="${feet - ph + pw * 0.18}" r="${pw * 0.18}" fill="${C.ink}"/>`);
+  // You, seen from behind in a wetsuit: one smooth outline, shaded blue as if lit from the left.
+  { const s = ph / 240, ox = px - 57.5 * s, oy = feet - ph;
+    out.push(`<defs><linearGradient id="suit" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#16234A"/><stop offset="0.28" stop-color="#34629F"/><stop offset="0.5" stop-color="#25467F"/><stop offset="0.78" stop-color="#1A2C5A"/><stop offset="1" stop-color="#101833"/></linearGradient>
+      <radialGradient id="hood" cx="0.38" cy="0.32" r="0.75"><stop offset="0" stop-color="#5B7FAE"/><stop offset="0.6" stop-color="#2C4775"/><stop offset="1" stop-color="#18264A"/></radialGradient></defs>`);
+    out.push(`<g transform="translate(${ox.toFixed(1)} ${oy.toFixed(1)}) scale(${(s * 1.15).toFixed(4)} ${s.toFixed(4)})"><path d="${PERSON}" fill="url(#suit)"/><ellipse cx="50" cy="23" rx="12.5" ry="16.5" fill="url(#hood)"/></g>`); }
 
   // Wind (yellow, navy rim): one shape, a circle that runs smoothly out into a point the way the wind blows
   // (the two sides of the point are tangent to the circle).
