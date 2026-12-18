@@ -192,11 +192,7 @@ function drawScene(T) {
     }
     out.push(`<path d="${faces.join("")}" fill="${C.swell}" opacity="${op.toFixed(2)}"/>`);
     out.push(`<path d="${crests.join("")}" fill="none" stroke="#FFFFFF" stroke-width="${(0.8 + hgt * 0.3).toFixed(1)}" stroke-linecap="round" opacity="${(0.25 + 0.08 * hgt).toFixed(2)}"/>`);
-    // Foam at the water's edge, wider with bigger waves.
-    if (hgt >= 0.3) { const fw = Math.min(14, 3 + hgt * 3.5), foam = curve.map(([x, y]) => [x, y - 2]), lip = curve.slice().reverse().map(([x, y], i) => [x, y - 2 - fw * (0.6 + 0.4 * Math.abs(Math.sin(x / 23 + i)))]);
-      out.push(`<path d="${path([...foam, ...lip])}" fill="#FFFFFF" opacity="${Math.min(0.75, 0.35 + 0.12 * hgt).toFixed(2)}"/>`);
-      const back = curve.map(([x, y]) => [x, y - fw - 7 - 3 * Math.sin(x / 31)]);
-      out.push(`<path d="${back.map(([x, y], i) => (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1)).join("")}" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="18 10" opacity="0.4"/>`); }
+
   }
   // Tidal stream (light blue): flat arrows lying on the sea, in rows across the whole sea, seen from above the beach:
   // further out they are smaller, squashed (foreshortened) and closer together. Left for north, right for south;
@@ -213,8 +209,27 @@ function drawScene(T) {
         d.push(path(shape.map(([sx, sz]) => { const kz = k * (1 + 0.06 * sz / hw); return [cx + dir * sx * kz, y + sz * kz * fore]; }))); } }
     out.push(`<path d="${d.join("")}" fill="${C.stream}" opacity="${(0.8 + 0.2 * v).toFixed(2)}"/>`);
   }
-  // Tide (white): the waterline.
-  out.push(`<path d="${curve.map(([x, y], i) => (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1)).join("")}" fill="none" stroke="${C.tide}" stroke-width="5" stroke-linecap="round"/>`);
+  // Tide (white): a realistic waterline. Wet sand just above the water, a thin bright edge where the water meets the sand,
+  // white foam fading back into the sea, and bubbles. The foam is wider with bigger waves.
+  {
+    const hgt = Math.min(hr?.x ?? (hr?.w ?? 0.3) * 1.8, 4), fw = 8 + Math.min(18, hgt * 5), rnd = s => { const x = Math.sin(s * 91.7 + 47.3) * 43758.5453; return x - Math.floor(x); };
+    const line = (dy, f = 0) => curve.map(([x, y]) => [x, y + dy + f * Math.sin(x / 17) + f * 0.6 * Math.sin(x / 7.3 + 1)]);
+    const strip = (a, b) => path([...a, ...b.slice().reverse()]);
+    out.push(`<defs><linearGradient id="wet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B8925A" stop-opacity="0.55"/><stop offset="1" stop-color="#B8925A" stop-opacity="0"/></linearGradient>
+      <filter id="soft" x="-5%" y="-50%" width="110%" height="200%"><feGaussianBlur stdDeviation="${(fw / 5).toFixed(1)}"/></filter></defs>`);
+    out.push(`<path d="${strip(line(0), line(16, 2))}" fill="url(#wet)"/>`);
+    out.push(`<path d="${strip(line(-fw * 1.1, 3), line(1))}" fill="#FFFFFF" opacity="0.55" filter="url(#soft)"/>`);
+    out.push(`<path d="${strip(line(-fw * 0.45, 2), line(1))}" fill="#FFFFFF" opacity="0.6"/>`);
+    // Lacy foam: a broken line further back, where the last wave broke.
+    out.push(`<path d="${line(-fw * 0.8 - 4, 2.5).map(([x, y], i) => (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1)).join("")}" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="14 6 4 8" opacity="0.6"/>`);
+    // Bubbles: most near the edge, fewer and smaller further back.
+    const bubbles = [];
+    for (let i = 0; i < Math.round(w / 3); i++) { const x = rnd(i) * w, t = Math.pow(rnd(i + 500), 1.6), y = yAt(x) - 2 - t * fw * 1.3, r = (0.6 + 1.6 * rnd(i + 900)) * (1 - 0.5 * t);
+      bubbles.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" opacity="${(0.9 - 0.6 * t).toFixed(2)}"/>`); }
+    out.push(`<g fill="#FFFFFF">${bubbles.join("")}</g>`);
+    // The edge of the water on the sand: thin and bright.
+    out.push(`<path d="${line(1, 0.8).map(([x, y], i) => (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1)).join("")}" fill="none" stroke="${C.tide}" stroke-width="2.2" stroke-linecap="round" opacity="0.95"/>`);
+  }
 
   // The wind badge and the swell box, centred between the strips with equal gaps. The wind badge keeps a clear circle
   // as wide as its arrow's reach, so the arrow can point any way without touching anything else.
