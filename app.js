@@ -170,29 +170,24 @@ function drawScene(T) {
   out.push(`<rect width="${w}" height="${h}" fill="${C.sand}"/>`);
   out.push(`<path d="M0 0L${w} 0${curve.slice().reverse().map(([x, y]) => "L" + x.toFixed(1) + " " + y.toFixed(1)).join("")}Z" fill="url(#sea)"/>`);
 
-  // Swell (navy), as it looks from the beach: lines of swell rolling in, each a broken crest with a navy shadowed face
-  // and a thin light crest, closer together and thinner toward the horizon, spaced by the period, darker and deeper as it grows,
-  // slanted a little by the direction it comes from; foam where it reaches the beach.
+  // Swell (navy shadows only), as it looks from above the beach: each swell line is a long soft shadow on the landward side
+  // of its crest, sharp at the crest and fading behind it. Lines are spaced by the period, closer and thinner toward the
+  // horizon, and darker and deeper as the swell grows; slanted a little by the direction it comes from.
   if (hr?.w != null && hr.w >= 0.05) {
-    const hgt = Math.min(hr.x ?? hr.w * 1.8, 4), per = hr.p ?? 7, ux = hr.d != null ? Math.cos(rad(hr.d)) : 0, slope = -ux * 0.06;
-    const rnd = s => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-    const n = Math.max(4, Math.min(11, Math.round(26 / (per * 0.9 + 2)) + 3)), op = Math.min(0.75, 0.25 + 0.14 * hgt);
-    const faces = [], crests = [];
-    for (let k = 1; k <= n; k++) {
-      const s0 = k / (n + 0.5), y = top - 6 + (shore - top - 4) * Math.pow(s0, 1.55), f = 0.25 + 0.75 * s0;   // f: nearer is bigger
-      const th = (1.6 + hgt * 3.4) * f, a = (1.2 + hgt * 1.3) * f, lam = w * (0.55 + 0.3 * rnd(k));
-      let x = -rnd(k * 3) * lam * 0.4;
-      while (x < w) { const L = lam * (0.6 + 0.6 * rnd(k * 7 + x)), x1 = Math.min(w + 10, x + L), N = 14, top_ = [], bot = [];
-        for (let i = 0; i <= N; i++) { const xi = x + (x1 - x) * i / N, env = Math.sin(Math.PI * i / N);
-          const yi = Math.min(yAt(xi) - 9, y + slope * (xi - w / 2) + a * Math.sin(2 * Math.PI * xi / (w * 0.9) + k * 1.7) + a * 0.5 * Math.sin(2 * Math.PI * xi / (w * 0.31) + k));
-          top_.push([xi, yi]); bot.push([xi, yi + th * (0.35 + 0.65 * env)]); }
-        faces.push(path([...top_, ...bot.reverse()]));
-        crests.push(top_.slice(2, -2).map(([px_, py], i) => (i ? "L" : "M") + px_.toFixed(1) + " " + py.toFixed(1)).join(""));
-        x = x1 + lam * (0.08 + 0.12 * rnd(k * 13 + x)); }
+    const hgt = Math.min(hr.x ?? hr.w * 1.8, 4), per = hr.p ?? 7, ux = hr.d != null ? Math.cos(rad(hr.d)) : 0, slope = -ux * 0.05;
+    const n = Math.max(3, Math.min(9, Math.round(48 / (per + 1)))), op = Math.min(0.8, 0.3 + 0.13 * hgt), core = [], soft = [];
+    for (let k = 0; k < n; k++) {
+      const s0 = (k + 0.7) / (n + 0.2), y = top + (shore - top - 18) * Math.pow(s0, 1.35), f = 0.35 + 0.65 * s0;
+      const th = (2.5 + hgt * 4.5) * f, a = (1.5 + hgt * 1.2) * f, N = 36;
+      const crest = Array.from({ length: N + 1 }, (_, i) => { const x = -10 + (w + 20) * i / N;
+        return [x, Math.min(yAt(x) - 12, y + slope * (x - w / 2) + a * Math.sin(2 * Math.PI * x / (w * 0.8) + k * 2.1) + a * 0.4 * Math.sin(2 * Math.PI * x / (w * 0.27) + k * 1.3))]; });
+      const thick = i => th * (0.55 + 0.45 * (0.5 + 0.5 * Math.sin(i / N * Math.PI * 3 + k * 1.7)));   // thicker and thinner along the line
+      core.push(path([...crest, ...crest.map(([x, yy], i) => [x, yy + thick(i) * 0.45]).reverse()]));
+      soft.push(path([...crest, ...crest.map(([x, yy], i) => [x, yy + thick(i)]).reverse()]));
     }
-    out.push(`<path d="${faces.join("")}" fill="${C.swell}" opacity="${op.toFixed(2)}"/>`);
-    out.push(`<path d="${crests.join("")}" fill="none" stroke="#FFFFFF" stroke-width="${(0.8 + hgt * 0.3).toFixed(1)}" stroke-linecap="round" opacity="${(0.25 + 0.08 * hgt).toFixed(2)}"/>`);
-
+    out.push(`<defs><filter id="swellBlur" x="-5%" y="-100%" width="110%" height="300%"><feGaussianBlur stdDeviation="${(1.2 + hgt * 0.9).toFixed(1)}"/></filter></defs>`);
+    out.push(`<path d="${soft.join("")}" fill="${C.swell}" opacity="${(op * 0.75).toFixed(2)}" filter="url(#swellBlur)"/>`);
+    out.push(`<path d="${core.join("")}" fill="${C.swell}" opacity="${(op * 0.7).toFixed(2)}"/>`);
   }
   // Tidal stream (light blue): flat arrows lying on the sea, in rows across the whole sea, seen from above the beach:
   // further out they are smaller, squashed (foreshortened) and closer together. Left for north, right for south;
