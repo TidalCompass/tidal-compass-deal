@@ -218,10 +218,10 @@ function drawScene(T) {
     const Lg = 46 + 64 * v, sh_ = 9 + 5 * v, hw = 30 + 14 * v, hl = 19 + 8 * v, tip = Lg / 2;
     const shape = [[tip, 0], [tip - hl * 1.15, -hw / 2], [tip - hl * 0.72, -sh_ / 2], [-Lg / 2, -sh_ * 0.16], [-Lg / 2, sh_ * 0.16], [tip - hl * 0.72, sh_ / 2], [tip - hl * 1.15, hw / 2]];
     out.push(`<defs><linearGradient id="stA" x1="${dir > 0 ? 0 : 1}" y1="0" x2="${dir > 0 ? 1 : 0}" y2="0"><stop offset="0" stop-color="${C.stream}" stop-opacity="0"/><stop offset="0.5" stop-color="${C.stream}" stop-opacity="0.75"/><stop offset="0.75" stop-color="${C.stream}"/></linearGradient></defs>`);
-    // Five evenly spaced rows in a regular staggered grid: 3 arrows, then 2 between them, and so on (13 big arrows).
+    // Evenly spaced rows in a staggered grid (3, 2, 3, 2 = 10 big arrows); the fifth row, on the waterline, is left out.
     // The faded tails may run under the next arrow, so only the solid front part is kept clear.
     const rows = 5, cols = 3;
-    for (let r = 0; r < rows; r++) { const u = r / (rows - 1), y = y0 + (y1 - y0) * u, k = Math.min(0.9 + 1.0 * u, (w / cols - 10) / (Lg * 0.75)), fore = 0.3 + 0.35 * u;
+    for (let r = 0; r < rows - 1; r++) { const u = r / (rows - 1), y = y0 + (y1 - y0) * u, k = Math.min(0.9 + 1.0 * u, (w / cols - 10) / (Lg * 0.75)), fore = 0.3 + 0.35 * u;
       for (let c = 0; c < (r % 2 ? cols - 1 : cols); c++) { const cx = w * (c + (r % 2 ? 1 : 0.5)) / cols + dir * Lg * k * 0.12;
         // Perspective: the arrow's far edge is a little narrower than its near edge.
         d.push(`<path d="${path(shape.map(([sx, sz]) => { const kz = k * (1 + 0.06 * sz / hw); return [cx + dir * sx * kz, y + sz * kz * fore]; }))}"/>`); } }
