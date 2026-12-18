@@ -112,11 +112,11 @@ const moonSVG = a => { const p = a / SYN, k = Math.cos(2 * Math.PI * p), r = 17,
 // Draft wording (for William to rewrite). Spring tides at Deal come about 1-2 days after new and full moon, neaps 1-2 days after the half moons.
 const moonTide = a => { const half = SYN / 2, d = a % half, since = d, phase = a < half ? "new moon" : "full moon", next = a < half ? "full moon" : "new moon";
   const quarter = a < half ? "first quarter" : "last quarter", ago = n => n < 1 ? "today" : Math.round(n) === 1 ? "a day ago" : Math.round(n) + " days ago";
-  if (d < 3.5) return `The ${phase} was ${ago(since)}. With the sun and moon pulling in line, these are spring tides: higher highs, lower lows and the strongest streams. Springs peak a day or two after the ${phase}.`;
-  if (d < 5.5) return `Spring tides are easing after the ${phase}. The range and the streams get smaller each day towards neaps, which follow the ${quarter} moon.`;
-  if (d < 9.5) return `The ${quarter} moon pulls at right angles to the sun, so these are neap tides: a small range and gentler streams. Neaps are weakest a day or two after the half moon.`;
-  if (d < 13) return `Tides are building from neaps towards springs. The range and the streams grow each day towards the ${next}.`;
-  return `The ${next} is close, so spring tides are coming: higher highs, lower lows and stronger streams over the next few days.`; };
+  if (d < 3.5) return `The ${phase} was ${ago(since)}. With the sun and moon pulling in line, these are strong spring tides: higher highs, lower lows and the strongest streams. Strong springs peak a day or two after the ${phase}.`;
+  if (d < 5.5) return `Strong spring tides are easing after the ${phase}. The range and the streams get smaller each day towards weak neaps, which follow the ${quarter} moon.`;
+  if (d < 9.5) return `The ${quarter} moon pulls at right angles to the sun, so these are weak neap tides: a small range and gentler streams. Weak neaps are at their weakest a day or two after the half moon.`;
+  if (d < 13) return `Tides are building from weak neaps towards strong springs. The range and the streams grow each day towards the ${next}.`;
+  return `The ${next} is close, so strong spring tides are coming: higher highs, lower lows and stronger streams over the next few days.`; };
 
 // ---------- Rules (ported from the widget) ----------
 const hourAt = T => (D?.hours ?? []).filter(h => h.t <= T && T - h.t < 2 * HOUR).pop() ?? null;
@@ -378,7 +378,7 @@ function render() {
 
   // Today's Tidal Intensity: a calm red gauge from the tidal coefficient; no number shown.
   const cf = coefOf(T), f = cf == null ? 0 : (cf - 20) / 100, mix = (a, b, t) => "#" + [0, 2, 4].map(i => Math.round(parseInt(a.slice(1 + i, 3 + i), 16) * (1 - t) + parseInt(b.slice(1 + i, 3 + i), 16) * t).toString(16).padStart(2, "0")).join("");
-  { const a = moonAge(T); $("moonIcon").innerHTML = moonSVG(a); $("moonIcon").setAttribute("aria-label", moonName(a)); $("moonName").textContent = moonName(a); $("moonText").textContent = moonTide(a); }
+  { const a = moonAge(T); $("moonIcon").innerHTML = moonSVG(a); $("moonIcon").setAttribute("aria-label", moonName(a)); $("moonName").innerHTML = "<b>Moon Phase</b> " + moonName(a); $("moonText").textContent = moonTide(a); }
   const gf = $("gaugeFill"); gf.style.width = cf == null ? "0" : Math.max(4, f * 100) + "%"; gf.style.background = `linear-gradient(90deg, #E8A397, ${mix("#E8A397", "#A9443B", f)})`;
   $("gaugeTrack").setAttribute("aria-label", cf == null ? "Today's tidal intensity: not known yet" : `Today's tidal intensity: coefficient ${cf} of 120`);
 
@@ -407,7 +407,7 @@ const LESSONS = {
   streams: ["Tidal streams", [
     ["What it is", "The tide doesn't only rise and fall: it also moves water along the coast. At Deal the stream runs north for about six and a half hours, from 2 hours before high water, then south until 2 hours before the next high water."],
     ["How it shows here", "Light blue arrows lie flat on the sea: left for north, right for south. The longer and bolder they are, the faster the stream. The strip at the top says which way it flows and when it next turns."],
-    ["What to look out for", "It's strongest in the middle of each run and around spring tides, up to about 1.8 knots going north at Deal. That's faster than most people can swim. Swim against the stream first, so it brings you home."],
+    ["What to look out for", "It's strongest in the middle of each run and around strong spring tides, up to about 1.8 knots going north at Deal. That's faster than most people can swim. Swim against the stream first, so it brings you home."],
     ["How it combines", "Stream against the wind, or against the swell, makes the sea short, steep and choppy."]]],
   wind: ["Wind", [
     ["What it is", "Wind pushes the surface of the sea and builds small, short waves on top of any swell."],
@@ -420,7 +420,7 @@ const LESSONS = {
     ["What to look out for", "Waves arrive in sets, so the biggest are well above the average. A longer period carries more power and surge at the shore."],
     ["How it combines", "Swell running against the tidal stream stands up into steep, dangerous waves."]]],
   tide: ["Tide", [
-    ["What it is", "The sea rises and falls twice a day. At Deal the difference between low and high water can be more than 5 metres at springs."],
+    ["What it is", "The sea rises and falls twice a day. At Deal the difference between low and high water can be more than 5 metres at strong springs."],
     ["How it shows here", "The white waterline moves down the beach as the tide comes in. The strip at the bottom says if the tide is rising or falling and when it turns. At the top, the tide line shows the next day of tides, with the dot at now, and the times of the next highs and lows."],
     ["What to look out for", "The tide rises fastest in its middle hours. Know if it's rising or falling before you walk round a headland or along a beach that can be cut off."],
     ["How it combines", "The tide sets where the waves break and how far the sea comes up the beach. Bigger tides (see Today's Tidal Intensity) mean stronger streams."]]],

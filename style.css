@@ -75,7 +75,7 @@ button { font: inherit; color: inherit; }
 .status[hidden] { display: none; }
 .tap-hint { font-size: 13px; color: var(--ink2); margin: 6px 0 0; }
 
-.gauge { display: flex; align-items: center; gap: 10px; margin: 16px 0; }
+.gauge { display: flex; align-items: center; gap: 10px; margin: 16px 0; padding-bottom: 14px; border-bottom: 1px solid #20243F40; }
 .gauge-label { font-weight: 600; font-size: 16px; white-space: nowrap; }
 .gauge-track { flex: 1; height: 12px; border-radius: 6px; background: #20243F24; overflow: hidden; }
 .gauge-fill { height: 100%; width: 0; border-radius: 6px; transition: width 0.6s; }
@@ -147,5 +147,5 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 
 .moon { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 16px; }
 .moon-icon { width: 44px; height: 44px; flex: none; }
-.moon-name { font-weight: 700; font-size: 16px; }
+.moon-name { font-weight: 400; font-size: 16px; }
 .moon-text { margin: 2px 0 0; font-size: 15px; line-height: 1.4; color: var(--ink2); }
