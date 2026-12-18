@@ -170,42 +170,26 @@ function drawScene(T) {
   out.push(`<rect width="${w}" height="${h}" fill="${C.sand}"/>`);
   out.push(`<path d="M0 0L${w} 0${curve.slice().reverse().map(([x, y]) => "L" + x.toFixed(1) + " " + y.toFixed(1)).join("")}Z" fill="url(#sea)"/>`);
 
-  // Swell (navy shadows only). Three styles while William chooses: A widget bands, B soft broad bands, C shaded wave faces.
+  // Swell (navy shadows only): soft broad bands, the troughs between swell lines as wide, blurred navy bands, like light
+  // and shade on a swell. The bands lie across the way the swell travels (from its forecast direction, seen from the
+  // beach looking out to sea, north to the left). Near the shore they swing round toward the beach, as real swell bends
+  // (refracts) in shallow water.
   if (hr?.w != null && hr.w >= 0.05) {
-    const style = new URLSearchParams(location.search).get("swell") || "C";
-    const hgt = Math.min(hr.x ?? hr.w * 1.8, 4), per = hr.p ?? 7, ux = hr.d != null ? Math.cos(rad(hr.d)) : 0, slope = -ux * 0.05;
-    const rnd = s => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-    if (style === "A") {
-      // A: as the 3D Sea Forecast widget drew it: wavy navy bands right across, thinner toward the horizon.
-      const lam = w / 2.3, d = [], n = Math.max(3, Math.min(10, Math.round((shore - top) / (4 + per * 1.3)))), amp = 1 + hgt * 1.2;
-      for (let k = 1; k <= n; k++) { const s0 = k / (n + 0.6), y = top + (shore - top - 16) * Math.pow(s0, 1.5), f = 0.3 + 0.7 * s0, th = (2.4 + hgt * 3.2) * f, am = amp * f, ph = k * 1.9;
-        const edge = (dy, s) => Array.from({ length: 17 }, (_, i) => { const x = i * w / 16; return [x, Math.min(yAt(x) - 7, y + dy + slope * (x - w / 2) + am * Math.sin(2 * Math.PI * x / lam + ph + s))]; });
-        d.push(path([...edge(0, 0), ...edge(th, 0.7).reverse()])); }
-      out.push(`<path d="${d.join("")}" fill="${C.swell}" opacity="${(0.22 + 0.33 * Math.min(hgt, 3) / 3).toFixed(2)}"/>`);
-    } else if (style === "B") {
-      // B: soft broad bands: the troughs between swell lines as wide, blurred navy bands, like light and shade on a swell.
-      const n = Math.max(3, Math.min(8, Math.round(44 / (per + 1)))), d = [];
-      for (let k = 0; k < n; k++) { const s0 = (k + 0.6) / (n + 0.1), y = top + (shore - top - 14) * Math.pow(s0, 1.3), f = 0.35 + 0.65 * s0, th = ((shore - top) / n) * 0.42 * f * 1.6, am = (2 + hgt * 1.5) * f;
-        const edge = dy => Array.from({ length: 25 }, (_, i) => { const x = -20 + (w + 40) * i / 24; return [x, Math.min(yAt(x) - 6, y + dy + slope * (x - w / 2) + am * Math.sin(2 * Math.PI * x / (w * 0.9) + k * 2.3))]; });
-        d.push(path([...edge(0), ...edge(th).reverse()])); }
-      out.push(`<defs><filter id="swB" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="${(5 + hgt * 1.5).toFixed(1)}"/></filter></defs>`);
-      out.push(`<path d="${d.join("")}" fill="${C.swell}" opacity="${Math.min(0.75, 0.3 + 0.14 * hgt).toFixed(2)}" filter="url(#swB)"/>`);
-    } else {
-      // C: shaded wave faces seen from above: each swell line broken into long sections, each a navy face that is darkest
-      // at the crest and fades toward the beach, tapering at its ends; sections staggered as in a real set of waves.
-      const n = Math.max(3, Math.min(8, Math.round(44 / (per + 1)))), parts = [];
-      out.push(`<defs><linearGradient id="swC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.swell}" stop-opacity="0.95"/><stop offset="0.45" stop-color="${C.swell}" stop-opacity="0.55"/><stop offset="1" stop-color="${C.swell}" stop-opacity="0"/></linearGradient></defs>`);
-      for (let k = 0; k < n; k++) { const s0 = (k + 0.6) / (n + 0.1), y = top + (shore - top - 16) * Math.pow(s0, 1.3), f = 0.35 + 0.65 * s0;
-        const th = (4 + hgt * 6) * f, am = (1.5 + hgt) * f, lam = w * (0.5 + 0.25 * rnd(k));
-        let x = -rnd(k * 5) * lam * 0.5;
-        while (x < w + 10) { const L = lam * (0.7 + 0.5 * rnd(k * 9 + x)), x1 = x + L, N = 16, upper = [], lower = [];
-          for (let i = 0; i <= N; i++) { const xi = x + L * i / N, env = Math.pow(Math.sin(Math.PI * i / N), 0.6);
-            const yi = Math.min(yAt(xi) - 10, y + slope * (xi - w / 2) + am * Math.sin(2 * Math.PI * xi / (w * 0.85) + k * 1.9));
-            upper.push([xi, yi]); lower.push([xi, yi + th * env]); }
-          parts.push(`<path d="${path([...upper, ...lower.reverse()])}"/>`);
-          x = x1 + lam * (0.05 + 0.1 * rnd(k * 17 + x)); } }
-      out.push(`<g fill="url(#swC)" opacity="${Math.min(0.9, 0.45 + 0.12 * hgt).toFixed(2)}">${parts.join("")}</g>`);
-    }
+    const q2 = new URLSearchParams(location.search), dd = q2.has("swdir") ? +q2.get("swdir") : hr.d; // ?swdir= for design checks
+    const hgt = Math.min(hr.x ?? hr.w * 1.8, 4), per = hr.p ?? 7;
+    // Travel direction on screen (x: toward the south, y: toward the beach). Swell can only reach Deal from the sea,
+    // so anything pointing away from the beach is treated as running along the shore.
+    const tx = dd != null ? Math.cos(rad(dd)) : 0, ty = dd != null ? Math.max(0.35, Math.sin(rad(dd)) * 0.75) : 1;
+    const m0 = Math.max(-0.75, Math.min(0.75, -tx / ty));        // slope of the crests far out
+    const n = Math.max(3, Math.min(8, Math.round(44 / (per + 1)))), gap = (shore - top - 14) / n, extra = Math.ceil(Math.abs(m0) * w / 2 / gap) + 1, d = [];
+    for (let k = -extra; k < n + extra; k++) { const s0 = (k + 0.6) / (n + 0.1), sc = Math.max(0, Math.min(1, s0)), y = top + (shore - top - 14) * Math.sign(s0) * Math.pow(Math.abs(s0), 1.3);
+      const f = 0.35 + 0.65 * sc, th = gap * 0.42 * f * 1.6, am = (2 + hgt * 1.5) * f;
+      const edge = dy => Array.from({ length: 25 }, (_, i) => { const x = -20 + (w + 40) * i / 24, yb = y + dy, near = Math.max(0, Math.min(1, (yb - top) / (shore - top)));
+        const m = m0 * (1 - 0.75 * Math.pow(near, 1.5));            // refraction: crests turn parallel to the beach close in
+        return [x, Math.min(yAt(x) - 6, yb + m * (x - w / 2) + am * Math.sin(2 * Math.PI * x / (w * 0.9) + k * 2.3))]; });
+      d.push(path([...edge(0), ...edge(th).reverse()])); }
+    out.push(`<defs><filter id="swB" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="${(5 + hgt * 1.5).toFixed(1)}"/></filter></defs>`);
+    out.push(`<path d="${d.join("")}" fill="${C.swell}" opacity="${Math.min(0.75, 0.3 + 0.14 * hgt).toFixed(2)}" filter="url(#swB)"/>`);
   }
   // Tidal stream (light blue): flat arrows lying on the sea, in rows across the whole sea, seen from above the beach:
   // further out they are smaller, squashed (foreshortened) and closer together. Left for north, right for south;
