@@ -20,7 +20,7 @@ button { font: inherit; color: inherit; }
 .menu-btn { width: 44px; height: 44px; margin-left: -10px; border: 0; background: none; padding: 10px; cursor: pointer; border-radius: 22px; }
 .menu-btn svg { width: 24px; height: 24px; display: block; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
 .menu-btn:focus-visible { outline: 3px solid var(--accent); }
-.logo { width: 66px; height: 66px; border-radius: 50%; display: block; margin: -6px -4px -6px 0; }
+.logo { width: 44px; height: 44px; border-radius: 50%; display: block; }
 .menu { position: absolute; top: 48px; left: -4px; z-index: 5; min-width: 240px; background: #fff; border-radius: 14px; box-shadow: 0 8px 28px #20243F40; padding: 6px; display: flex; flex-direction: column; }
 .menu[hidden] { display: none; }
 .menu button { text-align: left; min-height: 46px; padding: 0 14px; border: 0; background: none; border-radius: 10px; font-size: 16px; cursor: pointer; }
