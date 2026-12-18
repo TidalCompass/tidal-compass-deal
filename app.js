@@ -146,7 +146,7 @@ const seaState = (h, st) => { if (!h || h.k == null) return null;
 const WATER = [["#2A8FB0", "#6CCAD4"], ["#24809F", "#58B9C7"], ["#1E7090", "#4AA6B8"], ["#1C6683", "#4596A8"], ["#4A6878", "#7A96A2"]];
 
 const streamHTML = (st, T) => !st ? "<b>Streams</b> <span>–</span>" : `<b>Streams</b> <span>flowing ${st.north ? "N" : "S"} · slack in ${until(st.turn - T)}, then ${st.north ? "S" : "N"}</span>`;
-const tideHTML = (td, T) => !td ? "<b>Tide</b> <span>–</span>" : `<b>Tide</b> <span>${td.rising ? "rising · High in " : "falling · Low in "}${until(td.next.t - T)}</span>`;
+const tideHTML = (td, T) => !td ? "<b>Tide</b> <span>–</span>" : `<span><b>Tide</b> ${td.rising ? "rising" : "falling"}</span><span>${td.rising ? "High in " : "Low in "}${until(td.next.t - T)}</span>`;
 
 // ---------- Drawing ----------
 const arrowPts = (x0, y0, x1, y1, th, hd) => { const L = Math.hypot(x1 - x0, y1 - y0) || 1, u = [(x1 - x0) / L, (y1 - y0) / L], n = [-u[1], u[0]], b = [x1 - u[0] * hd, y1 - u[1] * hd], at = (p, s) => [p[0] + n[0] * s, p[1] + n[1] * s];
@@ -159,11 +159,11 @@ function drawScene(T) {
   const el = $("scene"), svg = $("sceneSvg"), w = Math.round(el.clientWidth), h = Math.round(el.clientHeight);
   if (!w || !h) return;
   const hr = hourAt(T), st = streamAt(T), td = tideAt(T), sea = seaState(hr, st), rad = d => d * Math.PI / 180;
-  const foot = 30, bend = Math.min(8, h * 0.05), base = Math.min(h - foot - 3 - bend, h * 0.75), shore = base - 6 * (1 - (td?.full ?? 0.5));
+  const M = 8, topH = Math.round(Math.max(38, h * 0.1)), top = M + topH;            // the Streams strip
+  const bend = Math.min(9, h * 0.025), base = h * 0.7, shore = base - 8 * (1 - (td?.full ?? 0.5)); // the waterline: lower as the tide comes in
   const yAt = x => shore + bend * Math.sin(Math.PI * x / w * 1.4 - 0.5);
   const curve = Array.from({ length: 25 }, (_, i) => [i * w / 24, yAt(i * w / 24)]);
-  const water = WATER[sea ? sea[2] : 1];
-  const out = [];
+  const water = WATER[sea ? sea[2] : 1], out = [];
   out.push(`<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${water[0]}"/><stop offset="1" stop-color="${water[1]}"/></linearGradient></defs>`);
   out.push(`<rect width="${w}" height="${h}" fill="${C.sand}"/>`);
   out.push(`<path d="M0 0L${w} 0${curve.slice().reverse().map(([x, y]) => "L" + x.toFixed(1) + " " + y.toFixed(1)).join("")}Z" fill="url(#sea)"/>`);
@@ -171,58 +171,62 @@ function drawScene(T) {
   // Swell (navy): shadowed faces of the swell lines, spaced by the period, thinner toward the horizon, darker as the swell grows.
   if (hr?.w != null && hr.w >= 0.05) {
     const hgt = Math.min(hr.w, 3), per = hr.p ?? 7, ux = hr.d != null ? Math.cos(rad(hr.d)) : 0, slope = -ux * 0.05, lam = w / 2.3, d = [];
-    const n = Math.max(3, Math.min(10, Math.round((shore - 14) / (4 + per * 1.3)))), amp = 1 + hgt * 1.2;
-    for (let k = 1; k <= n; k++) { const s0 = k / (n + 0.6), y = 4 + (shore - 16) * Math.pow(s0, 1.5), f = 0.3 + 0.7 * s0, th = (2.4 + hgt * 3.2) * f, a = amp * f, ph = k * 1.9;
+    const n = Math.max(4, Math.min(12, Math.round((shore - 14) / (4 + per * 1.3)))), amp = 1 + hgt * 1.4;
+    for (let k = 1; k <= n; k++) { const s0 = k / (n + 0.6), y = 4 + (shore - 16) * Math.pow(s0, 1.5), f = 0.3 + 0.7 * s0, th = (2.6 + hgt * 3.6) * f, a = amp * f, ph = k * 1.9;
       const edge = (dy, s) => Array.from({ length: 13 }, (_, i) => { const x = i * w / 12; return [x, Math.min(yAt(x) - 7, y + dy + slope * (x - w / 2) + a * Math.sin(2 * Math.PI * x / lam + ph + s))]; });
       d.push(path([...edge(0, 0), ...edge(th, 0.7).reverse()])); }
     out.push(`<path d="${d.join("")}" fill="${C.swell}" opacity="${(0.22 + 0.33 * hgt / 3).toFixed(2)}"/>`);
   }
-  // Tidal stream (light blue): 4 rows of flat arrows, left for north and right for south; longer and bolder as it runs faster.
+  // Tidal stream (light blue): flat arrows over the whole sea, smaller toward the horizon; left for north, right for south,
+  // longer and bolder as the stream runs faster.
   if (st) {
-    const dir = st.north ? -1 : 1, len = 6 + 20 * st.v, th = 1.6 + 2.4 * st.v, hd = 4 + 5 * st.v, cols = Math.min(7, Math.max(4, Math.round(w / 52))), step = Math.max(9, Math.min(24, (shore - 40) / 3.4)), d = [];
-    for (let r = 0; r < 4; r++) for (let c = 0; c < cols; c++) { const cx = (c + 0.5 + (r % 2 ? 0.5 : 0)) * w / cols; if (cx > w - 8) continue; const y = yAt(cx) - 12 - r * step;
-      const k = 0.65 + 0.35 * Math.min(1, y / shore), flat = ([x, yy]) => [cx + (x - cx) * k, y + (yy - y) * k * 0.6];
-      d.push(path(arrowPts(cx - dir * len / 2, y, cx + dir * len / 2, y, th * 1.6, hd * 1.3).map(flat))); }
-    out.push(`<path d="${d.join("")}" fill="${C.stream}" opacity="${(0.7 + 0.3 * st.v).toFixed(2)}"/>`);
+    const dir = st.north ? -1 : 1, d = [], y0 = top + 14, y1 = shore - 16, rows = Math.max(5, Math.round((y1 - y0) / 30));
+    for (let r = 0; r < rows; r++) { const f = r / (rows - 1), y = y0 + (y1 - y0) * Math.pow(f, 1.15), k = 0.55 + 0.45 * f;
+      const len = (16 + 30 * st.v) * k, th = (2.8 + 3.2 * st.v) * k, hd = (7 + 7 * st.v) * k, cols = Math.round(w / (len + 26 * k + 8));
+      for (let c = 0; c < cols; c++) { const cx = (c + 0.5 + (r % 2 ? 0.25 : -0.25)) * w / cols; if (cx < len / 2 + 2 || cx > w - len / 2 - 2) continue;
+        d.push(path(arrowPts(cx - dir * len / 2, y, cx + dir * len / 2, y, th, hd).map(([x, yy]) => [x, y + (yy - y) * 0.6]))); } }
+    out.push(`<path d="${d.join("")}" fill="${C.stream}" opacity="${(0.75 + 0.25 * st.v).toFixed(2)}"/>`);
   }
   // Tide (white): the waterline.
-  out.push(`<path d="${curve.map(([x, y], i) => (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1)).join("")}" fill="none" stroke="${C.tide}" stroke-width="4" stroke-linecap="round"/>`);
+  out.push(`<path d="${curve.map(([x, y], i) => (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1)).join("")}" fill="none" stroke="${C.tide}" stroke-width="5" stroke-linecap="round"/>`);
 
-  // Fixed places: the wind badge (left) and the swell box, centred between the strips with equal gaps.
-  const Dm = w < 340 ? 58 : 64, sw = w < 340 ? 100 : 112, sh = 58, top = 34, wTop = base - 6 - bend, midY = Math.round((top + wTop) / 2);
-  const gap = Math.round((w - Dm - sw) / 3), sx0 = w - gap - sw, sy = Math.round(midY - sh / 2), cx = gap + Dm / 2;
-  // You, on the sand below the swell box, with a compass ring at your feet pointing N to the left.
-  $("streamStrip").innerHTML = streamHTML(st, T);
-  $("tideStrip").innerHTML = tideHTML(td, T);
-  const stripR = 6 + $("tideStrip").offsetWidth;
-  const ph0 = Math.max(30, Math.min(84, h * 0.3)), cr0 = Math.max(18, Math.min(ph0 / 2.4 * 1.5, 46));
-  const px = Math.min(w - cr0 - 6, Math.max(sx0 + sw / 2, stripR + cr0 + 30)), sand = h - 2 - (yAt(px) + 3), ph = Math.max(30, Math.min(84, h * 0.3, h - 12 - (sy + sh) - 6)), pw = ph / 2.4;
-  const cr = Math.max(18, Math.min(pw * 1.5, 46)), feet = Math.min(h - cr * 0.32 - 4, yAt(px) + 3 + (sand + ph) / 2);
-  out.push(`<ellipse cx="${px}" cy="${feet}" rx="${pw * 0.8}" ry="3" fill="#C9A465"/>`);
-  out.push(`<ellipse cx="${px}" cy="${feet}" rx="${cr}" ry="${cr * 0.32}" fill="none" stroke="${C.ink}" stroke-width="1.2" opacity="0.7"/>`);
-  out.push(`<path d="M${px - cr - 7} ${feet}L${px - cr + 1} ${feet - 3.5}L${px - cr + 1} ${feet + 3.5}Z" fill="${C.ink}"/>`);
-  out.push(`<text x="${px - cr - 20}" y="${feet + 5}" font-size="14" font-weight="700" fill="${C.ink}">N</text>`);
+  // The wind badge and the swell box: large, centred between the strips with equal gaps.
+  const wTop = base - bend - 6, room = wTop - top, Dm = Math.round(Math.min(w * 0.32, room * 0.72)), sw = Math.round(w * 0.4), sh = Math.round(Math.min(room * 0.6, Dm * 0.86));
+  const gap = (w - Dm - sw) / 3, cx = gap + Dm / 2, midY = Math.round((top + wTop) / 2), sx0 = Math.round(w - gap - sw), sy = Math.round(midY - sh / 2);
+  // You, filling the right half of the beach, with a compass ring at your feet pointing N to the left.
+  const beachTop = yAt(w * 0.75), px = w * 0.75, feet = h - M - 12, ph = Math.min(feet - (beachTop - (h - beachTop) * 0.55), feet - (sy + sh) - 8), pw = ph / 2.4;
+  const cr = Math.min(pw * 1.7, w * 0.25 - 34);
+  out.push(`<ellipse cx="${px}" cy="${feet}" rx="${pw * 0.8}" ry="4" fill="#C9A465"/>`);
+  out.push(`<ellipse cx="${px}" cy="${feet}" rx="${cr}" ry="${cr * 0.28}" fill="none" stroke="${C.ink}" stroke-width="1.6" opacity="0.75"/>`);
+  out.push(`<path d="M${px - cr - 9} ${feet}L${px - cr + 1} ${feet - 4.5}L${px - cr + 1} ${feet + 4.5}Z" fill="${C.ink}"/>`);
+  out.push(`<text x="${px - cr - 24}" y="${feet + 6}" font-size="16" font-weight="700" fill="${C.ink}">N</text>`);
   out.push(`<path d="${path(FIGURE.map(([x, y]) => [px - pw / 2 + x * pw, feet - ph + y * ph]))}" fill="${C.ink}"/>`);
   out.push(`<circle cx="${px}" cy="${feet - ph + pw * 0.18}" r="${pw * 0.18}" fill="${C.ink}"/>`);
 
   // Wind (yellow, navy rim): a round badge with an arrowhead coming out of its rim the way the wind blows.
-  const windLabel = hr?.k != null ? kmh(hr.k) + (hr.g != null && kmh(hr.g) > kmh(hr.k) ? "-" + kmh(hr.g) : "") : "–";
+  const windLabel = hr?.k != null ? kmh(hr.k) + (hr.g != null && kmh(hr.g) > kmh(hr.k) ? "-" + kmh(hr.g) : "") : "–", fs = Math.round(Dm / 6.2);
   if (hr?.from != null && hr.k != null) {
     const g = [Math.cos(rad(hr.from)), Math.sin(rad(hr.from))], m = ([a, b]) => [a, b * 0.5], mg = m(g), L = Math.hypot(...mg) || 1, u = [mg[0] / L, mg[1] / L];
-    const b0 = [cx + u[0] * (Dm / 2 - 3), midY + u[1] * (Dm / 2 - 3)], hl = 26, hw = 15, nrm = m([-g[1], g[0]]);
+    const b0 = [cx + u[0] * (Dm / 2 - 4), midY + u[1] * (Dm / 2 - 4)], hl = Dm * 0.38, hw = Dm * 0.22, nrm = m([-g[1], g[0]]);
     const tip = [b0[0] + mg[0] * hl / Math.max(L, 0.5), b0[1] + mg[1] * hl / Math.max(L, 0.5)];
-    out.push(`<path d="${path([[b0[0] - nrm[0] * hw, b0[1] - nrm[1] * hw], tip, [b0[0] + nrm[0] * hw, b0[1] + nrm[1] * hw]])}" fill="${C.wind}" stroke="${C.ink}" stroke-width="1.8" stroke-linejoin="round"/>`);
+    out.push(`<path d="${path([[b0[0] - nrm[0] * hw, b0[1] - nrm[1] * hw], tip, [b0[0] + nrm[0] * hw, b0[1] + nrm[1] * hw]])}" fill="${C.wind}" stroke="${C.ink}" stroke-width="2.2" stroke-linejoin="round"/>`);
   }
-  out.push(`<circle cx="${cx}" cy="${midY}" r="${Dm / 2}" fill="${C.wind}" stroke="${C.ink}" stroke-width="2"/>`);
-  out.push(`<text x="${cx}" y="${midY - 7}" text-anchor="middle" font-size="13" fill="${C.ink}"><tspan font-weight="700">Wind</tspan><tspan x="${cx}" dy="15">${esc(windLabel)}</tspan><tspan x="${cx}" dy="14" font-size="12">km/h</tspan></text>`);
+  out.push(`<circle cx="${cx}" cy="${midY}" r="${Dm / 2}" fill="${C.wind}" stroke="${C.ink}" stroke-width="2.5"/>`);
+  out.push(`<text x="${cx}" y="${midY - fs * 0.9}" text-anchor="middle" font-size="${fs}" fill="${C.ink}"><tspan font-weight="700">Wind</tspan><tspan x="${cx}" dy="${fs * 1.3}" font-size="${Math.round(fs * 1.25)}">${esc(windLabel)}</tspan><tspan x="${cx}" dy="${fs * 1.2}">km/h</tspan></text>`);
   // Swell (navy box): Swell, the largest waves, the period.
-  const swLines = hr?.x != null ? ["up to " + metres(hr.x), ...(hr.p != null ? [Math.round(hr.p) + "s period"] : [])] : ["–"];
-  out.push(`<rect x="${sx0}" y="${sy}" width="${sw}" height="${sh}" rx="11" fill="${C.swell}"/>`);
-  out.push(`<text x="${sx0 + 10}" y="${sy + 18}" font-size="13" fill="#fff"><tspan font-weight="700">Swell</tspan>${swLines.map(s => `<tspan x="${sx0 + 10}" dy="16">${esc(s)}</tspan>`).join("")}</text>`);
+  const swLines = hr?.x != null ? ["up to " + metres(hr.x), ...(hr.p != null ? [Math.round(hr.p) + "s period"] : [])] : ["–"], sfs = Math.round(Math.min(fs * 1.05, sh / 4.4));
+  out.push(`<rect x="${sx0}" y="${sy}" width="${sw}" height="${sh}" rx="14" fill="${C.swell}"/>`);
+  out.push(`<text x="${sx0 + 14}" y="${sy + sh / 2 - sfs * 1.25 * (swLines.length) / 2 + sfs * 0.35}" font-size="${sfs}" fill="#fff"><tspan font-weight="700">Swell</tspan>${swLines.map(s => `<tspan x="${sx0 + 14}" dy="${sfs * 1.3}">${esc(s)}</tspan>`).join("")}</text>`);
   svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
   svg.innerHTML = out.join("");
   svg.setAttribute("aria-label", "Sea at Deal: " + (sea ? sea[1] : "no forecast") + ".");
 
+  // The Streams strip across the top, and the Tide box filling the left half of the beach.
+  const ss = $("streamStrip"); ss.innerHTML = streamHTML(st, T);
+  Object.assign(ss.style, { left: M + "px", right: M + "px", top: M + "px", height: topH + "px", fontSize: Math.round(Math.min(17, w / 23)) + "px" });
+  const tb = $("tideStrip"), tTop = Math.round(Math.max(...curve.filter(([x]) => x < w / 2).map(p => p[1])) + 12);
+  tb.innerHTML = tideHTML(td, T);
+  Object.assign(tb.style, { left: M + "px", width: Math.round(w / 2 - M - 6) + "px", top: tTop + "px", height: Math.max(44, h - M - tTop) + "px", fontSize: Math.round(Math.min(19, w / 20)) + "px" });
   Object.assign($("windHit").style, { left: cx - Dm / 2 - 8 + "px", top: midY - Dm / 2 - 8 + "px", width: Dm + 16 + "px", height: Dm + 16 + "px" });
   Object.assign($("swellHit").style, { left: sx0 + "px", top: sy + "px", width: sw + "px", height: sh + "px" });
 }

@@ -61,15 +61,15 @@ button { font: inherit; color: inherit; }
 #refresh.spin svg { animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.scene { position: relative; width: 100%; aspect-ratio: 1 / 0.92; border-radius: 16px; overflow: hidden; background: var(--sand); }
+.scene { position: relative; width: 100%; aspect-ratio: 1 / 1.08; border-radius: 16px; overflow: hidden; background: var(--sand); }
 .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .strip {
   position: absolute; left: 6px; border: 0; border-radius: 9px; padding: 3px 8px; font-size: 13px; line-height: 1.25;
   color: var(--ink); white-space: nowrap; cursor: pointer; max-width: calc(100% - 12px); overflow: hidden; text-overflow: ellipsis;
 }
 .strip b { font-weight: 700; } .strip span { font-weight: 400; }
-.stream-strip { top: 6px; background: var(--stream); }
-.tide-strip { bottom: 6px; background: var(--tide); }
+.stream-strip { background: var(--stream); display: flex; align-items: center; justify-content: center; gap: 5px; max-width: none; border-radius: 12px; }
+.tide-strip { background: var(--tide); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; border-radius: 14px; padding: 6px 12px; white-space: nowrap; }
 .hit { position: absolute; background: transparent; border: 0; border-radius: 12px; cursor: pointer; padding: 0; }
 .status { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; font-weight: 600; color: #fff; background: #1E7090cc; }
 .status[hidden] { display: none; }
