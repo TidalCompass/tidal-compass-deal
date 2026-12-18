@@ -168,14 +168,33 @@ function drawScene(T) {
   out.push(`<rect width="${w}" height="${h}" fill="${C.sand}"/>`);
   out.push(`<path d="M0 0L${w} 0${curve.slice().reverse().map(([x, y]) => "L" + x.toFixed(1) + " " + y.toFixed(1)).join("")}Z" fill="url(#sea)"/>`);
 
-  // Swell (navy): shadowed faces of the swell lines, spaced by the period, thinner toward the horizon, darker as the swell grows.
+  // Swell (navy), as it looks from the beach: lines of swell rolling in, each a broken crest with a navy shadowed face
+  // and a thin light crest, closer together and thinner toward the horizon, spaced by the period, darker and deeper as it grows,
+  // slanted a little by the direction it comes from; foam where it reaches the beach.
   if (hr?.w != null && hr.w >= 0.05) {
-    const hgt = Math.min(hr.w, 3), per = hr.p ?? 7, ux = hr.d != null ? Math.cos(rad(hr.d)) : 0, slope = -ux * 0.05, lam = w / 2.3, d = [];
-    const n = Math.max(4, Math.min(12, Math.round((shore - 14) / (4 + per * 1.3)))), amp = 1 + hgt * 1.4;
-    for (let k = 1; k <= n; k++) { const s0 = k / (n + 0.6), y = 4 + (shore - 16) * Math.pow(s0, 1.5), f = 0.3 + 0.7 * s0, th = (2.6 + hgt * 3.6) * f, a = amp * f, ph = k * 1.9;
-      const edge = (dy, s) => Array.from({ length: 13 }, (_, i) => { const x = i * w / 12; return [x, Math.min(yAt(x) - 7, y + dy + slope * (x - w / 2) + a * Math.sin(2 * Math.PI * x / lam + ph + s))]; });
-      d.push(path([...edge(0, 0), ...edge(th, 0.7).reverse()])); }
-    out.push(`<path d="${d.join("")}" fill="${C.swell}" opacity="${(0.22 + 0.33 * hgt / 3).toFixed(2)}"/>`);
+    const hgt = Math.min(hr.x ?? hr.w * 1.8, 4), per = hr.p ?? 7, ux = hr.d != null ? Math.cos(rad(hr.d)) : 0, slope = -ux * 0.06;
+    const rnd = s => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+    const n = Math.max(4, Math.min(11, Math.round(26 / (per * 0.9 + 2)) + 3)), op = Math.min(0.75, 0.25 + 0.14 * hgt);
+    const faces = [], crests = [];
+    for (let k = 1; k <= n; k++) {
+      const s0 = k / (n + 0.5), y = top - 6 + (shore - top - 4) * Math.pow(s0, 1.55), f = 0.25 + 0.75 * s0;   // f: nearer is bigger
+      const th = (1.6 + hgt * 3.4) * f, a = (1.2 + hgt * 1.3) * f, lam = w * (0.55 + 0.3 * rnd(k));
+      let x = -rnd(k * 3) * lam * 0.4;
+      while (x < w) { const L = lam * (0.6 + 0.6 * rnd(k * 7 + x)), x1 = Math.min(w + 10, x + L), N = 14, top_ = [], bot = [];
+        for (let i = 0; i <= N; i++) { const xi = x + (x1 - x) * i / N, env = Math.sin(Math.PI * i / N);
+          const yi = Math.min(yAt(xi) - 9, y + slope * (xi - w / 2) + a * Math.sin(2 * Math.PI * xi / (w * 0.9) + k * 1.7) + a * 0.5 * Math.sin(2 * Math.PI * xi / (w * 0.31) + k));
+          top_.push([xi, yi]); bot.push([xi, yi + th * (0.35 + 0.65 * env)]); }
+        faces.push(path([...top_, ...bot.reverse()]));
+        crests.push(top_.slice(2, -2).map(([px_, py], i) => (i ? "L" : "M") + px_.toFixed(1) + " " + py.toFixed(1)).join(""));
+        x = x1 + lam * (0.08 + 0.12 * rnd(k * 13 + x)); }
+    }
+    out.push(`<path d="${faces.join("")}" fill="${C.swell}" opacity="${op.toFixed(2)}"/>`);
+    out.push(`<path d="${crests.join("")}" fill="none" stroke="#FFFFFF" stroke-width="${(0.8 + hgt * 0.3).toFixed(1)}" stroke-linecap="round" opacity="${(0.25 + 0.08 * hgt).toFixed(2)}"/>`);
+    // Foam at the water's edge, wider with bigger waves.
+    if (hgt >= 0.3) { const fw = Math.min(14, 3 + hgt * 3.5), foam = curve.map(([x, y]) => [x, y - 2]), lip = curve.slice().reverse().map(([x, y], i) => [x, y - 2 - fw * (0.6 + 0.4 * Math.abs(Math.sin(x / 23 + i)))]);
+      out.push(`<path d="${path([...foam, ...lip])}" fill="#FFFFFF" opacity="${Math.min(0.75, 0.35 + 0.12 * hgt).toFixed(2)}"/>`);
+      const back = curve.map(([x, y]) => [x, y - fw - 7 - 3 * Math.sin(x / 31)]);
+      out.push(`<path d="${back.map(([x, y], i) => (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1)).join("")}" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="18 10" opacity="0.4"/>`); }
   }
   // Tidal stream (light blue): flat arrows over the whole sea, smaller toward the horizon; left for north, right for south,
   // longer and bolder as the stream runs faster.
@@ -192,9 +211,9 @@ function drawScene(T) {
 
   // The wind badge and the swell box, centred between the strips with equal gaps. The wind badge keeps a clear circle
   // as wide as its arrow's reach, so the arrow can point any way without touching anything else.
-  const wTop = base - bend - 6, room = wTop - top, sw = Math.round(w * 0.4);
+  const wTop = base - bend - 6, room = wTop - top; let sw;
   const R = Math.round(Math.min(w * 0.115, (room / 2 - 6) / 1.8)), L = R * 1.75;
-  const sh = Math.round(Math.min(room * 0.55, w * 0.27));
+  const sh = 2 * R; sw = 2 * R;
   const gap = (w - 2 * L - sw) / 3, cx = gap + L, midY = Math.round((top + wTop) / 2), sx0 = Math.round(w - gap - sw), sy = Math.round(midY - sh / 2);
   // You, filling the right half of the beach, with a compass ring at your feet pointing N to the left.
   const beachTop = yAt(w * 0.75), px = w * 0.75, feet = h - M - 12, ph = Math.min(feet - (beachTop - (h - beachTop) * 0.55), feet - (sy + sh) - 8), pw = ph / 2.4;
@@ -217,10 +236,10 @@ function drawScene(T) {
   }
   out.push(`<circle cx="${cx}" cy="${midY}" r="${R}" fill="${C.wind}" stroke="${C.ink}" stroke-width="2.5"/>`);
   out.push(`<text x="${cx}" y="${midY - fs * 0.85}" text-anchor="middle" font-size="${fs}" fill="${C.ink}"><tspan font-weight="700">Wind</tspan><tspan x="${cx}" dy="${fs * 1.25}" font-size="${Math.round(fs * 1.2)}">${esc(windLabel)}</tspan><tspan x="${cx}" dy="${fs * 1.15}">km/h</tspan></text>`);
-  // Swell (navy box): Swell, the largest waves, the period.
-  const swLines = hr?.x != null ? ["up to " + metres(hr.x), ...(hr.p != null ? [Math.round(hr.p) + "s period"] : [])] : ["–"], sfs = Math.round(Math.min(w / 21, sh / 4.4));
-  out.push(`<rect x="${sx0}" y="${sy}" width="${sw}" height="${sh}" rx="14" fill="${C.swell}"/>`);
-  out.push(`<text x="${sx0 + 14}" y="${sy + sh / 2 - sfs * 1.25 * (swLines.length) / 2 + sfs * 0.35}" font-size="${sfs}" fill="#fff"><tspan font-weight="700">Swell</tspan>${swLines.map(s => `<tspan x="${sx0 + 14}" dy="${sfs * 1.3}">${esc(s)}</tspan>`).join("")}</text>`);
+  // Swell (navy box, the same size as the wind badge): Swell, the largest waves, the period.
+  const swLines = hr?.x != null ? ["up to " + metres(hr.x), ...(hr.p != null ? [Math.round(hr.p) + "s period"] : [])] : ["–"], bx = sx0 + sw / 2;
+  out.push(`<rect x="${sx0}" y="${sy}" width="${sw}" height="${sh}" rx="${Math.round(R * 0.32)}" fill="${C.swell}"/>`);
+  out.push(`<text x="${bx}" y="${sy + sh / 2 - fs * 1.25 * swLines.length / 2 + fs * 0.35}" text-anchor="middle" font-size="${fs}" fill="#fff"><tspan font-weight="700">Swell</tspan>${swLines.map(s => `<tspan x="${bx}" dy="${fs * 1.25}">${esc(s)}</tspan>`).join("")}</text>`);
   svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
   svg.innerHTML = out.join("");
   svg.setAttribute("aria-label", "Sea at Deal: " + (sea ? sea[1] : "no forecast") + ".");
