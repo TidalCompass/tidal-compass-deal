@@ -8,7 +8,7 @@ const SPOT = { lat: 51.22, lon: 1.42 };
 // Open-Meteo (fallback source): swell, wind, weather, water temperature, and 15 days of sea level for the tidal coefficient.
 const OM_WHERE = `latitude=${SPOT.lat}&longitude=${SPOT.lon}&timeformat=unixtime&timezone=GMT&forecast_days=3`;
 const MARINE = "https://marine-api.open-meteo.com/v1/marine?" + OM_WHERE + "&past_days=15&cell_selection=sea&hourly=sea_level_height_msl,swell_wave_height,swell_wave_period,swell_wave_direction,wave_height,sea_surface_temperature";
-const SKY = "https://api.open-meteo.com/v1/forecast?" + OM_WHERE + "&past_days=1&wind_speed_unit=kn&hourly=temperature_2m,weather_code,is_day,wind_speed_10m,wind_gusts_10m,wind_direction_10m";
+const SKY = "https://api.open-meteo.com/v1/forecast?" + OM_WHERE + "&past_days=1&wind_speed_unit=kn&hourly=temperature_2m,weather_code,is_day,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,pressure_msl,visibility";
 // Met Office 1.5 km North-West Shelf model (Copernicus Marine) for the sea just off Deal beach, 51.216 N 1.424 E:
 // hourly sea level (zos, m) and northward current (vo, m/s), one value per request.
 const MO = "https://wmts.marine.copernicus.eu/teroWmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetFeatureInfo&LAYER=NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy-";
@@ -71,7 +71,7 @@ async function load() {
     const [marine, air] = om, m = marine.hourly, a = air.hourly, row = new Map(m.time.map((x, n) => [x, n]));
     d.hours = a.time.map((x, n) => { const k = row.get(x); return { t: x * 1000, c: num(a.temperature_2m?.[n]), code: num(a.weather_code?.[n]), day: num(a.is_day?.[n]),
       w: num(m.swell_wave_height?.[k]), sea: num(m.sea_surface_temperature?.[k]), x: big(num(m.wave_height?.[k]) ?? num(m.swell_wave_height?.[k])),
-      p: num(m.swell_wave_period?.[k]), d: num(m.swell_wave_direction?.[k]), k: num(a.wind_speed_10m?.[n]), g: num(a.wind_gusts_10m?.[n]), from: num(a.wind_direction_10m?.[n]) }; });
+      p: num(m.swell_wave_period?.[k]), d: num(m.swell_wave_direction?.[k]), k: num(a.wind_speed_10m?.[n]), g: num(a.wind_gusts_10m?.[n]), from: num(a.wind_direction_10m?.[n]), uv: num(a.uv_index?.[n]), hpa: num(a.pressure_msl?.[n]), vis: num(a.visibility?.[n]) }; });
     d.omTides = turns(m.time.map((x, n) => ({ t: x * 1000, h: num(m.sea_level_height_msl?.[n]) })).filter(p => p.h != null));
     d.omLevel = m.time.map((x, n) => ({ t: x * 1000, h: num(m.sea_level_height_msl?.[n]) })).filter(p => p.h != null && p.t > now - 8 * HOUR && p.t < now + 40 * HOUR);
     d.src.om = now;
@@ -246,12 +246,17 @@ function render() {
   // The next two highs, then the next two lows: times only.
   const line = k => { const ps = tides.filter(p => p.t > now && p.k === k).slice(0, 2);
     return `<span><b>${k > 0 ? "High" : "Low"}</b> ${ps.length ? ps.map(p => clock(p.t)).join(" · ") : "–"}</span>`; };
+  // Right half: water temperature (today's lowest), UV index (today's peak), air pressure and visibility now.
+  const today = (D.hours ?? []).filter(h => dayKey(h.t) === dayKey(now)), lowest = k => { const v = today.map(h => h[k]).filter(x => x != null); return v.length ? Math.min(...v) : null; };
+  const peak = k => { const v = today.map(h => h[k]).filter(x => x != null); return v.length ? Math.max(...v) : null; };
+  const sea = lowest("sea"), uv = peak("uv"), vis = hn?.vis;
+  const fact = (k, v) => `<span><b>${k}:</b> ${v ?? "–"}</span>`;
+  $("facts").innerHTML = fact("Water Temp", sea != null ? Math.round(sea) + "°C" : null) + fact("UV Index", uv != null ? Math.round(uv) : null)
+    + fact("Air Pressure", hn?.hpa != null ? Math.round(hn.hpa) + "hPa" : null) + fact("Visibility", vis != null ? (vis >= 10000 ? Math.round(vis / 1000) : (vis / 1000).toFixed(1)) + "km" : null);
   $("turns").innerHTML = tides.length ? line(1) + line(-1) : "<span>Tides –</span>";
   drawCurve(now);
 
   $("when").textContent = F_DAY.format(new Date(T)) + " · " + (step ? clock(T) : "Now");
-  const seaTs = (D.hours ?? []).filter(h => dayKey(h.t) === dayKey(T) && h.sea != null).map(h => h.sea);
-  $("waterT").textContent = seaTs.length ? Math.round(Math.min(...seaTs)) + "°C" : "–";
   $("earlier").disabled = step <= 0; $("later").disabled = step >= AHEAD;
 
   drawScene(T);
