@@ -252,7 +252,7 @@ function drawScene(T) {
   // The wind badge and the swell box, centred between the strips with equal gaps. The wind badge keeps a clear circle
   // as wide as its arrow's reach, so the arrow can point any way without touching anything else.
   const wTop = base - bend - 6, room = wTop - top; let sw;
-  const R = Math.round(Math.min(w * 0.115, (room / 2 - 6) / 1.8)), L = R * 1.75;
+  const R = Math.round(Math.min(w * 0.115, (room / 2 - 6) / 1.8)), L = R * 1.75, FS = Math.round(Math.min(17, w / 23, R / 2.8));   // one text size for all four boxes
   const sh = 2 * R; sw = 2 * R;
   const gap = (w - 2 * L - sw) / 3, cx = gap + L, midY = Math.round((top + wTop) / 2), sx0 = Math.round(w - gap - sw), sy = Math.round(midY - sh / 2);
   // You, standing at the water's edge in the right half of the beach. The compass ring at your feet (N to the left) sits
@@ -273,7 +273,7 @@ function drawScene(T) {
 
   // Wind (yellow, navy rim): one shape, a circle that runs smoothly out into a point the way the wind blows
   // (the two sides of the point are tangent to the circle).
-  const windLabel = hr?.k != null ? kmh(hr.k) + (hr.g != null && kmh(hr.g) > kmh(hr.k) ? "-" + kmh(hr.g) : "") : "–", fs = Math.round(R / 2.8);
+  const windLabel = hr?.k != null ? kmh(hr.k) + (hr.g != null && kmh(hr.g) > kmh(hr.k) ? "-" + kmh(hr.g) : "") : "–", fs = FS;
   const ang = hr?.from != null && hr.k != null ? Math.atan2(Math.sin(rad(hr.from)) * 0.75, Math.cos(rad(hr.from))) : null; // seen from the beach: towards you is slightly foreshortened
   if (ang != null) {
     const a0 = Math.acos(R / L), p = t => [cx + R * Math.cos(t), midY + R * Math.sin(t)], A = p(ang + a0), B = p(ang - a0), tip = [cx + L * Math.cos(ang), midY + L * Math.sin(ang)];
@@ -281,7 +281,7 @@ function drawScene(T) {
     out.push(`<path d="M${tip[0].toFixed(1)} ${tip[1].toFixed(1)}L${A[0].toFixed(1)} ${A[1].toFixed(1)}A${R} ${R} 0 1 1 ${B[0].toFixed(1)} ${B[1].toFixed(1)}Z" fill="${C.wind}" stroke="${C.ink}" stroke-width="2.5" stroke-linejoin="round"/>`);
   }
   out.push(`<circle cx="${cx}" cy="${midY}" r="${R}" fill="${C.wind}" stroke="${C.ink}" stroke-width="2.5"/>`);
-  out.push(`<text x="${cx}" y="${midY - fs * 0.85}" text-anchor="middle" font-size="${fs}" fill="${C.ink}"><tspan font-weight="700">Wind</tspan><tspan x="${cx}" dy="${fs * 1.25}" font-size="${Math.round(fs * 1.2)}">${esc(windLabel)}</tspan><tspan x="${cx}" dy="${fs * 1.15}">km/h</tspan></text>`);
+  out.push(`<text x="${cx}" y="${midY - fs * 0.85}" text-anchor="middle" font-size="${fs}" fill="${C.ink}"><tspan font-weight="700">Wind</tspan><tspan x="${cx}" dy="${fs * 1.25}" font-size="${fs}">${esc(windLabel)}</tspan><tspan x="${cx}" dy="${fs * 1.25}">km/h</tspan></text>`);
   // Swell (navy box, the same size as the wind badge): Swell, the largest waves, the period.
   const swLines = hr?.x != null ? ["up to " + metres(hr.x), ...(hr.p != null ? [Math.round(hr.p) + "s period"] : [])] : ["–"], bx = sx0 + sw / 2;
   out.push(`<rect x="${sx0}" y="${sy}" width="${sw}" height="${sh}" rx="${Math.round(R * 0.32)}" fill="${C.swell}"/>`);
@@ -292,10 +292,10 @@ function drawScene(T) {
 
   // The Streams strip across the top, and the Tide box filling the left half of the beach.
   const ss = $("streamStrip"); ss.innerHTML = streamHTML(st, T);
-  Object.assign(ss.style, { left: M + "px", right: M + "px", top: M + "px", height: topH + "px", fontSize: Math.round(Math.min(17, w / 23)) + "px" });
+  Object.assign(ss.style, { left: M + "px", right: M + "px", top: M + "px", height: topH + "px", fontSize: FS + "px" });
   const tb = $("tideStrip"), tTop = Math.round(Math.max(...curve.filter(([x]) => x < w / 2).map(p => p[1])) + 12);
   tb.innerHTML = tideHTML(td, T);
-  Object.assign(tb.style, { left: M + "px", width: Math.round(w / 2 - M - 6) + "px", height: "auto", fontSize: Math.round(Math.min(19, w / 20)) + "px" });
+  Object.assign(tb.style, { left: M + "px", width: Math.round(w / 2 - M - 6) + "px", height: "auto", fontSize: FS + "px" });
   tb.style.top = Math.round(tTop + Math.max(0, (h - M - tTop - tb.offsetHeight) / 2)) + "px";   // fits its lines, centred on the sand
   Object.assign($("windHit").style, { left: cx - R - 6 + "px", top: midY - R - 6 + "px", width: 2 * R + 12 + "px", height: 2 * R + 12 + "px" });
   Object.assign($("swellHit").style, { left: sx0 + "px", top: sy + "px", width: sw + "px", height: sh + "px" });
