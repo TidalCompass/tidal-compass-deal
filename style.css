@@ -107,3 +107,5 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 @media (max-width: 380px) { .when { font-size: 16px; } .water { font-size: 14px; margin-right: 2px; } .icon { width: 40px; padding: 8px; } }
 @media (max-width: 380px) { .facts, .turns { font-size: 14px; } .air { font-size: 28px; } }
+.right .wx { justify-content: flex-end; }
+.right .facts { align-items: flex-end; text-align: right; }
