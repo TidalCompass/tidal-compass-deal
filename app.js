@@ -243,11 +243,10 @@ function render() {
   const hn = hourAt(now), [icon, word] = weather(hn);
   $("wxIcon").innerHTML = `<svg viewBox="0 0 24 24" role="img" aria-label="${word}">${ICON[icon]}</svg>`;
   $("airT").textContent = hn?.c != null ? Math.round(hn.c) + "°C" : "–";
-  const here = levelAt(now);
-  const nextOf = k => tides.find(p => p.t > now && p.k === k);
-  const turnTxt = k => { const p = nextOf(k); if (!p) return ""; const diff = here != null ? " · " + signed(p.h - here) : ""; return `<span><b>${k > 0 ? "High" : "Low"}</b> ${clock(p.t)}${diff}</span>`; };
-  const order = [1, -1].map(k => [k, nextOf(k)]).filter(x => x[1]).sort((a, b) => a[1].t - b[1].t).map(x => turnTxt(x[0]));
-  $("turns").innerHTML = order.join("") || "<span>Tides –</span>";
+  // The next two highs, then the next two lows: times only.
+  const line = k => { const ps = tides.filter(p => p.t > now && p.k === k).slice(0, 2);
+    return `<span><b>${k > 0 ? "High" : "Low"}</b> ${ps.length ? ps.map(p => clock(p.t)).join(" · ") : "–"}</span>`; };
+  $("turns").innerHTML = tides.length ? line(1) + line(-1) : "<span>Tides –</span>";
   drawCurve(now);
 
   $("when").textContent = F_DAY.format(new Date(T)) + " · " + (step ? clock(T) : "Now");
@@ -302,7 +301,7 @@ const LESSONS = {
     ["How it combines", "Swell running against the tidal stream stands up into steep, dangerous waves."]]],
   tide: ["Tide", [
     ["What it is", "The sea rises and falls twice a day. At Deal the difference between low and high water can be more than 5 metres at springs."],
-    ["How it shows here", "The white waterline moves down the beach as the tide comes in. The strip at the bottom says if the tide is rising or falling and when it turns. At the top, the next high and low show how much higher or lower the sea will be than now."],
+    ["How it shows here", "The white waterline moves down the beach as the tide comes in. The strip at the bottom says if the tide is rising or falling and when it turns. At the top, the tide line shows the next day of tides, with the dot at now, and the times of the next highs and lows."],
     ["What to look out for", "The tide rises fastest in its middle hours. Know if it's rising or falling before you walk round a headland or along a beach that can be cut off."],
     ["How it combines", "The tide sets where the waves break and how far the sea comes up the beach. Bigger tides (see Today's Tidal Intensity) mean stronger streams."]]],
 };
