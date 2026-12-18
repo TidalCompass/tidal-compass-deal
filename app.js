@@ -193,7 +193,7 @@ function drawScene(T) {
   // The wind badge and the swell box, centred between the strips with equal gaps. The wind badge keeps a clear circle
   // as wide as its arrow's reach, so the arrow can point any way without touching anything else.
   const wTop = base - bend - 6, room = wTop - top, sw = Math.round(w * 0.4);
-  const R = Math.round(Math.min(w * 0.115, (room / 2 - 6) / 1.65)), L = R * 1.6;
+  const R = Math.round(Math.min(w * 0.115, (room / 2 - 6) / 1.8)), L = R * 1.75;
   const sh = Math.round(Math.min(room * 0.55, w * 0.27));
   const gap = (w - 2 * L - sw) / 3, cx = gap + L, midY = Math.round((top + wTop) / 2), sx0 = Math.round(w - gap - sw), sy = Math.round(midY - sh / 2);
   // You, filling the right half of the beach, with a compass ring at your feet pointing N to the left.
@@ -212,8 +212,10 @@ function drawScene(T) {
   const ang = hr?.from != null && hr.k != null ? Math.atan2(Math.sin(rad(hr.from)) * 0.75, Math.cos(rad(hr.from))) : null; // seen from the beach: towards you is slightly foreshortened
   if (ang != null) {
     const a0 = Math.acos(R / L), p = t => [cx + R * Math.cos(t), midY + R * Math.sin(t)], A = p(ang + a0), B = p(ang - a0), tip = [cx + L * Math.cos(ang), midY + L * Math.sin(ang)];
+    // The arrow: a yellow point whose sides run on from the circle's edge; then the circle over it with its own rim.
     out.push(`<path d="M${tip[0].toFixed(1)} ${tip[1].toFixed(1)}L${A[0].toFixed(1)} ${A[1].toFixed(1)}A${R} ${R} 0 1 1 ${B[0].toFixed(1)} ${B[1].toFixed(1)}Z" fill="${C.wind}" stroke="${C.ink}" stroke-width="2.5" stroke-linejoin="round"/>`);
-  } else out.push(`<circle cx="${cx}" cy="${midY}" r="${R}" fill="${C.wind}" stroke="${C.ink}" stroke-width="2.5"/>`);
+  }
+  out.push(`<circle cx="${cx}" cy="${midY}" r="${R}" fill="${C.wind}" stroke="${C.ink}" stroke-width="2.5"/>`);
   out.push(`<text x="${cx}" y="${midY - fs * 0.85}" text-anchor="middle" font-size="${fs}" fill="${C.ink}"><tspan font-weight="700">Wind</tspan><tspan x="${cx}" dy="${fs * 1.25}" font-size="${Math.round(fs * 1.2)}">${esc(windLabel)}</tspan><tspan x="${cx}" dy="${fs * 1.15}">km/h</tspan></text>`);
   // Swell (navy box): Swell, the largest waves, the period.
   const swLines = hr?.x != null ? ["up to " + metres(hr.x), ...(hr.p != null ? [Math.round(hr.p) + "s period"] : [])] : ["–"], sfs = Math.round(Math.min(w / 21, sh / 4.4));
