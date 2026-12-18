@@ -251,18 +251,21 @@ function drawScene(T) {
   const R = Math.round(Math.min(w * 0.115, (room / 2 - 6) / 1.8)), L = R * 1.75;
   const sh = 2 * R; sw = 2 * R;
   const gap = (w - 2 * L - sw) / 3, cx = gap + L, midY = Math.round((top + wTop) / 2), sx0 = Math.round(w - gap - sw), sy = Math.round(midY - sh / 2);
-  // You, filling the right half of the beach, with a compass ring at your feet pointing N to the left.
-  const beachTop = yAt(w * 0.75), px = w * 0.75, feet = h - M - 12, ph = Math.min(feet - (beachTop - (h - beachTop) * 0.55), feet - (sy + sh) - 8), pw = ph / 2.4;
-  const cr = Math.min(pw * 1.7, w * 0.25 - 34);
-  out.push(`<ellipse cx="${px}" cy="${feet}" rx="${pw * 0.8}" ry="4" fill="#C9A465"/>`);
+  // You, standing at the water's edge in the right half of the beach. The compass ring at your feet (N to the left) sits
+  // in the middle of the open beach: the same space to the waterline above, the card edge below, the Tide box to the
+  // left (counting the N label) and the card edge to the right.
+  const bL = w / 2 - 6 + 6, bR = w - M, cr = Math.min(w * 0.25 - 40, (bR - bL - 26) / 2 - 10), px = (bL + bR) / 2 + 13;
+  const wl = yAt(px) + 8, feet = (wl + h - M) / 2;
+  const ph = Math.min((h - wl) * 1.25, feet - (sy + sh) - 8), sc = ph / 240, sx_ = sc * 1.1, ox = -50 * sx_;
+  const fig = `<g transform="translate(${ox.toFixed(1)} ${(-ph).toFixed(1)}) scale(${sx_.toFixed(4)} ${sc.toFixed(4)})"><path d="${PERSON}"/><ellipse cx="50" cy="23" rx="12.5" ry="16.5"/></g>`;
+  // Your shadow, cast back down the beach toward us and a little to the left.
+  out.push(`<defs><filter id="shad" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.2"/></filter></defs>`);
+  out.push(`<g transform="translate(${px.toFixed(1)} ${feet.toFixed(1)}) matrix(1 0 0.45 -0.32 0 0)" fill="#9C7A45" opacity="0.45" filter="url(#shad)">${fig}</g>`);
   out.push(`<ellipse cx="${px}" cy="${feet}" rx="${cr}" ry="${cr * 0.28}" fill="none" stroke="${C.ink}" stroke-width="1.6" opacity="0.75"/>`);
   out.push(`<path d="M${px - cr - 9} ${feet}L${px - cr + 1} ${feet - 4.5}L${px - cr + 1} ${feet + 4.5}Z" fill="${C.ink}"/>`);
   out.push(`<text x="${px - cr - 24}" y="${feet + 6}" font-size="16" font-weight="700" fill="${C.ink}">N</text>`);
-  // You, seen from behind in a wetsuit: one smooth outline, shaded blue as if lit from the left.
-  { const s = ph / 240, ox = px - 57.5 * s, oy = feet - ph;
-    out.push(`<defs><linearGradient id="suit" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#16234A"/><stop offset="0.28" stop-color="#34629F"/><stop offset="0.5" stop-color="#25467F"/><stop offset="0.78" stop-color="#1A2C5A"/><stop offset="1" stop-color="#101833"/></linearGradient>
-      <radialGradient id="hood" cx="0.38" cy="0.32" r="0.75"><stop offset="0" stop-color="#5B7FAE"/><stop offset="0.6" stop-color="#2C4775"/><stop offset="1" stop-color="#18264A"/></radialGradient></defs>`);
-    out.push(`<g transform="translate(${ox.toFixed(1)} ${oy.toFixed(1)}) scale(${(s * 1.15).toFixed(4)} ${s.toFixed(4)})"><path d="${PERSON}" fill="url(#suit)"/><ellipse cx="50" cy="23" rx="12.5" ry="16.5" fill="url(#hood)"/></g>`); }
+  // You: one plain navy shape with smooth edges.
+  out.push(`<g transform="translate(${px.toFixed(1)} ${feet.toFixed(1)})" fill="${C.ink}">${fig}</g>`);
 
   // Wind (yellow, navy rim): one shape, a circle that runs smoothly out into a point the way the wind blows
   // (the two sides of the point are tangent to the circle).
