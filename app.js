@@ -6,7 +6,7 @@ const ZONE = "Europe/London", LANG = "en-GB", HOUR = 3600000, DAY = 86400000, AH
 const SPOT = { lat: 51.22, lon: 1.42 };
 
 // Open-Meteo (fallback source): swell, wind, weather, water temperature, and 15 days of sea level for the tidal coefficient.
-const OM_WHERE = `latitude=${SPOT.lat}&longitude=${SPOT.lon}&timeformat=unixtime&timezone=GMT&forecast_days=3`;
+const OM_WHERE = `latitude=${SPOT.lat}&longitude=${SPOT.lon}&timeformat=unixtime&timezone=GMT&forecast_days=7`;
 const MARINE = "https://marine-api.open-meteo.com/v1/marine?" + OM_WHERE + "&past_days=15&cell_selection=sea&hourly=sea_level_height_msl,swell_wave_height,swell_wave_period,swell_wave_direction,wave_height,sea_surface_temperature";
 const SKY = "https://api.open-meteo.com/v1/forecast?" + OM_WHERE + "&past_days=1&wind_speed_unit=kn&hourly=temperature_2m,weather_code,is_day,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,pressure_msl,visibility";
 // Met Office 1.5 km North-West Shelf model (Copernicus Marine) for the sea just off Deal beach, 51.216 N 1.424 E:
@@ -51,12 +51,12 @@ const getJson = async url => { const r = await fetch(url); if (!r.ok) throw new 
 // Run many small requests, a few at a time.
 const pool = async (items, n, fn) => { const out = new Array(items.length); let next = 0;
   await Promise.all(Array.from({ length: n }, async () => { while (next < items.length) { const i = next++; out[i] = await fn(items[i]); } })); return out; };
-const moSeries = async (v, from, to) => { const ts = []; for (let t = from; t <= to; t += HOUR) ts.push(t);
+const moSeries = async (v, from, to, every = 1) => { const ts = []; for (let t = from; t <= to; t += every * HOUR) ts.push(t);
   const vals = await pool(ts, 8, t => fetch(moUrl(v, t)).then(r => (r.ok ? r.json() : null)).then(j => num(j?.features?.[0]?.properties?.value)).catch(() => null));
   return ts.map((t, k) => ({ t, h: vals[k] })).filter(p => p.h != null); };
 
 let D = null; // the loaded forecast
-const CACHE = "tc-deal-v2"; // bump when the stored data changes shape
+const CACHE = "tc-deal-v3"; // bump when the stored data changes shape
 const save = d => { try { localStorage.setItem(CACHE, JSON.stringify(d)); } catch {} };
 const restore = () => { try { const d = JSON.parse(localStorage.getItem(CACHE)); return d && d.at ? d : null; } catch { return null; } };
 
@@ -78,11 +78,22 @@ async function load() {
   }
   if (mo) {
     const [zs, vs] = mo, tt = zs.length > 20 ? turns(zs) : [];
-    if (tt.length >= 3 && vs.length > 20) { d.moTides = tt; d.level = zs; d.flow = vs.map(p => ({ t: p.t, v: p.h })); d.src.mo = now; }
+    if (tt.length >= 3 && vs.length > 20) { d.moTides = tt; d.level = zs; d.flow = vs.map(p => ({ t: p.t, v: p.h })); d.src.mo = now; d.moEnd = null; }
   }
   if (!d.level && d.omLevel) d.level = d.omLevel;
   if (!om && !mo && !old) throw new Error("No forecast");
   D = d; save(d);
+}
+// Then the rest of the Met Office forecast (about 6 days more), every 2 hours, in the background.
+async function extend() {
+  if (!D?.level?.length || !D.flow?.length || !D.src.mo) return;
+  const from = Math.max(D.level[D.level.length - 1].t, D.flow[D.flow.length - 1].t) + 2 * HOUR, to = Math.floor(Date.now() / HOUR) * HOUR + 7 * DAY;
+  if (from >= to) return;
+  const [zs, vs] = await Promise.all([moSeries("zos", from, to, 2), moSeries("vo", from, to, 2)]);
+  if (zs.length < 6 || vs.length < 6) return;
+  D.level = [...D.level, ...zs]; D.flow = [...D.flow, ...vs.map(p => ({ t: p.t, v: p.h }))];
+  const tt = turns(D.level); if (tt.length >= 3) D.moTides = tt;
+  save(D);
 }
 
 // ---------- Rules (ported from the widget) ----------
@@ -233,8 +244,10 @@ const weather = h => { const c = h?.code; if (c == null) return ["cloud", "Weath
 const ARROW = { left: '<path d="M20 12H5M11 6l-6 6 6 6"/>', right: '<path d="M4 12h15M13 6l6 6-6 6"/>', slack: '<path d="M6 12h12"/>' };
 
 // ---------- Page ----------
-let step = 0;
-const viewAt = () => (step ? Math.floor(Date.now() / HOUR) * HOUR + step * HOUR : Date.now());
+let sel = null; // the hour chosen in the picker, or null for now
+const viewAt = () => (sel != null && sel > Date.now() - HOUR ? sel : (sel = null, Date.now()));
+// The last hour every source covers: Open-Meteo hours, Met Office levels and currents.
+const lastT = () => { const ends = [D?.hours, D?.level, D?.flow].filter(x => x?.length).map(x => x[x.length - 1].t); return ends.length ? Math.min(...ends) : Date.now() + 24 * HOUR; };
 
 function render() {
   if (!D) return;
@@ -256,8 +269,8 @@ function render() {
   $("turns").innerHTML = tides.length ? line(1) + line(-1) : "<span>Tides –</span>";
   drawCurve(now);
 
-  $("when").textContent = F_DAY.format(new Date(T)) + " · " + (step ? clock(T) : "Now");
-  $("earlier").disabled = step <= 0; $("later").disabled = step >= AHEAD;
+  $("when").textContent = F_DAY.format(new Date(T)) + " · " + (sel != null ? clock(T) : "Now");
+  $("nowBtn").disabled = sel == null;
 
   drawScene(T);
   $("status").hidden = true;
@@ -332,24 +345,63 @@ $("finderInput").addEventListener("input", listBeaches);
 $("finderClose").addEventListener("click", () => { $("finder").hidden = true; });
 $("finder").addEventListener("click", e => { if (e.target.id === "finder") $("finder").hidden = true; });
 
+// ---------- Date and time picker: two dials, Date and Time, like a calendar ----------
+const ROW = 44;
+let pick = null; // { days: [{key, label, hours: [{t, h, ok}]}], d, h }
+const F_HOUR = fmt({ hour: "2-digit", hourCycle: "h23" });
+function slotsFrom() {
+  const start = Math.floor(Date.now() / HOUR) * HOUR, end = lastT(), days = [];
+  for (let t = start; t <= end; t += HOUR) { const key = dayKey(t); let d = days.find(x => x.key === key); if (!d) days.push(d = { key, t, hours: [] }); d.hours.push({ t, h: +F_HOUR.format(new Date(t)) }); }
+  const today = dayKey(start), tomorrow = dayKey(start + DAY);
+  days.forEach(d => d.label = d.key === today ? "Today" : d.key === tomorrow ? "Tomorrow" : F_DAY.format(new Date(d.t)));
+  return days;
+}
+const fillDial = (el, items, on) => { el.innerHTML = items.map((x, i) => `<div role="option" data-i="${i}" class="${x.off ? "off" : ""}${i === on ? " on" : ""}" aria-selected="${i === on}">${esc(x.label)}</div>`).join(""); el.scrollTop = on * ROW; };
+const timeItems = () => { const d = pick.days[pick.d], first = d.hours[0].h; return Array.from({ length: 24 }, (_, h) => ({ label: d.key === pick.days[0].key && h === first ? "Now" : String(h).padStart(2, "0") + ":00", off: !d.hours.some(x => x.h === h) })); };
+const nearestOn = (items, i) => { for (let k = 0; k < 24; k++) for (const j of [i + k, i - k]) if (items[j] && !items[j].off) return j; return i; };
+function drawTimes() { const items = timeItems(); pick.h = nearestOn(items, pick.h); fillDial($("dialTime"), items, pick.h); }
+function setTab(time) { $("tabDate").setAttribute("aria-selected", !time); $("tabTime").setAttribute("aria-selected", time); $("dialDate").hidden = time; $("dialTime").hidden = !time; if (time) drawTimes(); }
+function openPicker() {
+  if (!D) return;
+  const days = slotsFrom(), T = sel ?? Date.now();
+  pick = { days, d: Math.max(0, days.findIndex(d => d.key === dayKey(T))), h: +F_HOUR.format(new Date(T)) };
+  const last = days[days.length - 1];
+  $("pickerNote").textContent = "The forecast runs to " + last.label + " " + clock(last.hours[last.hours.length - 1].t) + ". Stream and tide forecasts are less certain further ahead.";
+  $("picker").hidden = false; setTab(false);
+  fillDial($("dialDate"), days.map(d => ({ label: d.label })), pick.d); $("tabDate").focus();
+}
+// A dial settles on the row under the band: snap, skip greyed hours, mark it.
+const settle = (el, isTime) => { let i = Math.round(el.scrollTop / ROW); const n = el.children.length; i = Math.max(0, Math.min(n - 1, i));
+  if (isTime) { const items = timeItems(), j = nearestOn(items, i); if (j !== i) { el.scrollTo({ top: j * ROW, behavior: "smooth" }); i = j; } pick.h = i; }
+  else if (pick.d !== i) { pick.d = i; }
+  [...el.children].forEach((c, k) => { c.classList.toggle("on", k === i); c.setAttribute("aria-selected", k === i); }); };
+for (const [id, isTime] of [["dialDate", false], ["dialTime", true]]) { const el = $(id); let timer;
+  el.addEventListener("scroll", () => { clearTimeout(timer); timer = setTimeout(() => settle(el, isTime), 110); });
+  el.addEventListener("click", e => { const r = e.target.closest("[data-i]"); if (r) el.scrollTo({ top: +r.dataset.i * ROW, behavior: "smooth" }); });
+  el.addEventListener("keydown", e => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); el.scrollBy({ top: e.key === "ArrowDown" ? ROW : -ROW, behavior: "smooth" }); } }); }
+$("tabDate").addEventListener("click", () => setTab(false));
+$("tabTime").addEventListener("click", () => setTab(true));
+$("whenBtn").addEventListener("click", openPicker);
+$("pickerDone").addEventListener("click", () => { const d = pick.days[pick.d], slot = d.hours.find(x => x.h === pick.h) ?? d.hours[0];
+  sel = slot.t <= Date.now() ? null : slot.t; $("picker").hidden = true; render(); });
+$("picker").addEventListener("click", e => { if (e.target.id === "picker") $("picker").hidden = true; });
+
 // ---------- Wiring ----------
 let busy = false;
 async function refresh() {
-  if (busy) return; busy = true; $("refresh").classList.add("spin");
-  try { await load(); render(); }
+  if (busy) return; busy = true; 
+  try { await load(); render(); extend().then(render).catch(e => console.warn("extend", e)); }
   catch (e) { console.warn(e); if (!D) { $("status").textContent = "Can't reach the forecast right now. Check your signal and tap refresh."; $("status").hidden = false; } }
-  finally { busy = false; $("refresh").classList.remove("spin"); }
+  finally { busy = false; }
 }
-$("earlier").addEventListener("click", () => { step = Math.max(0, step - 1); render(); });
-$("later").addEventListener("click", () => { step = Math.min(AHEAD, step + 1); render(); });
-$("refresh").addEventListener("click", refresh);
+$("nowBtn").addEventListener("click", () => { sel = null; render(); if (!D || Date.now() - D.at > 15 * 60000) refresh(); });
 document.querySelectorAll("[data-lesson]").forEach(b => b.addEventListener("click", () => openLesson(b.dataset.lesson)));
 $("sheetClose").addEventListener("click", () => { $("sheet").hidden = true; });
 $("sheet").addEventListener("click", e => { if (e.target.id === "sheet") $("sheet").hidden = true; });
 const showDisc = () => { $("disclaimer").hidden = false; $("discOk").focus(); };
 $("discOk").addEventListener("click", () => { $("disclaimer").hidden = true; try { localStorage.setItem("tc-disclaimer", "1"); } catch {} });
 $("infoBtn").addEventListener("click", showDisc);
-addEventListener("keydown", e => { if (e.key === "Escape") { $("sheet").hidden = true; $("finder").hidden = true; } });
+addEventListener("keydown", e => { if (e.key === "Escape") { $("sheet").hidden = true; $("finder").hidden = true; $("picker").hidden = true; } });
 new ResizeObserver(() => render()).observe($("scene"));
 // Refresh when the app comes back to the front and the data is over 30 minutes old; redraw each minute.
 document.addEventListener("visibilitychange", () => { if (!document.hidden && (!D || Date.now() - D.at > 30 * 60000)) refresh(); });
@@ -358,6 +410,6 @@ setInterval(() => { if (!document.hidden) render(); }, 60000);
 let seen = null; try { seen = localStorage.getItem("tc-disclaimer"); } catch {}
 if (!seen) showDisc();
 D = restore();
-if (D) render();
+if (D) { render(); if (Date.now() - D.at <= 30 * 60000) extend().then(render).catch(() => {}); }
 if (!D || Date.now() - D.at > 30 * 60000) refresh();
 }
