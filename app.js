@@ -313,6 +313,21 @@ function openLesson(key) {
   $("sheet").hidden = false; $("sheetClose").focus();
 }
 
+// ---------- Beach search (beta: Deal is the only checked beach) ----------
+const BEACHES = [{ name: "Deal", area: "Kent", live: true }];
+function listBeaches() {
+  const q = $("finderInput").value.trim().toLowerCase();
+  const hits = BEACHES.filter(b => !q || (b.name + " " + b.area).toLowerCase().includes(q));
+  $("finderList").innerHTML = hits.map(b => `<li><button type="button" data-beach="${esc(b.name)}"><span><b>${esc(b.name)}</b> <small>${esc(b.area)}</small></span><small>Selected</small></button></li>`).join("");
+  $("finderNote").textContent = hits.length ? "More UK beaches are coming. Each one is checked against local knowledge before it's added."
+    : "That beach isn't in the beta yet. Deal is the only beach for now, and more UK beaches are coming once they're checked.";
+  $("finderList").querySelectorAll("[data-beach]").forEach(b => b.addEventListener("click", () => { $("finder").hidden = true; }));
+}
+$("searchBtn").addEventListener("click", () => { $("finderInput").value = ""; listBeaches(); $("finder").hidden = false; $("finderInput").focus(); });
+$("finderInput").addEventListener("input", listBeaches);
+$("finderClose").addEventListener("click", () => { $("finder").hidden = true; });
+$("finder").addEventListener("click", e => { if (e.target.id === "finder") $("finder").hidden = true; });
+
 // ---------- Wiring ----------
 let busy = false;
 async function refresh() {
@@ -330,7 +345,7 @@ $("sheet").addEventListener("click", e => { if (e.target.id === "sheet") $("shee
 const showDisc = () => { $("disclaimer").hidden = false; $("discOk").focus(); };
 $("discOk").addEventListener("click", () => { $("disclaimer").hidden = true; try { localStorage.setItem("tc-disclaimer", "1"); } catch {} });
 $("infoBtn").addEventListener("click", showDisc);
-addEventListener("keydown", e => { if (e.key === "Escape") { $("sheet").hidden = true; } });
+addEventListener("keydown", e => { if (e.key === "Escape") { $("sheet").hidden = true; $("finder").hidden = true; } });
 new ResizeObserver(() => render()).observe($("scene"));
 // Refresh when the app comes back to the front and the data is over 30 minutes old; redraw each minute.
 document.addEventListener("visibilitychange", () => { if (!document.hidden && (!D || Date.now() - D.at > 30 * 60000)) refresh(); });

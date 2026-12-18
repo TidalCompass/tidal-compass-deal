@@ -24,7 +24,10 @@
 
   <section class="place" id="place" aria-live="polite">
     <div class="place-row">
-      <div class="place-name">Deal</div>
+      <button type="button" class="search" id="searchBtn" aria-label="Location: Deal. Search for a beach">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+        <span id="placeName">Deal</span>
+      </button>
       <div class="wx"><span id="wxIcon" class="wx-icon"></span><span id="airT" class="air">–</span></div>
     </div>
     <svg id="tideCurve" class="tide-curve" aria-label="Tide from 6 hours ago to 18 hours ahead"></svg>
@@ -84,6 +87,19 @@
     <h2 id="sheetTitle"></h2>
     <div id="sheetBody"></div>
     <button type="button" class="primary" id="sheetClose">Close</button>
+  </div>
+</div>
+
+<div class="sheet" id="finder" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="finderTitle">
+    <h2 id="finderTitle">Find a beach</h2>
+    <label class="search field">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+      <input id="finderInput" type="search" placeholder="Search beaches" autocomplete="off" enterkeyhint="search" aria-label="Search beaches">
+    </label>
+    <ul class="results" id="finderList"></ul>
+    <p class="draft" id="finderNote"></p>
+    <button type="button" class="primary" id="finderClose">Close</button>
   </div>
 </div>
 
