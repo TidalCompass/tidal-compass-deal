@@ -17,6 +17,8 @@ const moUrl = (v, t) => MO + (v === "vo" ? "cur" : "ssh") + "_anfc_1.5km-2D_PT1H
 
 const C = { ink: "#20243F", sand: "#E9C686", stream: "#9FE4FF", swell: "#0C285A", tide: "#FFFFFF", wind: "#FFD700", accent: "#12459C" };
 const num = v => (typeof v === "number" && isFinite(v) ? v : null);
+// Old comparison links (?swell=A/B/C, ?v=) quietly go back to the plain address.
+{ const q = new URLSearchParams(location.search); if (q.has("swell") || q.has("v")) { q.delete("swell"); q.delete("v"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } }
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
