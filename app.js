@@ -158,7 +158,9 @@ const FIGURE = [...BODY, ...BODY.slice(0, -1).reverse().map(([x, y]) => [1 - x, 
 function drawScene(T) {
   const el = $("scene"), svg = $("sceneSvg"), w = Math.round(el.clientWidth), h = Math.round(el.clientHeight);
   if (!w || !h) return;
-  const hr = hourAt(T), st = streamAt(T), td = tideAt(T), sea = seaState(hr, st), rad = d => d * Math.PI / 180;
+  const hr = hourAt(T), td = tideAt(T), rad = d => d * Math.PI / 180;
+  let st = streamAt(T); const q = new URLSearchParams(location.search); if (q.has("streamv")) st = { v: +q.get("streamv"), north: q.get("dir") !== "s", turn: T + 3 * HOUR }; // for design checks
+  const sea = seaState(hr, st);
   const M = 8, topH = Math.round(Math.max(38, h * 0.1)), top = M + topH;            // the Streams strip
   const bend = Math.min(9, h * 0.025), base = h * 0.7, shore = base - 8 * (1 - (td?.full ?? 0.5)); // the waterline: lower as the tide comes in
   const yAt = x => shore + bend * Math.sin(Math.PI * x / w * 1.4 - 0.5);
@@ -196,15 +198,22 @@ function drawScene(T) {
       const back = curve.map(([x, y]) => [x, y - fw - 7 - 3 * Math.sin(x / 31)]);
       out.push(`<path d="${back.map(([x, y], i) => (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1)).join("")}" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="18 10" opacity="0.4"/>`); }
   }
-  // Tidal stream (light blue): flat arrows over the whole sea, smaller toward the horizon; left for north, right for south,
-  // longer and bolder as the stream runs faster.
+  // Tidal stream (light blue): flat arrows lying on the sea, in rows across the whole sea, seen from above the beach:
+  // further out they are smaller, squashed (foreshortened) and closer together. Left for north, right for south;
+  // longer and broader as the stream runs faster.
   if (st) {
-    const dir = st.north ? -1 : 1, d = [], y0 = top + 14, y1 = shore - 16, rows = Math.max(5, Math.round((y1 - y0) / 30));
-    for (let r = 0; r < rows; r++) { const f = r / (rows - 1), y = y0 + (y1 - y0) * Math.pow(f, 1.15), k = 0.55 + 0.45 * f;
-      const len = (16 + 30 * st.v) * k, th = (2.8 + 3.2 * st.v) * k, hd = (7 + 7 * st.v) * k, cols = Math.round(w / (len + 26 * k + 8));
-      for (let c = 0; c < cols; c++) { const cx = (c + 0.5 + (r % 2 ? 0.25 : -0.25)) * w / cols; if (cx < len / 2 + 2 || cx > w - len / 2 - 2) continue;
-        d.push(path(arrowPts(cx - dir * len / 2, y, cx + dir * len / 2, y, th, hd).map(([x, yy]) => [x, y + (yy - y) * 0.6]))); } }
-    out.push(`<path d="${d.join("")}" fill="${C.stream}" opacity="${(0.75 + 0.25 * st.v).toFixed(2)}"/>`);
+    const dir = st.north ? -1 : 1, v = st.v, d = [], y0 = top + 12, y1 = shore - 14;
+    const Lg = 26 + 44 * v, sh_ = 8 + 7 * v, hw = 24 + 12 * v, hl = 16 + 8 * v;   // arrow on the sea surface: length, shaft, head width, head length
+    const shape = [[-Lg / 2, -sh_ / 2], [Lg / 2 - hl, -sh_ / 2], [Lg / 2 - hl, -hw / 2], [Lg / 2, 0], [Lg / 2 - hl, hw / 2], [Lg / 2 - hl, sh_ / 2], [-Lg / 2, sh_ / 2]];
+    let u = 0, r = 0;
+    while (u <= 1) { const y = y0 + (y1 - y0) * Math.pow(u, 1.25), k = 0.4 + 0.75 * u, fore = 0.3 + 0.35 * u, step = (Lg + 30) * k;
+      const cols = Math.ceil(w / step) + 1, off = (r % 2 ? 0.5 : 0) * step;
+      for (let c = -1; c < cols; c++) { const cx = w / 2 + (c - cols / 2) * step + off;
+        if (cx < -Lg * k / 2 || cx > w + Lg * k / 2) continue;
+        // Perspective: the arrow's far edge is a little narrower than its near edge.
+        d.push(path(shape.map(([sx, sz]) => { const kz = k * (1 + 0.06 * sz / hw); return [cx + dir * sx * kz, y + sz * kz * fore]; }))); }
+      r++; u += 0.17 + 0.16 * u; if (u > 1 && u < 1.2) u = 1; }
+    out.push(`<path d="${d.join("")}" fill="${C.stream}" opacity="${(0.8 + 0.2 * v).toFixed(2)}"/>`);
   }
   // Tide (white): the waterline.
   out.push(`<path d="${curve.map(([x, y], i) => (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1)).join("")}" fill="none" stroke="${C.tide}" stroke-width="5" stroke-linecap="round"/>`);
