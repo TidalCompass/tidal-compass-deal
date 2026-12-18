@@ -197,14 +197,18 @@ function drawScene(T) {
   {
     const seaD = `M0 0L${w} 0${curve.slice().reverse().map(([x, y]) => "L" + x.toFixed(1) + " " + y.toFixed(1)).join("")}Z`;
     const rnd = s => { const x = Math.sin(s * 57.3 + 19.1) * 43758.5453; return x - Math.floor(x); };
-    out.push(`<defs><clipPath id="seaClip"><path d="${seaD}"/></clipPath>
-      <filter id="texL" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.11" numOctaves="3" seed="7"/><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 2.2 -1.05"/></filter>
-      <filter id="texD" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="21"/><feColorMatrix type="matrix" values="0 0 0 0 0.05  0 0 0 0 0.2  0 0 0 0 0.35  0 0 0 -2.2 1.15"/></filter></defs>`);
-    out.push(`<g clip-path="url(#seaClip)"><rect width="${w}" height="${shore}" filter="url(#texD)" opacity="0.35"/><rect width="${w}" height="${shore}" filter="url(#texL)" opacity="0.45"/>`);
+    // The texture is drawn once as a picture that tiles seamlessly side to side, so it can drift with the stream cheaply.
+    const W = Math.round(w), H = Math.ceil(shore);
+    const tile = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><filter id="l" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.11" numOctaves="3" seed="7" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 2.2 -1.05"/></filter><filter id="d" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="21" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 0.05  0 0 0 0 0.2  0 0 0 0 0.35  0 0 0 -2.2 1.15"/></filter><rect width="${W}" height="${H}" filter="url(#d)" opacity="0.35"/><rect width="${W}" height="${H}" filter="url(#l)" opacity="0.45"/></svg>`;
+    const img = `data:image/svg+xml,${encodeURIComponent(tile)}`;
     const rip = [];
-    for (let i = 0; i < 46; i++) { const u = Math.pow(rnd(i), 0.8), y = top + (shore - top - 10) * u, x = rnd(i + 99) * w, L = 10 + 34 * u * (0.6 + rnd(i + 7)), c = 1 + 1.5 * u;
-      rip.push(`M${(x - L / 2).toFixed(1)} ${y.toFixed(1)}Q${x.toFixed(1)} ${(y - c).toFixed(1)} ${(x + L / 2).toFixed(1)} ${y.toFixed(1)}`); }
-    out.push(`<path d="${rip.join("")}" fill="none" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round" opacity="0.28"/></g>`);
+    for (let i = 0; i < 46; i++) { const u = Math.pow(rnd(i), 0.8), y = top + (shore - top - 10) * u, x = rnd(i + 99) * W, L = 10 + 34 * u * (0.6 + rnd(i + 7)), c = 1 + 1.5 * u;
+      for (const o of [-W, 0, W]) rip.push(`M${(x + o - L / 2).toFixed(1)} ${y.toFixed(1)}Q${(x + o).toFixed(1)} ${(y - c).toFixed(1)} ${(x + o + L / 2).toFixed(1)} ${y.toFixed(1)}`); }
+    out.push(`<defs><clipPath id="seaClip"><path d="${seaD}"/></clipPath></defs><g clip-path="url(#seaClip)"><g id="drift">` +
+      [-W, 0, W].map(o => `<image href="${img}" x="${o}" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/>`).join("") +
+      `<path d="${rip.join("")}" fill="none" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round" opacity="0.28"/></g></g>`);
+    // The surface drifts with the tidal stream: left when it runs north, right when south; almost still at slack.
+    G.drift = { W, v: st ? (st.north ? -1 : 1) * (1.5 + 24 * st.v) : 0, off: G.drift?.off ?? 0 };
   }
 
   // Swell (navy shadows only): soft broad bands, the troughs between swell lines as wide, blurred navy bands, like light
@@ -309,6 +313,7 @@ function drawScene(T) {
   out.push(`<text x="${bx}" y="${sy + sh / 2 - fs * 1.25 * swLines.length / 2 + fs * 0.35}" text-anchor="middle" font-size="${fs}" fill="#fff"><tspan font-weight="700">Swell</tspan>${swLines.map(s => `<tspan x="${bx}" dy="${fs * 1.25}">${esc(s)}</tspan>`).join("")}</text>`);
   svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
   svg.innerHTML = out.join("");
+  G.drift.el = svg.querySelector("#drift");
   Object.assign(G, { layer: svg.querySelector("#gulls"), w, h, top, shore, k: hr?.k ?? 6, ang: ang ?? Math.PI, gs: ph * 0.34 / 14.5,   // gull size in scale with you: about 0.6m long to your 1.8m
     spot: [w / 2 + 12, yAt(w / 2 + 12) + 14] });
   gullsReset();
@@ -381,9 +386,10 @@ function gullsDraw() {
 }
 function gullsFrame(t) {
   if (!G.run) return;
-  if (t - G.last >= 32) { gullsStep(Math.min(0.1, (t - (G.last || t)) / 1000)); gullsDraw(); G.last = t; }
+  if (t - G.last >= 32) { const dt = Math.min(0.1, (t - (G.last || t)) / 1000); gullsStep(dt); gullsDraw(); seaStep(dt); G.last = t; }
   requestAnimationFrame(gullsFrame);
 }
+function seaStep(dt) { const d = G.drift; if (!d?.el) return; d.off = ((d.off + d.v * dt) % d.W + d.W) % d.W; d.el.setAttribute("transform", `translate(${d.off.toFixed(2)} 0)`); }
 function gullsRun() { const on = !G.still && G.vis && !document.hidden; if (on && !G.run) { G.run = true; G.last = 0; requestAnimationFrame(gullsFrame); } else if (!on) G.run = false; }
 document.addEventListener("visibilitychange", gullsRun);
 new IntersectionObserver(es => { G.vis = es[0].isIntersecting; gullsRun(); }).observe($("scene"));
