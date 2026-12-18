@@ -416,8 +416,24 @@ $("sheetClose").addEventListener("click", () => { $("sheet").hidden = true; });
 $("sheet").addEventListener("click", e => { if (e.target.id === "sheet") $("sheet").hidden = true; });
 const showDisc = () => { $("disclaimer").hidden = false; $("discOk").focus(); };
 $("discOk").addEventListener("click", () => { $("disclaimer").hidden = true; try { localStorage.setItem("tc-disclaimer", "1"); } catch {} });
-$("infoBtn").addEventListener("click", showDisc);
-addEventListener("keydown", e => { if (e.key === "Escape") { $("sheet").hidden = true; $("finder").hidden = true; $("picker").hidden = true; } });
+// The menu (top left): the less-used pages.
+const INFO = {
+  data: ["Data sources", `<p><b>Tide and tidal streams:</b> Met Office North-West Shelf model (1.5 km), for the sea just off Deal beach. Generated using E.U. Copernicus Marine Service Information. Stream direction and turns follow the local rule for Deal (north from 2 hours before high water to 4½ hours after, then south); strength comes from the model.</p>
+    <p><b>Swell, wind, weather, water temperature, UV, pressure and visibility:</b> <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0).</p>
+    <p><b>Accuracy:</b> tide times can differ from the tide tables by up to about 35 minutes and heights by about 0.3m. Heights are above chart datum, as in tide tables. Waves are the largest you're likely to meet (1.8 × the forecast wave height). Water temperature is the day's lowest reading, because models run warm near the coast.</p>
+    <p id="infoUpdated"></p>`],
+  install: ["Add to Home Screen", `<p>Open this page in Safari on your iPhone, then:</p><ol><li>Tap the <b>Share</b> button (the square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol><p>Tidal Compass then opens full screen from its own icon.</p>`],
+};
+const menuOpen = open => { $("menu").hidden = !open; $("menuBtn").setAttribute("aria-expanded", open); if (open) $("menu").querySelector("button").focus(); };
+$("menuBtn").addEventListener("click", e => { e.stopPropagation(); menuOpen($("menu").hidden); });
+document.addEventListener("click", e => { if (!$("menu").hidden && !e.target.closest("#menu")) menuOpen(false); });
+$("menu").querySelectorAll("[data-menu]").forEach(b => b.addEventListener("click", () => { menuOpen(false); const k = b.dataset.menu;
+  if (k === "about") return showDisc();
+  if (k === "learn") return $("learn").scrollIntoView({ behavior: "smooth" });
+  $("sheetTitle").textContent = INFO[k][0]; $("sheetBody").innerHTML = INFO[k][1];
+  if (k === "data") $("infoUpdated").textContent = $("updated").textContent;
+  $("sheet").hidden = false; $("sheetClose").focus(); }));
+addEventListener("keydown", e => { if (e.key === "Escape") { $("sheet").hidden = true; $("finder").hidden = true; $("picker").hidden = true; menuOpen(false); } });
 new ResizeObserver(() => render()).observe($("scene"));
 // Refresh when the app comes back to the front and the data is over 30 minutes old; redraw each minute.
 document.addEventListener("visibilitychange", () => { if (!document.hidden && (!D || Date.now() - D.at > 30 * 60000)) refresh(); });

@@ -15,7 +15,16 @@ body {
   padding: calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 16px);
 }
 button { font: inherit; color: inherit; }
-.top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.top { position: relative; display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.brand { flex: 1; }
+.menu-btn { width: 44px; height: 44px; margin-left: -10px; border: 0; background: none; padding: 10px; cursor: pointer; border-radius: 22px; }
+.menu-btn svg { width: 24px; height: 24px; display: block; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+.menu-btn:focus-visible { outline: 3px solid var(--accent); }
+.logo { width: 66px; height: 66px; border-radius: 50%; display: block; margin: -6px -4px -6px 0; }
+.menu { position: absolute; top: 48px; left: -4px; z-index: 5; min-width: 240px; background: #fff; border-radius: 14px; box-shadow: 0 8px 28px #20243F40; padding: 6px; display: flex; flex-direction: column; }
+.menu[hidden] { display: none; }
+.menu button { text-align: left; min-height: 46px; padding: 0 14px; border: 0; background: none; border-radius: 10px; font-size: 16px; cursor: pointer; }
+.menu button:hover, .menu button:focus-visible { background: #FFD70055; outline: none; }
 .brand { font-size: 17px; }
 .beta { font-size: 12px; font-weight: 600; border: 1.5px solid var(--ink); border-radius: 8px; padding: 0 6px; margin-left: 4px; vertical-align: 2px; }
 .link { background: none; border: 0; padding: 10px 0; text-decoration: underline; font-size: 15px; cursor: pointer; }
