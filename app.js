@@ -365,7 +365,7 @@ function render() {
   $("gaugeTrack").setAttribute("aria-label", cf == null ? "Today's tidal intensity: not known yet" : `Today's tidal intensity: coefficient ${cf} of 120`);
 
   // Next 12 hours, 2 hours apart: time, stream arrow, sea state word.
-  $("cols").innerHTML = Array.from({ length: 6 }, (_, i) => { const at = Math.floor(now / HOUR) * HOUR + (i + 1) * 2 * HOUR, st = streamAt(at), ss = seaState(hourAt(at), st), still = !st || st.v < 0.15;
+  if ($("cols")) $("cols").innerHTML = Array.from({ length: 6 }, (_, i) => { const at = Math.floor(now / HOUR) * HOUR + (i + 1) * 2 * HOUR, st = streamAt(at), ss = seaState(hourAt(at), st), still = !st || st.v < 0.15;
     const a = still ? "slack" : st.north ? "left" : "right", lab = still ? "Slack water" : st.north ? "Stream north" : "Stream south";
     return `<div><span class="t">${clock(at)}</span><svg viewBox="0 0 24 24" role="img" aria-label="${lab}" fill="none" stroke="${C.accent}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${ARROW[a]}</svg><span class="v">${ss ? ss[0] : "–"}</span></div>`; }).join("");
 
@@ -506,7 +506,10 @@ $("menuBtn").addEventListener("click", e => { e.stopPropagation(); menuOpen($("m
 document.addEventListener("click", e => { if (!$("menu").hidden && !e.target.closest("#menu")) menuOpen(false); });
 $("menu").querySelectorAll("[data-menu]").forEach(b => b.addEventListener("click", () => { menuOpen(false); const k = b.dataset.menu;
   if (k === "about") return showDisc();
-  if (k === "learn") return $("learn").scrollIntoView({ behavior: "smooth" });
+  if (k === "learn") { $("sheetTitle").textContent = "Learn to read the sea";
+    $("sheetBody").innerHTML = `<div class="lessons">${[["streams", "Tidal streams", "Light blue arrows"], ["wind", "Wind", "Yellow badge"], ["swell", "Swell", "Navy box"], ["tide", "Tide", "White box"]].map(([k2, t, d]) => `<button type="button" data-l="${k2}" class="l-${k2}"><b>${t}</b><span>${d}</span></button>`).join("")}</div>`;
+    $("sheetBody").querySelectorAll("[data-l]").forEach(x => x.addEventListener("click", () => openLesson(x.dataset.l)));
+    $("sheet").hidden = false; $("sheetClose").focus(); return; }
   $("sheetTitle").textContent = INFO[k][0]; $("sheetBody").innerHTML = INFO[k][1];
   if (k === "data") $("infoUpdated").textContent = $("updated").textContent;
   $("sheet").hidden = false; $("sheetClose").focus(); }));

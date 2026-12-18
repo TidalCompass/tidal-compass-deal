@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=30">
+<link rel="stylesheet" href="style.css?v=31">
 </head>
 <body>
 <main id="app">
@@ -68,33 +68,13 @@
     <button class="hit" id="swellHit" type="button" data-lesson="swell" aria-label="Swell lesson"></button>
     <div class="status" id="status">Loading the Deal forecast…</div>
   </section>
-  <p class="tap-hint">Tap Streams, Wind, Swell or Tide to learn how to read it.</p>
-
   <section class="gauge">
     <div class="gauge-label">Today's Tidal Intensity</div>
     <div class="gauge-track" id="gaugeTrack"><div class="gauge-fill" id="gaugeFill"></div></div>
   </section>
 
-  <section class="outlook">
-    <h2>Next 12 hours at Deal</h2>
-    <div class="cols" id="cols"></div>
-  </section>
-
-  <section class="learn" id="learn">
-    <h2>Learn to read the sea</h2>
-    <div class="lessons">
-      <button type="button" data-lesson="streams" class="l-streams"><b>Tidal streams</b><span>Light blue arrows</span></button>
-      <button type="button" data-lesson="wind" class="l-wind"><b>Wind</b><span>Yellow badge</span></button>
-      <button type="button" data-lesson="swell" class="l-swell"><b>Swell</b><span>Navy box and lines</span></button>
-      <button type="button" data-lesson="tide" class="l-tide"><b>Tide</b><span>White waterline</span></button>
-    </div>
-  </section>
-
-  <footer class="foot">
-    <p><b>A guide, not a guarantee.</b> Forecasts come from computer models and can be wrong, especially close to the shore. Look at the sea yourself before you go in, and know your limits. In an emergency call 999 and ask for the Coastguard.</p>
-    <p class="credits">Data: Met Office model via E.U. Copernicus Marine Service, and <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). More in the menu under Data sources.</p>
-    <p class="credits" id="updated"></p>
-  </footer>
+  <!-- Below the gauge: William's new sections go here. -->
+  <p id="updated" hidden></p>
 </main>
 
 <div class="sheet" id="sheet" hidden>
@@ -146,6 +126,6 @@
   </div>
 </div>
 
-<script src="app.js?v=30"></script>
+<script src="app.js?v=31"></script>
 </body>
 </html>
