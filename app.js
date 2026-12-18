@@ -56,7 +56,7 @@ const moSeries = async (v, from, to) => { const ts = []; for (let t = from; t <=
   return ts.map((t, k) => ({ t, h: vals[k] })).filter(p => p.h != null); };
 
 let D = null; // the loaded forecast
-const CACHE = "tc-deal-v1";
+const CACHE = "tc-deal-v2"; // bump when the stored data changes shape
 const save = d => { try { localStorage.setItem(CACHE, JSON.stringify(d)); } catch {} };
 const restore = () => { try { const d = JSON.parse(localStorage.getItem(CACHE)); return d && d.at ? d : null; } catch { return null; } };
 
