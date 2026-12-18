@@ -269,8 +269,10 @@ function render() {
   $("turns").innerHTML = tides.length ? line(1) + line(-1) : "<span>Tides –</span>";
   drawCurve(now);
 
-  $("when").textContent = F_DAY.format(new Date(T)) + " · " + (sel != null ? clock(T) : "Now");
-  $("nowBtn").disabled = sel == null;
+  $("dayVal").textContent = F_DAY.format(new Date(T)); $("hourVal").textContent = clock(T);
+  const h0 = Math.floor(now / HOUR) * HOUR, end = Math.floor(lastT() / HOUR) * HOUR;
+  $("nowBtn").disabled = sel == null; $("dayPrev").disabled = $("hourPrev").disabled = sel == null;
+  $("hourNext").disabled = (sel ?? h0) + HOUR > end; $("dayNext").disabled = (sel ?? h0) + HOUR > end;
 
   drawScene(T);
   $("status").hidden = true;
@@ -361,14 +363,15 @@ const timeItems = () => { const d = pick.days[pick.d], first = d.hours[0].h; ret
 const nearestOn = (items, i) => { for (let k = 0; k < 24; k++) for (const j of [i + k, i - k]) if (items[j] && !items[j].off) return j; return i; };
 function drawTimes() { const items = timeItems(); pick.h = nearestOn(items, pick.h); fillDial($("dialTime"), items, pick.h); }
 function setTab(time) { $("tabDate").setAttribute("aria-selected", !time); $("tabTime").setAttribute("aria-selected", time); $("dialDate").hidden = time; $("dialTime").hidden = !time; if (time) drawTimes(); }
-function openPicker() {
+function openPicker(time) {
   if (!D) return;
   const days = slotsFrom(), T = sel ?? Date.now();
   pick = { days, d: Math.max(0, days.findIndex(d => d.key === dayKey(T))), h: +F_HOUR.format(new Date(T)) };
   const last = days[days.length - 1];
   $("pickerNote").textContent = "The forecast runs to " + last.label + " " + clock(last.hours[last.hours.length - 1].t) + ". Stream and tide forecasts are less certain further ahead.";
   $("picker").hidden = false; setTab(false);
-  fillDial($("dialDate"), days.map(d => ({ label: d.label })), pick.d); $("tabDate").focus();
+  fillDial($("dialDate"), days.map(d => ({ label: d.label })), pick.d);
+  if (time) setTab(true); (time ? $("tabTime") : $("tabDate")).focus();
 }
 // A dial settles on the row under the band: snap, skip greyed hours, mark it.
 const settle = (el, isTime) => { let i = Math.round(el.scrollTop / ROW); const n = el.children.length; i = Math.max(0, Math.min(n - 1, i));
@@ -381,7 +384,15 @@ for (const [id, isTime] of [["dialDate", false], ["dialTime", true]]) { const el
   el.addEventListener("keydown", e => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); el.scrollBy({ top: e.key === "ArrowDown" ? ROW : -ROW, behavior: "smooth" }); } }); }
 $("tabDate").addEventListener("click", () => setTab(false));
 $("tabTime").addEventListener("click", () => setTab(true));
-$("whenBtn").addEventListener("click", openPicker);
+// The arrows: a day or an hour either way, kept within now and the end of the forecast.
+const go = t => { const h0 = Math.floor(Date.now() / HOUR) * HOUR, end = Math.floor(lastT() / HOUR) * HOUR; sel = t <= h0 ? null : Math.min(t, end); render(); };
+const base = () => sel ?? Math.floor(Date.now() / HOUR) * HOUR;
+$("dayPrev").addEventListener("click", () => go(base() - DAY));
+$("dayNext").addEventListener("click", () => go(base() + DAY));
+$("hourPrev").addEventListener("click", () => go(base() - HOUR));
+$("hourNext").addEventListener("click", () => go(base() + HOUR));
+$("dayVal").addEventListener("click", () => openPicker(false));
+$("hourVal").addEventListener("click", () => openPicker(true));
 $("pickerDone").addEventListener("click", () => { const d = pick.days[pick.d], slot = d.hours.find(x => x.h === pick.h) ?? d.hours[0];
   sel = slot.t <= Date.now() ? null : slot.t; $("picker").hidden = true; render(); });
 $("picker").addEventListener("click", e => { if (e.target.id === "picker") $("picker").hidden = true; });
