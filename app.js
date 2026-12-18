@@ -261,9 +261,10 @@ function render() {
   const hn = hourAt(now), [icon, word] = weather(hn);
   $("wxIcon").innerHTML = `<svg viewBox="0 0 24 24" role="img" aria-label="${word}">${ICON[icon]}</svg>`;
   $("airT").textContent = hn?.c != null ? Math.round(hn.c) + "°C" : "–";
-  // The next two highs, then the next two lows: time, then the height above chart datum in brackets, as in tide tables.
-  const line = k => { const ps = tides.filter(p => p.t > now && p.k === k).slice(0, 2);
-    return `<b>${k > 0 ? "High" : "Low"}</b><span>${ps.length ? ps.map(p => clock(p.t) + " (" + aboveCD(p.h) + ")").join("<br>") : "–"}</span>`; };
+  // Two rows: the next two highs, then the next two lows, with heights above chart datum in brackets
+  // where they fit on one line, and times only where they don't.
+  const line = (k, hts) => { const ps = tides.filter(p => p.t > now && p.k === k).slice(0, 2);
+    return `<span><b>${k > 0 ? "High" : "Low"}</b> ${ps.length ? ps.map(p => clock(p.t) + (hts ? " (" + aboveCD(p.h) + ")" : "")).join(" · ") : "–"}</span>`; };
   // Right half: water temperature (today's lowest), UV index (today's peak), air pressure and visibility now.
   const today = (D.hours ?? []).filter(h => dayKey(h.t) === dayKey(now)), lowest = k => { const v = today.map(h => h[k]).filter(x => x != null); return v.length ? Math.min(...v) : null; };
   const peak = k => { const v = today.map(h => h[k]).filter(x => x != null); return v.length ? Math.max(...v) : null; };
@@ -271,7 +272,9 @@ function render() {
   const fact = (k, v) => `<span><b>${k}:</b> ${v ?? "–"}</span>`;
   $("facts").innerHTML = fact("Water Temp", sea != null ? Math.round(sea) + "°C" : null) + fact("UV Index", uv != null ? Math.round(uv) : null)
     + fact("Air Pressure", hn?.hpa != null ? Math.round(hn.hpa) + "hPa" : null) + fact("Visibility", vis != null ? (vis >= 10000 ? Math.round(vis / 1000) : (vis / 1000).toFixed(1)) + "km" : null);
-  $("turns").innerHTML = tides.length ? line(1) + line(-1) : "<b>Tides</b><span>–</span>";
+  const tu = $("turns");
+  tu.innerHTML = tides.length ? line(1, true) + line(-1, true) : "<span><b>Tides</b> –</span>";
+  if (tides.length && tu.scrollWidth > tu.clientWidth + 1) tu.innerHTML = line(1, false) + line(-1, false);
   drawCurve(now);
 
   $("dayVal").textContent = F_DAY.format(new Date(T)); $("hourVal").textContent = clock(T);
