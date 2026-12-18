@@ -7,7 +7,7 @@ const SPOT = { lat: 51.22, lon: 1.42 };
 
 // Open-Meteo (fallback source): swell, wind, weather, water temperature, and 15 days of sea level for the tidal coefficient.
 const OM_WHERE = `latitude=${SPOT.lat}&longitude=${SPOT.lon}&timeformat=unixtime&timezone=GMT&forecast_days=7`;
-const MARINE = "https://marine-api.open-meteo.com/v1/marine?" + OM_WHERE + "&past_days=15&cell_selection=sea&hourly=sea_level_height_msl,swell_wave_height,swell_wave_period,swell_wave_direction,wave_height,sea_surface_temperature";
+const MARINE = "https://marine-api.open-meteo.com/v1/marine?" + OM_WHERE + "&past_days=15&cell_selection=sea&hourly=sea_level_height_msl,swell_wave_height,swell_wave_period,swell_wave_direction,wave_height,wave_direction,sea_surface_temperature";
 const SKY = "https://api.open-meteo.com/v1/forecast?" + OM_WHERE + "&past_days=1&wind_speed_unit=kn&hourly=temperature_2m,weather_code,is_day,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,pressure_msl,visibility";
 // Met Office 1.5 km North-West Shelf model (Copernicus Marine) for the sea just off Deal beach, 51.216 N 1.424 E:
 // hourly sea level (zos, m) and northward current (vo, m/s), one value per request.
@@ -56,7 +56,7 @@ const moSeries = async (v, from, to, every = 1) => { const ts = []; for (let t =
   return ts.map((t, k) => ({ t, h: vals[k] })).filter(p => p.h != null); };
 
 let D = null; // the loaded forecast
-const CACHE = "tc-deal-v3"; // bump when the stored data changes shape
+const CACHE = "tc-deal-v4"; // bump when the stored data changes shape
 const save = d => { try { localStorage.setItem(CACHE, JSON.stringify(d)); } catch {} };
 const restore = () => { try { const d = JSON.parse(localStorage.getItem(CACHE)); return d && d.at ? d : null; } catch { return null; } };
 
@@ -71,7 +71,7 @@ async function load() {
     const [marine, air] = om, m = marine.hourly, a = air.hourly, row = new Map(m.time.map((x, n) => [x, n]));
     d.hours = a.time.map((x, n) => { const k = row.get(x); return { t: x * 1000, c: num(a.temperature_2m?.[n]), code: num(a.weather_code?.[n]), day: num(a.is_day?.[n]),
       w: num(m.swell_wave_height?.[k]), sea: num(m.sea_surface_temperature?.[k]), x: big(num(m.wave_height?.[k]) ?? num(m.swell_wave_height?.[k])),
-      p: num(m.swell_wave_period?.[k]), d: num(m.swell_wave_direction?.[k]), k: num(a.wind_speed_10m?.[n]), g: num(a.wind_gusts_10m?.[n]), from: num(a.wind_direction_10m?.[n]), uv: num(a.uv_index?.[n]), hpa: num(a.pressure_msl?.[n]), vis: num(a.visibility?.[n]) }; });
+      p: num(m.swell_wave_period?.[k]), d: num(m.wave_direction?.[k]) ?? num(m.swell_wave_direction?.[k]), k: num(a.wind_speed_10m?.[n]), g: num(a.wind_gusts_10m?.[n]), from: num(a.wind_direction_10m?.[n]), uv: num(a.uv_index?.[n]), hpa: num(a.pressure_msl?.[n]), vis: num(a.visibility?.[n]) }; });
     d.omTides = turns(m.time.map((x, n) => ({ t: x * 1000, h: num(m.sea_level_height_msl?.[n]) })).filter(p => p.h != null));
     d.omLevel = m.time.map((x, n) => ({ t: x * 1000, h: num(m.sea_level_height_msl?.[n]) })).filter(p => p.h != null && p.t > now - 8 * HOUR && p.t < now + 40 * HOUR);
     d.src.om = now;
@@ -174,7 +174,7 @@ function drawScene(T) {
   // and shade on a swell. The bands lie across the way the swell travels (from its forecast direction, seen from the
   // beach looking out to sea, north to the left). Near the shore they swing round toward the beach, as real swell bends
   // (refracts) in shallow water.
-  if (hr?.w != null && hr.w >= 0.05) {
+  if ((hr?.x ?? 0) >= 0.1) {
     const q2 = new URLSearchParams(location.search), dd = q2.has("swdir") ? +q2.get("swdir") : hr.d; // ?swdir= for design checks
     const hgt = Math.min(hr.x ?? hr.w * 1.8, 4), per = hr.p ?? 7;
     // Travel direction on screen (x: toward the south, y: toward the beach). Swell can only reach Deal from the sea,
