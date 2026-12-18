@@ -177,7 +177,7 @@ const arrowPts = (x0, y0, x1, y1, th, hd) => { const L = Math.hypot(x1 - x0, y1 
   return [at([x0, y0], th / 2), at(b, th / 2), at(b, hd * 0.75), [x1, y1], at(b, -hd * 0.75), at(b, -th / 2), at([x0, y0], -th / 2)]; };
 const path = pts => pts.map(([x, y], i) => (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1)).join("") + "Z";
 // A person standing seen from behind (wetsuit), in a 100 x 240 box: smooth curves, mirrored left and right.
-const PERSON = "M50 40C55 40 57 41 57.5 44C64 47 74 47 79 51C84 55 85.5 63 85.5 72C86.5 88 88 104 88.5 116C89 128 89 138 87.5 146C86.5 152 84 155 82 153C80 151 79.5 146 79.5 140C79 128 77.5 108 76 92C75 84 74.5 80 73.5 82C73 96 71.5 108 71.5 116C71.5 124 73.5 130 73.5 138C73.5 160 70.5 182 69.5 200C69 212 68.5 222 67.5 229C70 232 69 237 64 237.5C60 238 57 237 56.5 233C56.5 222 57 210 56.5 196C56 176 55 156 53 144C52 140 51 139 50 139C49 139 48 140 47 144C45 156 44 176 43.5 196C43 210 43.5 222 43.5 233C43 237 40 238 36 237.5C31 237 30 232 32.5 229C31.5 222 31 212 30.5 200C29.5 182 26.5 160 26.5 138C26.5 130 28.5 124 28.5 116C28.5 108 27 96 26.5 82C25.5 80 25 84 24 92C22.5 108 21 128 20.5 140C20.5 146 20 151 18 153C16 155 13.5 152 12.5 146C11 138 11 128 11.5 116C12 104 13.5 88 14.5 72C14.5 63 16 55 21 51C26 47 36 47 42.5 44C43 41 45 40 50 40Z";
+const TORSO = "M50 40C55 40 57 41 57.5 44C64 47 74 47 79 51C84 55 85 62 83 70C80 76 76 80 74 86C73 98 71.5 108 71.5 116C71.5 124 73.5 130 73.5 140L26.5 140C26.5 130 28.5 124 28.5 116C28.5 108 27 98 26 86C24 80 20 76 17 70C15 62 16 55 21 51C26 47 36 47 42.5 44C43 41 45 40 50 40Z", LEGS = "M50 126C60 126 70 126 72.5 127C73.5 131 73.5 135 73.5 138C73.5 160 70.5 182 69.5 200C69 212 68.5 222 67.5 229C70 232 69 237 64 237.5C60 238 57 237 56.5 233C56.5 222 57 210 56.5 196C56 176 55 156 53 144C52 140 51 139 50 139C49 139 48 140 47 144C45 156 44 176 43.5 196C43 210 43.5 222 43.5 233C43 237 40 238 36 237.5C31 237 30 232 32.5 229C31.5 222 31 212 30.5 200C29.5 182 26.5 160 26.5 138C26.5 135 26.5 131 27.5 127C30 126 40 126 50 126Z";
 
 function drawScene(T) {
   const el = $("scene"), svg = $("sceneSvg"), w = Math.round(el.clientWidth), h = Math.round(el.clientHeight);
@@ -284,15 +284,15 @@ function drawScene(T) {
   const bL = w / 2 - 6 + 6, bR = w - M, cr = Math.min(w * 0.25 - 40, (bR - bL - 26) / 2 - 10), px = (bL + bR) / 2 + 13;
   const wl = yAt(px) + 8, feet = (wl + h - M) / 2;
   const ph = Math.min((h - wl) * 1.25, feet - (sy + sh) - 8), sc = ph / 240, sx_ = sc * 1.1, ox = -50 * sx_;
-  const fig = `<g transform="translate(${ox.toFixed(1)} ${(-ph).toFixed(1)}) scale(${sx_.toFixed(4)} ${sc.toFixed(4)})"><path d="${PERSON}"/><ellipse cx="50" cy="23" rx="12.5" ry="16.5"/></g>`;
+  Object.assign(Y, { px, feet, ph, sc, sx: sx_, ox });
   // Your shadow, cast back down the beach toward us and a little to the left.
   out.push(`<defs><filter id="shad" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.2"/></filter></defs>`);
-  out.push(`<g transform="translate(${px.toFixed(1)} ${feet.toFixed(1)}) matrix(1 0 0.45 -0.32 0 0)" fill="#9C7A45" opacity="0.45" filter="url(#shad)">${fig}</g>`);
+  out.push(`<g transform="translate(${px.toFixed(1)} ${feet.toFixed(1)}) matrix(1 0 0.45 -0.32 0 0)" fill="#9C7A45" opacity="0.45" filter="url(#shad)" id="youShadow"></g>`);
   out.push(`<ellipse cx="${px}" cy="${feet}" rx="${cr}" ry="${cr * 0.28}" fill="none" stroke="${C.ink}" stroke-width="1.6" opacity="0.75"/>`);
   out.push(`<path d="M${px - cr - 9} ${feet}L${px - cr + 1} ${feet - 4.5}L${px - cr + 1} ${feet + 4.5}Z" fill="${C.ink}"/>`);
   out.push(`<text x="${px - cr - 24}" y="${feet + 6}" font-size="16" font-weight="700" fill="${C.ink}">N</text>`);
-  // You: one plain navy shape with smooth edges.
-  out.push(`<g transform="translate(${px.toFixed(1)} ${feet.toFixed(1)})" fill="${C.ink}">${fig}</g>`);
+  // You: plain navy with smooth edges, stretching before a swim (animated below).
+  out.push(`<g transform="translate(${px.toFixed(1)} ${feet.toFixed(1)})" fill="${C.ink}" id="you"></g>`);
 
   out.push(`<g id="gulls"></g>`);   // seagulls, animated below (under the Wind and Swell badges)
 
@@ -316,6 +316,7 @@ function drawScene(T) {
   G.drift.el = svg.querySelector("#drift");
   Object.assign(G, { layer: svg.querySelector("#gulls"), w, h, top, shore, k: hr?.k ?? 6, ang: ang ?? Math.PI, gs: ph * 0.34 / 14.5,   // gull size in scale with you: about 0.6m long to your 1.8m
     spot: [w / 2 + 12, yAt(w / 2 + 12) + 14] });
+  Y.el = svg.querySelector("#you"); Y.sh = svg.querySelector("#youShadow"); youDraw(G.tt ?? 0);
   gullsReset();
   svg.setAttribute("aria-label", "Sea at Deal: " + (sea ? sea[1] : "no forecast") + ".");
 
@@ -329,6 +330,24 @@ function drawScene(T) {
   Object.assign($("windHit").style, { left: cx - R - 6 + "px", top: midY - R - 6 + "px", width: 2 * R + 12 + "px", height: 2 * R + 12 + "px" });
   Object.assign($("swellHit").style, { left: sx0 + "px", top: sy + "px", width: sw + "px", height: sh + "px" });
 }
+
+// ---------- You, stretching before a swim ----------
+// A slow loop with pauses: arms up overhead, lean left and right, then each arm pulled across the chest, then rest.
+// The shadow is drawn from the same pose, so it stretches too. Angles in degrees: arm 0 = hanging down, 180 = straight up.
+const Y = {};
+const POSES = [[0, 8, 8, 0], [3, 8, 8, 0], [4.6, 132, 132, 0], [6, 132, 132, 0], [7.6, 126, 138, -11], [9.2, 138, 126, 11], [10.6, 132, 132, 0], [12, 8, 8, 0],
+  [13, 8, 8, 0], [14.6, -88, 8, 0], [16, -88, 8, 0], [17.4, 8, 8, 0], [19, 8, -88, 0], [20.4, 8, -88, 0], [21.8, 8, 8, 0], [24, 8, 8, 0]];   // [seconds, right arm, left arm, lean]; -88 = pulled across the chest
+const poseAt = t => { const T = POSES[POSES.length - 1][0]; t = ((t % T) + T) % T; let i = 0; while (POSES[i + 1][0] <= t) i++;
+  const a = POSES[i], b = POSES[i + 1], u = (t - a[0]) / (b[0] - a[0]), e = u * u * (3 - 2 * u); return [1, 2, 3].map(k => a[k] + (b[k] - a[k]) * e); };
+const armPath = (x, y, deg, side) => { const r = deg * Math.PI / 180, r2 = r - 0.06 + 2.1 * ((1 - Math.cos(r)) / 2) ** 2;   // forearm bends in a little
+  const ex = x + side * 47 * Math.sin(r), ey = y + 47 * Math.cos(r), hx = ex + side * 45 * Math.sin(r2), hy = ey + 45 * Math.cos(r2);
+  return `M${x} ${y}L${ex.toFixed(1)} ${ey.toFixed(1)}L${hx.toFixed(1)} ${hy.toFixed(1)}`; };
+function youFig(t) {
+  const [ra, la, lean] = poseAt(t);
+  const arms = `<path d="${armPath(78, 62, ra, 1)} ${armPath(22, 62, la, -1)}" fill="none" stroke="${C.ink}" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<g transform="translate(${Y.ox.toFixed(1)} ${(-Y.ph).toFixed(1)}) scale(${Y.sx.toFixed(4)} ${Y.sc.toFixed(4)})"><path d="${LEGS}"/><g transform="rotate(${lean.toFixed(1)} 50 136)"><path d="${TORSO}"/><ellipse cx="50" cy="23" rx="12.5" ry="16.5"/>${arms}</g></g>`;
+}
+function youDraw(t) { if (!Y.el) return; const f = youFig(t); Y.el.innerHTML = f; Y.sh.innerHTML = f.replaceAll(`stroke="${C.ink}"`, `stroke="#9C7A45"`); }
 
 // ---------- Seagulls ----------
 // Two gulls glide across the scene the way the wind blows, faster in stronger wind. A third stands on the wet sand facing
@@ -386,7 +405,7 @@ function gullsDraw() {
 }
 function gullsFrame(t) {
   if (!G.run) return;
-  if (t - G.last >= 32) { const dt = Math.min(0.1, (t - (G.last || t)) / 1000); gullsStep(dt); gullsDraw(); seaStep(dt); G.last = t; }
+  if (t - G.last >= 32) { const dt = Math.min(0.1, (t - (G.last || t)) / 1000); gullsStep(dt); gullsDraw(); seaStep(dt); G.tt = (G.tt ?? 0) + dt; youDraw(G.tt); G.last = t; }
   requestAnimationFrame(gullsFrame);
 }
 function seaStep(dt) { const d = G.drift; if (!d?.el) return; d.off = ((d.off + d.v * dt) % d.W + d.W) % d.W; d.el.setAttribute("transform", `translate(${d.off.toFixed(2)} 0)`); }
