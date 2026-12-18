@@ -264,6 +264,13 @@ function render() {
   // The next two highs, then the next two lows: time, then the height above chart datum in brackets, as in tide tables.
   const line = k => { const ps = tides.filter(p => p.t > now && p.k === k).slice(0, 2);
     return `<b>${k > 0 ? "High" : "Low"}</b><span>${ps.length ? ps.map(p => clock(p.t) + " (" + aboveCD(p.h) + ")").join("<br>") : "–"}</span>`; };
+  // Right half: water temperature (today's lowest), UV index (today's peak), air pressure and visibility now.
+  const today = (D.hours ?? []).filter(h => dayKey(h.t) === dayKey(now)), lowest = k => { const v = today.map(h => h[k]).filter(x => x != null); return v.length ? Math.min(...v) : null; };
+  const peak = k => { const v = today.map(h => h[k]).filter(x => x != null); return v.length ? Math.max(...v) : null; };
+  const sea = lowest("sea"), uv = peak("uv"), vis = hn?.vis;
+  const fact = (k, v) => `<span><b>${k}:</b> ${v ?? "–"}</span>`;
+  $("facts").innerHTML = fact("Water Temp", sea != null ? Math.round(sea) + "°C" : null) + fact("UV Index", uv != null ? Math.round(uv) : null)
+    + fact("Air Pressure", hn?.hpa != null ? Math.round(hn.hpa) + "hPa" : null) + fact("Visibility", vis != null ? (vis >= 10000 ? Math.round(vis / 1000) : (vis / 1000).toFixed(1)) + "km" : null);
   $("turns").innerHTML = tides.length ? line(1) + line(-1) : "<b>Tides</b><span>–</span>";
   drawCurve(now);
 
