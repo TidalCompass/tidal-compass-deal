@@ -147,7 +147,11 @@ const seaState = (h, st) => { if (!h || h.k == null) return null;
 const WATER = [["#2C7DB5", "#33B8C6", "#9BE6D6"], ["#2A72A8", "#2EA9BC", "#86DACF"], ["#24659A", "#2896AE", "#72C9C4"], ["#215A8A", "#25869E", "#62B6B6"], ["#3E5D73", "#4F8494", "#86A9AC"]];
 
 const streamHTML = (st, T) => !st ? "<b>Streams</b> <span>–</span>" : `<b>Streams</b> <span>flowing ${st.north ? "N" : "S"} · slack in ${until(st.turn - T)}, then ${st.north ? "S" : "N"}</span>`;
-const tideHTML = (td, T) => !td ? "<b>Tide</b> <span>–</span>" : `<span><b>Tide</b> ${td.rising ? "rising" : "falling"}</span><span>${td.rising ? "High in " : "Low in "}${until(td.next.t - T)}</span>`;
+// Tide box: rising or falling, time to the next high or low, and how far the sea will rise or fall by then (Met Office levels).
+const tideHTML = (td, T) => { if (!td) return "<b>Tide</b> <span>–</span>";
+  const now = levelAt(T), dh = now != null && td.next.h != null ? Math.abs(td.next.h - now) : null;
+  return `<span><b>Tide</b> ${td.rising ? "rising" : "falling"}</span><span>${td.rising ? "High in " : "Low in "}${until(td.next.t - T)}</span>` +
+    (dh != null && dh >= 0.05 ? `<span>Sea will ${td.rising ? "rise" : "fall"} ${dh.toFixed(1)}m</span>` : ""); };
 
 // ---------- Drawing ----------
 const arrowPts = (x0, y0, x1, y1, th, hd) => { const L = Math.hypot(x1 - x0, y1 - y0) || 1, u = [(x1 - x0) / L, (y1 - y0) / L], n = [-u[1], u[0]], b = [x1 - u[0] * hd, y1 - u[1] * hd], at = (p, s) => [p[0] + n[0] * s, p[1] + n[1] * s];
@@ -291,7 +295,8 @@ function drawScene(T) {
   Object.assign(ss.style, { left: M + "px", right: M + "px", top: M + "px", height: topH + "px", fontSize: Math.round(Math.min(17, w / 23)) + "px" });
   const tb = $("tideStrip"), tTop = Math.round(Math.max(...curve.filter(([x]) => x < w / 2).map(p => p[1])) + 12);
   tb.innerHTML = tideHTML(td, T);
-  Object.assign(tb.style, { left: M + "px", width: Math.round(w / 2 - M - 6) + "px", top: tTop + "px", height: Math.max(44, h - M - tTop) + "px", fontSize: Math.round(Math.min(19, w / 20)) + "px" });
+  Object.assign(tb.style, { left: M + "px", width: Math.round(w / 2 - M - 6) + "px", height: "auto", fontSize: Math.round(Math.min(19, w / 20)) + "px" });
+  tb.style.top = Math.round(tTop + Math.max(0, (h - M - tTop - tb.offsetHeight) / 2)) + "px";   // fits its lines, centred on the sand
   Object.assign($("windHit").style, { left: cx - R - 6 + "px", top: midY - R - 6 + "px", width: 2 * R + 12 + "px", height: 2 * R + 12 + "px" });
   Object.assign($("swellHit").style, { left: sx0 + "px", top: sy + "px", width: sw + "px", height: sh + "px" });
 }
