@@ -288,6 +288,8 @@ function drawScene(T) {
   // You: one plain navy shape with smooth edges.
   out.push(`<g transform="translate(${px.toFixed(1)} ${feet.toFixed(1)})" fill="${C.ink}">${fig}</g>`);
 
+  out.push(`<g id="gulls"></g>`);   // seagulls, animated below (under the Wind and Swell badges)
+
   // Wind (yellow, navy rim): one shape, a circle that runs smoothly out into a point the way the wind blows
   // (the two sides of the point are tangent to the circle).
   const windLabel = hr?.k != null ? kmh(hr.k) + (hr.g != null && kmh(hr.g) > kmh(hr.k) ? "-" + kmh(hr.g) : "") : "–", fs = FS;
@@ -305,6 +307,9 @@ function drawScene(T) {
   out.push(`<text x="${bx}" y="${sy + sh / 2 - fs * 1.25 * swLines.length / 2 + fs * 0.35}" text-anchor="middle" font-size="${fs}" fill="#fff"><tspan font-weight="700">Swell</tspan>${swLines.map(s => `<tspan x="${bx}" dy="${fs * 1.25}">${esc(s)}</tspan>`).join("")}</text>`);
   svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
   svg.innerHTML = out.join("");
+  Object.assign(G, { layer: svg.querySelector("#gulls"), w, h, top, shore, k: hr?.k ?? 6, ang: ang ?? Math.PI,
+    spot: [w / 2 + 12, yAt(w / 2 + 12) + 14] });
+  gullsReset();
   svg.setAttribute("aria-label", "Sea at Deal: " + (sea ? sea[1] : "no forecast") + ".");
 
   // The Streams strip across the top, and the Tide box filling the left half of the beach.
@@ -317,6 +322,69 @@ function drawScene(T) {
   Object.assign($("windHit").style, { left: cx - R - 6 + "px", top: midY - R - 6 + "px", width: 2 * R + 12 + "px", height: 2 * R + 12 + "px" });
   Object.assign($("swellHit").style, { left: sx0 + "px", top: sy + "px", width: sw + "px", height: sh + "px" });
 }
+
+// ---------- Seagulls ----------
+// Two gulls glide across the scene the way the wind blows, faster in stronger wind. A third stands on the wet sand facing
+// into the wind; now and then it takes off into the wind, turns and glides away downwind, and later another one comes
+// in against the wind to land, again facing into it, as gulls do. Seen from above, with a soft shadow on the sea or sand.
+// Light on the battery: about 30 frames a second, and it stops when the page is hidden or the scene is off screen.
+const G = { layer: null, gl: [], last: 0, run: false, vis: true, still: matchMedia("(prefers-reduced-motion: reduce)").matches };
+const gullPath = s => { const h = (sg) => `Q${3.2} ${sg * s * 0.42} ${-3.6} ${sg * s}Q${-1.2} ${sg * s * 0.5} ${-2.6} ${sg * 1.4}`;   // cranked gull wings
+  return s < 3 ? "M6 0Q4 -2.2 -1 -2.3L-7.5 -0.8L-8.5 0L-7.5 0.8L-1 2.3Q4 2.2 6 0Z" : `M6 0Q4 -1.5 1.4 -1.6${h(-1)}L-6 -1.3L-8 0L-6 1.3L-2.6 1.4Q${-1.2} ${s * 0.5} ${-3.6} ${s}Q${3.2} ${s * 0.42} 1.4 1.6Q4 1.5 6 0Z`; };
+const gullSpeed = () => Math.min(95, 20 + G.k * 2.4);
+function gullSpawn(g, first) {   // a gliding gull enters on the upwind side
+  const dx = Math.cos(G.ang), dy = Math.sin(G.ang), R = Math.hypot(G.w, G.h) / 2 + 30, off = (Math.random() - 0.5) * 0.7 * Math.min(G.w, G.h);
+  const c = [G.w / 2, (G.top + G.shore) / 2], back = first ? (Math.random() * 1.4 - 0.2) * R : R;
+  Object.assign(g, { x: c[0] - dx * back - dy * off, y: c[1] - dy * back + dx * off, hd: G.ang, alt: 1, flap: 0, flapT: Math.random() * 4, sp: gullSpeed() * (0.85 + 0.3 * Math.random()), wait: first ? 0 : 1 + Math.random() * 4 });
+}
+function gullsReset() {
+  if (!G.layer) return;
+  const into = G.ang + Math.PI;
+  if (!G.gl.length) { G.gl = [{ kind: "glide" }, { kind: "glide" }, { kind: "beach", st: "stand", t: 4 + Math.random() * 4 }]; }
+  G.gl.forEach(g => { if (g.kind === "glide") gullSpawn(g, true); else Object.assign(g, { st: "stand", t: 3 + Math.random() * 5, x: G.spot[0], y: G.spot[1], hd: into, alt: 0, flap: 0 }); });
+  gullsDraw(); gullsRun();
+}
+function gullsStep(dt) {
+  const into = G.ang + Math.PI, sp = gullSpeed(), out = g => g.x < -40 || g.x > G.w + 40 || g.y < -40 || g.y > G.h + 40;
+  const flapping = (g, dt, on) => { g.flap = on ? g.flap + dt * 14 : g.flap * Math.pow(0.02, dt); };
+  for (const g of G.gl) {
+    if (g.kind === "glide") {
+      if (g.wait > 0) { g.wait -= dt; continue; }
+      g.x += Math.cos(g.hd) * g.sp * dt; g.y += Math.sin(g.hd) * g.sp * dt;
+      g.flapT -= dt; flapping(g, dt, g.flapT < 0.8 && g.flapT > 0); if (g.flapT < 0) g.flapT = 3 + Math.random() * 4;
+      if (out(g)) gullSpawn(g, false);
+      continue; }
+    g.t -= dt;
+    if (g.st === "stand") { g.hd = into; if (g.t < 0) Object.assign(g, { st: "takeoff", t: 2.4 }); }
+    else if (g.st === "takeoff") {   // lifts off into the wind, flapping hard, slow over the ground
+      g.x += Math.cos(into) * 22 * dt; g.y += Math.sin(into) * 22 * dt; g.alt = Math.min(1, g.alt + dt / 2.4); flapping(g, dt, true);
+      if (g.t < 0) Object.assign(g, { st: "away" }); }
+    else if (g.st === "away") {      // turns and glides off downwind
+      let d = G.ang - g.hd; d = Math.atan2(Math.sin(d), Math.cos(d)); g.hd += Math.sign(d) * Math.min(Math.abs(d), 2.2 * dt);
+      const v = Math.abs(d) < 0.3 ? sp : sp * 0.4; g.x += Math.cos(g.hd) * v * dt; g.y += Math.sin(g.hd) * v * dt; flapping(g, dt, Math.abs(d) > 0.3);
+      if (out(g)) Object.assign(g, { st: "gone", t: 4 + Math.random() * 6 }); }
+    else if (g.st === "gone") { if (g.t < 0) { const L = 150, T = 5;   // comes back in against the wind to land
+      Object.assign(g, { st: "land", t: T, T, x: G.spot[0] + Math.cos(G.ang) * L, y: G.spot[1] + Math.sin(G.ang) * L, hd: into, alt: 1 }); } }
+    else if (g.st === "land") { const u = 1 - Math.max(0, g.t) / g.T, e = 1 - Math.pow(1 - u, 2), L = 150;
+      g.x = G.spot[0] + Math.cos(G.ang) * L * (1 - e); g.y = G.spot[1] + Math.sin(G.ang) * L * (1 - e); g.alt = 1 - e; g.hd = into; flapping(g, dt, u > 0.7);
+      if (g.t < 0) Object.assign(g, { st: "stand", t: 8 + Math.random() * 10, x: G.spot[0], y: G.spot[1], alt: 0 }); }
+  }
+}
+function gullsDraw() {
+  if (!G.layer) return;
+  G.layer.innerHTML = G.gl.filter(g => !(g.kind === "glide" && g.wait > 0) && g.st !== "gone").map(g => {
+    const sc = g.alt > 0.04 ? 0.95 + 0.4 * g.alt : 1.1, s = g.alt > 0.04 ? 11 * (1 - 0.45 * Math.abs(Math.sin(g.flap))) : 2.2, so = 1.5 + 9 * g.alt, deg = (g.hd * 180 / Math.PI).toFixed(0), d = gullPath(s);
+    return `<g transform="translate(${(g.x + so).toFixed(1)} ${(g.y + so * 1.3).toFixed(1)}) rotate(${deg}) scale(${sc.toFixed(2)})"><path d="${d}" fill="#0A2A3A" opacity="${(0.22 - 0.1 * g.alt).toFixed(2)}"/></g>` +
+      `<g transform="translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) rotate(${deg}) scale(${sc.toFixed(2)})"><path d="${d}" fill="#FFFFFF" stroke="#20243F" stroke-opacity="0.5" stroke-width="0.8" stroke-linejoin="round"/><circle cx="5" r="0.9" fill="#E8B13A"/></g>`; }).join("");
+}
+function gullsFrame(t) {
+  if (!G.run) return;
+  if (t - G.last >= 32) { gullsStep(Math.min(0.1, (t - (G.last || t)) / 1000)); gullsDraw(); G.last = t; }
+  requestAnimationFrame(gullsFrame);
+}
+function gullsRun() { const on = !G.still && G.vis && !document.hidden; if (on && !G.run) { G.run = true; G.last = 0; requestAnimationFrame(gullsFrame); } else if (!on) G.run = false; }
+document.addEventListener("visibilitychange", gullsRun);
+new IntersectionObserver(es => { G.vis = es[0].isIntersecting; gullsRun(); }).observe($("scene"));
 
 // ---------- Weather icons ----------
 const ICON = {
