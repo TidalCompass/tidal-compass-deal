@@ -307,7 +307,7 @@ function drawScene(T) {
   out.push(`<text x="${bx}" y="${sy + sh / 2 - fs * 1.25 * swLines.length / 2 + fs * 0.35}" text-anchor="middle" font-size="${fs}" fill="#fff"><tspan font-weight="700">Swell</tspan>${swLines.map(s => `<tspan x="${bx}" dy="${fs * 1.25}">${esc(s)}</tspan>`).join("")}</text>`);
   svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
   svg.innerHTML = out.join("");
-  Object.assign(G, { layer: svg.querySelector("#gulls"), w, h, top, shore, k: hr?.k ?? 6, ang: ang ?? Math.PI,
+  Object.assign(G, { layer: svg.querySelector("#gulls"), w, h, top, shore, k: hr?.k ?? 6, ang: ang ?? Math.PI, gs: ph * 0.34 / 14.5,   // gull size in scale with you: about 0.6m long to your 1.8m
     spot: [w / 2 + 12, yAt(w / 2 + 12) + 14] });
   gullsReset();
   svg.setAttribute("aria-label", "Sea at Deal: " + (sea ? sea[1] : "no forecast") + ".");
@@ -373,7 +373,7 @@ function gullsStep(dt) {
 function gullsDraw() {
   if (!G.layer) return;
   G.layer.innerHTML = G.gl.filter(g => !(g.kind === "glide" && g.wait > 0) && g.st !== "gone").map(g => {
-    const sc = g.alt > 0.04 ? 0.95 + 0.4 * g.alt : 1.1, s = g.alt > 0.04 ? 11 * (1 - 0.45 * Math.abs(Math.sin(g.flap))) : 2.2, so = 1.5 + 9 * g.alt, deg = (g.hd * 180 / Math.PI).toFixed(0), d = gullPath(s);
+    const sc = G.gs * (1 + 0.15 * g.alt), s = g.alt > 0.04 ? 11 * (1 - 0.45 * Math.abs(Math.sin(g.flap))) : 2.2, so = G.gs * (1.5 + 9 * g.alt), deg = (g.hd * 180 / Math.PI).toFixed(0), d = gullPath(s);
     return `<g transform="translate(${(g.x + so).toFixed(1)} ${(g.y + so * 1.3).toFixed(1)}) rotate(${deg}) scale(${sc.toFixed(2)})"><path d="${d}" fill="#0A2A3A" opacity="${(0.22 - 0.1 * g.alt).toFixed(2)}"/></g>` +
       `<g transform="translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) rotate(${deg}) scale(${sc.toFixed(2)})"><path d="${d}" fill="#FFFFFF" stroke="#20243F" stroke-opacity="0.5" stroke-width="0.8" stroke-linejoin="round"/><circle cx="5" r="0.9" fill="#E8B13A"/></g>`; }).join("");
 }
