@@ -396,13 +396,40 @@ function gullsStep(dt) {
       if (g.t < 0) Object.assign(g, { st: "stand", t: 8 + Math.random() * 10, x: G.spot[0], y: G.spot[1], alt: 0 }); }
   }
 }
+// Two looks for William to choose from (?gull=detail or ?gull=simple). Each is drawn heading along +x, wings along ±y.
+const GULL = new URLSearchParams(location.search).get("gull") === "simple" ? "simple" : "detail";
+const qpts = (p0, c, p1, n) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, u = 1 - t; return [u * u * p0[0] + 2 * u * t * c[0] + t * t * p1[0], u * u * p0[1] + 2 * u * t * c[1] + t * t * p1[1]]; });
+const poly = p => "M" + p.map(([x, y]) => x.toFixed(2) + " " + y.toFixed(2)).join("L") + "Z";
+// Detailed herring gull seen from above: pale grey wings with black tips, white body and tail, yellow bill with a red spot.
+function gullDetail(s, shadow) {
+  if (s < 3) {   // standing, wings folded
+    const body = `M7.4 0L5.4 -0.5Q5.6 -2 3.6 -2.1Q1 -2.6 -3 -2.2L-8.8 -0.5L-8.8 0.5L-3 2.2Q1 2.6 3.6 2.1Q5.6 2 5.4 0.5Z`;
+    if (shadow) return `<path transform="scale(0.7)" d="${body}"/>`;
+    return `<g transform="scale(0.7)"><path d="${body}" fill="#FFFFFF" stroke="#20243F" stroke-opacity="0.35" stroke-width="0.5"/><path d="M2 -1.9Q-2 -2.6 -6 -1.2L-6 1.2Q-2 2.6 2 1.9Q3 0 2 -1.9Z" fill="#AEB9C4"/>
+      <path d="M-5.2 -1.1L-8.8 -0.45L-8.8 0.45L-5.2 1.1Z" fill="#1E2230"/><path d="M5.3 -0.45L7.6 0L5.3 0.45Z" fill="#F2B632"/><circle cx="6.6" cy="0.25" r="0.3" fill="#D7362B"/></g>`; }
+  const wing = sg => { const lead = qpts([1.2, sg * 1.2], [3.4, sg * s * 0.5], [-1.2, sg * s], 14), trail = qpts([-1.2, sg * s], [-3.8, sg * s * 0.5], [-2.8, sg * 1.2], 14); return [lead, trail]; };
+  const W = [1, -1].map(sg => { const [l, t] = wing(sg); return { all: [...l, ...t.slice(1)], tip: [...l, ...t.slice(1)].filter(([, y]) => Math.abs(y) > s * 0.7) }; });
+  const body = `M4.2 -0.6Q4.6 -1.9 2.8 -2.1Q0 -2.5 -3.5 -1.6L-6.6 -1.4Q-7.3 0 -6.6 1.4L-3.5 1.6Q0 2.5 2.8 2.1Q4.6 1.9 4.2 0.6Z`;
+  if (shadow) return `<path d="${W.map(w => poly(w.all)).join("")}"/><path transform="scale(1 0.66)" d="${body}"/>`;
+  return W.map(w => `<path d="${poly(w.all)}" fill="#B4BFCA" stroke="#20243F" stroke-opacity="0.35" stroke-width="0.5" stroke-linejoin="round"/><path d="${poly(w.tip)}" fill="#1E2230"/>` +
+      `<circle cx="-1.9" cy="${Math.sign(w.all[5][1]) * s * 0.9}" r="0.4" fill="#FFFFFF"/>`).join("") +
+    `<g><path transform="scale(1 0.66)" d="${body}" fill="#FFFFFF" stroke="#20243F" stroke-opacity="0.35" stroke-width="0.5"/><path d="M4.1 -0.45L6.4 0L4.1 0.45Z" fill="#F2B632"/><circle cx="5.5" cy="0.25" r="0.3" fill="#D7362B"/></g>`;
+}
+// Simple: one smooth navy stroke, like a child's drawing of a gull seen from above.
+function gullSimple(s, shadow) {
+  if (s < 3) return `<path d="M4 0Q2.5 -1.5 -1 -1.3L-4.5 0L-1 1.3Q2.5 1.5 4 0Z" fill="${shadow ? "currentColor" : "#20243F"}"/>`;
+  const h = sg => `Q${0.4} ${sg * s * 0.62} ${0.6} ${sg * s * 0.42}Q${2.2} ${sg * s * 0.14} ${3} 0`;
+  return `<path d="M-3 ${-s}${h(-1)}Q2.2 ${s * 0.14} 0.6 ${s * 0.42}Q0.4 ${s * 0.62} -3 ${s}" fill="none" stroke="${shadow ? "currentColor" : "#20243F"}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
 function gullsDraw() {
   if (!G.layer) return;
+  const shape = GULL === "simple" ? gullSimple : gullDetail;
   G.layer.innerHTML = G.gl.filter(g => !(g.kind === "glide" && g.wait > 0) && g.st !== "gone").map(g => {
-    const sc = G.gs * (1 + 0.15 * g.alt), s = g.alt > 0.04 ? 11 * (1 - 0.45 * Math.abs(Math.sin(g.flap))) : 2.2, so = G.gs * (1.5 + 9 * g.alt), deg = (g.hd * 180 / Math.PI).toFixed(0), d = gullPath(s);
-    return `<g transform="translate(${(g.x + so).toFixed(1)} ${(g.y + so * 1.3).toFixed(1)}) rotate(${deg}) scale(${sc.toFixed(2)})"><path d="${d}" fill="#0A2A3A" opacity="${(0.22 - 0.1 * g.alt).toFixed(2)}"/></g>` +
-      `<g transform="translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) rotate(${deg}) scale(${sc.toFixed(2)})"><path d="${d}" fill="#FFFFFF" stroke="#20243F" stroke-opacity="0.5" stroke-width="0.8" stroke-linejoin="round"/><circle cx="5" r="0.9" fill="#E8B13A"/></g>`; }).join("");
+    const sc = G.gs * (1 + 0.15 * g.alt), s = g.alt > 0.04 ? 11 * (1 - 0.45 * Math.abs(Math.sin(g.flap))) : 2.2, so = G.gs * (1.5 + 9 * g.alt), deg = (g.hd * 180 / Math.PI).toFixed(0);
+    return `<g transform="translate(${(g.x + so).toFixed(1)} ${(g.y + so * 1.3).toFixed(1)}) rotate(${deg}) scale(${sc.toFixed(2)})" fill="#0A2A3A" color="#0A2A3A" opacity="${(0.22 - 0.1 * g.alt).toFixed(2)}">${shape(s, true)}</g>` +
+      `<g transform="translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) rotate(${deg}) scale(${sc.toFixed(2)})">${shape(s, false)}</g>`; }).join("");
 }
+window.tcDebug = { G, gullsDraw };   // for design checks
 function gullsFrame(t) {
   if (!G.run) return;
   if (t - G.last >= 32) { const dt = Math.min(0.1, (t - (G.last || t)) / 1000); gullsStep(dt); gullsDraw(); seaStep(dt); G.tt = (G.tt ?? 0) + dt; youDraw(G.tt); G.last = t; }
