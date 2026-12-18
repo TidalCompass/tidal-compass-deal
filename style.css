@@ -144,3 +144,8 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .stepper .arrow:focus-visible, .stepper .val:focus-visible { outline: 3px solid var(--accent); outline-offset: -2px; }
 .nowbtn { padding: 0 14px; }
 @media (max-width: 380px) { .stepper .val { font-size: 14px; } .stepper .arrow { width: 28px; padding: 0 4px; } .nowbtn { padding: 0 11px; font-size: 15px; } .daterow { gap: 6px; } }
+
+.moon { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 16px; }
+.moon-icon { width: 44px; height: 44px; flex: none; }
+.moon-name { font-weight: 700; font-size: 16px; }
+.moon-text { margin: 2px 0 0; font-size: 15px; line-height: 1.4; color: var(--ink2); }

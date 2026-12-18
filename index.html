@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=33">
+<link rel="stylesheet" href="style.css?v=34">
 </head>
 <body>
 <main id="app">
@@ -73,6 +73,10 @@
     <div class="gauge-track" id="gaugeTrack"><div class="gauge-fill" id="gaugeFill"></div></div>
   </section>
 
+  <section class="moon" id="moon" aria-live="polite">
+    <svg class="moon-icon" id="moonIcon" viewBox="-20 -20 40 40" role="img"></svg>
+    <div><div class="moon-name" id="moonName"></div><p class="moon-text" id="moonText"></p></div>
+  </section>
   <!-- Below the gauge: William's new sections go here. -->
   <p id="updated" hidden></p>
 </main>
@@ -126,6 +130,6 @@
   </div>
 </div>
 
-<script src="app.js?v=33"></script>
+<script src="app.js?v=34"></script>
 </body>
 </html>

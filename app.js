@@ -101,6 +101,23 @@ async function extend() {
 // the model's highs and lows sat on average 0.31m lower again (lows more, highs less, and it includes the weather), so 3.85m in all.
 const CD = 3.85, aboveCD = h => (h + CD).toFixed(1) + "m";
 
+// ---------- Moon phase (worked out on the phone; no data source) ----------
+// Age of the moon in days since new moon, from a known new moon (6 Jan 2000 18:14 UTC) and the mean month of 29.53 days.
+const SYN = 29.530588853, moonAge = T => { const a = ((T - Date.UTC(2000, 0, 6, 18, 14)) / DAY) % SYN; return a < 0 ? a + SYN : a; };
+const moonName = a => ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full moon", "Waning gibbous", "Last quarter", "Waning crescent"][Math.floor(((a / SYN) * 8 + 0.5)) % 8];
+// The moon drawn as seen from the UK: lit on the right while waxing, on the left while waning.
+const moonSVG = a => { const p = a / SYN, k = Math.cos(2 * Math.PI * p), r = 17, rx = Math.abs(k) * r, wax = p < 0.5;
+  const lit = `M0 ${-r}A${r} ${r} 0 0 ${wax ? 1 : 0} 0 ${r}A${rx.toFixed(2)} ${r} 0 0 ${(wax ? k < 0 : k > 0) ? 1 : 0} 0 ${-r}Z`;
+  return `<circle r="${r}" fill="#20243F"/><path d="${lit}" fill="#FFF6D5"/><circle r="${r}" fill="none" stroke="#20243F" stroke-width="1.5"/>`; };
+// Draft wording (for William to rewrite). Spring tides at Deal come about 1-2 days after new and full moon, neaps 1-2 days after the half moons.
+const moonTide = a => { const half = SYN / 2, d = a % half, since = d, phase = a < half ? "new moon" : "full moon", next = a < half ? "full moon" : "new moon";
+  const quarter = a < half ? "first quarter" : "last quarter", ago = n => n < 1 ? "today" : Math.round(n) === 1 ? "a day ago" : Math.round(n) + " days ago";
+  if (d < 3.5) return `The ${phase} was ${ago(since)}. With the sun and moon pulling in line, these are spring tides: higher highs, lower lows and the strongest streams. Springs peak a day or two after the ${phase}.`;
+  if (d < 5.5) return `Spring tides are easing after the ${phase}. The range and the streams get smaller each day towards neaps, which follow the ${quarter} moon.`;
+  if (d < 9.5) return `The ${quarter} moon pulls at right angles to the sun, so these are neap tides: a small range and gentler streams. Neaps are weakest a day or two after the half moon.`;
+  if (d < 13) return `Tides are building from neaps towards springs. The range and the streams grow each day towards the ${next}.`;
+  return `The ${next} is close, so spring tides are coming: higher highs, lower lows and stronger streams over the next few days.`; };
+
 // ---------- Rules (ported from the widget) ----------
 const hourAt = T => (D?.hours ?? []).filter(h => h.t <= T && T - h.t < 2 * HOUR).pop() ?? null;
 const tidesOf = () => D?.moTides ?? D?.omTides ?? [];
@@ -361,6 +378,7 @@ function render() {
 
   // Today's Tidal Intensity: a calm red gauge from the tidal coefficient; no number shown.
   const cf = coefOf(T), f = cf == null ? 0 : (cf - 20) / 100, mix = (a, b, t) => "#" + [0, 2, 4].map(i => Math.round(parseInt(a.slice(1 + i, 3 + i), 16) * (1 - t) + parseInt(b.slice(1 + i, 3 + i), 16) * t).toString(16).padStart(2, "0")).join("");
+  { const a = moonAge(T); $("moonIcon").innerHTML = moonSVG(a); $("moonIcon").setAttribute("aria-label", moonName(a)); $("moonName").textContent = moonName(a); $("moonText").textContent = moonTide(a); }
   const gf = $("gaugeFill"); gf.style.width = cf == null ? "0" : Math.max(4, f * 100) + "%"; gf.style.background = `linear-gradient(90deg, #E8A397, ${mix("#E8A397", "#A9443B", f)})`;
   $("gaugeTrack").setAttribute("aria-label", cf == null ? "Today's tidal intensity: not known yet" : `Today's tidal intensity: coefficient ${cf} of 120`);
 
