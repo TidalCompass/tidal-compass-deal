@@ -198,9 +198,9 @@ function drawScene(T) {
     const dir = st.north ? -1 : 1, v = st.v, d = [], y0 = top + 12, y1 = shore - 14;
     const Lg = 26 + 44 * v, sh_ = 8 + 7 * v, hw = 24 + 12 * v, hl = 16 + 8 * v;   // arrow on the sea surface: length, shaft, head width, head length
     const shape = [[-Lg / 2, -sh_ / 2], [Lg / 2 - hl, -sh_ / 2], [Lg / 2 - hl, -hw / 2], [Lg / 2, 0], [Lg / 2 - hl, hw / 2], [Lg / 2 - hl, sh_ / 2], [-Lg / 2, sh_ / 2]];
-    // Six evenly spaced rows in a regular staggered grid: 5 arrows, then 4 between them, and so on.
-    const rows = 6, cols = 5;
-    for (let r = 0; r < rows; r++) { const u = r / (rows - 1), y = y0 + (y1 - y0) * u, k = Math.min(0.45 + 0.5 * u, (w / cols - 12) / Lg), fore = 0.3 + 0.35 * u;
+    // Five evenly spaced rows in a regular staggered grid: 3 arrows, then 2 between them, and so on (13 big arrows).
+    const rows = 5, cols = 3;
+    for (let r = 0; r < rows; r++) { const u = r / (rows - 1), y = y0 + (y1 - y0) * u, k = Math.min(0.9 + 1.0 * u, (w / cols - 14) / Lg), fore = 0.3 + 0.35 * u;
       for (let c = 0; c < (r % 2 ? cols - 1 : cols); c++) { const cx = w * (c + (r % 2 ? 1 : 0.5)) / cols;
         // Perspective: the arrow's far edge is a little narrower than its near edge.
         d.push(path(shape.map(([sx, sz]) => { const kz = k * (1 + 0.06 * sz / hw); return [cx + dir * sx * kz, y + sz * kz * fore]; }))); } }
