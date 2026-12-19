@@ -72,7 +72,7 @@ button { font: inherit; color: inherit; }
 .strip b { font-weight: 700; } .strip span { font-weight: 400; }
 .stream-strip { background: var(--stream); display: flex; align-items: center; justify-content: center; gap: 5px; max-width: none; border-radius: 12px; }
 .rip-strip { background: #C0392B; color: #fff; display: flex; align-items: center; justify-content: center; gap: 5px; max-width: none; border-radius: 12px; }
-.rip-strip[hidden] { display: none; }
+.rip-strip[hidden], .stream-strip[hidden], .gauge[hidden] { display: none; }
 .tide-strip { background: var(--tide); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; border-radius: 14px; padding: 10px 12px; white-space: nowrap; }
 .hit { position: absolute; background: transparent; border: 0; border-radius: 12px; cursor: pointer; padding: 0; }
 .status { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; font-weight: 600; color: #fff; background: #1E7090cc; }
@@ -188,3 +188,7 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .sky-i svg { width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .sheet-card .warn { border-left: 4px solid #E07B00; padding: 4px 0 4px 10px; background: #FFFFFF59; border-radius: 0 8px 8px 0; }
+/* Llançà's sailing boat rocks gently on the sea. */
+.boat-rock { animation: boatRock 5s ease-in-out infinite; transform-box: view-box; transform-origin: 0 0; }
+@keyframes boatRock { 0%, 100% { transform: rotate(-2.5deg) translateY(0); } 50% { transform: rotate(2.5deg) translateY(1.5px); } }
+@media (prefers-reduced-motion: reduce) { .boat-rock { animation: none; } }
