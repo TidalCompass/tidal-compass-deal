@@ -374,7 +374,7 @@ function youFig(t) {
   // Rounded shoulders cover where the arms join; a pelvis bridges the legs and the leaning body so the hips stay smooth.
   const joints = `<circle cx="74" cy="62" r="9"/><circle cx="26" cy="62" r="9"/>`;
   const feet = `<ellipse cx="63" cy="235" rx="9" ry="5"/><ellipse cx="37" cy="235" rx="9" ry="5"/>`;   // heels, seen from behind
-  return `<g transform="translate(${Y.ox.toFixed(1)} ${(-Y.ph).toFixed(1)}) scale(${Y.sx.toFixed(4)} ${Y.sc.toFixed(4)})"><path d="${LEGS}"/>${feet}<ellipse cx="50" cy="134" rx="23" ry="11"/><g transform="rotate(${lean.toFixed(1)} 50 136)"><path d="${TORSO}"/><ellipse cx="50" cy="23" rx="12.5" ry="16.5"/>${arms}${joints}</g></g>`;
+  return `<g transform="translate(${Y.ox.toFixed(1)} ${(-Y.ph + 5 * Y.sc).toFixed(1)}) scale(${Y.sx.toFixed(4)} ${Y.sc.toFixed(4)})"><path d="${LEGS}"/>${feet}<ellipse cx="50" cy="134" rx="23" ry="11"/><g transform="rotate(${lean.toFixed(1)} 50 136)"><path d="${TORSO}"/><ellipse cx="50" cy="23" rx="12.5" ry="16.5"/>${arms}${joints}</g></g>`;
 }
 function youDraw(t) { if (!Y.el) return; const f = youFig(t); Y.el.innerHTML = f; Y.sh.innerHTML = f.replaceAll(`stroke="${C.ink}"`, `stroke="#9C7A45"`); }
 
