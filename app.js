@@ -505,12 +505,12 @@ function render() {
   // where they fit on one line, and times only where they don't.
   const line = (k, hts) => { const ps = tides.filter(p => p.t > now && p.k === k).slice(0, 2);
     return `<span><b>${k > 0 ? "High" : "Low"}</b> ${ps.length ? ps.map(p => clock(p.t) + (hts ? " (" + aboveCD(p.h) + ")" : "")).join(" · ") : "–"}</span>`; };
-  // Right half: water temperature (today's lowest), UV index (today's peak), air pressure and visibility now.
+  // Right half: water temperature (today's lowest), UV index (today's peak; one decimal below 1, so a dull winter day isn't shown as 0), air pressure and visibility now.
   const today = (D.hours ?? []).filter(h => dayKey(h.t) === dayKey(now)), lowest = k => { const v = today.map(h => h[k]).filter(x => x != null); return v.length ? Math.min(...v) : null; };
   const peak = k => { const v = today.map(h => h[k]).filter(x => x != null); return v.length ? Math.max(...v) : null; };
   const sea = lowest("sea"), uv = peak("uv"), vis = hn?.vis;
   const fact = (k, v) => `<span><b>${k}:</b> ${v ?? "–"}</span>`;
-  $("facts").innerHTML = fact("Water Temp", sea != null ? Math.round(sea) + "°C" : null) + fact("UV Index", uv != null ? Math.round(uv) : null)
+  $("facts").innerHTML = fact("Water Temp", sea != null ? Math.round(sea) + "°C" : null) + fact("UV Index", uv != null ? (uv > 0 && uv < 0.95 ? uv.toFixed(1) : Math.round(uv)) : null)
     + fact("Air Pressure", hn?.hpa != null ? Math.round(hn.hpa) + "hPa" : null) + fact("Visibility", vis != null ? (vis >= 10000 ? Math.round(vis / 1000) : (vis / 1000).toFixed(1)) + "km" : null);
   const tu = $("turns");
   tu.innerHTML = tides.length ? line(1, true) + line(-1, true) : "<span><b>Tides</b> –</span>";
