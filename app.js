@@ -592,6 +592,8 @@ const LESSONS = {
 // Written as a coach would explain it on the beach. Deal faces east: north is to your left, the land is behind you.
 const BEACH_FACES = 90;
 // Rip currents: a per-beach setting. Deal's steep shingle doesn't make surf rips, so it's off here; ?rip=1 previews it.
+// The nearest established surf beach, for beaches that aren't (information only, never a recommendation).
+const NEAREST_SURF = "The nearest surf beach is Joss Bay, Broadstairs, about 17km north, lifeguarded in summer.";
 const RIP_BEACH = new URLSearchParams(location.search).has("rip");
 // Draft thresholds for William to check: rips run when waves push water onto a surf beach and it flows back out.
 const ripRisk = hr => !RIP_BEACH || hr?.x == null ? null : hr.x >= 1 ? "likely" : hr.x >= 0.6 && (hr.p ?? 0) >= 8 ? "possible" : null;
@@ -688,7 +690,7 @@ const FACT_READ = {
 // ---------- Planning Assistant (draft rules for William to check: safety-critical) ----------
 // Pick an activity; each hour is rated from the wind (and which way it blows against the beach), waves, tidal stream,
 // visibility and daylight. Level 0 = easier, 1 = moderate, 2 = challenging conditions; -1 = a note that doesn't change the rating.
-const ACTS = { swim: "Swimming", sup: "Paddleboarding", kayak: "Kayaking", surf: "Surfing", sail: "Dinghy sailing", dive: "Diving" };
+const ACTS = { swim: "Swimming", sup: "Paddleboarding", kayak: "Kayaking", sail: "Dinghy sailing", dive: "Diving", surf: "Surfing" };   // Surfing last: it only works at some beaches
 const VERDICT = ["Easier", "Moderate", "Challenging"];   // describes the conditions, never a go / no-go (William's rule)
 let act = localStorage.getItem("tc-act") || "swim"; if (!ACTS[act]) act = "swim";
 function planAt(a, T) {
@@ -727,7 +729,7 @@ function planAt(a, T) {
     else if (rel === "onshore") { const l = band(k, 12, 26); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: messy, choppy waves` : `Light ${W}`); }
     else { const l = band(k, 15, 28); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: bumpy, and you'll drift along the beach` : `Light ${W}`); }
     if (S && sk >= 2) add(1, `${S[0].toUpperCase() + S.slice(1)}: you'll drift along the beach`);
-    add(-1, "Deal's steep shingle beach rarely makes good surf");
+    add(-1, `Deal's steep shingle beach rarely makes good surf. ${NEAREST_SURF}`);
   } else if (a === "sail") {
     add(k < 6 ? 1 : k < 25 ? 0 : k < 37 ? 1 : 2, k < 6 ? `Very light wind, ${k}km/h` : k < 25 ? `Good sailing breeze, ${k}km/h` : k < 37 ? `Fresh to strong wind, ${k}km/h: powerful and tiring, and reefing helps` : `Strong wind, ${k}km/h`);
     if (g >= 45) add(2, `Gusts to ${g}km/h`); else if (g - k >= 15) add(1, `Gusty: up to ${g}km/h`);
