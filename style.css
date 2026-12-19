@@ -79,7 +79,8 @@ button { font: inherit; color: inherit; }
 
 .gauge { display: flex; align-items: center; gap: 10px; margin: 16px 0; }
 .gauge-label { font-weight: 600; font-size: 16px; white-space: nowrap; }
-.gauge-track { flex: 1; height: 12px; border-radius: 6px; background: #20243F24; overflow: hidden; }
+.gauge-btn { font-weight: 600; }
+.gauge-track { cursor: pointer; flex: 1; height: 12px; border-radius: 6px; background: #20243F24; overflow: hidden; }
 .gauge-fill { height: 100%; width: 0; border-radius: 6px; transition: width 0.6s; }
 
 h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }

@@ -673,6 +673,34 @@ const FACT_READ = {
     return [`<p>Visibility is about <b>${shown}km</b> right now, which is ${band[0]}. ${band[1]}</p>`,
       `<p>From a boat, a swimmer's head is tiny even on a clear day. A bright hat and a tow float make you much easier to see, and tell someone on the shore where you're going.</p>`]; },
 };
+// Today's Tidal Intensity: how the moon makes strong springs and weak neaps, for the day being shown (drafts for William).
+const F_DATE = fmt({ weekday: "long", day: "numeric", month: "long" });
+function intensityRead(T) {
+  const a = moonAge(T), half = SYN / 2, d = a % half, cf = coefOf(T), dw = dayWord(T);
+  const syz = T + (half - d) * DAY, quart = T + ((d < half / 2 ? half / 2 : 1.5 * half) - d) * DAY;   // next new/full moon, next half moon
+  const nextBig = a < half ? "full moon" : "new moon", nextHalf = a < half ? (d < half / 2 ? "first quarter" : "last quarter") : (d < half / 2 ? "last quarter" : "first quarter");
+  const ps = tidesOf(), pairs = ps.slice(1).map((p, i) => [p, ps[i]]).filter(([p, q]) => dayKey(p.t) === dayKey(T) || dayKey(q.t) === dayKey(T)),
+    rng = pairs.length ? Math.max(...pairs.map(([p, q]) => Math.abs(p.h - q.h))) : null;   // the day's biggest rise or fall
+  const word = cf == null ? null : cf < 45 ? "<b>weak neaps</b>" : cf > 85 ? "<b>strong springs</b>" : d < half / 2 ? "<b>easing</b> from strong springs towards weak neaps" : "<b>building</b> from weak neaps towards strong springs";
+  const nm = moonName(a).toLowerCase().replace(/ moon$/, ""), m = /quarter/.test(nm) ? "at its " + nm : nm;
+  const out = [`<p>${dw} moon is <b>${m}</b>, ${Math.round(a)} days after the last new moon.${word ? ` The tides are ${word}` : ""}${rng != null && isFinite(rng) ? `, with the sea rising and falling up to <b>${rng.toFixed(1)}m</b> between high and low water` : ""}${word ? "." : ""}</p>`,
+    `<p>The bar fills from weak neaps on the left to strong springs on the right. It compares this day's tidal range with the last two weeks and the next few days.</p>`,
+    `<h3>How the moon makes the tide</h3><p>The moon's gravity pulls the sea into two bulges: one on the side of the Earth facing the moon, and one on the far side. As the Earth turns through them each day, the coast gets two high tides and two low tides. The moon moves on a little each day, so the tides come about 50 minutes later each day.</p>`,
+    `<h3>Strong springs</h3><p>At <b>new moon</b> and <b>full moon</b>, the sun and the moon are in a line. The sun's pull adds to the moon's, so the bulges are bigger: higher highs, lower lows, and the fastest tidal streams. The name has nothing to do with the season: the tide "springs up".</p>`,
+    `<h3>Weak neaps</h3><p>At the <b>first quarter</b> and <b>last quarter</b> (the half moons), the sun pulls at right angles to the moon and partly cancels it out. The bulges are smaller: lower highs, higher lows, and gentler streams.</p>`,
+    `<h3>The fortnightly rhythm</h3><p>So the tides swing from strong springs to weak neaps and back about every two weeks, taking about a week each way. Around the UK the biggest tides come a day or two after the new or full moon, because the sea takes time to respond. The very biggest strong springs of the year come around the equinoxes in March and September.</p>`,
+    `<h3>What's coming</h3><p>${[[quart, `The next ${nextHalf} is around <b>${F_DATE.format(new Date(quart))}</b>, so expect weak neaps a day or two after.`], [syz, `The next ${nextBig} is around <b>${F_DATE.format(new Date(syz))}</b>, so expect strong springs a day or two after.`]].sort((x, y) => x[0] - y[0]).map(x => x[1]).join(" ")}</p>`,
+    `<h3>What it means for you</h3><p>On strong springs the streams at Deal run hardest (up to about 3.3km/h going north), the sea comes further up the beach at high water and goes further out at low water, so the beach changes fast in the middle of the tide. On weak neaps the streams are gentler and the sea moves less, which makes them a better time for beginners and longer swims.</p>`];
+  return out;
+}
+function openIntensity() {
+  const T = viewAt();
+  $("sheetTitle").textContent = dayWord(T) + " Tidal Intensity";
+  $("sheetBody").innerHTML = `<p class="when">${F_DAY.format(new Date(T))} at Deal</p>` + intensityRead(T).join("");
+  $("sheet").hidden = false; $("sheetClose").focus();
+}
+$("gaugeBtn").addEventListener("click", openIntensity);
+$("gaugeTrack").addEventListener("click", openIntensity);
 function openFact(key) {
   const now = Date.now();
   $("sheetTitle").textContent = FACT_NAMES[key];
