@@ -573,7 +573,7 @@ function render() {
   // Two rows: the day's highs, then the day's lows, earliest first (like a tide table), with heights above chart datum
   // in brackets where they fit on one line, and times only where they don't.
   const line = (k, hts) => { const ps = tides.filter(p => dayKey(p.t) === dayKey(now) && p.k === k).slice(0, 2);
-    return `<button type="button" class="tline" data-tl="${k > 0 ? "high" : "low"}"><b class="dot">${k > 0 ? "High" : "Low"}</b> ${ps.length ? ps.map(p => clock(p.t) + (hts ? " (" + aboveCD(p.h) + ")" : "")).join(" · ") : "–"}</button>`; };
+    return `<span><b>${k > 0 ? "High" : "Low"}</b> ${ps.length ? ps.map(p => clock(p.t) + (hts === "short" ? " " + aboveCD(p.h) : hts ? " (" + aboveCD(p.h) + ")" : "")).join(" · ") : "–"}</span>`; };
   // Right half: water temperature (today's lowest), UV index (today's peak; one decimal below 1, so a dull winter day isn't shown as 0), air pressure and visibility now.
   const today = (D.hours ?? []).filter(h => dayKey(h.t) === dayKey(now)), lowest = k => { const v = today.map(h => h[k]).filter(x => x != null); return v.length ? Math.min(...v) : null; };
   const peak = k => { const v = today.map(h => h[k]).filter(x => x != null); return v.length ? Math.max(...v) : null; };
@@ -583,7 +583,11 @@ function render() {
     + fact("Air Pressure", hn?.hpa != null ? Math.round(hn.hpa) + "mb" : null) + fact("Visibility", vis != null ? (vis >= 10000 ? Math.round(vis / 1000) : (vis / 1000).toFixed(1)) + "km" : null);
   const tu = $("turns");
   tu.innerHTML = tides.length ? line(1, true) + line(-1, true) : "<span><b>Tides</b> –</span>";
-  if (tides.length && tu.scrollWidth > tu.clientWidth + 1) tu.innerHTML = line(1, false) + line(-1, false);
+  // Heights always shown (William): if the lines don't fit, the text shrinks a little rather than dropping the heights.
+  // First "06:03 (5.5m)" down to 12px; on narrower phones "06:03 5.5m" down to 11px.
+  const fit = min => { tu.style.fontSize = ""; let fz = parseFloat(getComputedStyle(tu).fontSize);
+    while (tu.scrollWidth > tu.clientWidth + 1 && fz > min) { fz -= 0.5; tu.style.fontSize = fz + "px"; } return tu.scrollWidth <= tu.clientWidth + 1; };
+  if (tides.length && !fit(12)) { tu.innerHTML = line(1, "short") + line(-1, "short"); fit(10.5); }
   drawCurve(now);
 
   $("dayVal").textContent = F_DAY.format(new Date(T)); $("hourVal").textContent = clock(T);
@@ -600,6 +604,7 @@ function render() {
   const gf = $("gaugeFill"); gf.style.width = cf == null ? "0" : Math.max(4, f * 100) + "%"; gf.style.background = `linear-gradient(90deg, #E8A397, ${mix("#E8A397", "#A9443B", f)})`;
   $("gaugeTrack").setAttribute("aria-label", cf == null ? "Today's tidal intensity: not known yet" : `Today's tidal intensity: coefficient ${cf} of 120`);
   renderPlan(T);
+  renderSky(T);
 
   // Next 12 hours, 2 hours apart: time, stream arrow, sea state word.
   if ($("cols")) $("cols").innerHTML = Array.from({ length: 6 }, (_, i) => { const at = Math.floor(now / HOUR) * HOUR + (i + 1) * 2 * HOUR, st = streamAt(at), ss = seaState(hourAt(at), st), still = !st || st.v < 0.15;
@@ -697,9 +702,13 @@ const READ = {
   swell(T) { const hr = hourAt(T); if (hr?.x == null) return ["<p>There's no wave forecast for this time.</p>"];
     const typ = hr.hs ?? hr.x / 1.8, p = hr.p != null ? Math.round(hr.p) : null;
     const out = [`<p>Most waves are around <b>${metres(typ)}</b>, but every so often a bigger one comes through, up to <b>${metres(hr.x)}</b>. Plan for the biggest, not the average.</p>`];
-    if (p != null) out.push(`<p>The period is <b>${p}s</b>: the time between one wave and the next. ` + (p < 7 ? "That's short, so the waves are close together and made by the wind nearby. Expect a messy, choppy sea with less power in each wave, but less time to recover between them."
-      : p <= 10 ? "That's a medium period: fairly organised waves with a moderate amount of power."
-      : "That's long: this is groundswell from far away. It arrives as tidy, organised sets with lots of power, and the biggest waves in a set can break harder and further up the beach than you expect.") + `</p>`);
+    if (p != null) { const L = Math.round(1.56 * p * p), x6 = Math.round(p / 6 * 10) / 10;
+      out.push(`<h3>The period: ${p}s</h3><p>The period is the time between one wave and the next passing the same spot. It's easy to forget, but it matters as much as the height.</p>`,
+        `<p>${p < 7 ? "That's <b>short</b>. These waves were made by wind nearby: close together, steep and choppy, with less power in each one but little time to recover between them."
+          : p <= 10 ? "That's a <b>medium</b> period: fairly organised waves with a moderate amount of power."
+          : "That's <b>long</b>: groundswell made by storms far away. It arrives in tidy sets with long, calm-looking lulls in between, and lots of power."}</p>`,
+        `<p>Out at sea, waves with a ${p}s period are about <b>${L}m</b> apart and travel at about <b>${Math.round(1.56 * p * 3.6)}km/h</b>. The longer the period, the deeper the water each wave moves and the more power it carries: ${p >= 8 ? `a ${p}s wave carries about <b>${x6}×</b> the power of a 6s wave of the same height.` : `a 12s wave carries about twice the power of a 6s wave of the same height.`}</p>`,
+        `<p>So at the shore, a longer period means waves that <b>feel bigger than their height</b>: they break harder, surge further up the beach and pull back more strongly, especially on a steep shingle beach like Deal. ${p >= 10 ? "A lull between sets can make the sea look calmer than it is." : "A short period means the next wave arrives quickly, so there's little time between them to get in, get out or recover."}</p>`); }
     const st = streamAt(T); if (hr.d != null && st && st.v >= 0.4) { const swToSouth = Math.cos(hr.d * Math.PI / 180) > 0.25, swToNorth = Math.cos(hr.d * Math.PI / 180) < -0.25;
       if ((swToSouth && st.north) || (swToNorth && !st.north)) out.push(`<p>The waves are running <b>against the tidal stream</b>, which makes them steeper and quicker to break.</p>`); }
     return out; },
@@ -873,27 +882,6 @@ function openIntensity() {
 }
 $("gaugeBtn").addEventListener("click", openIntensity);
 $("gaugeTrack").addEventListener("click", openIntensity);
-// High and low tide: what the heights mean, and what makes the tide (tide waves, never the "two bulges"; William's rule).
-function openTideLine(kind) {
-  const now = Date.now(), ps = tidesOf(), day = ps.filter(p => dayKey(p.t) === dayKey(now)), mine = day.filter(p => p.k === (kind === "high" ? 1 : -1));
-  const list = mine.map(p => `<b>${clock(p.t)}</b>${p.h != null ? ` (${aboveCD(p.h)})` : ""}`).join(" and ");
-  const hi = kind === "high";
-  // Today's rise and fall times, from consecutive turns around today.
-  const near = ps.filter(p => Math.abs(p.t - now) < 30 * HOUR), falls = [], rises = [];
-  near.slice(1).forEach((p, i) => { const q = near[i], d = p.t - q.t; (q.k > 0 ? falls : rises).push(d); });
-  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null, fa = avg(falls), ra = avg(rises);
-  const out = [`<p>Today's ${hi ? "high" : "low"} tide${mine.length > 1 ? "s are" : " is"} at ${list || "–"}.</p>`,
-    `<h3>What the height means</h3><p>Heights are measured from <b>chart datum</b>: roughly the lowest level the tide ever falls to. So ${mine[0]?.h != null ? `<b>${aboveCD(mine[0].h)}</b>` : "the height"} means the sea surface is that far above the lowest possible low tide. ${hi ? "At high water the sea comes furthest up the beach, and the water close in is at its deepest." : "Even at low water the sea is usually well above chart datum, because only the very biggest strong spring tides fall close to it."} The average level of the sea at Deal is about 3.5m above chart datum.</p>`,
-    `<h3>What makes high and low tide</h3><p>The moon and sun set the oceans swinging, and that movement travels as huge <b>tide waves</b>, hundreds of kilometres long. The continents get in the way, so the tide waves bend around the land and run along the coasts. <b>High water</b> is when the crest of the tide wave passes you, and <b>low water</b> is when its trough passes. At Deal, the tide wave coming up the English Channel meets the one coming down the North Sea, around the Strait of Dover.</p>`,
-    `<h3>Why they're that far apart</h3><p>The main tide wave repeats about every 12 hours 25 minutes, so most days have two high tides and two low tides, and each comes about 50 minutes later than the day before. A high and the next low are usually around six hours apart${fa && ra ? `, but not evenly. At Deal today the sea takes about <b>${until(fa)}</b> to fall from high to low, and about <b>${until(ra)}</b> to rise again, because the Channel and North Sea tide waves interact` : ""}.</p>`,
-    `<p>How high the highs and how low the lows are depends on where we are between weak neaps and strong springs: see <b>Today's Tidal Intensity</b>.</p>`,
-    `<p class="draft">Times and heights come from the Met Office model and are usually within about 30 minutes and 0.3m of the official tide tables. Wind and air pressure can change them on the day.</p>`];
-  $("sheetTitle").textContent = hi ? "High tide" : "Low tide";
-  $("sheetBody").innerHTML = `<p class="when">Today, ${F_DAY.format(new Date(now))} at Deal</p>` + out.join("") + `<button type="button" class="learn-more" id="learnMore">Learn more about the tide</button>`;
-  $("learnMore").addEventListener("click", () => openLesson("tide"));
-  $("sheet").hidden = false; $("sheetClose").focus();
-}
-$("turns").addEventListener("click", e => { const b = e.target.closest("[data-tl]"); if (b) openTideLine(b.dataset.tl); });
 function openFact(key) {
   const now = Date.now();
   $("sheetTitle").textContent = FACT_NAMES[key];
@@ -917,6 +905,42 @@ function openLesson(key) {
 }
 
 
+
+// ---------- Sun and moon rise and set (worked out on the phone) ----------
+// Formulas after SunCalc by Vladimir Agafonkin (BSD-2-Clause), https://github.com/mourner/suncalc
+const SC = (() => { const PI = Math.PI, sin = Math.sin, cos = Math.cos, tan = Math.tan, asin = Math.asin, atan = Math.atan2, acos = Math.acos, rad = PI / 180, J1970 = 2440588, J2000 = 2451545, e = rad * 23.4397;
+  const toDays = t => t / DAY - 0.5 + J1970 - J2000, fromJ = j => (j + 0.5 - J1970) * DAY;
+  const ra = (l, b) => atan(sin(l) * cos(e) - tan(b) * sin(e), cos(l)), dec = (l, b) => asin(sin(b) * cos(e) + cos(b) * sin(e) * sin(l));
+  const alt = (H, phi, d) => asin(sin(phi) * sin(d) + cos(phi) * cos(d) * cos(H)), sid = (d, lw) => rad * (280.16 + 360.9856235 * d) - lw;
+  const refr = h => 0.0002967 / tan(Math.max(h, 0) + 0.00312536 / (Math.max(h, 0) + 0.08901179));
+  const sunTimes = (t, lat, lng) => { const lw = rad * -lng, phi = rad * lat, d = toDays(t), J0 = 0.0009, n = Math.round(d - J0 - lw / (2 * PI)), ds = J0 + lw / (2 * PI) + n;
+    const M = rad * (357.5291 + 0.98560028 * ds), L = M + rad * (1.9148 * sin(M) + 0.02 * sin(2 * M) + 0.0003 * sin(3 * M)) + rad * 102.9372 + PI, de = dec(L, 0);
+    const noon = J2000 + ds + 0.0053 * sin(M) - 0.0069 * sin(2 * L), w = acos((sin(-0.833 * rad) - sin(phi) * sin(de)) / (cos(phi) * cos(de)));
+    const set = J2000 + J0 + (w + lw) / (2 * PI) + n + 0.0053 * sin(M) - 0.0069 * sin(2 * L);
+    return { rise: fromJ(noon - (set - noon)), set: fromJ(set) }; };
+  const moonAlt = (t, lat, lng) => { const lw = rad * -lng, phi = rad * lat, d = toDays(t), L = rad * (218.316 + 13.176396 * d), M = rad * (134.963 + 13.064993 * d), F = rad * (93.272 + 13.22935 * d);
+    const l = L + rad * 6.289 * sin(M), b = rad * 5.128 * sin(F), h = alt(sid(d, lw) - ra(l, b), phi, dec(l, b)); return h + refr(h); };
+  // Moonrise and moonset within the day starting at t0 (midnight); either can be missing on some days.
+  const moonTimes = (t0, lat, lng) => { const hc = 0.133 * rad, at = hr => moonAlt(t0 + hr * HOUR, lat, lng) - hc; let h0 = at(0), rise = null, set = null;
+    for (let i = 1; i <= 24; i += 2) { const h1 = at(i), h2 = at(i + 1), a = (h0 + h2) / 2 - h1, b = (h2 - h0) / 2, xe = -b / (2 * a), ye = (a * xe + b) * xe + h1, D = b * b - 4 * a * h1;
+      let roots = 0, x1 = 0, x2 = 0;
+      if (D >= 0) { const dx = Math.sqrt(D) / (Math.abs(a) * 2); x1 = xe - dx; x2 = xe + dx; if (Math.abs(x1) <= 1) roots++; if (Math.abs(x2) <= 1) roots++; if (x1 < -1) x1 = x2; }
+      if (roots === 1) { if (h0 < 0) rise = i + x1; else set = i + x1; } else if (roots === 2) { rise = i + (ye < 0 ? x2 : x1); set = i + (ye < 0 ? x1 : x2); }
+      if (rise != null && set != null) break; h0 = h2; }
+    return { rise: rise != null ? t0 + rise * HOUR : null, set: set != null ? t0 + set * HOUR : null }; };
+  return { sunTimes, moonTimes }; })();
+const ldnMidnight = T => { const [h, m] = F_CLOCK.format(new Date(T)).split(":").map(Number); return Math.floor(T / 60000) * 60000 - (h * 60 + m) * 60000; };
+const SKY_ICON = {
+  sunrise: '<path d="M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0M12 3v6M9.5 5.5L12 3l2.5 2.5"/>',
+  sunset: '<path d="M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0M12 3v6M9.5 6.5L12 9l2.5-2.5"/>',
+  moonrise: '<path d="M3 20h18M15 17a5 5 0 1 1-5.5-6.5 4 4 0 0 0 5.5 6.5zM18 4v6M15.5 6.5L18 4l2.5 2.5"/>',
+  moonset: '<path d="M3 20h18M15 17a5 5 0 1 1-5.5-6.5 4 4 0 0 0 5.5 6.5zM18 4v6M15.5 7.5L18 10l2.5-2.5"/>' };
+function renderSky(T) {
+  const t0 = ldnMidnight(T), s = SC.sunTimes(t0 + 12 * HOUR, SPOT.lat, SPOT.lon), m = SC.moonTimes(t0, SPOT.lat, SPOT.lon);
+  const item = (k, t, label) => `<span class="sky-i" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${SKY_ICON[k]}</svg><span class="sr">${label} </span>${t != null && isFinite(t) ? clock(t) : "–"}</span>`;
+  $("skySun").innerHTML = item("sunrise", s.rise, "Sunrise") + item("sunset", s.set, "Sunset");
+  $("skyMoon").innerHTML = [["moonrise", m.rise, "Moonrise"], ["moonset", m.set, "Moonset"]].sort((a, b) => (a[1] ?? 9e15) - (b[1] ?? 9e15)).map(x => item(...x)).join("");
+}
 // ---------- Share card: an image of the scene for the time shown, to send to friends (e.g. on WhatsApp) ----------
 const APP_URL = "https://tidalcompass.github.io/tidal-compass-deal/";
 const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });

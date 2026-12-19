@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=77">
+<link rel="stylesheet" href="style.css?v=79">
 </head>
 <body>
 <main id="app">
@@ -49,6 +49,11 @@
   <section class="gauge">
     <div class="gauge-label"><svg class="moon-icon" id="moonIcon" viewBox="-18 -18 36 36" role="img"></svg><button type="button" class="fact gauge-btn" id="gaugeBtn"><span id="gaugeDay">Today's</span> Tidal Intensity</button></div>
     <div class="gauge-track" id="gaugeTrack"><div class="gauge-fill" id="gaugeFill"></div></div>
+  </section>
+
+  <section class="sky" aria-label="Sun and moon">
+    <div class="sky-half" id="skySun"></div>
+    <div class="sky-half right" id="skyMoon"></div>
   </section>
 
   <section class="daterow">
@@ -134,6 +139,6 @@
   </div>
 </div>
 
-<script src="app.js?v=77"></script>
+<script src="app.js?v=79"></script>
 </body>
 </html>
