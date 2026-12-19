@@ -75,8 +75,11 @@ const waveAt = (W, T) => { const i = (W ?? []).findIndex(q => q.t >= T); if (i <
   const a = W[i - 1], f = (T - a.t) / (b.t - a.t), mix = k => (a[k] == null || b[k] == null ? a[k] ?? b[k] : a[k] + (b[k] - a[k]) * f);
   const dd = a.d == null || b.d == null ? null : ((((b.d - a.d) % 360) + 540) % 360) - 180;
   return { t: T, hs: mix("hs"), x: mix("x"), p: mix("p"), w: mix("w"), d: dd == null ? a.d ?? b.d : (a.d + dd * f + 360) % 360 }; };
-// Put the Met Office waves into each hour, in place of Open-Meteo's.
-const applyWaves = d => { for (const h of d.hours ?? []) { const q = waveAt(d.waves, h.t); if (q) Object.assign(h, { hs: q.hs, x: q.x, p: q.p, d: q.d, w: q.w, wsrc: "mo" }); } };
+// Put the Met Office waves into each hour. Open-Meteo's (kept in h.om) stand in only once the Met Office waves have failed
+// or don't reach that far; while they're still loading the hour shows no waves rather than the rougher numbers.
+let wavesPending = false;
+const applyWaves = d => { for (const h of d.hours ?? []) { const q = waveAt(d.waves, h.t), o = q ?? (wavesPending ? null : h.om ?? null);
+  Object.assign(h, { hs: o?.hs ?? null, x: o?.x ?? null, p: o?.p ?? null, d: o?.d ?? null, w: o?.w ?? null, wsrc: q ? "mo" : o ? "om" : null }); } };
 // Highs and lows pinned down with the 15-minute sea level: 5 readings around each turn found in the hourly levels,
 // and the top of a parabola through the highest (or lowest) and its neighbours. Turns already pinned down are kept.
 const Q = 15 * 60000;
@@ -97,21 +100,20 @@ const restore = () => { try { const d = JSON.parse(localStorage.getItem(CACHE));
 
 async function load() {
   const now = Date.now(), h0 = Math.floor(now / HOUR) * HOUR, old = D;
-  const [om, mo, wv] = await Promise.all([
+  const [om, mo] = await Promise.all([
     Promise.all([getJson(MARINE), getJson(SKY)]).catch(e => { console.warn("Open-Meteo", e); return null; }),
     // Sea level from 3 hours before today's midnight, so today's early tides are in the High and Low lines.
     Promise.all([moSeries("zos", h0 - Math.max(10, +fmt({ hour: "numeric", hourCycle: "h23" }).format(new Date(h0)) + 3) * HOUR, h0 + 40 * HOUR), moSeries("vo", h0 - 3 * HOUR, h0 + 40 * HOUR)])
       .then(async ([zs, vs]) => { const tt = zs.length > 20 ? turns(zs) : []; return [zs, vs, tt.length >= 3 ? await sharpen(tt).catch(() => tt) : tt]; })
       .catch(e => { console.warn("Met Office", e); return null; }),
-    moWaves(h0 - 2 * HOUR, h0 + 40 * HOUR, 2).catch(e => { console.warn("Met Office waves", e); return []; }),
   ]);
   const d = { at: now, hours: old?.hours ?? [], omTides: old?.omTides ?? [], level: old?.level ?? null, moTides: old?.moTides ?? null, flow: old?.flow ?? null, waves: old?.waves ?? [], src: { ...(old?.src ?? {}) } };
   if (om) {
     const [marine, air] = om, m = marine.hourly, a = air.hourly, row = new Map(m.time.map((x, n) => [x, n]));
     const A = (v, n) => num(a[v + "_ukmo_seamless"]?.[n]) ?? num(a[v + "_best_match"]?.[n]) ?? num(a[v]?.[n]);   // Met Office first
     d.hours = a.time.map((x, n) => { const k = row.get(x); return { t: x * 1000, c: A("temperature_2m", n), code: A("weather_code", n), day: A("is_day", n),
-      w: num(m.swell_wave_height?.[k]), sea: num(m.sea_surface_temperature?.[k]), hs: num(m.wave_height?.[k]) ?? num(m.swell_wave_height?.[k]), x: big(num(m.wave_height?.[k]) ?? num(m.swell_wave_height?.[k])),
-      p: num(m.wave_period?.[k]) ?? num(m.swell_wave_period?.[k]), d: num(m.wave_direction?.[k]) ?? num(m.swell_wave_direction?.[k]), k: A("wind_speed_10m", n), g: A("wind_gusts_10m", n), from: A("wind_direction_10m", n), uv: A("uv_index", n), hpa: A("pressure_msl", n), vis: A("visibility", n) }; });
+      sea: num(m.sea_surface_temperature?.[k]), om: { w: num(m.swell_wave_height?.[k]), hs: num(m.wave_height?.[k]) ?? num(m.swell_wave_height?.[k]), x: big(num(m.wave_height?.[k]) ?? num(m.swell_wave_height?.[k])),
+      p: num(m.wave_period?.[k]) ?? num(m.swell_wave_period?.[k]), d: num(m.wave_direction?.[k]) ?? num(m.swell_wave_direction?.[k]) }, k: A("wind_speed_10m", n), g: A("wind_gusts_10m", n), from: A("wind_direction_10m", n), uv: A("uv_index", n), hpa: A("pressure_msl", n), vis: A("visibility", n) }; });
     d.omTides = turns(m.time.map((x, n) => ({ t: x * 1000, h: num(m.sea_level_height_msl?.[n]) })).filter(p => p.h != null));
     d.omLevel = m.time.map((x, n) => ({ t: x * 1000, h: num(m.sea_level_height_msl?.[n]) })).filter(p => p.h != null && p.t > now - 8 * HOUR && p.t < now + 40 * HOUR);
     d.src.om = now;
@@ -121,12 +123,20 @@ async function load() {
     if (tt.length >= 3 && vs.length > 20) { d.moTides = tt; d.level = zs; d.flow = vs.map(p => ({ t: p.t, v: p.h })); d.src.mo = now; d.moEnd = null; }
   }
   if (!d.level && d.omLevel) d.level = d.omLevel;
-  if (wv?.length >= 6) { d.waves = wv; d.src.wav = now; }
-  // No Open-Meteo at all: still show the Met Office waves, hour by hour.
-  if (!d.hours.length && d.waves.length) for (let t = d.waves[0].t; t <= d.waves[d.waves.length - 1].t; t += HOUR) d.hours.push({ t });
+  // Waves from the last load stay until today's arrive (loadWaves, straight after the first picture).
+  if (!d.waves.length) wavesPending = true;
   applyWaves(d);
   if (!om && !mo && !old) throw new Error("No forecast");
   D = d; save(d);
+}
+// The Met Office waves for the next 40 hours, every 2 hours; loaded after the tides so the page appears sooner.
+async function loadWaves() {
+  const h0 = Math.floor(Date.now() / HOUR) * HOUR, wv = await moWaves(h0 - 2 * HOUR, h0 + 40 * HOUR, 2).catch(e => { console.warn("Met Office waves", e); return []; });
+  wavesPending = false;
+  if (wv.length >= 6) { D.waves = wv; D.src.wav = Date.now(); } else if (D.src.wav && Date.now() - D.src.wav > 6 * HOUR) D.waves = [];
+  // No Open-Meteo at all: still show the Met Office waves, hour by hour.
+  if (!D.hours.length && D.waves.length) for (let t = D.waves[0].t; t <= D.waves[D.waves.length - 1].t; t += HOUR) D.hours.push({ t });
+  applyWaves(D); save(D);
 }
 // Then the rest of the Met Office forecast (about 6 days more), every 2 hours, in the background.
 async function extend() {
@@ -598,7 +608,7 @@ function render() {
 
   const parts = [];
   if (D.src.mo) parts.push("Met Office " + clock(D.src.mo)); else parts.push("Met Office model not reached: tide and stream from Open-Meteo and the Deal rule");
-  if (!D.src.wav) parts.push("Met Office waves not reached: waves from Open-Meteo");
+  if (!D.src.wav && !wavesPending) parts.push("Met Office waves not reached: waves from Open-Meteo");
   if (D.src.om) parts.push("Open-Meteo " + clock(D.src.om)); else parts.push("Open-Meteo not reached");
   $("updated").textContent = "Updated: " + parts.join(" · ") + ".";
 }
@@ -1024,7 +1034,7 @@ $("picker").addEventListener("click", e => { if (e.target.id === "picker") $("pi
 let busy = false;
 async function refresh() {
   if (busy) return; busy = true; 
-  try { await load(); render(); extend().then(render).catch(e => console.warn("extend", e)); }
+  try { await load(); render(); loadWaves().then(render).then(extend).then(render).catch(e => console.warn("waves/extend", e)); }
   catch (e) { console.warn(e); if (!D) { $("status").textContent = "Can't reach the forecast right now. Check your signal and tap refresh."; $("status").hidden = false; } }
   finally { busy = false; }
 }
