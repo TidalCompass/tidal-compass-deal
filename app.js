@@ -27,7 +27,7 @@ const BEACHES = {
   portland: { key: "portland", name: "Portland Bill", place: "Portland Bill", area: "Dorset", zone: "Europe/London", lat: 50.5132, lon: -2.4566, faces: 180,
     streams: true, rule: false, vmax: 2.5, left: "east", right: "west", bigTide: true, cd: 1.0, race: "Portland Race",
     // Activities (William, 19 Dec): only the ones this spot is used for, plus a factual note about the place (never "you shouldn't").
-    acts: ["boat", "dive"], pose: "watch",   // William: a place for watching birds and boats, so you hold binoculars instead of stretching
+    acts: ["boat", "dive"], pose: "watch",   // William: a place for watching birds and boats, so a telescope on a tripod instead of stretching
     actsNote: "Portland Bill is a high-risk spot, used by boaters and experienced divers. It isn't a recognised swimming, paddleboarding, kayaking, dinghy sailing or surfing location.",
     model: "Met Office", models: "ukmo_seamless,best_match", cache: "tc-portland-v1", cell: "TILEROW=1380&TILECOL=2020&I=17&J=75",
     phy: "NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy-", lvl: "ssh_anfc_1.5km-2D_PT1H-i_202511/zos", lvl15: "ssh_anfc_1.5km-2D_PT15M-i_202511/zos", cur: "cur_anfc_1.5km-2D_PT1H-i_202511/uo",
@@ -534,16 +534,21 @@ const arm = (x, y, deg, side) => { const r = deg * Math.PI / 180, r2 = r - 0.06 
   return { d: `M${x} ${y}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${hx.toFixed(1)} ${hy.toFixed(1)}`, web, hand }; };
 function youFig(t) {
   const [ra, la, lean0] = poseAt(t), A = [arm(76, 60, ra, 1), arm(24, 60, la, -1)];
-  // Watching (BEACH.pose "watch"): binoculars up to the eyes, elbows out, slowly scanning the sea from side to side.
-  const watch = BEACH.pose === "watch", lean = watch ? 3.5 * Math.sin(2 * Math.PI * t / 14) : lean0;
-  const arms = watch ? [1, -1].map(sd => { const x = v => 50 + sd * v;
-      return `<path d="M${x(26)} 60Q${x(46)} 68 ${x(44)} 84Q${x(36)} 60 ${x(16)} 32" fill="none" stroke="${C.ink}" stroke-width="12.5" stroke-linecap="round" stroke-linejoin="round"/>` +
-        `<rect x="${sd > 0 ? x(10) : x(18)}" y="12" width="8" height="17" rx="3.5"/><ellipse cx="${x(14)}" cy="31" rx="7.5" ry="8.5"/>`; }).join("")
+  // Watching (BEACH.pose "watch", William): a telescope on a tripod beside you, pointing out to sea; you lean in to the eyepiece
+  // with one hand on it, and it slowly sweeps from side to side.
+  const watch = BEACH.pose === "watch", sweep = Math.sin(2 * Math.PI * t / 16), lean = watch ? -7 + 1.2 * sweep : lean0;
+  const scope = !watch ? "" : (() => { const hx = 4, hy = 8, r = (-62 + 6 * sweep) * Math.PI / 180, ux = Math.sin(r), uy = -Math.cos(r);
+    const P = (k, w) => [hx + ux * k - uy * w, hy + uy * k + ux * w].map(v => v.toFixed(1)).join(" ");
+    return `<path d="M${hx} ${hy}L-34 236M${hx} ${hy}L-4 238M${hx} ${hy}L20 234" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/>` +
+      `<path d="M${hx - 5} ${hy + 30}L${hx + 5} ${hy + 30}" stroke="${C.ink}" stroke-width="3"/><circle cx="${hx}" cy="${hy}" r="5"/>` +
+      `<path d="M${P(-24, 4)}L${P(42, 8)}L${P(42, -8)}L${P(-24, -4)}Z"/><path d="M${P(38, 10)}L${P(50, 10)}L${P(50, -10)}L${P(38, -10)}Z"/>` +
+      `<path d="M${P(-24, 3)}L${P(-34, 3)}L${P(-34, -3)}L${P(-24, -3)}Z"/>`; })();
+  const arms = watch ? [arm(76, 60, 8, 1), arm(24, 60, 30, -1)].map(a => `<path d="${a.d}" fill="none" stroke="${C.ink}" stroke-width="12.5" stroke-linecap="round"/><path d="${a.web}"/>${a.hand}`).join("")
     : A.map(a => `<path d="${a.d}" fill="none" stroke="${C.ink}" stroke-width="12.5" stroke-linecap="round"/><path d="${a.web}"/>${a.hand}`).join("");
   // Rounded shoulders cover where the arms join; a pelvis bridges the legs and the leaning body so the hips stay smooth.
   const joints = `<circle cx="74" cy="62" r="9"/><circle cx="26" cy="62" r="9"/>`;
   const feet = `<ellipse cx="63" cy="235" rx="9" ry="5"/><ellipse cx="37" cy="235" rx="9" ry="5"/>`;   // heels, seen from behind
-  return `<g transform="translate(${Y.ox.toFixed(1)} ${(-Y.ph + 5 * Y.sc).toFixed(1)}) scale(${Y.sx.toFixed(4)} ${Y.sc.toFixed(4)})"><path d="${LEGS}"/>${feet}<ellipse cx="50" cy="134" rx="23" ry="11"/><g transform="rotate(${lean.toFixed(1)} 50 136)"><path d="${TORSO}"/><ellipse cx="50" cy="23" rx="12.5" ry="16.5"/>${arms}${joints}</g></g>`;
+  return `<g transform="translate(${Y.ox.toFixed(1)} ${(-Y.ph + 5 * Y.sc).toFixed(1)}) scale(${Y.sx.toFixed(4)} ${Y.sc.toFixed(4)})">${scope}<path d="${LEGS}"/>${feet}<ellipse cx="50" cy="134" rx="23" ry="11"/><g transform="rotate(${lean.toFixed(1)} 50 136)"><path d="${TORSO}"/><ellipse cx="50" cy="23" rx="12.5" ry="16.5"/>${arms}${joints}</g></g>`;
 }
 function youDraw(t) { if (!Y.el) return; const f = youFig(t); Y.el.innerHTML = f; Y.sh.innerHTML = f.replaceAll(`stroke="${C.ink}"`, `stroke="#9C7A45"`); }
 
