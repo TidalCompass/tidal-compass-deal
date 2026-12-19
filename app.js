@@ -488,6 +488,33 @@ function drawScene(T) {
     const down = bwx >= 0 ? 1 : -1, fl = down * sx, heel = Math.min(1, (hr?.k ?? 8) / 22) * 9 * fl;   // flag and heel towards where the wind blows
     out.push(`<defs><linearGradient id="sailG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.55" stop-color="#F4F6FA"/><stop offset="1" stop-color="#D9DEE8"/></linearGradient>
       <filter id="boatBlur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>`);
+    if (LOOK) {
+      // Version 2 (?look=new), from photos of 9–10m cruising yachts: a long low white hull with a raked bow, navy sheer and
+      // boot stripes, a low cabin with windows, a tall mast (about 1.25 times the hull length) a third of the way back, a
+      // mainsail with a curved leech and battens on its boom, an overlapping genoa to the bow, and two crew in the cockpit.
+      // Sailing across our view on a beam reach, the wind blows towards or away from us, so the boat leans in the picture
+      // only as much as the wind blows across it, and the eased boom swings towards (or away from) us, so looks shorter.
+      const bwxA = Math.abs(bwx), lean = Math.min(1, (hr?.k ?? 8) / 25) * 16 * bwxA * fl, toward = bwy > 0 ? 1 : -1;
+      const bx = 6 + 26 * (0.62 + 0.38 * bwxA), by = -21 + 3 * toward, fly = 5 + 7 * bwxA;
+      out.push(`<g id="boat"><g transform="scale(${sx} 1)">` +
+        `<ellipse cx="0" cy="3" rx="46" ry="4.5" fill="${ink}" opacity="0.2" filter="url(#boatBlur)"/>` +
+        `<path d="M37 1Q58 3 82 0M35 4Q56 8 86 6" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.6"/>` +
+        `<g class="boat-rock"><g transform="rotate(${lean.toFixed(1)})">` +
+        `<path d="M-10 -11L-10 -118" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>` +
+        `<path d="M-42 -11L-11 -105M-10 -118L36 -8" stroke="${ink}" stroke-width="0.6" opacity="0.55"/>` +          // forestay and backstay
+        `<path d="M-8.6 -114C4 -84 ${f1_(bx - 3)} -50 ${f1_(bx)} ${f1_(by)}L-8.6 -23Z" fill="url(#sailG)" stroke="${ink}" stroke-width="1.4" stroke-linejoin="round"/>` +
+        `<path d="M-8.6 -93L0.6 -91.5M-8.6 -72L${f1_(-8.6 + (bx + 8.6) * 0.52)} -70M-8.6 -50L${f1_(-8.6 + (bx + 8.6) * 0.74)} -48" stroke="${ink}" stroke-width="0.8" opacity="0.4"/>` +
+        `<path d="M-10 -22L${f1_(bx + 1.5)} ${f1_(by + 0.6)}" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>` +
+        `<path d="M-11.5 -104L-42 -12Q-24 -12.8 -5 -16Q-5.5 -60 -11.5 -104Z" fill="url(#sailG)" stroke="${ink}" stroke-width="1.4" stroke-linejoin="round"/>` +
+        `<path d="M-10 -118L${f1_(-10 + fly * fl)} -116.6L-10 -115Z" fill="${C.wind}" stroke="${ink}" stroke-width="1" stroke-linejoin="round"/>` +
+        `<path d="M-16 -7.2L-12.5 -12.2L12 -12.2L15.5 -6.6Z" fill="#FFFFFF" stroke="${ink}" stroke-width="1.2" stroke-linejoin="round"/>` +
+        `<path d="M-9.5 -10.2L7.5 -10.2" stroke="${ink}" stroke-width="1.7" stroke-linecap="round"/>` +
+        `<g fill="${ink}"><circle cx="21" cy="-14.6" r="2.4"/><path d="M18.6 -12.4Q21 -13.4 23.4 -12.4L24 -7L18 -7Z"/><circle cx="29" cy="-14.2" r="2.4"/><path d="M26.6 -12Q29 -13 31.4 -12L32 -7L26 -7Z"/></g>` +   // two crew in the cockpit
+        `<path d="M-45 -9Q-10 -5.4 40 -7.6L37.6 0.6Q0 2.2 -38.4 0.6Q-42.2 -3.6 -45 -9Z" fill="#FFFFFF" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"/>` +
+        `<path d="M-43.6 -7.2Q-10 -3.8 39.4 -5.8" fill="none" stroke="${ink}" stroke-width="1.1"/>` +
+        `<path d="M-40 -1.8Q0 -0.2 38.2 -1.8L37.6 0.6Q0 2.2 -38.4 0.6Z" fill="${ink}"/></g></g>` +
+        `<path d="M-38.5 0.5Q-44 2.5 -51 1.6M-38 1.2Q-41 4.5 -46 5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/></g></g>`);
+    } else
     out.push(`<g id="boat"><g transform="scale(${sx} 1)">` +
       `<ellipse cx="0" cy="7" rx="46" ry="5" fill="${ink}" opacity="0.22" filter="url(#boatBlur)"/>` +
       `<path d="M38 4Q56 6 74 3M34 8Q54 12 80 9" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>` +
@@ -596,7 +623,78 @@ function youFig(t) {
   const feet = `<ellipse cx="63" cy="235" rx="9" ry="5"/><ellipse cx="37" cy="235" rx="9" ry="5"/>`;   // heels, seen from behind
   return `<g transform="translate(${Y.ox.toFixed(1)} ${(-Y.ph + 5 * Y.sc).toFixed(1)}) scale(${Y.sx.toFixed(4)} ${Y.sc.toFixed(4)})">${scope}<path d="${LEGS}"/>${feet}<ellipse cx="50" cy="134" rx="23" ry="11"/><g transform="rotate(${lean.toFixed(1)} 50 136)"><path d="${TORSO}"/><ellipse cx="50" cy="23" rx="12.5" ry="16.5"/>${arms}${joints}</g></g>`;
 }
-function youDraw(t) { if (!Y.el) return; const f = youFig(t); Y.el.innerHTML = f; Y.sh.innerHTML = f.replaceAll(`stroke="${C.ink}"`, `stroke="#9C7A45"`); }
+// ---------- You, version 2 (?look=new while William compares) ----------
+// Built like a real body seen from behind: every limb is a chain of rounded, tapering segments (shoulder, upper arm,
+// elbow, forearm, wrist, hand; hip, thigh, knee, calf, ankle, heel) all in one navy, so the joints run smoothly into
+// each other and into the torso. Arms are placed by where the hand should be; the elbow bends the natural way.
+const LOOK = new URLSearchParams(location.search).get("look") === "new";
+const f1_ = v => v.toFixed(1);
+// A tapering segment between two round ends (the outline of two circles and the lines touching both).
+const seg = (ax, ay, ra, bx, by, rb) => { const dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy) || 0.01, t = Math.atan2(dy, dx), p = Math.acos(Math.max(-1, Math.min(1, (ra - rb) / d)));
+  const P = (x, y, r, a) => f1_(x + r * Math.cos(a)) + " " + f1_(y + r * Math.sin(a));
+  return `M${P(ax, ay, ra, t + p)}L${P(bx, by, rb, t + p)}A${f1_(rb)} ${f1_(rb)} 0 0 0 ${P(bx, by, rb, t - p)}L${P(ax, ay, ra, t - p)}A${f1_(ra)} ${f1_(ra)} 0 1 0 ${P(ax, ay, ra, t + p)}Z`; };
+// A chain of points with a radius at each: one smooth limb.
+const limb = pts => pts.slice(1).map((b, i) => seg(...pts[i], ...b)).join("");
+// Two-bone reach: shoulder (sx, sy) to hand target; the elbow goes to the outer / lower side.
+function reach(sx, sy, ang, dist, side, up = 0, hold = null, L1 = 41, L2 = 35) {
+  const a = ang * Math.PI / 180; let tx = sx + side * dist * Math.sin(a), ty = sy + dist * Math.cos(a);
+  if (hold) { tx += (hold[0] - tx) * hold[2]; ty += (hold[1] - ty) * hold[2]; }   // reaching for a point (the other elbow)
+  const d = Math.max(12, Math.min(L1 + L2 - 0.5, Math.hypot(tx - sx, ty - sy))), k0 = Math.atan2(ty - sy, tx - sx); tx = sx + d * Math.cos(k0); ty = sy + d * Math.sin(k0);
+  const base = Math.atan2(ty - sy, tx - sx), k = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d))));
+  const E = [base + k, base - k].map(b => [sx + L1 * Math.cos(b), sy + L1 * Math.sin(b)]);
+  const sc = ([x, y]) => (1 - up) * (side * (x - sx) + 0.6 * (y - sy)) - up * 2 * (y - sy),   // up: 1 = elbow pointing up (hand behind the head)
+    [ex, ey] = sc(E[0]) >= sc(E[1]) ? E[0] : E[1];
+  return { ex, ey, wx: tx, wy: ty }; }
+function arm2(sx, sy, ang, dist, side, up, hold) {
+  const { ex, ey, wx, wy } = reach(sx, sy, ang, dist, side, up, hold), ux = (wx - ex) / 35, uy = (wy - ey) / 35;
+  const mx = sx + (ex - sx) * 0.42, my = sy + (ey - sy) * 0.42, fx = ex + (wx - ex) * 0.3, fy = ey + (wy - ey) * 0.3;
+  const hand = limb([[wx, wy, 3.6], [wx + ux * 8, wy + uy * 8, 4.8], [wx + ux * 15, wy + uy * 15, 3.3]]);
+  const thumb = seg(wx + ux * 3, wy + uy * 3, 2.2, wx + ux * 9 - uy * side * 3.8, wy + uy * 9 + ux * side * 3.8, 1.6);
+  const web = seg(sx - side * 6, sy + 15, 5.5, sx + (ex - sx) * 0.2, sy + (ey - sy) * 0.2, 7.4);   // the side of the back flowing up into the arm
+  return web + limb([[sx, sy, 8.4], [mx, my, 7.2], [ex, ey, 5.4], [fx, fy, 5.9], [wx, wy, 3.7]]) + hand + thumb; }
+// Back and shoulders: neck into sloping trapezius, round shoulders, the back narrowing to the waist, out to the hips.
+const BACK2 = (() => { const R = [[56, 35], [56, 42, 59.5, 46, 66, 49], [71.5, 51.5, 74.5, 54, 74.5, 60], [74.5, 66, 71, 71, 69, 78], [67.5, 91, 64.5, 101, 64.5, 111], [64.5, 119, 68, 126, 68.8, 134], [69.4, 141, 68, 147, 64, 151]];
+  const m = p => p.map((v, i) => i % 2 ? v : 100 - v), L = R.slice(1).reverse().map((c, i, a) => { const prev = i + 1 < a.length ? a[i + 1].slice(-2) : R[0]; return [...m(c.slice(2, 4)), ...m(c.slice(0, 2)), ...m(prev)]; });
+  return `M${R[0].join(" ")}` + R.slice(1).map(c => "C" + c.join(" ")).join("") + "L50 150L31.5 148" + L.map(c => "C" + c.join(" ")).join("") + "Z"; })();
+// Hips and legs: buttocks, thighs tapering to the knee, calves swelling below it, slim ankles, heels seen from behind.
+const LEGS2 = (() => { const leg = s => limb([[50 + s * 8.2, 142, 11], [50 + s * 9.8, 164, 9.4], [50 + s * 10.6, 186, 7.3], [50 + s * 10.9, 198, 7.8], [50 + s * 11, 213, 5.5], [50 + s * 11, 229, 4]]) +
+  `<ellipse cx="${50 + s * 11.3}" cy="234" rx="5.2" ry="4.2"/><ellipse cx="${50 + s * 13}" cy="236" rx="4.5" ry="2.6"/>`;   // heel, and the toes just showing beyond it
+  return [1, -1].map(s => `<path d="${leg(s).replace(/<ellipse.*$/, "")}"/>` + leg(s).match(/<ellipse.*$/)[0]).join("") + `<path d="M39 116C35 121 31.2 129 31.3 138C31.5 147 38 152 50 151C62 152 68.5 147 68.7 138C68.8 129 65 121 61 116Z"/>`; })();
+// The stretches, as hand positions from each shoulder: [seconds, right angle, right reach, left angle, left reach, lean,
+// right elbow up, left elbow up].
+// Angle 0 = hand hanging straight down, 90 = out to the side, 180 = straight up, beyond 180 = across over the head,
+// below 0 = in towards the middle of your back. Chosen so each one reads clearly from behind.
+const POSES2 = [[0, 6, 76, 6, 76, 0], [3, 6, 76, 6, 76, 0],
+  [4.8, 192, 75, 192, 75, 0], [6.6, 192, 75, 192, 75, 0],                       // reach up tall, hands together
+  [8.4, 200, 72, 3, 75, -13], [10, 200, 72, 3, 75, -13],                         // right arm over, lean left, left hand slides down the leg
+  [11.8, 3, 75, 200, 72, 13], [13.4, 3, 75, 200, 72, 13],                        // and the other side
+  [15, 6, 76, 6, 76, 0], [16, 6, 76, 6, 76, 0],
+  [17.6, -16, 71, -16, 71, 0], [19.6, -13, 72, -13, 72, 0],                      // hands clasped behind your back, shoulders drawn back
+  [21, 6, 76, 6, 76, 0],
+  [23, 250, 24, 214, 68, -3, 1], [25, 250, 24, 214, 68, -3, 1],                        // right elbow up, hand behind your head, left hand on the elbow
+  [26.6, 120, 70, 120, 70, 0],
+  [28.4, 214, 68, 250, 24, 3, 0, 1], [30.4, 214, 68, 250, 24, 3, 0, 1],                      // and the other arm
+  [32, 6, 76, 6, 76, 0], [34, 6, 76, 6, 76, 0]];
+const pose2At = t => { const T = POSES2[POSES2.length - 1][0]; t = ((t % T) + T) % T; let i = 0; while (POSES2[i + 1][0] <= t) i++;
+  const a = POSES2[i], b = POSES2[i + 1], u = (t - a[0]) / (b[0] - a[0]), e = u * u * (3 - 2 * u);
+  return [1, 2, 3, 4, 5, 6, 7].map(k => (a[k] ?? 0) + ((b[k] ?? 0) - (a[k] ?? 0)) * e); };
+function youFig2(t) {
+  const watch = BEACH.pose === "watch", sweep = Math.sin(2 * Math.PI * t / 16);
+  let [ra, rd, la, ld, lean, ru, lu] = pose2At(t);
+  if (watch) { [ra, rd, la, ld, lean, ru, lu] = [8, 72, 150, 50, -7 + 1.2 * sweep, 0, 0]; }
+  // With one elbow up behind the head, the other hand holds that elbow.
+  const eR = reach(74, 58, ra, rd, 1, ru), eL = reach(26, 58, la, ld, -1, lu);
+  const R = arm2(74, 58, ra, rd, 1, ru, lu > 0 ? [eL.ex - 4, eL.ey - 1, lu] : null), L = arm2(26, 58, la, ld, -1, lu, ru > 0 ? [eR.ex + 4, eR.ey - 1, ru] : null);
+  const scope = !watch ? "" : (() => { const hx = 4, hy = 8, r = (-62 + 6 * sweep) * Math.PI / 180, ux = Math.sin(r), uy = -Math.cos(r);
+    const P = (k, w) => [hx + ux * k - uy * w, hy + uy * k + ux * w].map(v => v.toFixed(1)).join(" ");
+    return `<path d="M${hx} ${hy}L-34 236M${hx} ${hy}L-4 238M${hx} ${hy}L20 234" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/>` +
+      `<path d="M${hx - 5} ${hy + 30}L${hx + 5} ${hy + 30}" stroke="${C.ink}" stroke-width="3"/><circle cx="${hx}" cy="${hy}" r="5"/>` +
+      `<path d="M${P(-24, 4)}L${P(42, 8)}L${P(42, -8)}L${P(-24, -4)}Z"/><path d="M${P(38, 10)}L${P(50, 10)}L${P(50, -10)}L${P(38, -10)}Z"/>` +
+      `<path d="M${P(-24, 3)}L${P(-34, 3)}L${P(-34, -3)}L${P(-24, -3)}Z"/>`; })();
+  const head = `<ellipse cx="50" cy="22" rx="12.6" ry="15.6"/><path d="M44 30L56 30L57 44L43 44Z"/><ellipse cx="38.2" cy="25" rx="1.8" ry="3.6"/><ellipse cx="61.8" cy="25" rx="1.8" ry="3.6"/>`;
+  return `<g transform="translate(${Y.ox.toFixed(1)} ${(-Y.ph + 5 * Y.sc).toFixed(1)}) scale(${Y.sx.toFixed(4)} ${Y.sc.toFixed(4)})">${scope}${LEGS2}<g transform="rotate(${lean.toFixed(1)} 50 138)"><path d="${BACK2}"/>${head}<path d="${R}${L}"/></g></g>`;
+}
+function youDraw(t) { if (!Y.el) return; const f = (LOOK ? youFig2 : youFig)(t); Y.el.innerHTML = f; Y.sh.innerHTML = f.replaceAll(`stroke="${C.ink}"`, `stroke="#9C7A45"`); }
 
 // ---------- Seagulls ----------
 // Two gulls glide across the scene the way the wind blows, faster in stronger wind. A third stands on the wet sand facing
@@ -671,14 +769,51 @@ function gullStand(shadow) {
     `<path d="M1.6 -5.6Q-2.6 -5.4 -6.9 -3.1Q-3 -2.2 1.4 -3Q2.3 -4.4 1.6 -5.6Z" fill="#B4BFCA"/><path d="M-4.6 -3.9L-7.2 -3.05L-4.4 -2.75Z" fill="#1E2230"/>` +
     `<path d="M4.9 -7.1L6.9 -6.6L4.9 -6.1Z" fill="#F2B632"/><circle cx="6.1" cy="-6.45" r="0.22" fill="#D7362B"/><circle cx="3.6" cy="-7.4" r="0.32" fill="#20243F"/>`;
 }
+// Herring gull, version 2 (?look=new): proportions from photos of herring gulls overhead. The wings are long and narrow
+// (wingspan about 2.3 times the body length), with a broad inner wing (the "arm") straight out from the body and a
+// swept-back, pointed outer wing (the "hand") from the wrist. Silver-grey back and wings in one piece, with a thin white
+// trailing edge; black wingtips with small white "mirror" spots; white head, rump and square tail; yellow bill, red spot.
+function gullTop2(s, shadow) {
+  // s: how far the wings reach (11 = gliding, smaller in the middle of a wingbeat). The wing is drawn for a full glide and
+  // pulled in towards the body for the wingbeat.
+  const k = Math.max(0.3, Math.min(1, (s * 1.45 - 1.3) / 14.7)), W = (x, y) => [x, Math.sign(y) * (1.3 + (Math.abs(y) - 1.3) * k)];
+  const LE = [[2.4, 1.3], [3.0, 4], [3.3, 7], [2.5, 9.6], [0.4, 12.6], [-2.4, 15], [-4.6, 16.1]];           // straight arm, wrist, swept-back hand to a sharp tip
+  const TE = [[-4.6, 16.1], [-4.7, 15.2], [-4, 12.6], [-3.3, 10.2], [-2.7, 8], [-2.7, 5.4], [-2.5, 2.6], [-2.5, 1.2]];   // trailing edge back to the body
+  const wing = sg => [...LE, ...TE.slice(1)].map(([x, y]) => W(x, sg * y));
+  const half = sg => [[7.1, 0], [6.1, sg * 0.3], [5.4, sg * 0.6], [4.5, sg * 1.05], [3.3, sg * 1.3], ...wing(sg), [-4.4, sg * 1.05], [-6.7, sg * 1.15], [-7.4, sg * 0.6], [-7.5, 0]];
+  const outline = [...half(1), ...half(-1).reverse()];
+  if (shadow) return `<path d="${poly(outline)}"/>`;
+  const line = p => "M" + p.map(([x, y]) => x.toFixed(2) + " " + y.toFixed(2)).join("L");
+  const tip = sg => poly([...LE.filter(([, y]) => y >= 12.6), ...TE.slice(1, 3), [-4.3, 13.3], [-1.4, 12.1]].map(([x, y]) => W(x, sg * y)));
+  const spot = sg => { const [x, y] = W(-3.6, sg * 15.1); return `<circle cx="${x}" cy="${y.toFixed(2)}" r="0.42" fill="#FFFFFF"/>`; };
+  const trail = sg => line(TE.slice(3, 7).map(([x, y]) => W(x + 0.2, sg * y)));
+  const mantle = "M3.3 -1.15Q0 -1.4 -3.8 -1Q-4.4 0 -3.8 1Q0 1.4 3.3 1.15Q3.7 0 3.3 -1.15Z";
+  return `<path d="${poly(outline)}" fill="#FFFFFF" stroke="#20243F" stroke-opacity="0.35" stroke-width="0.4" stroke-linejoin="round"/>` +
+    `<path d="${poly(wing(1))}${poly(wing(-1))}${mantle}" fill="#AEB9C5"/>` +
+    `<path d="${trail(1)}${trail(-1)}" fill="none" stroke="#FFFFFF" stroke-width="0.3" stroke-linecap="round" opacity="0.9"/>` +
+    `<path d="${tip(1)}${tip(-1)}" fill="#1B1F2B"/>${spot(1)}${spot(-1)}` +
+    `<path d="M5.8 -0.34Q6.6 -0.28 7.4 0Q6.6 0.28 5.8 0.34Z" fill="#F2B632"/><circle cx="6.8" cy="0.13" r="0.18" fill="#D7362B"/>`;
+}
+function gullStand2(shadow) {
+  if (shadow) return `<ellipse cx="-0.8" cy="0.1" rx="5.6" ry="1"/>`;
+  const leg = "#E3A396";
+  return `<path d="M0.3 -3L0.45 -0.35M1.6 -3L1.4 -0.25" stroke="${leg}" stroke-width="0.6" stroke-linecap="round"/>` +
+    `<path d="M-0.5 -0.25L1.6 -0.1M0.6 -0.35L2.8 -0.2" stroke="${leg}" stroke-width="0.5" stroke-linecap="round"/>` +
+    `<path d="M-5 -3.4C-3.4 -2.9 -1.5 -2.5 0.2 -2.6C2.2 -2.8 3.7 -3.8 4 -5.6C4.1 -6.6 3.8 -7.2 4.3 -7.9C4.5 -8.2 4.6 -8.6 4.6 -9C4.7 -9.7 4.2 -10.2 3.4 -10.3C2.5 -10.4 1.6 -10 1.4 -9.1C1.2 -8.3 1 -7.9 0.3 -7.6C-0.8 -7.3 -3 -6.4 -5.4 -5.3L-7.6 -4.4L-7.6 -4L-5 -3.4Z" fill="#FFFFFF" stroke="#20243F" stroke-opacity="0.35" stroke-width="0.3" stroke-linejoin="round"/>` +
+    `<path d="M2.7 -6.9C1.6 -7.6 0 -7.4 -1.4 -7C-3 -6.4 -4.6 -5.6 -5.9 -5L-5.4 -4.4C-3.6 -4.1 -1 -4 1.6 -4.5C2.8 -5 3.3 -6.1 2.7 -6.9Z" fill="#AEB9C5"/>` +
+    `<path d="M-1.6 -4.45C-2.7 -4.6 -3.6 -4.9 -4.4 -5.3" fill="none" stroke="#FFFFFF" stroke-width="0.28" stroke-linecap="round"/>` +
+    `<path d="M-3.9 -5.6L-9.1 -4.35L-8.9 -3.95L-3.7 -4.55Z" fill="#1B1F2B"/><circle cx="-8.75" cy="-4.15" r="0.28" fill="#FFFFFF"/><circle cx="-7.2" cy="-4.5" r="0.2" fill="#FFFFFF"/>` +
+    `<path d="M4.4 -9.35L6.3 -9.2C6.85 -9.15 7.1 -8.9 7 -8.55L6.8 -8.4L6.25 -8.05L5.6 -8.25L4.5 -8.4Z" fill="#F2B632"/><circle cx="6.15" cy="-8.3" r="0.24" fill="#D7362B"/>` +
+    `<circle cx="3.55" cy="-9.4" r="0.36" fill="#E8A33A"/><circle cx="3.55" cy="-9.4" r="0.27" fill="#F4E9A8"/><circle cx="3.6" cy="-9.4" r="0.13" fill="#20243F"/>`;
+}
 function gullsDraw() {
   if (!G.layer) return;
-  const shape = gullDetail;
+  const shape = LOOK ? gullTop2 : gullDetail, stand = LOOK ? gullStand2 : gullStand;
   G.layer.innerHTML = G.gl.filter(g => !(g.kind === "glide" && g.wait > 0) && g.st !== "gone").map(g => {
     const sc = G.gs * (1 + 0.15 * g.alt), s = g.alt > 0.04 ? 11 * (1 - 0.45 * Math.abs(Math.sin(g.flap))) : 2.2, so = G.gs * (1.5 + 9 * g.alt), deg = (g.hd * 180 / Math.PI).toFixed(0);
     if (g.alt <= 0.04) { const f = Math.cos(g.hd) < 0 ? -1 : 1, k = (G.gs * 1.05).toFixed(2);   // on the sand: side view, facing into the wind
-      return `<g transform="translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) scale(${f * k} ${k})" fill="#7A5A30" opacity="0.3">${gullStand(true)}</g>` +
-        `<g transform="translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) scale(${f * k} ${k})">${gullStand(false)}</g>`; }
+      return `<g transform="translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) scale(${f * k} ${k})" fill="#7A5A30" opacity="0.3">${stand(true)}</g>` +
+        `<g transform="translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) scale(${f * k} ${k})">${stand(false)}</g>`; }
     return `<g transform="translate(${(g.x + so).toFixed(1)} ${(g.y + so * 1.3).toFixed(1)}) rotate(${deg}) scale(${sc.toFixed(2)})" fill="#0A2A3A" color="#0A2A3A" opacity="${(0.22 - 0.1 * g.alt).toFixed(2)}">${shape(s, true)}</g>` +
       `<g transform="translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) rotate(${deg}) scale(${sc.toFixed(2)})">${shape(s, false)}</g>`; }).join("");
 }
