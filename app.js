@@ -189,7 +189,7 @@ function drawScene(T) {
   const hr = hourAt(T), td = tideAt(T), rad = d => d * Math.PI / 180;
   let st = streamAt(T); const q = new URLSearchParams(location.search); if (q.has("streamv")) st = { v: +q.get("streamv"), north: q.get("dir") !== "s", turn: T + 3 * HOUR }; // for design checks
   const sea = seaState(hr, st);
-  const M = 8, topH = Math.round(Math.max(38, h * 0.1)), top = M + topH;            // the Streams strip
+  const M = 8, topH = Math.round(Math.max(38, h * 0.1)), rip = ripRisk(hr), ripH = Math.round(topH * 0.72), top = M + topH + (rip ? ripH + 6 : 0);   // the Streams strip (and the rip warning under it)
   const bend = Math.min(9, h * 0.025), base = h * 0.7, shore = base - 8 * (1 - (td?.full ?? 0.5)); // the waterline: lower as the tide comes in
   const yAt = x => shore + bend * Math.sin(Math.PI * x / w * 1.4 - 0.5);
   const curve = Array.from({ length: 25 }, (_, i) => [i * w / 24, yAt(i * w / 24)]);
@@ -342,6 +342,8 @@ function drawScene(T) {
   // The Streams strip across the top, and the Tide box filling the left half of the beach.
   const ss = $("streamStrip"); ss.innerHTML = streamHTML(st, T);
   Object.assign(ss.style, { left: M + "px", right: M + "px", top: M + "px", height: topH + "px", fontSize: FS + "px" });
+  const rs = $("ripStrip"); rs.hidden = !rip;
+  if (rip) { rs.innerHTML = `<b>Rip currents</b> <span>${rip} with this swell</span>`; Object.assign(rs.style, { left: M + "px", right: M + "px", top: M + topH + 6 + "px", height: ripH + "px", fontSize: FS + "px" }); }
   const tb = $("tideStrip"), tTop = Math.round(Math.max(...curve.filter(([x]) => x < w / 2).map(p => p[1])) + 12);
   tb.innerHTML = tideHTML(td, T);
   Object.assign(tb.style, { left: M + "px", width: Math.round(w / 2 - M - 6) + "px", height: "auto", fontSize: FS + "px" });
@@ -589,8 +591,17 @@ const LESSONS = {
 // ---------- "What's happening now": a plain-words reading of each element for the time being shown ----------
 // Written as a coach would explain it on the beach. Deal faces east: north is to your left, the land is behind you.
 const BEACH_FACES = 90;
+// Rip currents: a per-beach setting. Deal's steep shingle doesn't make surf rips, so it's off here; ?rip=1 previews it.
+const RIP_BEACH = new URLSearchParams(location.search).has("rip");
+// Draft thresholds for William to check: rips run when waves push water onto a surf beach and it flows back out.
+const ripRisk = hr => !RIP_BEACH || hr?.x == null ? null : hr.x >= 1 ? "likely" : hr.x >= 0.6 && (hr.p ?? 0) >= 8 ? "possible" : null;
 const tideWord = T => { const c = coefOf(T); return c == null ? "" : c < 45 ? " These are weak neap tides, so the streams are gentler than usual." : c > 85 ? " These are strong spring tides, so the streams run harder than usual." : ""; };
 const READ = {
+  rip(T) { const hr = hourAt(T), r = ripRisk(hr); return [
+    `<p>Rip currents are ${r ? `<b>${r}</b>` : "possible"} with waves of up to <b>${hr?.x != null ? metres(hr.x) : "–"}</b>${hr?.p != null ? ` and a <b>${Math.round(hr.p)}s</b> period` : ""}. Waves push water up the beach, and it flows back out to sea in narrow, fast channels: rips. They can carry people and boards out beyond the breaking waves in seconds, even in shallow water.</p>`,
+    `<h3>How to spot one</h3><p>Look for a darker, calmer-looking channel between the breaking waves, where fewer waves break. Sometimes there's foam, seaweed or sandy water drifting out to sea. Rips are often strongest around low tide, and next to groynes, piers and rocks.</p>`,
+    `<h3>If you're caught in one</h3><p>Don't fight it by heading straight back to the beach. If you're on a board, stay with it. <b>Float to live</b>: lean back, keep calm and get your breath back. Then move parallel to the beach until you're out of it, and head back in. Raise your hand and shout for help.</p>`,
+    `<p>Lifeguards mark the areas they watch with red and yellow flags. In an emergency call <b>999</b> and ask for the <b>Coastguard</b>.</p>`]; },
   streams(T) { const st = streamAt(T); if (!st) return ["<p>There's no stream forecast for this time.</p>"];
     const kph = st.v * 0.9 * 3.6, dir = st.north ? "north" : "south", side = st.north ? "left" : "right", soon = st.turn - T;
     const a = streamAt(T + HOUR), b = streamAt(T - HOUR);
@@ -629,7 +640,7 @@ const READ = {
       now != null ? `<p>The water is <b>${aboveCD(now)}</b> above chart datum (the level of the lowest tides). ${hi ? "As it rises, the beach gets narrower and the waves break closer to the shingle, so keep an eye on your things and your way out." : "As it falls, more beach and any sandbanks appear, and the waves break further out."}</p>` : "",
       `<p>${tideWord(T).trim() || "The tides are about average size today."}</p>`].filter(Boolean); }
 };
-const NAMES = { streams: "Tidal streams", wind: "Wind", swell: "Swell", tide: "Tide" };
+const NAMES = { rip: "Rip currents", streams: "Tidal streams", wind: "Wind", swell: "Swell", tide: "Tide" };
 // The four header facts (top right) get the same kind of reading, for today and now.
 const FACT_KEY = { "Water Temp": "water", "UV Index": "uv", "Air Pressure": "pressure", "Visibility": "vis" };
 const FACT_NAMES = { water: "Water temperature", uv: "UV index", pressure: "Air pressure", vis: "Visibility" };
@@ -731,6 +742,7 @@ function planAt(a, T) {
   }
   if (wvt && a !== "dive" && a !== "surf") add(1, `Wind against tide: short, steep, choppy sea`);
   if (hr.vis != null) { const km = hr.vis / 1000; if (km < 4) add(km < 1 ? 2 : 1, km < 1 ? "Fog: you can't see or be seen" : `Poor visibility, ${km.toFixed(1)}km`); }
+  { const rr = ripRisk(hr); if (rr && a !== "sail") add(rr === "likely" && a === "swim" ? 2 : 1, `Rip currents ${rr} with this swell`); }
   if (hr.day === 0) add(a === "swim" ? 1 : 2, "It's dark");
   if (hr.sea != null && hr.sea < 12 && a !== "sail") add(-1, `Water ${Math.round(hr.sea)}°C: dress for being in it`);
   const lv = Math.max(0, ...P.map(p => p[0]));
@@ -796,8 +808,8 @@ function openReading(key) {
   const T = viewAt();
   $("sheetTitle").textContent = NAMES[key];
   $("sheetBody").innerHTML = `<p class="when">${F_DAY.format(new Date(T))}, ${clock(T)} at Deal</p>` + READ[key](T).join("") +
-    `<button type="button" class="learn-more" id="learnMore">Learn more about ${NAMES[key].toLowerCase()}</button>`;
-  $("learnMore").addEventListener("click", () => openLesson(key));
+    (LESSONS[key] ? `<button type="button" class="learn-more" id="learnMore">Learn more about ${NAMES[key].toLowerCase()}</button>` : "");
+  $("learnMore")?.addEventListener("click", () => openLesson(key));
   $("sheet").hidden = false; $("sheetClose").focus();
 }
 function openLesson(key) {
