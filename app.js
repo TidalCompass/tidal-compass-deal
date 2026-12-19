@@ -349,21 +349,27 @@ function drawScene(T) {
 // A slow loop with pauses: arms up overhead, lean left and right, then each arm pulled across the chest, then rest.
 // The shadow is drawn from the same pose, so it stretches too. Angles in degrees: arm 0 = hanging down, 180 = straight up.
 const Y = {};
-const POSES = [[0, 8, 8, 0], [3, 8, 8, 0], [4.6, 132, 132, 0], [6, 132, 132, 0], [7.6, 126, 138, -11], [9.2, 138, 126, 11], [10.6, 132, 132, 0], [12, 8, 8, 0],
+const POSES = [[0, 8, 8, 0], [3, 8, 8, 0], [4.6, 124, 124, 0], [6, 124, 124, 0], [7.6, 118, 130, -11], [9.2, 130, 118, 11], [10.6, 124, 124, 0], [12, 8, 8, 0],
   [13, 8, 8, 0], [14.6, -88, 8, 0], [16, -88, 8, 0], [17.4, 8, 8, 0], [19, 8, -88, 0], [20.4, 8, -88, 0], [21.8, 8, 8, 0], [24, 8, 8, 0]];   // [seconds, right arm, left arm, lean]; -88 = pulled across the chest
 const poseAt = t => { const T = POSES[POSES.length - 1][0]; t = ((t % T) + T) % T; let i = 0; while (POSES[i + 1][0] <= t) i++;
   const a = POSES[i], b = POSES[i + 1], u = (t - a[0]) / (b[0] - a[0]), e = u * u * (3 - 2 * u); return [1, 2, 3].map(k => a[k] + (b[k] - a[k]) * e); };
-// Each arm is one smooth curve from the shoulder, bending gently at the elbow, tapering a little to the hand.
-const armPath = (x, y, deg, side) => { const r = deg * Math.PI / 180, r2 = r - 0.06 + 1.5 * ((1 - Math.cos(r)) / 2) ** 2;   // forearm bends in a little
-  const ex = x + side * 47 * Math.sin(r), ey = y + 47 * Math.cos(r), hx = ex + side * 45 * Math.sin(r2), hy = ey + 45 * Math.cos(r2);
+// Each arm is one smooth curve from the shoulder, bending gently at the elbow, ending in a hand.
+const arm = (x, y, deg, side) => { const r = deg * Math.PI / 180, r2 = r - 0.06 + 1.5 * ((1 - Math.cos(r)) / 2) ** 2;   // forearm bends in a little
+  const ex = x + side * 47 * Math.sin(r), ey = y + 47 * Math.cos(r), hx = ex + side * 42 * Math.sin(r2), hy = ey + 42 * Math.cos(r2);
   const cx = ex + (ex - (x + hx) / 2) * 0.4, cy = ey + (ey - (y + hy) / 2) * 0.4;   // a soft bend at the elbow
-  return `M${x} ${y}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${hx.toFixed(1)} ${hy.toFixed(1)}`; };
+  // Where the arm leaves the body: a smooth web from the shoulder along the underside of the upper arm down into the
+  // side of the body, so a raised arm flows into the torso instead of meeting it at a hard corner.
+  const ux = x + side * 26 * Math.sin(r) - side * 5.5 * Math.cos(r), uy = y + 26 * Math.cos(r) + 5.5 * Math.sin(r), px = x - side * 3, py = y + 30;
+  const web = `M${x + side * 2} ${y - 2}L${ux.toFixed(1)} ${uy.toFixed(1)}Q${(x - side * 1).toFixed(1)} ${(y + 12).toFixed(1)} ${px} ${py}L${x - side * 8} ${y + 6}Z`;
+  const hand = `<ellipse cx="0" cy="0" rx="8" ry="10.5" transform="translate(${(hx + side * 6 * Math.sin(r2)).toFixed(1)} ${(hy + 6 * Math.cos(r2)).toFixed(1)}) rotate(${(-side * r2 * 180 / Math.PI).toFixed(0)})"/>`;
+  return { d: `M${x} ${y}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${hx.toFixed(1)} ${hy.toFixed(1)}`, web, hand }; };
 function youFig(t) {
-  const [ra, la, lean] = poseAt(t), A = [armPath(76, 60, ra, 1), armPath(24, 60, la, -1)];
-  const arms = A.map(d => `<path d="${d}" fill="none" stroke="${C.ink}" stroke-width="12.5" stroke-linecap="round"/>`).join("");
+  const [ra, la, lean] = poseAt(t), A = [arm(76, 60, ra, 1), arm(24, 60, la, -1)];
+  const arms = A.map(a => `<path d="${a.d}" fill="none" stroke="${C.ink}" stroke-width="12.5" stroke-linecap="round"/><path d="${a.web}"/>${a.hand}`).join("");
   // Rounded shoulders cover where the arms join; a pelvis bridges the legs and the leaning body so the hips stay smooth.
   const joints = `<circle cx="74" cy="62" r="9"/><circle cx="26" cy="62" r="9"/>`;
-  return `<g transform="translate(${Y.ox.toFixed(1)} ${(-Y.ph).toFixed(1)}) scale(${Y.sx.toFixed(4)} ${Y.sc.toFixed(4)})"><path d="${LEGS}"/><ellipse cx="50" cy="134" rx="23" ry="11"/><g transform="rotate(${lean.toFixed(1)} 50 136)"><path d="${TORSO}"/><ellipse cx="50" cy="23" rx="12.5" ry="16.5"/>${arms}${joints}</g></g>`;
+  const feet = `<ellipse cx="63" cy="235" rx="9" ry="5"/><ellipse cx="37" cy="235" rx="9" ry="5"/>`;   // heels, seen from behind
+  return `<g transform="translate(${Y.ox.toFixed(1)} ${(-Y.ph).toFixed(1)}) scale(${Y.sx.toFixed(4)} ${Y.sc.toFixed(4)})"><path d="${LEGS}"/>${feet}<ellipse cx="50" cy="134" rx="23" ry="11"/><g transform="rotate(${lean.toFixed(1)} 50 136)"><path d="${TORSO}"/><ellipse cx="50" cy="23" rx="12.5" ry="16.5"/>${arms}${joints}</g></g>`;
 }
 function youDraw(t) { if (!Y.el) return; const f = youFig(t); Y.el.innerHTML = f; Y.sh.innerHTML = f.replaceAll(`stroke="${C.ink}"`, `stroke="#9C7A45"`); }
 
