@@ -336,7 +336,7 @@ function drawScene(T) {
   const tb = $("tideStrip"), tTop = Math.round(Math.max(...curve.filter(([x]) => x < w / 2).map(p => p[1])) + 12);
   tb.innerHTML = tideHTML(td, T);
   Object.assign(tb.style, { left: M + "px", width: Math.round(w / 2 - M - 6) + "px", height: "auto", fontSize: FS + "px" });
-  tb.style.top = Math.round(tTop + Math.max(0, (h - M - tTop - tb.offsetHeight) / 2)) + "px";   // fits its lines, centred on the sand
+  tb.style.top = Math.round(Math.max(tTop, h - M - tb.offsetHeight)) + "px";   // fits its lines; as far from the bottom as the Streams box is from the top
   Object.assign($("windHit").style, { left: cx - R - 6 + "px", top: midY - R - 6 + "px", width: 2 * R + 12 + "px", height: 2 * R + 12 + "px" });
   Object.assign($("swellHit").style, { left: sx0 + "px", top: sy + "px", width: sw + "px", height: sh + "px" });
 }
