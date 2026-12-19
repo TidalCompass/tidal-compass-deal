@@ -11,14 +11,19 @@ const BEACHES = {
     phy: "NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy-", lvl: "ssh_anfc_1.5km-2D_PT1H-i_202511/zos", lvl15: "ssh_anfc_1.5km-2D_PT15M-i_202511/zos", cur: "cur_anfc_1.5km-2D_PT1H-i_202511/vo",
     wav: "NWSHELF_ANALYSISFORECAST_WAV_004_014/cmems_mod_nws_wav_anfc_1.5km_PT1H-i_202511/",
     shore: "a steep shingle beach like Deal",
-    notSurf: "Deal is not a recognised surf beach. The nearest official surf beach is Joss Bay, Broadstairs, about 17km north, lifeguarded in summer." },
-  llanca: { key: "llanca", name: "Llançà", place: "Grifeu, Llançà", area: "Grifeu beach, Catalonia, Spain", zone: "Europe/Madrid", lat: 42.365, lon: 3.165, faces: 60, streams: false, bigTide: false,
-    model: "Copernicus", models: "best_match", cache: "tc-llanca-v1", cell: "TILEROW=1514&TILECOL=2084&I=104&J=250",
+    notSurf: "Deal is not a recognised surf beach. The nearest official surf beach is Joss Bay, Broadstairs, about 17km north, lifeguarded in summer.",
+    map: { d: "M1800 91L1702 100L1296 112L989 105L410 19L155 11L0 0L-326 8L-514 0L-661 -14L-819 -17L-1152 3L-1421 34L-1759 89L-1800 97L-1800 800L1800 800Z", b: "M-1800 109L-1529 64L-1310 34L-935 6L-795 2L-517 18L-247 26L-239 14L-211 10L-203 15L-200 24L-133 21L-13 26L325 61L558 99L568 93L590 92L595 66L614 68L613 92L638 95L638 116L898 142L899 127L904 128L903 135L908 136L908 143L1005 162L1013 119L1079 121L1076 170L1228 172L1258 168L1261 149L1278 155L1292 175L1492 173L1605 165L1723 162L1735 201L1800 201L1800 75L1634 71L256 -43L-517 -42L-1406 -10L-1800 77Z" } },
+  llanca: { key: "llanca", name: "Llançà", place: "Grifeu, Llançà", area: "Grifeu beach, Catalonia, Spain", zone: "Europe/Madrid", lat: 42.3812, lon: 3.1557, faces: 110, streams: false, bigTide: false,
+    model: "Copernicus", models: "best_match", cache: "tc-llanca-v2", cell: "TILEROW=1514&TILECOL=2084&I=104&J=250",
     phy: "MEDSEA_ANALYSISFORECAST_PHY_006_013/cmems_mod_med_phy-", lvl: "ssh_anfc_4.2km_PT15M-i_202611/zos", lvl15: "ssh_anfc_4.2km_PT15M-i_202611/zos", cur: null,
     wav: "MEDSEA_ANALYSISFORECAST_WAV_006_017/cmems_mod_med_wav_anfc_4.2km_PT1H-i_202311/",
     shore: "a steep beach",
-    notSurf: "Grifeu is not a recognised surf beach." },
+    notSurf: "Grifeu is not a recognised surf beach.",
+    map: { d: "M786 -1200L768 -1192L766 -1184L757 -1178L767 -1167L792 -1157L797 -1150L787 -1129L754 -1132L763 -1116L754 -1109L757 -1096L774 -1077L769 -1072L753 -1073L757 -1068L753 -1062L729 -1043L719 -1038L679 -1038L655 -1043L640 -1052L627 -1048L618 -1055L588 -1046L582 -1033L584 -1021L628 -1000L589 -1007L592 -990L540 -1002L477 -993L452 -979L440 -960L429 -915L451 -778L495 -779L510 -791L509 -804L476 -801L465 -918L492 -922L491 -940L542 -947L591 -906L581 -894L609 -870L617 -880L645 -856L746 -982L842 -899L734 -766L715 -751L696 -747L675 -755L572 -843L579 -852L573 -858L554 -846L556 -836L661 -741L688 -729L700 -729L732 -746L829 -863L847 -839L861 -806L876 -747L883 -670L878 -643L858 -604L821 -562L759 -525L724 -522L700 -549L686 -548L664 -537L639 -504L627 -496L618 -498L615 -483L608 -482L607 -474L601 -470L605 -461L597 -466L590 -464L591 -459L619 -433L636 -452L660 -430L637 -405L605 -436L592 -441L589 -427L583 -441L575 -445L569 -438L573 -411L547 -397L536 -403L544 -416L547 -438L541 -438L538 -429L507 -426L514 -437L510 -455L497 -448L492 -440L462 -436L449 -425L463 -396L446 -414L437 -418L420 -407L417 -396L408 -399L406 -385L415 -377L413 -367L420 -359L412 -342L427 -333L420 -325L423 -314L437 -315L448 -308L444 -285L435 -267L428 -265L415 -248L405 -246L393 -253L382 -247L383 -262L373 -256L365 -260L343 -256L341 -251L325 -251L309 -234L302 -220L314 -221L315 -212L331 -206L335 -173L323 -141L308 -127L304 -110L297 -103L307 -81L301 -69L303 -52L294 -51L275 -67L285 -43L280 -39L255 -35L243 -41L237 -53L235 -73L227 -70L227 -75L223 -77L229 -90L224 -98L219 -87L211 -85L203 -75L203 -69L191 -54L184 -54L147 -3L126 -3L105 -15L85 -1L30 8L-10 -3L-38 -25L-54 -59L-47 -63L-45 -86L-30 -110L-40 -104L-43 -96L-52 -115L-69 -99L-71 -113L-75 -105L-87 -128L-96 -123L-88 -112L-111 -105L-112 -99L-131 -101L-140 -114L-162 -118L-169 -114L-158 -105L-161 -101L-182 -102L-217 -90L-237 -76L-248 -106L-252 -85L-263 -96L-291 -87L-305 -93L-342 -121L-350 -142L-356 -146L-362 -148L-367 -141L-390 -131L-421 -130L-450 -137L-465 -152L-474 -144L-527 -157L-557 -180L-602 -230L-613 -255L-624 -301L-603 -321L-575 -378L-560 -388L-564 -412L-585 -408L-610 -412L-634 -407L-656 -392L-661 -399L-684 -403L-716 -398L-722 -391L-706 -368L-686 -371L-680 -377L-677 -373L-679 -368L-689 -366L-687 -352L-696 -341L-711 -337L-714 -347L-723 -335L-729 -348L-722 -364L-740 -387L-754 -389L-741 -370L-759 -367L-781 -354L-783 -357L-770 -371L-778 -382L-799 -384L-803 -389L-804 -401L-831 -404L-834 -413L-840 -410L-843 -398L-848 -397L-857 -406L-904 -426L-906 -415L-901 -395L-906 -393L-921 -412L-942 -426L-949 -425L-955 -400L-967 -398L-978 -403L-987 -423L-1000 -421L-1002 -430L-1010 -438L-1023 -435L-1038 -438L-1046 -446L-1029 -468L-1028 -478L-1034 -486L-1051 -495L-1036 -498L-1058 -510L-1089 -512L-1088 -519L-1071 -524L-1074 -533L-1066 -540L-1085 -556L-1107 -563L-1107 -572L-1096 -576L-1099 -583L-1119 -578L-1125 -586L-1136 -573L-1163 -568L-1167 -549L-1191 -545L-1199 -549L-1226 -530L-1215 -525L-1203 -526L-1162 -541L-1195 -520L-1200 -506L-1197 -491L-1233 -477L-1229 -475L-1187 -487L-1184 -482L-1170 -485L-1168 -477L-1173 -469L-1199 -455L-1203 -443L-1222 -428L-1203 -432L-1193 -421L-1177 -424L-1171 -419L-1192 -407L-1209 -389L-1194 -384L-1195 -367L-1170 -343L-1189 -333L-1244 -325L-1241 -319L-1200 -314L-1239 -300L-1242 -285L-1238 -275L-1243 -265L-1258 -278L-1271 -277L-1290 -265L-1304 -276L-1304 -271L-1283 -251L-1283 -246L-1293 -240L-1285 -228L-1253 -222L-1251 -217L-1261 -214L-1283 -219L-1285 -211L-1293 -212L-1282 -199L-1289 -183L-1293 -181L-1311 -188L-1312 -181L-1288 -172L-1274 -150L-1260 -144L-1242 -152L-1237 -185L-1214 -192L-1197 -189L-1159 -167L-1150 -155L-1146 -139L-1150 -129L-1156 -125L-1150 -123L-1150 -105L-1147 -100L-1128 -101L-1121 -97L-1117 -86L-1128 -81L-1125 -75L-1109 -68L-1083 -65L-1075 -69L-1056 -56L-1055 -72L-1047 -66L-1024 -73L-1014 -63L-1007 -65L-994 -82L-965 -82L-944 -69L-932 -54L-920 -25L-921 -7L-934 -5L-925 5L-932 9L-925 26L-932 29L-944 25L-947 29L-939 39L-927 43L-932 55L-929 65L-937 70L-953 69L-955 73L-952 82L-935 93L-930 126L-951 205L-957 214L-969 214L-978 219L-968 247L-972 267L-989 269L-987 287L-999 298L-1020 302L-1029 297L-1021 310L-1001 322L-992 337L-969 349L-966 361L-975 410L-959 449L-965 465L-978 448L-986 448L-972 496L-981 516L-988 516L-987 535L-999 564L-1048 609L-1162 691L-1256 709L-1314 698L-1350 670L-1357 648L-1347 641L-1357 642L-1364 620L-1381 605L-1408 594L-1430 578L-1438 581L-1452 576L-1462 568L-1467 542L-1476 543L-1493 533L-1535 500L-1568 508L-1591 503L-1616 485L-1620 476L-1620 458L-1591 448L-1593 444L-1619 449L-1622 430L-1592 411L-1592 399L-1616 412L-1631 438L-1664 431L-1693 394L-1712 386L-1718 373L-1730 374L-1733 367L-1729 361L-1733 353L-1788 327L-1800 315L-1800 800L1800 800L1800 -1200L892 -1200L894 -1192L884 -1191L878 -1181L878 -1162L865 -1157L833 -1159L838 -1177L832 -1183L797 -1173L814 -1194L806 -1200ZM-1226 -570L-1212 -571L-1207 -566L-1185 -575L-1187 -583L-1181 -594L-1188 -593L-1196 -580L-1207 -588L-1207 -579L-1219 -577ZM589 -1075L602 -1070L611 -1062L632 -1058L641 -1071L625 -1078L613 -1073L610 -1086L595 -1080ZM-1197 -353L-1221 -351L-1209 -342L-1191 -343ZM-569 -431L-580 -448L-590 -446L-611 -425L-612 -418L-603 -416L-578 -423ZM-1300 -163L-1307 -158L-1303 -145L-1292 -138L-1284 -139L-1282 -155ZM-359 -187L-367 -176L-359 -165L-349 -162L-340 -179L-323 -188L-300 -216L-317 -202L-309 -225L-321 -226L-345 -198L-344 -182L-349 -182L-348 -187ZM631 -506L657 -540L657 -544L653 -546L639 -534L634 -520L629 -518ZM361 -287L337 -266L339 -261L346 -265L359 -264L359 -274L372 -290ZM-27 -100L-35 -81L-27 -82L-16 -98L-18 -105ZM-1415 527L-1423 541L-1407 563L-1406 543L-1402 539ZM-1023 495L-1013 498L-1010 506L-992 507L-994 498L-1009 490L-1021 488Z", b: "M762 -1075L753 -1073L757 -1068L753 -1062L729 -1043L753 -1044L759 -1040L761 -1045L772 -1055L779 -1054L786 -1060L779 -1075L774 -1077L769 -1072ZM-973 -399L-979 -404L-981 -397L-977 -390L-965 -380L-950 -386L-945 -394L-953 -404L-960 -398ZM1530 -1193L1556 -1194L1567 -1200L1526 -1200ZM1428 -1200L1452 -1180L1472 -1186L1496 -1180L1514 -1200ZM-1240 -196L-1243 -186L-1240 -178L-1237 -185L-1227 -189L-1214 -192L-1197 -189L-1159 -167L-1150 -155L-1142 -160L-1126 -180L-1129 -184L-1155 -173L-1168 -174L-1183 -185L-1188 -191L-1190 -204L-1198 -207L-1228 -202ZM-695 -342L-711 -337L-710 -332L-700 -332L-687 -338L-684 -345L-687 -352ZM907 -806L892 -846L876 -868L851 -890L829 -863L847 -839L861 -806L876 -747L883 -670L878 -643L858 -604L821 -562L809 -555L804 -544L797 -537L870 -525L883 -532L845 -548L850 -560L857 -563L890 -633L913 -735L914 -770ZM-557 -180L-602 -230L-613 -255L-624 -301L-630 -297L-635 -283L-607 -213L-564 -163L-538 -147L-504 -136L-480 -139L-474 -144L-527 -157ZM-908 -52L-940 -91L-952 -91L-965 -82L-944 -69L-932 -54L-924 -40L-920 -22L-914 -25L-903 -38ZM-315 -85L-305 -93L-325 -105L-342 -121L-350 -142L-356 -146L-362 -148L-367 -141L-390 -131L-421 -130L-450 -137L-451 -128L-402 -111L-373 -125L-360 -114L-351 -99ZM853 -511L847 -515L784 -524L770 -531L759 -525L742 -522L742 -519ZM-933 148L-946 186L-932 183L-933 167L-926 153L-922 122L-928 96L-935 93L-930 126ZM-1631 438L-1642 438L-1655 432L-1657 438L-1641 449L-1619 449L-1622 430L-1627 427ZM450 -273L462 -279L466 -286L467 -309L462 -312L448 -308L450 -302L444 -285L438 -281L435 -267L437 -263L443 -265ZM-1603 496L-1616 485L-1621 467L-1627 470L-1627 484L-1617 502L-1610 509L-1599 514L-1584 515L-1582 505ZM336 -186L335 -173L328 -150L348 -168L350 -188L343 -207L333 -215L326 -213L322 -211L331 -206ZM32 8L-10 -3L-38 -25L-54 -59L-63 -56L-69 -26L-60 -2L-32 17L15 37L55 47L65 42L71 25L71 3ZM277 -27L283 -41L269 -36L254 -36L243 -41L237 -53L235 -41L242 -27L268 -22ZM119 3L133 10L141 10L149 7L152 2L147 -3L136 -1L117 -8L116 -3ZM-1130 708L-1045 672L-1006 626L-993 635L-975 577L-982 563L-973 548L-978 541L-987 535L-999 564L-1048 609L-1162 691L-1256 709L-1314 698L-1350 670L-1359 686L-1353 690L-1338 713L-1305 711L-1250 737L-1171 739Z" } },
 };
+// map: the coast around the beach for the map strip, in metres from where you stand (x to your right, y towards the land,
+// so the sea is at the top), drawn from OpenStreetMap data (ODbL) via Overture Maps. d = land, b = beaches.
+// Grifeu: Platja de Grifeu, north of Llançà harbour (OpenStreetMap); facing 110° (ESE) worked out from the coastline there.
 // The beach shown: ?beach=llanca in the address, else the last one picked, else Deal.
 const BEACH = (() => { const q = new URLSearchParams(location.search).get("beach"); let k = q && BEACHES[q] ? q : null;
   try { if (k) localStorage.setItem("tc-beach", k); else k = localStorage.getItem("tc-beach"); } catch {}
@@ -239,7 +244,7 @@ const tideAt = T => { const all = tidesOf(), i = all.findIndex(p => p.t > T); if
 const seaState = (h, st) => { if (!h || h.k == null) return null;
   const rad = d => (d ?? 0) * Math.PI / 180, sw = h.w ?? 0, k = h.k, wx = Math.cos(rad(h.from - ROT)) * k, wy = Math.sin(rad(h.from - ROT)) * k;
   const sx = st ? (st.north ? -st.v : st.v) : 0, swx = h.d != null ? Math.cos(rad(h.d - ROT)) : 0;
-  if ((k >= 25 && wy > -0.6 * k) || sw >= 2) return ["Rough", "Rough: a big sea", 4];   // a strong offshore wind leaves the water by the beach flat
+  if ((k >= 25 && wy > -0.37 * k) || sw >= 2) return ["Rough", "Rough: a big sea", 4];   // a strong offshore wind leaves the water by the beach flat
   if (wx * sx < 0 && Math.abs(wx) >= 8 && Math.abs(sx) >= 0.4) return ["Choppy", "Choppy: wind against tide", 3];
   if (swx * sx < -0.25 && sw >= 0.5 && Math.abs(sx) >= 0.4) return ["Steep", "Steep: swell against tide", 2];
   if (wy >= 10) return ["Messy", "Messy: onshore wind", 2];
@@ -677,6 +682,7 @@ function render() {
   $("hourNext").disabled = (sel ?? h0) + HOUR > end; $("dayNext").disabled = (sel ?? h0) + HOUR > end;
 
   drawScene(T);
+  drawMap();
   $("status").hidden = true;
 
   // Today's Tidal Intensity: a calm red gauge from the tidal coefficient; no number shown.
@@ -708,6 +714,33 @@ function drawCurve(now) {
   const vs = all.map(p => p[1]), lo = Math.min(...vs), span = Math.max(0.3, Math.max(...vs) - lo), y = v => (0.9 - 0.8 * (v - lo) / span) * h;
   svg.innerHTML = `<path d="${all.map(([x, v], i) => (i ? "L" : "M") + x.toFixed(1) + " " + y(v).toFixed(1)).join("")}" fill="none" stroke="${C.accent}" stroke-width="2.5" stroke-linecap="round"/><circle cx="${w / 4}" cy="${y(here)}" r="4.5" fill="${C.ink}"/>`;
 }
+
+// ---------- Map strip: the beach from above, sea at the top, with where you stand and the sea you're looking at ----------
+function drawMap() {
+  const m = BEACH.map, svg = $("mapSvg"); if (!m || !svg) return;
+  const w = svg.clientWidth || 340, h = svg.clientHeight || 120, Wm = 3000, s = w / Wm, Hm = h / s, y0 = -Hm * 0.66, px = 1 / s;
+  const R = -y0 * 0.9, half = 42 * Math.PI / 180, ax = R * Math.sin(half), ay = -R * Math.cos(half);
+  // North: the beach faces BEACH.faces, which is straight up here.
+  const nr = (-BEACH.faces) * Math.PI / 180, cr = 13 * px, ccx = -Wm / 2 + 36 * px, ccy = y0 + 32 * px;
+  const nx = Math.sin(nr), ny = -Math.cos(nr), bar = 500;   // N sits just outside the ring, the way north lies
+  svg.setAttribute("viewBox", `${-Wm / 2} ${y0.toFixed(0)} ${Wm} ${Hm.toFixed(0)}`);
+  svg.innerHTML = `<defs><linearGradient id="mapSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2C8FC0"/><stop offset="1" stop-color="#7FD3D6"/></linearGradient></defs>` +
+    `<rect x="${-Wm / 2}" y="${y0}" width="${Wm}" height="${Hm}" fill="url(#mapSea)"/>` +
+    `<path d="${m.d}" fill="#DED3AE" stroke="${C.ink}" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round" fill-rule="evenodd"/>` +
+    `<path d="${m.b}" fill="${C.sand}" fill-rule="evenodd"/>` +
+    // The sea you're looking at: a fan out from where you stand.
+    `<path d="M0 0L${(-ax).toFixed(0)} ${ay.toFixed(0)}A${R.toFixed(0)} ${R.toFixed(0)} 0 0 1 ${ax.toFixed(0)} ${ay.toFixed(0)}Z" fill="#FFFFFF" fill-opacity="0.22" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>` +
+    `<circle r="${6 * px}" fill="${C.ink}" stroke="#FFFFFF" stroke-width="2" vector-effect="non-scaling-stroke"/>` +
+    // Compass: a small ring with the north arrow.
+    `<circle cx="${ccx}" cy="${ccy}" r="${cr}" fill="#FFFFFFCC" stroke="${C.ink}" stroke-width="1.2" vector-effect="non-scaling-stroke"/>` +
+    `<path d="M${ccx + nx * cr * 0.8} ${ccy + ny * cr * 0.8}L${ccx - ny * cr * 0.32} ${ccy + nx * cr * 0.32}L${ccx + ny * cr * 0.32} ${ccy - nx * cr * 0.32}Z" fill="${C.ink}"/>` +
+    `<text x="${ccx + nx * cr * 1.75}" y="${ccy + ny * cr * 1.75 + 4 * px}" font-size="${12 * px}" font-weight="700" fill="${C.ink}" text-anchor="middle">N</text>` +
+    // Scale bar and the map credit.
+    `<path d="M${Wm / 2 - 12 * px - bar} ${y0 + Hm - 10 * px}h${bar}" stroke="${C.ink}" stroke-width="2" vector-effect="non-scaling-stroke"/>` +
+    `<text x="${Wm / 2 - 12 * px - bar / 2}" y="${y0 + Hm - 15 * px}" font-size="${10 * px}" fill="${C.ink}" text-anchor="middle">500m</text>` +
+    `<text x="${-Wm / 2 + 6 * px}" y="${y0 + Hm - 6 * px}" font-size="${8.5 * px}" fill="${C.ink}" opacity="0.75">© OpenStreetMap contributors</text>`;
+}
+addEventListener("resize", drawMap);
 
 // ---------- Lessons (first drafts from the brief, for William to rewrite) ----------
 const LESSONS = {
@@ -786,7 +819,7 @@ const READ = {
     const pts = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"], name = pts[Math.round(from / 45) % 8];
     const out = [`<p>The wind is <b>${word}</b> from the <b>${name}</b>, averaging <b>${k}km/h</b>${g != null && g > k ? ` with gusts up to <b>${g}km/h</b>` : ""}.${g != null && g - k >= 15 ? " Gusts that much stronger than the average can catch you out, especially on a paddleboard or in a kayak." : ""}</p>`];
     if (off <= 50) out.push(`<p>It's <b>onshore</b>: blowing from the sea onto the beach. It builds short, choppy waves and makes the sea messier, but it pushes anything floating back towards the shore. Getting in and out through the waves can be harder.</p>`);
-    else if (off >= 130) out.push(`<p>It's <b>offshore</b>: blowing from the land out to sea. The water near the beach is flatter, and it gets choppier and windier further out. For anything that catches the wind, such as paddleboards, kayaks, small boats and inflatables, this is the wind to be most careful of: it pushes them away from the shore. Inflatables are especially easy to lose this way. A swimmer in the water is moved far more by the tidal stream than by the wind.</p>`);
+    else if (off >= 112) out.push(`<p>It's <b>${off < 150 ? "cross-offshore" : "offshore"}</b>: blowing from the land out to sea${off < 150 ? " at an angle" : ""}. The water near the beach is flatter, and it gets choppier and windier further out. For anything that catches the wind, such as paddleboards, kayaks, small boats and inflatables, this is the wind to be most careful of: it pushes them away from the shore. Inflatables are especially easy to lose this way. A swimmer in the water is moved far more by the tidal stream than by the wind.</p>`);
     else { const st = streamAt(T), toSouth = Math.cos((from - ROT) * Math.PI / 180) > 0, against = st && st.v >= 0.3 && st.north === toSouth;   // toSouth: towards your right
       const side = b => pts[Math.round((((b % 360) + 360) % 360) / 45) % 8];
       out.push(`<p>It's <b>cross-shore</b>: blowing along the beach, so it pushes boards, kayaks, boats and inflatables sideways ${toSouth ? `to the ${side(BEACH.faces + 90)} (your right)` : `to the ${side(BEACH.faces - 90)} (your left)`}, and makes the sea choppier.${BEACH.streams ? " In the water, the tidal stream moves you far more than the wind." : " There's almost no tidal stream here, but a strong wind that keeps blowing can set up a current along the shore."}` +
@@ -870,7 +903,8 @@ let act = localStorage.getItem("tc-act") || "swim"; if (!ACTS[act]) act = "swim"
 function planAt(a, T) {
   const hr = hourAt(T); if (!hr || hr.k == null) return null;
   const k = kmh(hr.k), g = hr.g != null ? kmh(hr.g) : k, from = hr.from ?? 0, off = Math.abs(((from - BEACH_FACES + 540) % 360) - 180);
-  const rel = off <= 50 ? "onshore" : off >= 130 ? "offshore" : "cross-shore", W = `${rel} wind ${k}${g > k ? "-" + g : ""}km/h`;
+  // From the land side, even at an angle (cross-offshore), the beach is sheltered and the water close in stays flat.
+  const rel = off <= 50 ? "onshore" : off >= 112 ? "offshore" : "cross-shore", W = `${off >= 112 && off < 150 ? "cross-offshore" : rel} wind ${k}${g > k ? "-" + g : ""}km/h`;
   const st = streamAt(T), sk = st ? st.v * 0.9 * 3.6 : null, sdir = st ? (st.north ? "north" : "south") : "";
   const x = hr.x, P = [], add = (lv, txt) => P.push([lv, txt]);
   const band = (v, a1, a2) => v < a1 ? 0 : v < a2 ? 1 : 2;
@@ -879,7 +913,7 @@ function planAt(a, T) {
   if (a === "swim") {
     // In the water the wind barely moves you (the stream does); it changes the sea state.
     // Offshore wind keeps the water by the beach flat (William): easier for swimming; only a very strong one is a note of caution.
-    if (rel === "offshore") add(k < 50 ? 0 : 1, k < 50 ? `Offshore wind ${k}km/h keeps the water flat by the beach` : `Strong ${W}: flat by the beach, rough further out`);
+    if (rel === "offshore") add(k < 50 ? 0 : 1, k < 50 ? `${W[0].toUpperCase() + W.slice(1)}: the water by the beach stays flat` : `Strong ${W}: flat by the beach, rough further out`);
     else if (rel === "onshore") { const l = band(k, 15, 30); add(l, l ? `Choppy: ${W}` : `Light ${W}`); }
     else { const l = band(k, 20, 35); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: a choppier sea` : `Light ${W}`); }
     if (x != null) { const l = band(x, 0.6, 1.2); add(l, l ? `Waves up to ${metres(x)}: harder to get in and out` : `Small waves, up to ${metres(x)}`); }
@@ -1182,13 +1216,15 @@ const showDisc = () => { $("disclaimer").hidden = false; $("discOk").focus(); };
 $("discOk").addEventListener("click", () => { $("disclaimer").hidden = true; try { localStorage.setItem("tc-disclaimer", "1"); } catch {} });
 // The menu (top left): the less-used pages.
 const INFO = {
-  data: ["Data sources", !BEACH.streams ? `<p><b>Sea level and waves:</b> Copernicus Mediterranean Sea physics and wave models (4.2 km), for the sea about 4km off Grifeu beach, Llançà. Generated using E.U. Copernicus Marine Service Information. There are no tidal streams worth showing here.</p>
+  data: ["Data sources", !BEACH.streams ? `<p><b>Sea level and waves:</b> Copernicus Mediterranean Sea physics and wave models (4.2 km), for the sea about 5km off Grifeu beach, Llançà. Generated using E.U. Copernicus Marine Service Information. There are no tidal streams worth showing here.</p>
     <p><b>Wind, weather, UV, pressure and visibility:</b> Open-Meteo.com best-match weather models (CC BY 4.0). <b>Water temperature</b>, and waves when the wave model can't be reached: Open-Meteo.</p>
     <p><b>Sun and moon times:</b> worked out on your phone, using formulas from SunCalc by Vladimir Agafonkin (BSD licence).</p>
+    <p><b>Map:</b> coastline and beaches © OpenStreetMap contributors (ODbL), via Overture Maps.</p>
     <p><b>Accuracy:</b> the tide here is only about 10 to 20cm, so sea level is shown in centimetres above or below its average over the forecast, and it includes the effect of the weather. Waves are the largest you're likely to meet (the model's maximum wave height); close in at the beach they're often smaller. Water temperature is the day's lowest reading. Llançà is new in the beta and hasn't been checked against local knowledge yet.</p>
     <p id="infoUpdated"></p>` : `<p><b>Tide, tidal streams and waves:</b> Met Office North-West Shelf ocean and wave models (1.5 km), for the sea just off Deal beach. Generated using E.U. Copernicus Marine Service Information. Stream direction and turns follow the local rule for Deal (north from 2 hours before high water to 4½ hours after, then south); strength comes from the model.</p>
     <p><b>Wind, weather, UV, pressure and visibility:</b> Met Office UKV (2 km) and global models, contains Met Office data licensed under CC BY-SA 4.0, via <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). <b>Water temperature</b>, and waves when the Met Office wave model can't be reached: Open-Meteo.</p>
     <p><b>Sun and moon times:</b> worked out on your phone, using formulas from SunCalc by Vladimir Agafonkin (BSD licence).</p>
+    <p><b>Map:</b> coastline and beaches © OpenStreetMap contributors (ODbL), via Overture Maps.</p>
     <p><b>Accuracy:</b> tide times are usually within about 15 minutes of the Deal tide table and heights within about 0.3m; the forecast includes the effect of the weather, which tide tables leave out. Heights are above chart datum, as in tide tables. Waves are the largest you're likely to meet (the Met Office's maximum wave height); close in at the beach they're often smaller than this. Water temperature is the day's lowest reading, because models run warm near the coast.</p>
     <p id="infoUpdated"></p>`],
   install: ["Add to Home Screen", `<p>Open this page in Safari on your iPhone, then:</p><ol><li>Tap the <b>Share</b> button (the square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol><p>Tidal Compass then opens full screen from its own icon.</p>`],

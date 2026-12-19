@@ -192,3 +192,6 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .boat-rock { animation: boatRock 5s ease-in-out infinite; transform-box: view-box; transform-origin: 0 0; }
 @keyframes boatRock { 0%, 100% { transform: rotate(-2.5deg) translateY(0); } 50% { transform: rotate(2.5deg) translateY(1.5px); } }
 @media (prefers-reduced-motion: reduce) { .boat-rock { animation: none; } }
+/* Map strip under the 3D Forecast: the beach from above, sea at the top. */
+.map-strip { margin: 12px 0 4px; border-radius: 16px; overflow: hidden; height: 120px; box-shadow: 0 1px 0 #20243F22; }
+.map-strip svg { display: block; width: 100%; height: 100%; }
