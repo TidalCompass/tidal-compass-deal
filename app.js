@@ -731,12 +731,12 @@ function drawMap(T = viewAt()) {
     (m.pier ? `<path d="${m.pier}" fill="${C.ink}" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>` : "") +
     // Landmarks (William: piers, castles, lighthouses), each with a small symbol and its name.
     (m.lm ?? []).map(([x, y, name, kind]) => { const fs = 10 * px, right = x < Wm / 2 - 90 * px, sym =
-        kind === "castle" ? `<path d="M${x - 6 * px} ${y + 5 * px}V${y - 3 * px}h${2 * px}v${-2 * px}h${2 * px}v${2 * px}h${4 * px}v${-2 * px}h${2 * px}v${2 * px}h${2 * px}v${-2 * px}h${2 * px}V${y + 5 * px}Z" transform="translate(${-2 * px} 0)" fill="${C.ink}" stroke="#FFFFFF" stroke-width="1" vector-effect="non-scaling-stroke"/>`
+        (kind === "castle" || kind === "building") ? `<rect x="${x - 5 * px}" y="${y - 5 * px}" width="${10 * px}" height="${10 * px}" fill="${C.ink}"/>`   // buildings: a simple square (William)
         : kind === "pier" ? "" : `<circle cx="${x}" cy="${y}" r="${3.5 * px}" fill="${C.ink}" stroke="#FFFFFF" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`;
       // On land the name sits under the symbol (kept inside the strip); at sea, beside it.
       const below = y > 0 && kind !== "pier", near = x > Wm / 2 - 45 * px ? "end" : x < -Wm / 2 + 45 * px ? "start" : "middle";
       const tx = below ? (near === "end" ? x + 8 * px : near === "start" ? x - 8 * px : x) : x + (right ? 8 : -8) * px, ty = below ? (y + 17 * px > y0 + Hm - 16 * px ? y - 9 * px : y + 17 * px) : y + 3.5 * px;
-      return sym + `<text x="${tx}" y="${ty}" font-size="${fs}" font-weight="600" fill="${C.ink}" text-anchor="${below ? near : right ? "start" : "end"}" stroke="#FFFFFF" stroke-width="3" stroke-opacity="0.85" paint-order="stroke" vector-effect="non-scaling-stroke">${esc(name)}</text>`; }).join("") +
+      return sym + `<text x="${tx}" y="${ty}" font-size="${fs}" font-weight="600" fill="${C.ink}" text-anchor="${below ? near : right ? "start" : "end"}">${esc(name)}</text>`; }).join("") +
     // The sea you're looking at: a fan out from where you stand.
     `<path d="M0 0L${(-ax).toFixed(0)} ${ay.toFixed(0)}A${R.toFixed(0)} ${R.toFixed(0)} 0 0 1 ${ax.toFixed(0)} ${ay.toFixed(0)}Z" fill="#FFFFFF" fill-opacity="0.22" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>` +
     `<circle r="${6 * px}" fill="${C.ink}" stroke="#FFFFFF" stroke-width="2" vector-effect="non-scaling-stroke"/>` +
@@ -756,14 +756,15 @@ addEventListener("resize", () => drawMap());
 function mapIcons(T, px, ax, ay) {
   const hr = hourAt(T), st = streamAt(T), dir = b => { const r = (b - BEACH.faces) * Math.PI / 180; return [Math.sin(r), -Math.cos(r)]; }, out = [];
   if (hr?.from != null && hr.k != null) {   // Wind: yellow disc, navy rim, a point the way it blows
-    const r = 10 * px, L = r * 1.8, [ux, uy] = dir(hr.from + 180), a = Math.atan2(uy, ux), a0 = Math.acos(r / L), cx = -ax * 0.42, cy = ay * 0.6;
+    const r = 9 * px, L = r * 2.3, [ux, uy] = dir(hr.from + 180), a = Math.atan2(uy, ux), a0 = Math.acos(r / L), cx = -ax * 0.42, cy = ay * 0.6;
     const P = t => `${(cx + r * Math.cos(t)).toFixed(1)} ${(cy + r * Math.sin(t)).toFixed(1)}`;
-    out.push(`<path d="M${(cx + L * ux).toFixed(1)} ${(cy + L * uy).toFixed(1)}L${P(a + a0)}A${r} ${r} 0 1 1 ${P(a - a0)}Z" fill="${C.wind}" stroke="${C.ink}" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`); }
-  if (BEACH.streams && st) {   // Stream: a light blue arrow with a swept-back head, or a dash at slack water
+    out.push(`<path d="M${(cx + L * ux).toFixed(1)} ${(cy + L * uy).toFixed(1)}L${P(a + a0)}A${r} ${r} 0 1 1 ${P(a - a0)}Z" fill="${C.wind}" stroke="${C.ink}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>` +
+      `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${C.wind}" stroke="${C.ink}" stroke-width="2" vector-effect="non-scaling-stroke"/>`); }
+  if (BEACH.streams && st) {   // Stream: always an arrow, the way it runs (at slack, the way it's still going)
     const cx = ax * 0.42, cy = ay * 0.6;
-    if (st.v < 0.15) out.push(`<rect x="${cx - 11 * px}" y="${cy - 3.5 * px}" width="${22 * px}" height="${7 * px}" rx="${3.5 * px}" fill="${C.stream}" stroke="${C.ink}" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`);
-    else { const [ux, uy] = dir(st.north ? 0 : 180), nx = -uy, ny = ux, k = (12 + 6 * st.v) * px, q = (x, y) => `${(cx + ux * x + nx * y).toFixed(1)} ${(cy + uy * x + ny * y).toFixed(1)}`;
-      out.push(`<path d="M${q(k, 0)}L${q(k * 0.1, -k * 0.62)}L${q(k * 0.3, -k * 0.2)}L${q(-k, -k * 0.1)}L${q(-k, k * 0.1)}L${q(k * 0.3, k * 0.2)}L${q(k * 0.1, k * 0.62)}Z" fill="${C.stream}" stroke="${C.ink}" stroke-width="1.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`); } }
+    const [ux, uy] = dir(st.north ? 0 : 180), nx = -uy, ny = ux, k = (13 + 5 * st.v) * px, q = (x, y) => `${(cx + ux * x + nx * y).toFixed(1)} ${(cy + uy * x + ny * y).toFixed(1)}`;
+    // A plain arrow: shaft and head, light blue with a navy edge. Slightly longer as the stream runs faster.
+    out.push(`<path d="M${q(k, 0)}L${q(k * 0.25, -k * 0.6)}L${q(k * 0.25, -k * 0.22)}L${q(-k, -k * 0.22)}L${q(-k, k * 0.22)}L${q(k * 0.25, k * 0.22)}L${q(k * 0.25, k * 0.6)}Z" fill="${C.stream}" stroke="${C.ink}" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`); }
   return out.join("");
 }
 
