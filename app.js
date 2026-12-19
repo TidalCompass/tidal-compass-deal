@@ -677,7 +677,7 @@ const FACT_READ = {
 // ---------- Planning Assistant (draft rules for William to check: safety-critical) ----------
 // Pick an activity; each hour is rated from the wind (and which way it blows against the beach), waves, tidal stream,
 // visibility and daylight. Level 0 = easier, 1 = moderate, 2 = challenging conditions; -1 = a note that doesn't change the rating.
-const ACTS = { swim: "Swimming", sup: "Paddleboarding", kayak: "Kayaking", sail: "Dinghy sailing", dive: "Diving" };
+const ACTS = { swim: "Swimming", sup: "Paddleboarding", kayak: "Kayaking", surf: "Surfing", sail: "Dinghy sailing", dive: "Diving" };
 const VERDICT = ["Easier", "Moderate", "Challenging"];   // describes the conditions, never a go / no-go (William's rule)
 let act = localStorage.getItem("tc-act") || "swim"; if (!ACTS[act]) act = "swim";
 function planAt(a, T) {
@@ -708,6 +708,15 @@ function planAt(a, T) {
     if (g >= 40) add(2, `Gusts to ${g}km/h`);
     if (x != null) { const l = band(x, 0.6, 1.2); add(l, l ? `Waves up to ${metres(x)}: harder to launch and land` : `Small waves, up to ${metres(x)}`); }
     if (S) { const l = band(sk, 2, 99); add(l, l ? `${S[0].toUpperCase() + S.slice(1)}: plan to come back with it` : S[0].toUpperCase() + S.slice(1)); }
+  } else if (a === "surf") {
+    // Bigger waves are the point here, so the rating is how demanding the surf is, not whether there is any.
+    if (x != null) { const l = x < 1 ? 0 : x < 1.8 ? 1 : 2; add(l, x < 0.3 ? `Flat: little or no surf (up to ${metres(x)})` : x < 1 ? `Small waves, up to ${metres(x)}` : x < 1.8 ? `Waves up to ${metres(x)}: a solid size` : `Big waves, up to ${metres(x)}: heavy surf`); }
+    if (hr.p != null) { const p = Math.round(hr.p); add(p >= 12 ? 1 : -1, p < 7 ? `${p}s period: short, weak wind swell` : p < 12 ? `${p}s period: medium swell` : `${p}s period: powerful groundswell, bigger sets`); }
+    if (rel === "offshore") { const l = band(k, 20, 32); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: hard to paddle into waves, and it blows you out` : `Offshore wind ${k}km/h: clean, smooth waves`); }
+    else if (rel === "onshore") { const l = band(k, 12, 26); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: messy, choppy waves` : `Light ${W}`); }
+    else { const l = band(k, 15, 28); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: bumpy, and you'll drift along the beach` : `Light ${W}`); }
+    if (S && sk >= 2) add(1, `${S[0].toUpperCase() + S.slice(1)}: you'll drift along the beach`);
+    add(-1, "Deal's steep shingle beach rarely makes good surf");
   } else if (a === "sail") {
     add(k < 6 ? 1 : k < 25 ? 0 : k < 37 ? 1 : 2, k < 6 ? `Very light wind, ${k}km/h` : k < 25 ? `Good sailing breeze, ${k}km/h` : k < 37 ? `Fresh to strong wind, ${k}km/h: powerful and tiring, and reefing helps` : `Strong wind, ${k}km/h`);
     if (g >= 45) add(2, `Gusts to ${g}km/h`); else if (g - k >= 15) add(1, `Gusty: up to ${g}km/h`);
@@ -720,7 +729,7 @@ function planAt(a, T) {
     if (st) add(st.v < 0.3 ? 0 : sk < 1.5 ? 1 : 2, st.v < 0.3 ? `Near slack water: the best time to dive` : `${S[0].toUpperCase() + S.slice(1)}: ${sk < 1.5 ? "dive close to slack" : "strong for diving"}`);
     add(-1, "Underwater visibility isn't forecast");
   }
-  if (wvt && a !== "dive") add(1, `Wind against tide: short, steep, choppy sea`);
+  if (wvt && a !== "dive" && a !== "surf") add(1, `Wind against tide: short, steep, choppy sea`);
   if (hr.vis != null) { const km = hr.vis / 1000; if (km < 4) add(km < 1 ? 2 : 1, km < 1 ? "Fog: you can't see or be seen" : `Poor visibility, ${km.toFixed(1)}km`); }
   if (hr.day === 0) add(a === "swim" ? 1 : 2, "It's dark");
   if (hr.sea != null && hr.sea < 12 && a !== "sail") add(-1, `Water ${Math.round(hr.sea)}°C: dress for being in it`);
