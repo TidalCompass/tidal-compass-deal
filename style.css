@@ -152,3 +152,21 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .moon-text { margin: -6px 0 16px; font-size: 14px; line-height: 1.4; color: var(--ink2); }
 .when { font-size: 13px; color: var(--ink2); margin: -4px 0 10px !important; }
 .learn-more { display: block; width: 100%; margin: 6px 0 10px; min-height: 44px; border-radius: 22px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); font-weight: 600; font-size: 16px; cursor: pointer; }
+
+/* Planning Assistant */
+.plan { margin: 4px 0 24px; }
+.plan-title { font-size: 16px; font-weight: 600; margin: 0 0 8px; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin: 0 -4px 8px; padding-left: 4px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; min-height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid #20243F33; background: #FFFFFF59; color: var(--ink); font-size: 15px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.chip.on { background: var(--ink); color: var(--ground); border-color: var(--ink); font-weight: 600; }
+.plan-card { background: #FFFFFF59; border: 1.5px solid #20243F22; border-radius: 16px; padding: 12px 14px 4px; font-size: 15px; }
+.plan-card p { margin: 0 0 8px; }
+.verdict { font-size: 16px; display: flex; align-items: baseline; gap: 8px; }
+.verdict .dot { flex: none; width: 11px; height: 11px; border-radius: 50%; transform: translateY(1px); }
+.v0 .dot { background: #2E8B57; } .v1 .dot { background: #E07B00; } .v2 .dot { background: #C0392B; }
+.why { list-style: none; margin: 0 0 8px; padding: 0; color: var(--ink2); }
+.why li { display: flex; gap: 8px; padding: 2px 0; line-height: 1.35; }
+.why li span { flex: none; width: 16px; text-align: center; font-weight: 700; }
+.why .l0 span { color: #2E8B57; } .why .l1 span { color: #E07B00; } .why .l2 span { color: #C0392B; } .why .l-1 span { color: var(--accent); font-style: italic; }
+.best { border-top: 1px solid #20243F1F; padding-top: 8px; }

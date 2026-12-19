@@ -541,6 +541,7 @@ function render() {
   { const a = moonAge(T), dw = dayWord(T); $("moonIcon").innerHTML = moonSVG(a); $("moonIcon").setAttribute("aria-label", moonName(a)); $("gaugeDay").textContent = dw; $("moonText").textContent = moonTide(a, dw); }
   const gf = $("gaugeFill"); gf.style.width = cf == null ? "0" : Math.max(4, f * 100) + "%"; gf.style.background = `linear-gradient(90deg, #E8A397, ${mix("#E8A397", "#A9443B", f)})`;
   $("gaugeTrack").setAttribute("aria-label", cf == null ? "Today's tidal intensity: not known yet" : `Today's tidal intensity: coefficient ${cf} of 120`);
+  renderPlan(T);
 
   // Next 12 hours, 2 hours apart: time, stream arrow, sea state word.
   if ($("cols")) $("cols").innerHTML = Array.from({ length: 6 }, (_, i) => { const at = Math.floor(now / HOUR) * HOUR + (i + 1) * 2 * HOUR, st = streamAt(at), ss = seaState(hourAt(at), st), still = !st || st.v < 0.15;
@@ -673,6 +674,81 @@ const FACT_READ = {
     return [`<p>Visibility is about <b>${shown}km</b> right now, which is ${band[0]}. ${band[1]}</p>`,
       `<p>From a boat, a head in the water or a low kayak is hard to spot even on a clear day. Bright colours, a bright hat or a tow float make you much easier to see, and tell someone on the shore where you're going.</p>`]; },
 };
+// ---------- Planning Assistant (draft rules for William to check: safety-critical) ----------
+// Pick an activity; each hour is rated from the wind (and which way it blows against the beach), waves, tidal stream,
+// visibility and daylight. Level 0 = good, 1 = take care, 2 = not advised; -1 = a note that doesn't change the rating.
+const ACTS = { swim: "Swimming", sup: "Paddleboarding", kayak: "Kayaking", sail: "Dinghy sailing", dive: "Diving" };
+const VERDICT = ["Good", "Take care", "Not advised"];
+let act = localStorage.getItem("tc-act") || "swim"; if (!ACTS[act]) act = "swim";
+function planAt(a, T) {
+  const hr = hourAt(T); if (!hr || hr.k == null) return null;
+  const k = kmh(hr.k), g = hr.g != null ? kmh(hr.g) : k, from = hr.from ?? 0, off = Math.abs(((from - BEACH_FACES + 540) % 360) - 180);
+  const rel = off <= 50 ? "onshore" : off >= 130 ? "offshore" : "cross-shore", W = `${rel} wind ${k}${g > k ? "-" + g : ""}km/h`;
+  const st = streamAt(T), sk = st ? st.v * 0.9 * 3.6 : null, sdir = st ? (st.north ? "north" : "south") : "";
+  const x = hr.x, P = [], add = (lv, txt) => P.push([lv, txt]);
+  const band = (v, a1, a2) => v < a1 ? 0 : v < a2 ? 1 : 2;
+  const toSouth = Math.cos(from * Math.PI / 180) > 0.3, toNorth = Math.cos(from * Math.PI / 180) < -0.3, wvt = st && st.v >= 0.3 && ((toSouth && st.north) || (toNorth && !st.north));
+  const S = sk == null ? null : st.v < 0.15 ? "slack water" : `stream ${sk.toFixed(1)}km/h ${sdir}`;
+  if (a === "swim") {
+    if (rel === "offshore") { const l = band(k, 26, 40); add(l, l ? `Strong ${W}: flat by the beach, but it pushes you out if you go far` : `Offshore wind ${k}km/h keeps the water flat by the beach`); }
+    else if (rel === "onshore") { const l = band(k, 15, 30); add(l, l ? `Choppy: ${W}` : `Light ${W}`); }
+    else { const l = band(k, 20, 35); add(l, l ? `${W} will drift you along the beach` : `Light ${W}`); }
+    if (x != null) { const l = band(x, 0.6, 1.2); add(l, l ? `Waves up to ${metres(x)}: harder to get in and out` : `Small waves, up to ${metres(x)}`); }
+    if (S) { const l = band(sk, 1.5, 2.8); add(l, l ? `${S[0].toUpperCase() + S.slice(1)}: you'll drift, so stay close in` : S[0].toUpperCase() + S.slice(1)); }
+  } else if (a === "sup") {
+    if (rel === "offshore") { const l = band(k, 8, 15); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: it blows you out to sea and is hard to paddle back against` : `Light offshore wind ${k}km/h`); }
+    else if (rel === "onshore") { const l = band(k, 12, 22); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: choppy and hard work` : `Light ${W}`); }
+    else { const l = band(k, 10, 18); add(l, l ? `${W[0].toUpperCase() + W.slice(1)} will push you along the beach` : `Light ${W}`); }
+    if (g - k >= 12 || g >= 25) add(band(g, 25, 32) || 1, `Gusts to ${g}km/h can knock you off balance`);
+    if (x != null) { const l = band(x, 0.4, 0.8); add(l, l ? `Waves up to ${metres(x)}: hard to stay on and to launch` : `Small waves, up to ${metres(x)}`); }
+    if (S) { const l = band(sk, 1.5, 2.5); add(l, l ? `${S[0].toUpperCase() + S.slice(1)}: paddle against it first` : S[0].toUpperCase() + S.slice(1)); }
+  } else if (a === "kayak") {
+    if (rel === "offshore") { const l = band(k, 12, 22); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: it blows you out to sea and gets stronger further out` : `Light offshore wind ${k}km/h`); }
+    else { const l = band(k, 18, 30); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: rough and tiring` : `Light ${W}`); }
+    if (g >= 40) add(2, `Gusts to ${g}km/h`);
+    if (x != null) { const l = band(x, 0.6, 1.2); add(l, l ? `Waves up to ${metres(x)}: harder to launch and land` : `Small waves, up to ${metres(x)}`); }
+    if (S) { const l = band(sk, 2, 99); add(l, l ? `${S[0].toUpperCase() + S.slice(1)}: plan to come back with it` : S[0].toUpperCase() + S.slice(1)); }
+  } else if (a === "sail") {
+    add(k < 6 ? 1 : k < 25 ? 0 : k < 37 ? 1 : 2, k < 6 ? `Very light wind, ${k}km/h` : k < 25 ? `Good sailing breeze, ${k}km/h` : k < 37 ? `Fresh to strong wind, ${k}km/h: for experienced sailors, reef down` : `Strong wind, ${k}km/h`);
+    if (g >= 45) add(2, `Gusts to ${g}km/h`); else if (g - k >= 15) add(1, `Gusty: up to ${g}km/h`);
+    if (rel === "offshore" && k >= 12) add(1, `Offshore wind: shifty near the beach and stronger further out, and a capsized boat drifts out to sea`);
+    if (x != null && rel !== "offshore") { const l = band(x, 1, 1.5); add(l, l ? `Waves up to ${metres(x)}: hard to launch and land through them` : `Waves up to ${metres(x)}`); }
+    if (S) add(sk >= 2 ? 1 : -1, S[0].toUpperCase() + S.slice(1));
+  } else if (a === "dive") {
+    if (x != null) { const l = band(x, 0.4, 0.8); add(l, l ? `Waves up to ${metres(x)}: rough entries, and it stirs up the bottom` : `Small waves, up to ${metres(x)}`); }
+    if (rel === "onshore") { const l = band(k, 20, 30); add(l, l ? `Choppy: ${W}` : `Light ${W}`); } else add(k >= 35 ? 1 : 0, `${W[0].toUpperCase() + W.slice(1)}`);
+    if (st) add(st.v < 0.3 ? 0 : sk < 1.5 ? 1 : 2, st.v < 0.3 ? `Near slack water: the best time to dive` : `${S[0].toUpperCase() + S.slice(1)}: ${sk < 1.5 ? "dive close to slack" : "too strong to dive"}`);
+    add(-1, "Underwater visibility isn't forecast");
+  }
+  if (wvt && a !== "dive") add(1, `Wind against tide: short, steep, choppy sea`);
+  if (hr.vis != null) { const km = hr.vis / 1000; if (km < 4) add(km < 1 ? 2 : 1, km < 1 ? "Fog: you can't see or be seen" : `Poor visibility, ${km.toFixed(1)}km`); }
+  if (hr.day === 0) add(a === "swim" ? 1 : 2, "It's dark");
+  if (hr.sea != null && hr.sea < 12 && a !== "sail") add(-1, `Water ${Math.round(hr.sea)}°C: dress for being in it`);
+  const lv = Math.max(0, ...P.map(p => p[0]));
+  return { lv, P, score: lv * 100 + P.reduce((n, p) => n + Math.max(0, p[0]), 0) };
+}
+// The best stretch of daylight on the day shown: the hours with the best rating, the longest run first.
+function bestTime(a, T) {
+  const now = Date.now(), hs = (D?.hours ?? []).filter(h => dayKey(h.t) === dayKey(T) && h.day === 1 && h.t >= now - HOUR);
+  let best = null, run = null;
+  for (const h of hs) { const r = planAt(a, h.t); if (!r) { run = null; continue; }
+    if (run && r.score === run.score && h.t - run.end <= HOUR) run.end = h.t; else run = { score: r.score, lv: r.lv, start: h.t, end: h.t };
+    if (!best || run.score < best.score || (run.score === best.score && run.end - run.start > best.end - best.start)) best = { ...run }; }
+  return best;
+}
+function renderPlan(T) {
+  $("actChips").innerHTML = Object.entries(ACTS).map(([k, n]) => `<button type="button" class="chip${k === act ? " on" : ""}" data-act="${k}" aria-pressed="${k === act}">${n}</button>`).join("");
+  const r = planAt(act, T), card = $("planCard");
+  if (!r) { card.innerHTML = `<p>No forecast for this time yet.</p>`; return; }
+  const b = bestTime(act, T), dw = dayWord(T).replace(/'s$/, "").toLowerCase();
+  const icon = l => l < 0 ? "i" : ["✓", "!", "✕"][l];
+  card.innerHTML = `<p class="verdict v${r.lv}"><span class="dot"></span><span><b>${VERDICT[r.lv]}</b> for ${ACTS[act].toLowerCase()} at ${clock(T)}</span></p>`
+    + `<ul class="why">${r.P.map(p => `<li class="l${p[0]}"><span>${icon(p[0])}</span>${esc(p[1])}</li>`).join("")}</ul>`
+    + `<p class="best"><b>Best time ${dw === "today" ? "today" : "on " + dw}:</b> ${b ? (b.lv === 2 ? "no good time in daylight" : `${clock(b.start)}${b.end > b.start ? " to " + clock(b.end + HOUR) : ""} (${VERDICT[b.lv].toLowerCase()})`) : "no daylight hours left"}</p>`
+    + `<p class="draft">Draft guidance for the beta. Always check conditions on the beach and know your own limits.</p>`;
+}
+$("actChips").addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (!b) return; act = b.dataset.act; localStorage.setItem("tc-act", act); renderPlan(viewAt()); });
+
 // Today's Tidal Intensity: how the moon makes strong springs and weak neaps, for the day being shown (drafts for William).
 const F_DATE = fmt({ weekday: "long", day: "numeric", month: "long" });
 function intensityRead(T) {
