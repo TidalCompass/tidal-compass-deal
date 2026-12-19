@@ -800,7 +800,12 @@ function planAt(a, T) {
     add(k < 6 ? 1 : k < 25 ? 0 : k < 37 ? 1 : 2, k < 6 ? `Very light wind, ${k}km/h` : k < 25 ? `Good sailing breeze, ${k}km/h` : k < 37 ? `Fresh to strong wind, ${k}km/h: powerful and tiring, and reefing helps` : `Strong wind, ${k}km/h`);
     if (g >= 45) add(2, `Gusts to ${g}km/h`); else if (g - k >= 15) add(1, `Gusty: up to ${g}km/h`);
     if (rel === "offshore" && k >= 12) add(1, `Offshore wind: shifty near the beach and stronger further out, and a capsized boat drifts out to sea`);
-    if (x != null && rel !== "offshore") { const l = band(x, 1, 1.5); add(l, l ? `Waves up to ${metres(x)}: hard to launch and land through them` : `Waves up to ${metres(x)}`); }
+    // Swell and waves: out on the water, and at the shore when launching and landing (not with an offshore wind).
+    if (x != null) { const p = hr.p != null ? Math.round(hr.p) : null, l = band(x, 0.8, 1.6);
+      add(l, `Waves up to ${metres(x)}${p != null ? `, ${p}s period` : ""}: ${x < 0.8 ? "a small swell" : x < 1.6 ? "a lively sea, harder to keep the boat flat and to recover after a capsize" : "big waves, hard to sail through and to recover after a capsize"}${p != null && p < 6 && x >= 0.8 ? ", short and steep" : ""}`);
+      if (rel !== "offshore" && x >= 0.8) add(x < 1.3 ? 1 : 2, `Waves breaking at the shore make launching and landing harder`);
+      if (st && st.v >= 0.4 && x >= 0.6 && ((hr.d != null && Math.cos(hr.d * Math.PI / 180) > 0.25 && st.north) || (hr.d != null && Math.cos(hr.d * Math.PI / 180) < -0.25 && !st.north)))   // d = where waves come from
+        add(1, `Waves running against the tidal stream: steeper, quicker-breaking waves`); }
     if (S) add(sk >= 2 ? 1 : -1, S[0].toUpperCase() + S.slice(1));
   } else if (a === "dive") {
     if (x != null) { const l = band(x, 0.4, 0.8); add(l, l ? `Waves up to ${metres(x)}: rough entries, and it stirs up the bottom` : `Small waves, up to ${metres(x)}`); }
