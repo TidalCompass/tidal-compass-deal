@@ -301,9 +301,13 @@ function drawScene(T) {
   // Your shadow, cast back down the beach toward us and a little to the left.
   out.push(`<defs><filter id="shad" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.2"/></filter></defs>`);
   out.push(`<g transform="translate(${px.toFixed(1)} ${feet.toFixed(1)}) matrix(1 0 0.45 -0.32 0 0)" fill="#9C7A45" opacity="0.45" filter="url(#shad)" id="youShadow"></g>`);
-  out.push(`<ellipse cx="${px}" cy="${feet}" rx="${cr}" ry="${cr * 0.28}" fill="none" stroke="${C.ink}" stroke-width="1.6" opacity="0.75"/>`);
-  out.push(`<path d="M${px - cr - 9} ${feet}L${px - cr + 1} ${feet - 4.5}L${px - cr + 1} ${feet + 4.5}Z" fill="${C.ink}"/>`);
-  out.push(`<text x="${px - cr - 24}" y="${feet + 6}" font-size="16" font-weight="700" fill="${C.ink}">N</text>`);
+  // The compass on the sand, seen from behind you looking east: N to the left, S to the right, E out to sea, W behind you.
+  { const ry = cr * 0.28, ink = C.ink;
+    out.push(`<ellipse cx="${px}" cy="${feet}" rx="${cr}" ry="${ry}" fill="none" stroke="${ink}" stroke-width="1.6" opacity="0.75"/>`);
+    out.push(`<path d="M${px - cr} ${feet}L${px + cr} ${feet}M${px} ${feet - ry}L${px} ${feet + ry}" stroke="${ink}" stroke-width="1.1" opacity="0.55"/>`);
+    out.push(`<path d="M${px - cr - 14} ${feet}L${px - cr + 1} ${feet - 6.5}L${px - cr + 1} ${feet + 6.5}Z" fill="${ink}"/>`);
+    out.push(`<text x="${px - cr - 31}" y="${feet + 6.5}" font-size="18" font-weight="700" fill="${ink}">N</text>`);
+    out.push(`<g font-size="11" font-weight="600" fill="${ink}" text-anchor="middle"><text x="${px + cr + 9}" y="${feet + 4}">S</text><text x="${px + cr * 0.32}" y="${feet - ry - 3}">E</text><text x="${px}" y="${feet + ry + 12}">W</text></g>`); }
   // You: plain navy with smooth edges, stretching before a swim (animated below).
   out.push(`<g transform="translate(${px.toFixed(1)} ${feet.toFixed(1)})" fill="${C.ink}" id="you"></g>`);
 
