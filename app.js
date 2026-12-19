@@ -561,7 +561,7 @@ function drawScene(T) {
   if (G.boat) { G.boat.el = svg.querySelector("#boat"); boatStep(0); }
   if (G.sw) { G.sw.el = svg.querySelector("#swellBands"); G.sw.surf = svg.querySelector("#surf"); G.sw.lace = svg.querySelector("#wwLaceP"); G.sw.edgeEl = svg.querySelector("#wwEdgeP"); }
   if (G.ww) { G.ww.el = svg.querySelector("#wwFieldR"); G.ww.bands = [...svg.querySelectorAll("#wwShore .wwb")]; }
-  Object.assign(G, { layer: svg.querySelector("#gulls"), w, h, top, shore, k: hr?.k ?? 6, ang: ang ?? Math.PI, gs: ph * 0.34 / 14.5 * 0.8,   // gull size in scale with you: about 0.6m long to your 1.8m
+  Object.assign(G, { layer: svg.querySelector("#gulls"), w, h, top, shore, band: [top + 6, Math.max(top + 20, midY - R - 6)], k: hr?.k ?? 6, ang: ang ?? Math.PI, gs: ph * 0.34 / 14.5 * 0.8,   // gull size in scale with you: about 0.6m long to your 1.8m
     spot: [w / 2 + 12, yAt(w / 2 + 12) + 14] });
   Y.el = svg.querySelector("#you"); Y.sh = svg.querySelector("#youShadow"); youDraw(G.tt ?? 0);
   gullsReset();
@@ -797,17 +797,31 @@ function gullSpawn(g, first) {   // a gliding gull enters on the upwind side
   const c = [G.w / 2, (G.top + G.shore) / 2], back = first ? (Math.random() * 1.4 - 0.2) * R : R;
   Object.assign(g, { x: c[0] - dx * back - dy * off, y: c[1] - dy * back + dx * off, hd: G.ang, alt: 1, flap: 0, flapT: Math.random() * 4, sp: gullSpeed() * (0.85 + 0.3 * Math.random()), wait: first ? 0 : 1 + Math.random() * 4 });
 }
+// One gull further out, riding the wind along the open sea at the top of the picture (William: fills the space up there).
+// It drifts across with the wind's sideways part, a little smaller as it's further away, with a gentle rise and fall.
+function highSpawn(g, first) {
+  const dir = Math.cos(G.ang) >= 0 ? 1 : -1;
+  Object.assign(g, { dir, x: first ? G.w * (0.15 + 0.7 * Math.random()) : (dir > 0 ? -40 : G.w + 40), y0: G.band[0] + (G.band[1] - G.band[0]) * (0.35 + 0.3 * Math.random()),
+    ph: Math.random() * 6, alt: 1, flap: 0, flapT: 2 + Math.random() * 4, sp: Math.max(14, gullSpeed() * (0.35 + 0.5 * Math.abs(Math.cos(G.ang)))), wait: first ? 0 : 2 + Math.random() * 5 }); g.y = g.y0; g.hd = dir > 0 ? 0 : Math.PI;
+}
 function gullsReset() {
   if (!G.layer) return;
   const into = G.ang + Math.PI;
-  if (!G.gl.length) { G.gl = [{ kind: "glide" }, { kind: "glide" }, { kind: "beach", st: "stand", t: 4 + Math.random() * 4 }]; }
-  G.gl.forEach(g => { if (g.kind === "glide") gullSpawn(g, true); else Object.assign(g, { st: "stand", t: 3 + Math.random() * 5, x: G.spot[0], y: G.spot[1], hd: into, alt: 0, flap: 0 }); });
+  if (!G.gl.length) { G.gl = [{ kind: "high" }, { kind: "glide" }, { kind: "beach", st: "stand", t: 4 + Math.random() * 4 }]; }
+  G.gl.forEach(g => { if (g.kind === "high") highSpawn(g, true); else if (g.kind === "glide") gullSpawn(g, true); else Object.assign(g, { st: "stand", t: 3 + Math.random() * 5, x: G.spot[0], y: G.spot[1], hd: into, alt: 0, flap: 0 }); });
   gullsDraw(); gullsRun();
 }
 function gullsStep(dt) {
   const into = G.ang + Math.PI, sp = gullSpeed(), out = g => g.x < -40 || g.x > G.w + 40 || g.y < -40 || g.y > G.h + 40;
   const flapping = (g, dt, on) => { g.flap = on ? g.flap + dt * 14 : g.flap * Math.pow(0.02, dt); };
   for (const g of G.gl) {
+    if (g.kind === "high") {
+      if (g.wait > 0) { g.wait -= dt; continue; }
+      g.ph += dt; g.x += g.dir * g.sp * dt; g.y = g.y0 + Math.sin(g.ph * 0.7) * Math.min(8, (G.band[1] - G.band[0]) * 0.25);
+      g.hd = (g.dir > 0 ? 0 : Math.PI) + g.dir * Math.cos(g.ph * 0.7) * 0.12;   // banks gently with the rise and fall
+      g.flapT -= dt; flapping(g, dt, g.flapT < 0.7 && g.flapT > 0); if (g.flapT < 0) g.flapT = 4 + Math.random() * 5;
+      if (g.x < -45 || g.x > G.w + 45) highSpawn(g, false);
+      continue; }
     if (g.kind === "glide") {
       if (g.wait > 0) { g.wait -= dt; continue; }
       g.x += Math.cos(g.hd) * g.sp * dt; g.y += Math.sin(g.hd) * g.sp * dt;
@@ -896,8 +910,8 @@ function gullStand2(shadow) {
 function gullsDraw() {
   if (!G.layer) return;
   const shape = LOOK ? gullTop2 : gullDetail, stand = LOOK ? gullStand2 : gullStand;
-  G.layer.innerHTML = G.gl.filter(g => !(g.kind === "glide" && g.wait > 0) && g.st !== "gone").map(g => {
-    const sc = G.gs * (1 + 0.15 * g.alt), s = g.alt > 0.04 ? 11 * (1 - 0.45 * Math.abs(Math.sin(g.flap))) : 2.2, so = G.gs * (1.5 + 9 * g.alt), deg = (g.hd * 180 / Math.PI).toFixed(0);
+  G.layer.innerHTML = G.gl.filter(g => !(g.kind !== "beach" && g.wait > 0) && g.st !== "gone").map(g => {
+    const sc = G.gs * (g.kind === "high" ? 0.8 : 1 + 0.15 * g.alt), s = g.alt > 0.04 ? 11 * (1 - 0.45 * Math.abs(Math.sin(g.flap))) : 2.2, so = G.gs * (1.5 + 9 * g.alt), deg = (g.hd * 180 / Math.PI).toFixed(0);
     if (g.alt <= 0.04) { const f = Math.cos(g.hd) < 0 ? -1 : 1, k = (G.gs * 1.05).toFixed(2);   // on the sand: side view, facing into the wind
       return `<g transform="translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) scale(${f * k} ${k})" fill="#7A5A30" opacity="0.3">${stand(true)}</g>` +
         `<g transform="translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) scale(${f * k} ${k})">${stand(false)}</g>`; }
