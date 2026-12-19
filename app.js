@@ -342,32 +342,55 @@ function drawScene(T) {
         const edge = dy => Array.from({ length: 25 }, (_, i) => { const x = -20 + (w + 40) * i / 24, yb = y + dy, near = Math.max(0, Math.min(1, (yb - top) / (shore - top)));
           const m = m0 * (1 - 0.75 * Math.pow(near, 1.5));            // refraction: crests turn parallel to the beach close in
           return [x, Math.min(yAt(x) - 6, yb + m * (x - w / 2) + am * Math.sin(2 * Math.PI * x / (w * 0.9) + id * 2.3))]; });
-        d.push(foam ? path([...edge(th * 0.5), ...edge(th * 0.45 + gap * 0.34 * f).reverse()]) : path([...edge(0), ...edge(th).reverse()])); }
+        if (!foam) d.push(path([...edge(0), ...edge(th).reverse()]));
+        else if (s0 >= foam.from) { const e = edge(th * 0.9);   // whitewater: the crisp front line, or the lace trailing behind it (seaward)
+          d.push(foam.lace ? path([...edge(th * 0.9 - gap * 0.5 * f), ...e.slice().reverse()]) : e.map(([x, y], i) => (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1)).join("")); } }
       return d.join(""); };
     G.sw = { bands, ph: G.sw?.ph ?? 0, per, hgt };
     out.push(`<defs><filter id="swB" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="${(14 + hgt * 3).toFixed(1)} ${(3 + hgt * 1.5).toFixed(1)}"/></filter></defs>`);
-    // Whitewater (William, 19 Dec: practice, off unless ?ww=D or E). D: ragged soft foam riding the front of each swell line;
-    // E: a marbled field of foam. Only where waves break: in the tide race (race beaches) or close in at the shore.
+    // Whitewater (William, 19 Dec: practice, off unless ?ww=F). Drawn from aerial photos: whitewater is the brightest thing on the
+    // sea, opaque white with a crisp, lumpy leading edge; behind it the foam breaks into lacy streaks and holes, stretched along
+    // the crest, fading over about a third of the gap to the next wave. Surf: broken white bands on the swell lines in the break
+    // zone near the shore. Race: no tidy lines, but many short, steep crests breaking all over the race, each a sharp white cap
+    // with a lacy streak trailing behind it, over a net of drifting foam streaks lined up with the stream.
     { const wq = new URLSearchParams(location.search), ww = (wq.get("ww") ?? "").toUpperCase();
-      if (ww === "D" || ww === "E") {
-        const zone = wq.get("zone") ?? (BEACH.race ? "race" : "shore"), lv = wq.has("lv") ? +wq.get("lv") : zone === "race" ? (race?.lv ?? 2) : Math.max(0, Math.min(3, (hgt - 0.6) * 1.5));
-        const amt = [0.3, 0.6, 0.85, 1][Math.round(lv)], rx = zone === "race" ? cxR() : 0;
-        function cxR() { return w * (0.45 + (st ? (st.north ? -0.1 : 0.1) * Math.min(1, st.v * 2) : 0)); }
-        const mask = zone === "race"
-          ? `<ellipse cx="${rx.toFixed(0)}" cy="${(top + (shore - top) * 0.32).toFixed(0)}" rx="${(w * (0.26 + 0.05 * lv)).toFixed(0)}" ry="${((shore - top) * (0.2 + 0.03 * lv)).toFixed(0)}" fill="#FFFFFF" filter="url(#wwBl)"/>`
-          : `<rect x="0" y="0" width="${w}" height="${shore.toFixed(0)}" fill="url(#wwG)"/>`;
-        out.push(`<defs><filter id="wwBl" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="${(w * 0.05).toFixed(0)}"/></filter>
-          <linearGradient id="wwG" gradientUnits="userSpaceOnUse" x1="0" y1="${(shore - (shore - top) * (0.4 + 0.1 * lv)).toFixed(0)}" x2="0" y2="${shore.toFixed(0)}"><stop offset="0" stop-color="#000"/><stop offset="0.35" stop-color="#FFF" stop-opacity="0.85"/><stop offset="1" stop-color="#FFF"/></linearGradient>
-          <mask id="wwM" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#000"/>${mask}</mask>
-          <filter id="wwF" x="-10%" y="-60%" width="120%" height="220%"><feTurbulence type="fractalNoise" baseFrequency="0.045 0.16" numOctaves="3" seed="4" result="n"/>
-            <feDisplacementMap in="SourceGraphic" in2="n" scale="${(10 + 4 * lv).toFixed(0)}" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="2.2" result="b"/>
-            <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 2.2 -0.25" result="t"/><feComposite in="b" in2="t" operator="in"/></filter>
-          <filter id="wwT" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.03 0.085" numOctaves="4" seed="11"/>
-            <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  ${(3.4).toFixed(1)} 0 0 0 ${(-1.5 + 0.13 * lv + (zone === "race" ? 0 : 0.12)).toFixed(2)}"/><feGaussianBlur stdDeviation="0.8"/></filter></defs>`);
-        if (ww === "D") out.push(`<g mask="url(#wwM)" opacity="${amt}"><path id="wwFoam" d="${bands(G.sw.ph, true)}" fill="#FFFFFF" filter="url(#wwF)"/></g>`);
-        else out.push(`<g mask="url(#wwM)" opacity="${amt}"><rect id="wwField" x="${-w}" y="0" width="${3 * w}" height="${shore.toFixed(0)}" fill="#FFFFFF" filter="url(#wwT)"/></g>`);
-        G.ww = { mode: ww, v: st ? (st.north ? -1 : 1) * (4 + 14 * st.v) : 3, off: G.ww?.off ?? 0, w };
-      } else G.ww = null; }
+      G.ww = null;
+      if (ww === "F") {
+        const zone = wq.get("zone") ?? (BEACH.race ? "race" : "shore"), lv = Math.round(wq.has("lv") ? +wq.get("lv") : zone === "race" ? (race?.lv ?? 2) : Math.max(0, Math.min(3, (hgt - 0.6) * 1.5)));
+        const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+        // Lace: sharp-edged foam with dark holes, stretched along the crest (no blur, so it never reads as mist).
+        out.push(`<defs><filter id="wwLace" x="-5%" y="-30%" width="110%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.018 0.11" numOctaves="3" seed="21" result="n"/>
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  7 0 0 0 -2.9" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
+          <filter id="wwField" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.09" numOctaves="3" seed="8" result="n"/>
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  6 0 0 0 -2.05"/></filter>
+          <filter id="wwEdge" x="-5%" y="-50%" width="110%" height="200%"><feTurbulence type="fractalNoise" baseFrequency="0.05 0.2" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter></defs>`);
+        if (zone === "shore") {
+          const brk = 0.22 + 0.07 * lv;   // the break zone: the last part of the sea before the waterline, wider in bigger surf
+          G.ww = { kind: "shore", brk };
+          // Surf: whitewater bands parallel to the waterline (waves have turned to face the beach by the time they break). Each band
+          // has a crisp bright front and lacy foam behind it; it rolls in from the outer break and thins out into the shallows.
+          const nb = 2 + lv, dMax = (shore - top) * brk, Wb = (shore - top) * (0.05 + 0.012 * lv), xs = Array.from({ length: 33 }, (_, i) => -10 + (w + 20) * i / 32);
+          const jag = (k, j) => Math.sin(j * 1.7 + k * 3.1) * 2.2 + Math.sin(j * 0.63 + k) * 3;
+          const band = k => { const fr = xs.map((x, j) => [x, yAt(x) - 4 + jag(k, j)]), bk = xs.map((x, j) => [x, yAt(x) - 4 - Wb * (0.75 + 0.5 * Math.abs(Math.sin(j * 0.45 + k * 2)))]);
+            return `<g class="wwb"><path d="${path([...fr, ...bk.reverse()])}" fill="#FFFFFF" filter="url(#wwLace)"/>` +
+              `<path d="${fr.map(([x, y], i) => (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1)).join("")}" fill="none" stroke="#FFFFFF" stroke-width="${(3 + 0.6 * lv).toFixed(1)}" stroke-linecap="round" filter="url(#wwEdge)"/></g>`; };
+          G.ww = { kind: "shore", nb, dMax };
+          out.push(`<g id="wwShore" clip-path="url(#seaClip)">${Array.from({ length: nb }, (_, k) => band(k)).join("")}</g>`);
+        } else {
+          const dir = st ? (st.north ? -1 : 1) : 1, cx = w * (0.45 + 0.1 * dir * Math.min(1, (st?.v ?? 0) * 2)), cy = top + (shore - top) * 0.33;
+          const rx = w * (0.27 + 0.04 * lv), ry = (shore - top) * (0.2 + 0.03 * lv), n = [14, 32, 52, 72][lv], caps = [];
+          for (let i = 0; i < n; i++) { const a = rnd(i) * Math.PI * 2, r = Math.sqrt(rnd(i + 50)), x = cx + Math.cos(a) * r * rx, y = cy + Math.sin(a) * r * ry;
+            const dep = 0.55 + 0.6 * (y - top) / Math.max(1, shore - top), L = (16 + 22 * rnd(i + 7)) * dep * (0.85 + 0.12 * lv), tail = -dir * L * (1.1 + rnd(i + 9));
+            const dur = (2.2 + 1.8 * rnd(i + 13)).toFixed(1), del = (-rnd(i + 17) * 4).toFixed(1), tl = (rnd(i + 19) - 0.5) * 0.5;
+            caps.push(`<g class="wwc" style="animation-duration:${dur}s;animation-delay:${del}s"><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">` +
+              `<path d="M0 ${(-L * 0.2).toFixed(1)}Q${(tail * 0.5).toFixed(1)} ${(-L * 0.16).toFixed(1)} ${tail.toFixed(1)} ${(-L * 0.03).toFixed(1)}L${tail.toFixed(1)} ${(L * 0.03).toFixed(1)}Q${(tail * 0.5).toFixed(1)} ${(L * 0.14).toFixed(1)} 0 ${(L * 0.16).toFixed(1)}Z" fill="#FFFFFF" opacity="0.9" filter="url(#wwLace)"/>` +
+              `<path d="M${(-L / 2).toFixed(1)} ${(tl * L).toFixed(1)}Q0 ${(-L * 0.28).toFixed(1)} ${(L / 2).toFixed(1)} ${(-tl * L).toFixed(1)}Q0 ${(-L * 0.08).toFixed(1)} ${(-L / 2).toFixed(1)} ${(tl * L).toFixed(1)}Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round" filter="url(#wwEdge)"/></g></g>`); }
+          out.push(`<defs><radialGradient id="wwRg"><stop offset="0.55" stop-color="#FFF"/><stop offset="1" stop-color="#000"/></radialGradient>
+            <mask id="wwRM" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><ellipse cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" rx="${(rx * 1.2).toFixed(0)}" ry="${(ry * 1.25).toFixed(0)}" fill="url(#wwRg)"/></mask></defs>` +
+            `<g mask="url(#wwRM)" opacity="${[0.45, 0.65, 0.8, 0.9][lv]}"><rect id="wwFieldR" x="${-w}" y="${top}" width="${3 * w}" height="${(shore - top).toFixed(0)}" fill="#FFFFFF" filter="url(#wwField)"/></g>` +
+            `<g clip-path="url(#seaClip)">${caps.join("")}</g>`);
+          G.ww = { kind: "race", v: dir * (6 + 22 * (st?.v ?? 0.3)), off: 0, w };
+        } } }
     out.push(`<path id="swellBands" d="${bands(G.sw.ph)}" fill="${C.swell}" opacity="${Math.min(0.5, 0.14 + 0.1 * hgt).toFixed(2)}" filter="url(#swB)"/>`);
   }
   // Tidal stream (light blue): flat arrows lying on the sea, in rows across the whole sea, seen from above the beach:
@@ -511,8 +534,8 @@ function drawScene(T) {
     svg.insertAdjacentHTML("beforeend", `<line x1="${b.x.toFixed(1)}" x2="${(b.x + b.width).toFixed(1)}" y1="${(b.y + b.height - 1).toFixed(1)}" y2="${(b.y + b.height - 1).toFixed(1)}" stroke="${col}" stroke-width="1.5" stroke-dasharray="1.5 2.5" stroke-linecap="round" opacity="0.8" pointer-events="none"/>`); } catch {} });
   if (G.drift) G.drift.el = svg.querySelector("#arrows");
   if (G.boat) { G.boat.el = svg.querySelector("#boat"); boatStep(0); }
-  if (G.sw) { G.sw.el = svg.querySelector("#swellBands"); G.sw.surf = svg.querySelector("#surf"); G.sw.foam = svg.querySelector("#wwFoam"); }
-  if (G.ww) G.ww.el = svg.querySelector("#wwField");
+  if (G.sw) { G.sw.el = svg.querySelector("#swellBands"); G.sw.surf = svg.querySelector("#surf"); G.sw.lace = svg.querySelector("#wwLaceP"); G.sw.edgeEl = svg.querySelector("#wwEdgeP"); }
+  if (G.ww) { G.ww.el = svg.querySelector("#wwFieldR"); G.ww.bands = [...svg.querySelectorAll("#wwShore .wwb")]; }
   Object.assign(G, { layer: svg.querySelector("#gulls"), w, h, top, shore, k: hr?.k ?? 6, ang: ang ?? Math.PI, gs: ph * 0.34 / 14.5 * 0.8,   // gull size in scale with you: about 0.6m long to your 1.8m
     spot: [w / 2 + 12, yAt(w / 2 + 12) + 14] });
   Y.el = svg.querySelector("#you"); Y.sh = svg.querySelector("#youShadow"); youDraw(G.tt ?? 0);
@@ -666,7 +689,9 @@ function gullsFrame(t) {
   requestAnimationFrame(gullsFrame);
 }
 function swellStep(dt) { const S = G.sw; if (!S?.el) return; S.ph += dt / (S.per * 0.5); S.n = (S.n ?? 0) + 1;
-  if (S.n % 2 === 0) { S.el.setAttribute("d", S.bands(S.ph)); if (S.foam) S.foam.setAttribute("d", S.bands(S.ph, true)); }
+  if (S.n % 2 === 0) { S.el.setAttribute("d", S.bands(S.ph)); }
+  const B = G.ww; if (B?.bands?.length) B.bands.forEach((g, k) => { const u = ((S.ph * 0.5 + k / B.nb) % 1 + 1) % 1;   // u: 0 at the outer break, 1 at the waterline
+    g.setAttribute("transform", `translate(0 ${(-B.dMax * (1 - u)).toFixed(1)})`); g.setAttribute("opacity", Math.min(u / 0.08, 1 - 0.75 * u).toFixed(2)); });
   const F = G.ww; if (F?.el) { F.off = ((F.off + F.v * dt) % F.w + F.w) % F.w; F.el.setAttribute("transform", `translate(${F.off.toFixed(1)} 0)`); }   // the bands at 15 frames a second: smooth enough, lighter on the battery
   const since = ((S.ph - 0.02) % 1 + 1) % 1, burst = Math.exp(-since * 5) * Math.min(1, since * 40);   // a band reaches the shore as ph passes a whole number
   S.surf.setAttribute("opacity", (Math.min(0.85, 0.3 + 0.2 * S.hgt) * burst).toFixed(2));
