@@ -147,3 +147,5 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 
 .moon-icon { width: 13px; height: 13px; margin-right: 6px; vertical-align: 0; }
 .moon-text { margin: -6px 0 16px; font-size: 14px; line-height: 1.4; color: var(--ink2); }
+.when { font-size: 13px; color: var(--ink2); margin: -4px 0 10px !important; }
+.learn-more { display: block; width: 100%; margin: 6px 0 10px; min-height: 44px; border-radius: 22px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); font-weight: 600; font-size: 16px; cursor: pointer; }

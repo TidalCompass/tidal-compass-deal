@@ -580,6 +580,58 @@ const LESSONS = {
     ["What to look out for", "The tide rises fastest in its middle hours. Know if it's rising or falling before you walk round a headland or along a beach that can be cut off."],
     ["How it combines", "The tide sets where the waves break and how far the sea comes up the beach. Bigger tides (see Today's Tidal Intensity) mean stronger streams."]]],
 };
+// ---------- "What's happening now": a plain-words reading of each element for the time being shown ----------
+// Written as a coach would explain it on the beach. Deal faces east: north is to your left, the land is behind you.
+const BEACH_FACES = 90;
+const tideWord = T => { const c = coefOf(T); return c == null ? "" : c < 45 ? " These are weak neap tides, so the streams are gentler than usual." : c > 85 ? " These are strong spring tides, so the streams run harder than usual." : ""; };
+const READ = {
+  streams(T) { const st = streamAt(T); if (!st) return ["<p>There's no stream forecast for this time.</p>"];
+    const kph = st.v * 0.9 * 3.6, dir = st.north ? "north" : "south", side = st.north ? "left" : "right", soon = st.turn - T;
+    const a = streamAt(T + HOUR), b = streamAt(T - HOUR);
+    let phase;
+    if (st.v < 0.15) phase = `It's <b>slack water</b>: the stream has almost stopped, and it will turn to run ${st.north ? "south" : "north"} soon. This is the gentlest time to be in the water.`;
+    else if (soon < 1.25 * HOUR) phase = `It's <b>easing off and about to turn</b>: in about ${until(soon)} it will stop and start running ${st.north ? "south" : "north"}.`;
+    else if (a && a.north === st.north && a.v > st.v + 0.05) phase = `It's <b>speeding up</b> and will get stronger over the next hour or so.`;
+    else if (b && b.north === st.north && b.v > st.v + 0.05) phase = `It's <b>slowing down</b>. It turns to run ${st.north ? "south" : "north"} in about ${until(soon)}.`;
+    else phase = `It's <b>close to its strongest</b> right now. It turns to run ${st.north ? "south" : "north"} in about ${until(soon)}.`;
+    return [`<p>The tidal stream is flowing <b>${dir}</b>, to your ${side} as you look out to sea, at about <b>${kph.toFixed(1)}km/h</b>.</p>`,
+      `<p>${phase}${tideWord(T)}</p>`,
+      `<p>Anything floating, including you, drifts ${dir} with it. ${st.v >= 0.5 ? "At this speed it's hard to swim against, so get in up-stream of where you want to get out, and stay close to the shore." : "At this speed most swimmers can make headway against it, but you'll still drift if you stop."}</p>`]; },
+  wind(T) { const hr = hourAt(T); if (hr?.k == null) return ["<p>There's no wind forecast for this time.</p>"];
+    const k = kmh(hr.k), g = hr.g != null ? kmh(hr.g) : null, word = k < 12 ? "light" : k < 29 ? "moderate" : k < 39 ? "fresh" : k < 50 ? "strong" : "gale force";
+    const from = hr.from ?? 0, off = Math.abs(((from - BEACH_FACES + 540) % 360) - 180);   // 0 = straight onshore, 180 = straight offshore
+    const pts = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"], name = pts[Math.round(from / 45) % 8];
+    const out = [`<p>The wind is <b>${word}</b> from the <b>${name}</b>, averaging <b>${k}km/h</b>${g != null && g > k ? ` with gusts up to <b>${g}km/h</b>` : ""}.${g != null && g - k >= 15 ? " Gusts that much stronger than the average can catch you out, especially on a board." : ""}</p>`];
+    if (off <= 50) out.push(`<p>It's <b>onshore</b>: blowing from the sea onto the beach. It builds short, choppy waves and makes the sea messier, but it pushes anything floating back towards the shore. Getting in and out through the waves can be harder.</p>`);
+    else if (off >= 130) out.push(`<p>It's <b>offshore</b>: blowing from the land out to sea. The water near the beach can look flat and inviting, but this is the wind to be most careful of. It pushes swimmers, paddleboards and inflatables away from the shore, and it gets stronger further out. Leave the inflatables at home and stay close in.</p>`);
+    else { const st = streamAt(T), toSouth = Math.cos(from * Math.PI / 180) > 0, against = st && st.v >= 0.3 && st.north === toSouth;
+      out.push(`<p>It's <b>cross-shore</b>: blowing along the beach, so it will push you sideways ${toSouth ? "to the south (your right)" : "to the north (your left)"}.` +
+        (against ? ` Right now it's blowing <b>against the tidal stream</b>, which makes the sea short, steep and choppy: wind against tide.` : st && st.v >= 0.3 ? " Right now it's blowing the same way as the tidal stream, so together they'll carry you along faster." : "") + `</p>`); }
+    return out; },
+  swell(T) { const hr = hourAt(T); if (hr?.x == null) return ["<p>There's no wave forecast for this time.</p>"];
+    const typ = hr.x / 1.8, p = hr.p != null ? Math.round(hr.p) : null;
+    const out = [`<p>Most waves are around <b>${metres(typ)}</b>, but every so often a bigger one comes through, up to <b>${metres(hr.x)}</b>. Plan for the biggest, not the average.</p>`];
+    if (p != null) out.push(`<p>The period is <b>${p}s</b>: the time between one wave and the next. ` + (p < 7 ? "That's short, so the waves are close together and made by the wind nearby. Expect a messy, choppy sea with less power in each wave, but less time to recover between them."
+      : p <= 10 ? "That's a medium period: fairly organised waves with a moderate amount of power."
+      : "That's long: this is groundswell from far away. It arrives as tidy, organised sets with lots of power, and the biggest waves in a set can break harder and further up the beach than you expect.") + `</p>`);
+    const st = streamAt(T); if (hr.d != null && st && st.v >= 0.4) { const swToSouth = Math.cos(hr.d * Math.PI / 180) > 0.25, swToNorth = Math.cos(hr.d * Math.PI / 180) < -0.25;
+      if ((swToSouth && st.north) || (swToNorth && !st.north)) out.push(`<p>The waves are running <b>against the tidal stream</b>, which makes them steeper and quicker to break.</p>`); }
+    return out; },
+  tide(T) { const td = tideAt(T), now = levelAt(T); if (!td) return ["<p>There's no tide forecast for this time.</p>"];
+    const dh = now != null && td.next.h != null ? Math.abs(td.next.h - now) : null, hi = td.rising;
+    return [`<p>The tide is <b>${hi ? "rising" : "falling"}</b>. ${hi ? "High" : "Low"} tide is at <b>${clock(td.next.t)}</b>, in ${until(td.next.t - T)}${dh != null ? `, and the sea will ${hi ? "rise" : "fall"} another <b>${dh.toFixed(1)}m</b> by then` : ""}.</p>`,
+      now != null ? `<p>The water is <b>${aboveCD(now)}</b> above chart datum (the level of the lowest tides). ${hi ? "As it rises, the beach gets narrower and the waves break closer to the shingle, so keep an eye on your things and your way out." : "As it falls, more beach and any sandbanks appear, and the waves break further out."}</p>` : "",
+      `<p>${tideWord(T).trim() || "The tides are about average size today."}</p>`].filter(Boolean); }
+};
+const NAMES = { streams: "Tidal streams", wind: "Wind", swell: "Swell", tide: "Tide" };
+function openReading(key) {
+  const T = viewAt();
+  $("sheetTitle").textContent = NAMES[key];
+  $("sheetBody").innerHTML = `<p class="when">${F_DAY.format(new Date(T))}, ${clock(T)} at Deal</p>` + READ[key](T).join("") +
+    `<button type="button" class="learn-more" id="learnMore">Learn more about ${NAMES[key].toLowerCase()}</button>`;
+  $("learnMore").addEventListener("click", () => openLesson(key));
+  $("sheet").hidden = false; $("sheetClose").focus();
+}
 function openLesson(key) {
   const [title, parts] = LESSONS[key];
   $("sheetTitle").textContent = title;
@@ -661,7 +713,7 @@ async function refresh() {
   finally { busy = false; }
 }
 $("nowBtn").addEventListener("click", () => { sel = null; render(); if (!D || Date.now() - D.at > 15 * 60000) refresh(); });
-document.querySelectorAll("[data-lesson]").forEach(b => b.addEventListener("click", () => openLesson(b.dataset.lesson)));
+document.querySelectorAll("[data-lesson]").forEach(b => b.addEventListener("click", () => openReading(b.dataset.lesson)));
 $("sheetClose").addEventListener("click", () => { $("sheet").hidden = true; });
 $("sheet").addEventListener("click", e => { if (e.target.id === "sheet") $("sheet").hidden = true; });
 const showDisc = () => { $("disclaimer").hidden = false; $("discOk").focus(); };
