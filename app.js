@@ -324,13 +324,16 @@ function drawScene(T) {
     out.push(`<path d="M${tip[0].toFixed(1)} ${tip[1].toFixed(1)}L${A[0].toFixed(1)} ${A[1].toFixed(1)}A${R} ${R} 0 1 1 ${B[0].toFixed(1)} ${B[1].toFixed(1)}Z" fill="${C.wind}" stroke="${C.ink}" stroke-width="2.5" stroke-linejoin="round"/>`);
   }
   out.push(`<circle cx="${cx}" cy="${midY}" r="${R}" fill="${C.wind}" stroke="${C.ink}" stroke-width="2.5"/>`);
-  out.push(`<text x="${cx}" y="${midY - fs * 0.85}" text-anchor="middle" font-size="${fs}" fill="${C.ink}"><tspan font-weight="700">Wind</tspan><tspan x="${cx}" dy="${fs * 1.25}" font-size="${fs}">${esc(windLabel)}</tspan><tspan x="${cx}" dy="${fs * 1.25}">km/h</tspan></text>`);
+  out.push(`<text x="${cx}" y="${midY - fs * 0.85}" text-anchor="middle" font-size="${fs}" fill="${C.ink}"><tspan font-weight="700" class="tapword">Wind</tspan><tspan x="${cx}" dy="${fs * 1.25}" font-size="${fs}">${esc(windLabel)}</tspan><tspan x="${cx}" dy="${fs * 1.25}">km/h</tspan></text>`);
   // Swell (navy box, the same size as the wind badge): Swell, the largest waves, the period.
   const swLines = hr?.x != null ? ["up to " + metres(hr.x), ...(hr.p != null ? [Math.round(hr.p) + "s period"] : [])] : ["–"], bx = sx0 + sw / 2;
   out.push(`<rect x="${sx0}" y="${sy}" width="${sw}" height="${sh}" rx="${Math.round(R * 0.32)}" fill="${C.swell}"/>`);
-  out.push(`<text x="${bx}" y="${sy + sh / 2 - fs * 1.25 * swLines.length / 2 + fs * 0.35}" text-anchor="middle" font-size="${fs}" fill="#fff"><tspan font-weight="700">Swell</tspan>${swLines.map(s => `<tspan x="${bx}" dy="${fs * 1.25}">${esc(s)}</tspan>`).join("")}</text>`);
+  out.push(`<text x="${bx}" y="${sy + sh / 2 - fs * 1.25 * swLines.length / 2 + fs * 0.35}" text-anchor="middle" font-size="${fs}" fill="#fff"><tspan font-weight="700" class="tapword">Swell</tspan>${swLines.map(s => `<tspan x="${bx}" dy="${fs * 1.25}">${esc(s)}</tspan>`).join("")}</text>`);
   svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
   svg.innerHTML = out.join("");
+  // A dotted line under "Wind" and "Swell", like the other tappable labels.
+  svg.querySelectorAll(".tapword").forEach(t => { try { const b = t.getBBox(), col = t.closest("text").getAttribute("fill");
+    svg.insertAdjacentHTML("beforeend", `<line x1="${b.x.toFixed(1)}" x2="${(b.x + b.width).toFixed(1)}" y1="${(b.y + b.height - 1).toFixed(1)}" y2="${(b.y + b.height - 1).toFixed(1)}" stroke="${col}" stroke-width="1.5" stroke-dasharray="1.5 2.5" stroke-linecap="round" opacity="0.8" pointer-events="none"/>`); } catch {} });
   if (G.drift) G.drift.el = svg.querySelector("#arrows");
   if (G.sw) { G.sw.el = svg.querySelector("#swellBands"); G.sw.surf = svg.querySelector("#surf"); }
   Object.assign(G, { layer: svg.querySelector("#gulls"), w, h, top, shore, k: hr?.k ?? 6, ang: ang ?? Math.PI, gs: ph * 0.34 / 14.5 * 0.8,   // gull size in scale with you: about 0.6m long to your 1.8m
@@ -517,7 +520,7 @@ function render() {
   // Two rows: the day's highs, then the day's lows, earliest first (like a tide table), with heights above chart datum
   // in brackets where they fit on one line, and times only where they don't.
   const line = (k, hts) => { const ps = tides.filter(p => dayKey(p.t) === dayKey(now) && p.k === k).slice(0, 2);
-    return `<span><b>${k > 0 ? "High" : "Low"}</b> ${ps.length ? ps.map(p => clock(p.t) + (hts ? " (" + aboveCD(p.h) + ")" : "")).join(" · ") : "–"}</span>`; };
+    return `<button type="button" class="tline" data-tl="${k > 0 ? "high" : "low"}"><b class="dot">${k > 0 ? "High" : "Low"}</b> ${ps.length ? ps.map(p => clock(p.t) + (hts ? " (" + aboveCD(p.h) + ")" : "")).join(" · ") : "–"}</button>`; };
   // Right half: water temperature (today's lowest), UV index (today's peak; one decimal below 1, so a dull winter day isn't shown as 0), air pressure and visibility now.
   const today = (D.hours ?? []).filter(h => dayKey(h.t) === dayKey(now)), lowest = k => { const v = today.map(h => h[k]).filter(x => x != null); return v.length ? Math.min(...v) : null; };
   const peak = k => { const v = today.map(h => h[k]).filter(x => x != null); return v.length ? Math.max(...v) : null; };
@@ -810,6 +813,27 @@ function openIntensity() {
 }
 $("gaugeBtn").addEventListener("click", openIntensity);
 $("gaugeTrack").addEventListener("click", openIntensity);
+// High and low tide: what the heights mean, and what makes the tide (tide waves, never the "two bulges"; William's rule).
+function openTideLine(kind) {
+  const now = Date.now(), ps = tidesOf(), day = ps.filter(p => dayKey(p.t) === dayKey(now)), mine = day.filter(p => p.k === (kind === "high" ? 1 : -1));
+  const list = mine.map(p => `<b>${clock(p.t)}</b>${p.h != null ? ` (${aboveCD(p.h)})` : ""}`).join(" and ");
+  const hi = kind === "high";
+  // Today's rise and fall times, from consecutive turns around today.
+  const near = ps.filter(p => Math.abs(p.t - now) < 30 * HOUR), falls = [], rises = [];
+  near.slice(1).forEach((p, i) => { const q = near[i], d = p.t - q.t; (q.k > 0 ? falls : rises).push(d); });
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null, fa = avg(falls), ra = avg(rises);
+  const out = [`<p>Today's ${hi ? "high" : "low"} tide${mine.length > 1 ? "s are" : " is"} at ${list || "–"}.</p>`,
+    `<h3>What the height means</h3><p>Heights are measured from <b>chart datum</b>: roughly the lowest level the tide ever falls to. So ${mine[0]?.h != null ? `<b>${aboveCD(mine[0].h)}</b>` : "the height"} means the sea surface is that far above the lowest possible low tide. ${hi ? "At high water the sea comes furthest up the beach, and the water close in is at its deepest." : "Even at low water the sea is usually well above chart datum, because only the very biggest strong spring tides fall close to it."} The average level of the sea at Deal is about 3.5m above chart datum.</p>`,
+    `<h3>What makes high and low tide</h3><p>The moon and sun set the oceans swinging, and that movement travels as huge <b>tide waves</b>, hundreds of kilometres long. The continents get in the way, so the tide waves bend around the land and run along the coasts. <b>High water</b> is when the crest of the tide wave passes you, and <b>low water</b> is when its trough passes. At Deal, the tide wave coming up the English Channel meets the one coming down the North Sea, around the Strait of Dover.</p>`,
+    `<h3>Why they're that far apart</h3><p>The main tide wave repeats about every 12 hours 25 minutes, so most days have two high tides and two low tides, and each comes about 50 minutes later than the day before. A high and the next low are usually around six hours apart${fa && ra ? `, but not evenly. At Deal today the sea takes about <b>${until(fa)}</b> to fall from high to low, and about <b>${until(ra)}</b> to rise again, because the Channel and North Sea tide waves interact` : ""}.</p>`,
+    `<p>How high the highs and how low the lows are depends on where we are between weak neaps and strong springs: see <b>Today's Tidal Intensity</b>.</p>`,
+    `<p class="draft">Times and heights come from the Met Office model and are usually within about 30 minutes and 0.3m of the official tide tables. Wind and air pressure can change them on the day.</p>`];
+  $("sheetTitle").textContent = hi ? "High tide" : "Low tide";
+  $("sheetBody").innerHTML = `<p class="when">Today, ${F_DAY.format(new Date(now))} at Deal</p>` + out.join("") + `<button type="button" class="learn-more" id="learnMore">Learn more about the tide</button>`;
+  $("learnMore").addEventListener("click", () => openLesson("tide"));
+  $("sheet").hidden = false; $("sheetClose").focus();
+}
+$("turns").addEventListener("click", e => { const b = e.target.closest("[data-tl]"); if (b) openTideLine(b.dataset.tl); });
 function openFact(key) {
   const now = Date.now();
   $("sheetTitle").textContent = FACT_NAMES[key];
