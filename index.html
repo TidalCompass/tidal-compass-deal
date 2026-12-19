@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=62">
+<link rel="stylesheet" href="style.css?v=63">
 </head>
 <body>
 <main id="app">
@@ -46,6 +46,11 @@
     </div>
   </section>
 
+  <section class="gauge">
+    <div class="gauge-label"><svg class="moon-icon" id="moonIcon" viewBox="-18 -18 36 36" role="img"></svg><button type="button" class="fact gauge-btn" id="gaugeBtn"><span id="gaugeDay">Today's</span> Tidal Intensity</button></div>
+    <div class="gauge-track" id="gaugeTrack"><div class="gauge-fill" id="gaugeFill"></div></div>
+  </section>
+
   <section class="daterow">
     <div class="stepper date-box">
       <button type="button" class="arrow" id="dayPrev" aria-label="Previous day"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -68,12 +73,7 @@
     <button class="hit" id="swellHit" type="button" data-lesson="swell" aria-label="Swell lesson"></button>
     <div class="status" id="status">Loading the Deal forecast…</div>
   </section>
-  <section class="gauge">
-    <div class="gauge-label"><svg class="moon-icon" id="moonIcon" viewBox="-18 -18 36 36" role="img"></svg><button type="button" class="fact gauge-btn" id="gaugeBtn"><span id="gaugeDay">Today's</span> Tidal Intensity</button></div>
-    <div class="gauge-track" id="gaugeTrack"><div class="gauge-fill" id="gaugeFill"></div></div>
-  </section>
 
-  <p class="moon-text" id="moonText" aria-live="polite"></p>
   <section class="plan" aria-labelledby="planTitle">
     <h2 class="plan-title" id="planTitle">Planning Assistant</h2>
     <div class="chips" id="actChips" role="group" aria-label="Activity"></div>
@@ -131,6 +131,6 @@
   </div>
 </div>
 
-<script src="app.js?v=62"></script>
+<script src="app.js?v=63"></script>
 </body>
 </html>
