@@ -856,6 +856,60 @@ function openLesson(key) {
   $("sheet").hidden = false; $("sheetClose").focus();
 }
 
+
+// ---------- Share card: an image of the scene for the time shown, to send to friends (e.g. on WhatsApp) ----------
+const APP_URL = "https://tidalcompass.github.io/tidal-compass-deal/";
+const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+const rrect = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+const FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif';
+async function shareCard() {
+  const T = viewAt(), scene = $("scene"), sw = scene.clientWidth, sh = scene.clientHeight, P = 16, k = 1080 / (sw + 2 * P);
+  const headH = 92, footH = 96, W = sw + 2 * P, H = headH + sh + footH;
+  const cv = document.createElement("canvas"); cv.width = Math.round(W * k); cv.height = Math.round(H * k);
+  const g = cv.getContext("2d"); g.scale(k, k);
+  g.fillStyle = "#FFD700"; g.fillRect(0, 0, W, H);
+  const txt = (t, x, y, size, weight = 400, col = C.ink, align = "left") => { g.font = `${weight} ${size}px ${FONT}`; g.fillStyle = col; g.textAlign = align; g.fillText(t, x, y); return g.measureText(t).width; };
+  // Header: name, place and time, today's tides and water.
+  try { const logo = await loadImg("logo-132.png"); g.drawImage(logo, W - P - 48, 14, 48, 48); } catch {}
+  txt("Tidal Compass", P, 36, 24, 700);
+  txt(`Deal · ${F_DAY.format(new Date(T))}, ${clock(T)}`, P, 60, 16, 500);
+  const day = tidesOf().filter(p => dayKey(p.t) === dayKey(T)), tl = kk => day.filter(p => p.k === kk).map(p => clock(p.t)).join(" · ") || "–";
+  let x = P; x += txt("High ", x, 84, 15, 700); x += txt(tl(1) + "    ", x, 84, 15); x += txt("Low ", x, 84, 15, 700); txt(tl(-1), x, 84, 15);
+  // The scene: the drawing, then the strips on top, as on screen.
+  const svg = $("sceneSvg").cloneNode(true); svg.setAttribute("xmlns", "http://www.w3.org/2000/svg"); svg.setAttribute("width", sw); svg.setAttribute("height", sh); svg.setAttribute("font-family", FONT);
+  svg.querySelectorAll('line[stroke-dasharray="1.5 2.5"]').forEach(l => l.remove());   // no "tap me" dots on a picture
+  const img = await loadImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg)));
+  g.save(); rrect(g, P, headH, sw, sh, 16); g.clip(); g.fillStyle = C.sand; g.fillRect(P, headH, sw, sh); g.drawImage(img, P, headH, sw, sh);
+  const strip = (el, bg, fg, rad) => { if (!el || el.hidden) return; const fs = parseFloat(el.style.fontSize) || 14, x0 = P + el.offsetLeft, y0 = headH + el.offsetTop, w0 = el.offsetWidth, h0 = el.offsetHeight;
+    g.fillStyle = bg; rrect(g, x0, y0, w0, h0, rad); g.fill();
+    const rows = el.classList.contains("tide-strip") ? [...el.children].map(c => c.textContent) : [el.textContent.replace(/\s+/g, " ").trim()];
+    const lh = fs * 1.25, top = y0 + h0 / 2 - lh * rows.length / 2 + fs * 0.92;
+    rows.forEach((r, i) => { const bold = i === 0 ? r.split(" ")[0] : "", rest = bold ? r.slice(bold.length) : r, y = top + i * lh;
+      g.font = `700 ${fs}px ${FONT}`; const bw = bold ? g.measureText(bold).width : 0; g.font = `400 ${fs}px ${FONT}`; const all = bw + g.measureText(rest).width;
+      let xx = el.classList.contains("tide-strip") ? x0 + 12 : x0 + w0 / 2 - all / 2;
+      if (bold) xx += txt(bold, xx, y, fs, 700, fg); txt(rest, xx, y, fs, 400, fg); }); };
+  strip($("streamStrip"), C.stream, C.ink, 12); strip($("ripStrip"), "#C0392B", "#FFFFFF", 12); strip($("tideStrip"), C.tide, C.ink, 14);
+  g.restore();
+  // Footer: the link, and the data credits the licences ask for.
+  const y0 = headH + sh;
+  txt("Full forecast:", P, y0 + 24, 14, 700); txt(APP_URL.replace("https://", "").replace(/\/$/, ""), P, y0 + 42, 14, 500);
+  txt("Data: Met Office model via E.U. Copernicus Marine Service", P, y0 + 61, 10.5, 400, "#20243FCC");
+  txt("and Open-Meteo.com (CC BY 4.0).", P, y0 + 74, 10.5, 400, "#20243FCC");
+  txt("A guide, not a guarantee. Always look at the sea yourself.", P, y0 + 87, 10.5, 400, "#20243FCC");
+  return await new Promise(ok => cv.toBlob(ok, "image/png"));
+}
+// Tap Share: build the card and show it; the second tap (a fresh tap, which iPhone needs) opens the share sheet.
+$("shareBtn").addEventListener("click", async () => {
+  $("sheetTitle").textContent = "Share this forecast"; $("sheetBody").innerHTML = `<p class="when">Making the picture…</p>`; $("sheet").hidden = false;
+  let blob; try { blob = await shareCard(); } catch (e) { console.warn("share", e); }
+  if (!blob) { $("sheetBody").innerHTML = "<p>Sorry, the picture couldn't be made on this device.</p>"; return; }
+  const file = new File([blob], "tidal-compass-deal.png", { type: "image/png" }), url = URL.createObjectURL(blob), T = viewAt();
+  const text = `The sea at Deal, ${F_DAY.format(new Date(T))} ${clock(T)}. Full forecast: ${APP_URL}`;
+  const can = navigator.canShare?.({ files: [file] });
+  $("sheetBody").innerHTML = `<img class="share-img" src="${url}" alt="Today's forecast picture for Deal">` +
+    (can ? `<button type="button" class="primary" id="shareGo">Share…</button>` : `<a class="primary share-dl" href="${url}" download="tidal-compass-deal.png">Save picture</a>`);
+  $("shareGo")?.addEventListener("click", () => navigator.share({ files: [file], text }).catch(() => {}));
+});
 // ---------- Beach search (beta: Deal is the only checked beach) ----------
 const BEACHES = [{ name: "Deal", area: "Kent", live: true }];
 function listBeaches() {
