@@ -717,43 +717,58 @@ function sweep(pts, prof, N = 28) {
   const cr = (i, u) => { const g = k => pts[Math.max(0, Math.min(pts.length - 1, k))], p0 = g(i - 1), p1 = g(i), p2 = g(i + 1), p3 = g(i + 2), u2 = u * u, u3 = u2 * u;
     return [0, 1].map(c => 0.5 * (2 * p1[c] + (-p0[c] + p2[c]) * u + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * u2 + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * u3)); };
   const at = s => { let i = 0, acc = 0; while (i < L.length - 1 && acc + L[i] < s) acc += L[i++]; return cr(i, Math.min(1, (s - acc) / L[i])); };
-  const wid = t => { let i = 0; while (i < prof.length - 2 && prof[i + 1][0] < t) i++; const [t0, w0] = prof[i], [t1, w1] = prof[i + 1], u = Math.max(0, Math.min(1, (t - t0) / (t1 - t0))), e = u * u * (3 - 2 * u); return w0 + (w1 - w0) * e; };
+  // Each profile entry is [fraction, width on one side, width on the other side (if different)].
+  const wid = (t, c = 1) => { let i = 0; while (i < prof.length - 2 && prof[i + 1][0] < t) i++; const a = prof[i], b = prof[i + 1], w0 = a[c] ?? a[1], w1 = b[c] ?? b[1], u = Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))), e = u * u * (3 - 2 * u); return w0 + (w1 - w0) * e; };
   const A = [], B = [];
   for (let k = 0; k <= N; k++) { const t = k / N, p = at(t * tot), q = at(Math.min(tot, t * tot + 0.5)), r = at(Math.max(0, t * tot - 0.5));
-    let tx = q[0] - r[0], ty = q[1] - r[1]; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl; const w = wid(t);
-    A.push([p[0] - ty * w, p[1] + tx * w]); B.push([p[0] + ty * w, p[1] - tx * w]); }
+    let tx = q[0] - r[0], ty = q[1] - r[1]; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl; const wa = wid(t, 1), wb = wid(t, 2);
+    A.push([p[0] - ty * wa, p[1] + tx * wa]); B.push([p[0] + ty * wb, p[1] - tx * wb]); }
+  sweep.A = A; sweep.B = B;   // the two edges, for joining the arm to the body
   const end = (c, w, a0) => Array.from({ length: 7 }, (_, j) => { const a = a0 - Math.PI * j / 6; return [c[0] + w * Math.cos(a), c[1] + w * Math.sin(a)]; });   // rounded ends
   const p0 = at(0), p1 = at(tot), d0 = Math.atan2(at(0.5)[1] - p0[1], at(0.5)[0] - p0[0]), d1 = Math.atan2(p1[1] - at(tot - 0.5)[1], p1[0] - at(tot - 0.5)[0]);
-  return [...A, ...end(p1, wid(1), d1 + Math.PI / 2).slice(1, -1), ...B.reverse(), ...end(p0, wid(0), d0 - Math.PI / 2).slice(1, -1)]; }
+  return [...A, ...end(p1, wid(1), d1 + Math.PI / 2).slice(1, -1), ...[...B].reverse(), ...end(p0, wid(0), d0 - Math.PI / 2).slice(1, -1)]; }
 const polyD = P => "M" + P.map(([x, y]) => f1_(x) + " " + f1_(y)).join("L") + "Z";
 // One arm: shoulder joint, elbow (two-bone reach, as before), wrist, then the hand carrying on the line of the forearm with a
-// slight curl. Widths from a real arm: deltoid, upper arm, a slimmer elbow, the forearm swelling below it, a slim wrist, the hand.
+// slight curl. Widths from a real arm seen from behind, different on each side: the round deltoid cap on the outside, the
+// triceps, a slim bony elbow, the forearm muscles swelling just below it (more on the thumb side), a slim wrist, the hand.
+const ARM_W = [[0, 6.4, 7.8], [0.06, 6.8, 8.9], [0.17, 6.7, 8.2], [0.28, 6.4, 6.6], [0.36, 6.1, 6.4], [0.44, 4.7, 5], [0.5, 5.3, 5.9], [0.58, 5, 5.6],
+  [0.7, 4, 4.2], [0.78, 3.3, 3.4], [0.84, 4, 4.5], [0.93, 4.1, 4], [1, 2.4]];
 function arm3(sx, sy, ang, dist, side, up, hold) {
   const { ex, ey, wx, wy } = reach(sx, sy, ang, dist, side, up, hold, 44, 34);
   const fx = (wx - ex) / 34, fy = (wy - ey) / 34, cx = -fy * side, cy = fx * side;   // forearm direction; curl towards the body's middle
   const h1 = [wx + fx * 10 + cx * 0.6, wy + fy * 10 + cy * 0.6], h2 = [wx + fx * 19 + cx * 1.8, wy + fy * 19 + cy * 1.8];
   const ux = ex - sx, uy = ey - sy;
   const armPts = [[sx, sy], [sx + ux * 0.5, sy + uy * 0.5], [ex, ey], [ex + (wx - ex) * 0.5, ey + (wy - ey) * 0.5], [wx, wy], h1, h2];
-  const P = sweep(armPts, [[0, 7.6], [0.07, 8.4], [0.2, 7.3], [0.33, 6.6], [0.5, 5.3], [0.6, 5.7], [0.72, 4.4], [0.79, 3.5], [0.86, 4.6], [0.93, 4.3], [1, 2.6]], 40);
+  const prof = side > 0 ? ARM_W : ARM_W.map(([t, a, b]) => [t, b ?? a, a]);   // [inner, outer] put on the right edges for each arm
+  const P = sweep(armPts, prof, 44), inner = (side > 0 ? sweep.A : sweep.B).slice(), outer = (side > 0 ? sweep.B : sweep.A).slice(), N = inner.length - 1;
   const thumb = sweep([[wx + fx * 2 - cx * 2.5, wy + fy * 2 - cy * 2.5], [wx + fx * 7 - cx * 4.2, wy + fy * 7 - cy * 4.2], [wx + fx * 12 - cx * 3.6, wy + fy * 12 - cy * 3.6]], [[0, 2.4], [0.5, 2], [1, 1.5]], 8);
-  // The armpit: the side of the back flows up into the underside of a raised arm.
-  const k = 0.32, ax = sx + ux * k, ay = sy + uy * k, nx = -uy / 44 * side, ny = ux / 44 * side;
-  const pit = [[sx - side * 1.5, sy + 13], [ax - nx * 6.2, ay - ny * 6.2], [ax + nx * 6.2, ay + ny * 6.2], [sx, sy]];
-  return [P, thumb, pit].map(q => `<path d="${polyD(q)}"/>`).join(""); }
+  return { svg: [P, thumb].map(q => `<path d="${polyD(q)}"/>`).join(""), O: outer[Math.round(N * 0.05)], U: inner[Math.round(N * 0.27)] }; }
+// Head, neck and back to the waist, drawn each frame: raising an arm lifts that shoulder and bunches the muscle beside the
+// neck, and the side of the back sweeps up into the underside of the arm, the way a real body does (no ball joints).
+const HEAD3 = [[50, 5.6], [55.2, 6.4], [59.4, 9.3], [61.9, 14], [62.7, 20], [62.1, 25.6], [62.9, 27.6], [62.8, 31.4], [61.1, 34.4], [59, 37.6], [57.5, 41], [57.6, 44.5]];
+const WAIST3 = [[73.6, 81], [72, 90], [70.4, 98], [70, 106], [67.5, 113], [60, 117.5]];
+const lerp2 = (a, b, e) => [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e];
+function upper3(R, L, eR, eL) {
+  const half = (A, e, s) => { const m = ([x, y]) => [s > 0 ? x : 100 - x, y];
+    return [...HEAD3.map(m), m([61 - 0.6 * e, 48.6 - 2.6 * e]), m([66.6 - 1.2 * e, 51.4 - 5.2 * e]), A.O, lerp2(m([74.8, 71]), A.U, e), lerp2(m([74.2, 76.5]), lerp2(A.U, m(WAIST3[0]), 0.45), e), ...WAIST3.map(m)]; };
+  const r = half(R, eR, 1), l = half(L, eL, -1);
+  return smoothPath([...r, [50, 118.5], ...l.reverse()].filter((p, i, a) => !(p[0] === 50 && i === a.length - 1))); }
+const lift = a => { const u = Math.max(0, Math.min(1, (a - 50) / 100)); return u * u * (3 - 2 * u); };   // how far a shoulder rises, by how high the hand is
 function youFig3(t) {
   const watch = BEACH.pose === "watch", sweep16 = Math.sin(2 * Math.PI * t / 16);
   let [ra, rd, la, ld, lean, ru, lu] = pose2At(t);
   if (watch) { [ra, rd, la, ld, lean, ru, lu] = [6, 80, 150, 52, -7 + 1.2 * sweep16, 0, 0]; }
-  else { rd *= 80 / 76; ld *= 80 / 76; if (ra < 7) ra -= 3.5 * (1 - Math.max(0, ra) / 7); if (la < 7) la -= 3.5 * (1 - Math.max(0, la) / 7); }   // relaxed arms hang close to your sides   // the poses were set for the shorter arms of version 2
-  const eR = reach(73, 59, ra, rd, 1, ru, null, 44, 34), eL = reach(27, 59, la, ld, -1, lu, null, 44, 34);
-  const R = arm3(73, 59, ra, rd, 1, ru, lu > 0 ? [eL.ex - 4, eL.ey - 1, lu] : null), L = arm3(27, 59, la, ld, -1, lu, ru > 0 ? [eR.ex + 4, eR.ey - 1, ru] : null);
+  else { rd *= 80 / 76; ld *= 80 / 76; if (ra < 7) ra -= 3.5 * (1 - Math.max(0, ra) / 7); if (la < 7) la -= 3.5 * (1 - Math.max(0, la) / 7); }   // relaxed arms hang close to your sides
+  const eR = lift(ra), eL = lift(la), sR = [72.6 - 1.6 * eR, 59 - 6.5 * eR], sL = [27.4 + 1.6 * eL, 59 - 6.5 * eL];
+  const kR = reach(...sR, ra, rd, 1, ru, null, 44, 34), kL = reach(...sL, la, ld, -1, lu, null, 44, 34);
+  const R = arm3(...sR, ra, rd, 1, ru, lu > 0 ? [kL.ex - 4, kL.ey - 1, lu] : null), L = arm3(...sL, la, ld, -1, lu, ru > 0 ? [kR.ex + 4, kR.ey - 1, ru] : null);
   const scope = !watch ? "" : (() => { const hx = 4, hy = 8, r = (-62 + 6 * sweep16) * Math.PI / 180, ux = Math.sin(r), uy = -Math.cos(r);
     const P = (k, w) => [hx + ux * k - uy * w, hy + uy * k + ux * w].map(v => v.toFixed(1)).join(" ");
     return `<path d="M${hx} ${hy}L-34 236M${hx} ${hy}L-4 238M${hx} ${hy}L20 234" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/>` +
       `<path d="M${hx - 5} ${hy + 30}L${hx + 5} ${hy + 30}" stroke="${C.ink}" stroke-width="3"/><circle cx="${hx}" cy="${hy}" r="5"/>` +
       `<path d="M${P(-24, 4)}L${P(42, 8)}L${P(42, -8)}L${P(-24, -4)}Z"/><path d="M${P(38, 10)}L${P(50, 10)}L${P(50, -10)}L${P(38, -10)}Z"/>` +
       `<path d="M${P(-24, 3)}L${P(-34, 3)}L${P(-34, -3)}L${P(-24, -3)}Z"/>`; })();
-  return `<g transform="translate(${Y.ox.toFixed(1)} ${(-Y.ph + 5 * Y.sc).toFixed(1)}) scale(${Y.sx.toFixed(4)} ${Y.sc.toFixed(4)})">${scope}<path d="${LOWER3}"/><g transform="rotate(${lean.toFixed(1)} 50 112)"><path d="${UPPER3}"/>${R}${L}</g></g>`;
+  return `<g transform="translate(${Y.ox.toFixed(1)} ${(-Y.ph + 5 * Y.sc).toFixed(1)}) scale(${Y.sx.toFixed(4)} ${Y.sc.toFixed(4)})">${scope}<path d="${LOWER3}"/><g transform="rotate(${lean.toFixed(1)} 50 112)"><path d="${upper3(R, L, eR, eL)}"/>${R.svg}${L.svg}</g></g>`;
 }
 function youDraw(t) { if (!Y.el) return; const f = (LOOK ? youFig3 : youFig)(t); Y.el.innerHTML = f; Y.sh.innerHTML = f.replaceAll(`stroke="${C.ink}"`, `stroke="#9C7A45"`); }
 
