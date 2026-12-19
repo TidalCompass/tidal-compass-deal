@@ -311,8 +311,9 @@ function drawScene(T) {
     // Travel direction on screen (x: toward the south, y: toward the beach). Swell can only reach Deal from the sea,
     // so anything pointing away from the beach is treated as running along the shore.
     const tx = dd != null ? Math.cos(rad(dd - ROT)) : 0, ty = dd != null ? Math.max(0.35, Math.sin(rad(dd - ROT)) * 0.75) : 1;
-    const m0 = Math.max(-0.75, Math.min(0.75, -tx / ty));        // slope of the crests far out
-    const n = Math.max(3, Math.min(8, Math.round(44 / (per + 1)))), gap = (shore - top - 14) / n, extra = Math.ceil(Math.abs(m0) * w / 2 / gap) + 1;
+    const m0 = Math.max(-1, Math.min(1, -tx / ty));        // slope of the crests far out: square to the way the swell travels
+    // The gap between shadows grows in step with the period (William): 40 / period bands down the sea, so 8s gives 5 and 4s gives 10.
+    const n = Math.max(2.2, Math.min(12, 40 / per)), gap = (shore - top - 14) / n, extra = Math.ceil(Math.abs(m0) * w / 2 / gap) + 1;
     // The bands roll in toward the beach: one band arrives every half wave period (sped up for the screen, but longer
     // periods still arrive less often). ph counts the bands that have arrived; each band keeps its own shape as it moves.
     const bands = ph => { const cyc = Math.floor(ph), fr = ph - cyc, d = [];
@@ -730,6 +731,7 @@ function drawMap(T = viewAt()) {
     `<rect x="${-Wm / 2}" y="${y0}" width="${Wm}" height="${Hm}" fill="url(#mapSea)"/>` +
     // The sea you're looking at: a fan out from where you stand.
     `<path d="M0 0L${(-ax).toFixed(0)} ${ay.toFixed(0)}A${R.toFixed(0)} ${R.toFixed(0)} 0 0 1 ${ax.toFixed(0)} ${ay.toFixed(0)}Z" fill="#FFFFFF" fill-opacity="0.22" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>` +
+    mapSwell(T, px, Wm, Hm, y0) +
     mapStreams(T, px, Wm, Hm, y0) +
     `<path d="${m.d}" fill="${C.sand}" stroke="${C.ink}" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round" fill-rule="evenodd"/>` +
     `<path d="${m.b}" fill="${C.sand}" fill-rule="evenodd"/>` +
@@ -773,7 +775,20 @@ function mapStreams(T, px, Wm, Hm, y0) {
   return `<defs><linearGradient id="mapStA" gradientUnits="objectBoundingBox" x1="${(0.5 - ux / 2).toFixed(2)}" y1="${(0.5 - uy / 2).toFixed(2)}" x2="${(0.5 + ux / 2).toFixed(2)}" y2="${(0.5 + uy / 2).toFixed(2)}"><stop offset="0" stop-color="${C.stream}" stop-opacity="0"/><stop offset="0.5" stop-color="${C.stream}" stop-opacity="0.75"/><stop offset="0.75" stop-color="${C.stream}"/></linearGradient></defs>` +
     `<g id="mapArrows" fill="url(#mapStA)">${d.map(x => `<path d="${x}"/>`).join("")}</g>`;
 }
-function mapStep(dt) { const M = G.map; if (!M) return; if (!M.el || !M.el.isConnected) M.el = $("mapArrows"); if (!M.el) return;
+// The swell on the map: the 3D Forecast's soft navy shadows, square to the way the swell travels (from the forecast
+// direction), spaced in step with the period, rolling in at one gap every half period, as in the 3D Forecast.
+function mapSwell(T, px, Wm, Hm, y0) {
+  G.mapSw = null; const hr = hourAt(T); if ((hr?.x ?? 0) < 0.1 || hr.d == null) return "";
+  const per = hr.p ?? 7, hgt = Math.min(hr.x, 4), S = per * 3.4 * px, r = (hr.d + 180 - BEACH.faces) * Math.PI / 180;
+  const deg = Math.atan2(-Math.cos(r), Math.sin(r)) * 180 / Math.PI, D = Math.hypot(Wm, Hm), cy0 = y0 + Hm / 2, bands = [];
+  for (let i = -Math.ceil(D / 2 / S) - 1; i <= Math.ceil(D / 2 / S); i++) bands.push(`<rect x="${(i * S).toFixed(0)}" y="${(-D / 2).toFixed(0)}" width="${(S * 0.4).toFixed(0)}" height="${D.toFixed(0)}"/>`);
+  G.mapSw = { S, v: S / (per * 0.5), off: G.mapSw?.off ?? 0 };
+  return `<defs><filter id="mapSwB" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="${(S * 0.12).toFixed(0)} 0"/></filter></defs>` +
+    `<g transform="translate(0 ${cy0.toFixed(0)}) rotate(${deg.toFixed(1)})"><g id="mapSwell" fill="${C.swell}" opacity="${(0.7 * Math.min(0.5, 0.14 + 0.1 * hgt)).toFixed(2)}" filter="url(#mapSwB)">${bands.join("")}</g></g>`;
+}
+function mapSwStep(dt) { const M = G.mapSw; if (!M) return; if (!M.el || !M.el.isConnected) M.el = $("mapSwell"); if (!M.el) return;
+  M.off = (M.off + M.v * dt) % M.S; M.el.setAttribute("transform", `translate(${M.off.toFixed(1)} 0)`); }
+function mapStep(dt) { mapSwStep(dt); const M = G.map; if (!M) return; if (!M.el || !M.el.isConnected) M.el = $("mapArrows"); if (!M.el) return;
   M.off = (M.off + M.v * dt) % M.S; M.el.setAttribute("transform", `translate(${(M.ux * M.off).toFixed(1)} ${(M.uy * M.off).toFixed(1)})`); }
 function mapIcons(T, px, ax, ay) {
   const hr = hourAt(T), st = streamAt(T), dir = b => { const r = (b - BEACH.faces) * Math.PI / 180; return [Math.sin(r), -Math.cos(r)]; }, out = [];
