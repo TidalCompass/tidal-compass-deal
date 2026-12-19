@@ -692,7 +692,70 @@ function youFig2(t) {
   const head = `<ellipse cx="50" cy="22" rx="12.6" ry="15.6"/><path d="M44 30L56 30L57 44L43 44Z"/><ellipse cx="38.2" cy="25" rx="1.8" ry="3.6"/><ellipse cx="61.8" cy="25" rx="1.8" ry="3.6"/>`;
   return `<g transform="translate(${Y.ox.toFixed(1)} ${(-Y.ph + 5 * Y.sc).toFixed(1)}) scale(${Y.sx.toFixed(4)} ${Y.sc.toFixed(4)})">${scope}${LEGS2}<g transform="rotate(${lean.toFixed(1)} 50 138)"><path d="${BACK2}"/>${head}<path d="${R}${L}"/></g></g>`;
 }
-function youDraw(t) { if (!Y.el) return; const f = (LOOK ? youFig2 : youFig)(t); Y.el.innerHTML = f; Y.sh.innerHTML = f.replaceAll(`stroke="${C.ink}"`, `stroke="#9C7A45"`); }
+// ---------- You, version 3: a real human outline (William, 19 Dec: "must look like the silhouette of a real human") ----------
+// Proportions of an adult seen from behind, about 7.5 heads tall (1 unit ≈ 7.5mm): shoulders about 61 wide, waist 40,
+// hips 47, legs touching at the top of the thighs, knees, calves and ankles shaped as they are. The outline is a smooth
+// curve through measured points. Arms and legs are drawn as smooth tapering shapes swept along a curved bone line,
+// so the shoulder, elbow and wrist bend without any visible joins.
+const smoothPath = (P, closed = true) => {   // Catmull-Rom curve through the points, as SVG cubic curves
+  const n = P.length, g = i => P[closed ? (i + n) % n : Math.max(0, Math.min(n - 1, i))]; let d = `M${f1_(P[0][0])} ${f1_(P[0][1])}`;
+  for (let i = 0; i < (closed ? n : n - 1); i++) { const p0 = g(i - 1), p1 = g(i), p2 = g(i + 1), p3 = g(i + 2);
+    d += `C${f1_(p1[0] + (p2[0] - p0[0]) / 6)} ${f1_(p1[1] + (p2[1] - p0[1]) / 6)} ${f1_(p2[0] - (p3[0] - p1[0]) / 6)} ${f1_(p2[1] - (p3[1] - p1[1]) / 6)} ${f1_(p2[0])} ${f1_(p2[1])}`; }
+  return d + (closed ? "Z" : ""); };
+const mirrorHalf = R => [...R, ...R.slice(0, -1).reverse().slice(0, -1).map(([x, y]) => [100 - x, y])];
+// Head, neck and back down to the waist (the part that leans in a side bend), right half from the crown.
+const UPPER3 = smoothPath(mirrorHalf([[50, 5.6], [55.2, 6.4], [59.4, 9.3], [61.9, 14], [62.7, 20], [62.1, 25.6], [62.9, 27.6], [62.8, 31.4], [61.1, 34.4], [59, 37.6], [57.5, 41],
+  [57.6, 44.5], [61, 48.6], [67, 51.4], [72, 53.6], [75, 56.5], [76.2, 61], [75.6, 67], [74.4, 73], [73.6, 81], [72, 90], [70.4, 98], [70, 106], [67.5, 113], [60, 117.5], [50, 118.5]]));
+// Hips and legs, right half: waist, hips, outer thigh, knee, calf, ankle, heel, then up the inside of the leg.
+const LOWER3 = smoothPath(mirrorHalf([[50, 100], [64, 100.5], [70.3, 106], [72.4, 114], [73.4, 123], [73.2, 133], [72.2, 144], [70.6, 156], [68.8, 166], [67.8, 174],
+  [68.6, 182], [69.4, 190], [68.6, 200], [66.4, 212], [64.2, 222], [63.4, 229], [64.4, 234], [63.6, 237.6], [60.2, 238.6], [57, 237.8], [56.2, 233.5], [56.4, 227],
+  [55.6, 219], [54.2, 208], [53.6, 197], [54.2, 186], [55, 178], [54.6, 170], [53, 160], [51.4, 148], [50.6, 140], [50, 136]]));
+// A smooth limb: a bone line through the given points, with the width (each side) given at fractions of its length.
+function sweep(pts, prof, N = 28) {
+  const seg = [], L = []; let tot = 0;
+  for (let i = 0; i < pts.length - 1; i++) { const l = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); L.push(l); tot += l; }
+  const cr = (i, u) => { const g = k => pts[Math.max(0, Math.min(pts.length - 1, k))], p0 = g(i - 1), p1 = g(i), p2 = g(i + 1), p3 = g(i + 2), u2 = u * u, u3 = u2 * u;
+    return [0, 1].map(c => 0.5 * (2 * p1[c] + (-p0[c] + p2[c]) * u + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * u2 + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * u3)); };
+  const at = s => { let i = 0, acc = 0; while (i < L.length - 1 && acc + L[i] < s) acc += L[i++]; return cr(i, Math.min(1, (s - acc) / L[i])); };
+  const wid = t => { let i = 0; while (i < prof.length - 2 && prof[i + 1][0] < t) i++; const [t0, w0] = prof[i], [t1, w1] = prof[i + 1], u = Math.max(0, Math.min(1, (t - t0) / (t1 - t0))), e = u * u * (3 - 2 * u); return w0 + (w1 - w0) * e; };
+  const A = [], B = [];
+  for (let k = 0; k <= N; k++) { const t = k / N, p = at(t * tot), q = at(Math.min(tot, t * tot + 0.5)), r = at(Math.max(0, t * tot - 0.5));
+    let tx = q[0] - r[0], ty = q[1] - r[1]; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl; const w = wid(t);
+    A.push([p[0] - ty * w, p[1] + tx * w]); B.push([p[0] + ty * w, p[1] - tx * w]); }
+  const end = (c, w, a0) => Array.from({ length: 7 }, (_, j) => { const a = a0 - Math.PI * j / 6; return [c[0] + w * Math.cos(a), c[1] + w * Math.sin(a)]; });   // rounded ends
+  const p0 = at(0), p1 = at(tot), d0 = Math.atan2(at(0.5)[1] - p0[1], at(0.5)[0] - p0[0]), d1 = Math.atan2(p1[1] - at(tot - 0.5)[1], p1[0] - at(tot - 0.5)[0]);
+  return [...A, ...end(p1, wid(1), d1 + Math.PI / 2).slice(1, -1), ...B.reverse(), ...end(p0, wid(0), d0 - Math.PI / 2).slice(1, -1)]; }
+const polyD = P => "M" + P.map(([x, y]) => f1_(x) + " " + f1_(y)).join("L") + "Z";
+// One arm: shoulder joint, elbow (two-bone reach, as before), wrist, then the hand carrying on the line of the forearm with a
+// slight curl. Widths from a real arm: deltoid, upper arm, a slimmer elbow, the forearm swelling below it, a slim wrist, the hand.
+function arm3(sx, sy, ang, dist, side, up, hold) {
+  const { ex, ey, wx, wy } = reach(sx, sy, ang, dist, side, up, hold, 44, 34);
+  const fx = (wx - ex) / 34, fy = (wy - ey) / 34, cx = -fy * side, cy = fx * side;   // forearm direction; curl towards the body's middle
+  const h1 = [wx + fx * 10 + cx * 0.6, wy + fy * 10 + cy * 0.6], h2 = [wx + fx * 19 + cx * 1.8, wy + fy * 19 + cy * 1.8];
+  const ux = ex - sx, uy = ey - sy;
+  const armPts = [[sx, sy], [sx + ux * 0.5, sy + uy * 0.5], [ex, ey], [ex + (wx - ex) * 0.5, ey + (wy - ey) * 0.5], [wx, wy], h1, h2];
+  const P = sweep(armPts, [[0, 7.6], [0.07, 8.4], [0.2, 7.3], [0.33, 6.6], [0.5, 5.3], [0.6, 5.7], [0.72, 4.4], [0.79, 3.5], [0.86, 4.6], [0.93, 4.3], [1, 2.6]], 40);
+  const thumb = sweep([[wx + fx * 2 - cx * 2.5, wy + fy * 2 - cy * 2.5], [wx + fx * 7 - cx * 4.2, wy + fy * 7 - cy * 4.2], [wx + fx * 12 - cx * 3.6, wy + fy * 12 - cy * 3.6]], [[0, 2.4], [0.5, 2], [1, 1.5]], 8);
+  // The armpit: the side of the back flows up into the underside of a raised arm.
+  const k = 0.32, ax = sx + ux * k, ay = sy + uy * k, nx = -uy / 44 * side, ny = ux / 44 * side;
+  const pit = [[sx - side * 1.5, sy + 13], [ax - nx * 6.2, ay - ny * 6.2], [ax + nx * 6.2, ay + ny * 6.2], [sx, sy]];
+  return [P, thumb, pit].map(q => `<path d="${polyD(q)}"/>`).join(""); }
+function youFig3(t) {
+  const watch = BEACH.pose === "watch", sweep16 = Math.sin(2 * Math.PI * t / 16);
+  let [ra, rd, la, ld, lean, ru, lu] = pose2At(t);
+  if (watch) { [ra, rd, la, ld, lean, ru, lu] = [6, 80, 150, 52, -7 + 1.2 * sweep16, 0, 0]; }
+  else { rd *= 80 / 76; ld *= 80 / 76; if (ra < 7) ra -= 3.5 * (1 - Math.max(0, ra) / 7); if (la < 7) la -= 3.5 * (1 - Math.max(0, la) / 7); }   // relaxed arms hang close to your sides   // the poses were set for the shorter arms of version 2
+  const eR = reach(73, 59, ra, rd, 1, ru, null, 44, 34), eL = reach(27, 59, la, ld, -1, lu, null, 44, 34);
+  const R = arm3(73, 59, ra, rd, 1, ru, lu > 0 ? [eL.ex - 4, eL.ey - 1, lu] : null), L = arm3(27, 59, la, ld, -1, lu, ru > 0 ? [eR.ex + 4, eR.ey - 1, ru] : null);
+  const scope = !watch ? "" : (() => { const hx = 4, hy = 8, r = (-62 + 6 * sweep16) * Math.PI / 180, ux = Math.sin(r), uy = -Math.cos(r);
+    const P = (k, w) => [hx + ux * k - uy * w, hy + uy * k + ux * w].map(v => v.toFixed(1)).join(" ");
+    return `<path d="M${hx} ${hy}L-34 236M${hx} ${hy}L-4 238M${hx} ${hy}L20 234" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/>` +
+      `<path d="M${hx - 5} ${hy + 30}L${hx + 5} ${hy + 30}" stroke="${C.ink}" stroke-width="3"/><circle cx="${hx}" cy="${hy}" r="5"/>` +
+      `<path d="M${P(-24, 4)}L${P(42, 8)}L${P(42, -8)}L${P(-24, -4)}Z"/><path d="M${P(38, 10)}L${P(50, 10)}L${P(50, -10)}L${P(38, -10)}Z"/>` +
+      `<path d="M${P(-24, 3)}L${P(-34, 3)}L${P(-34, -3)}L${P(-24, -3)}Z"/>`; })();
+  return `<g transform="translate(${Y.ox.toFixed(1)} ${(-Y.ph + 5 * Y.sc).toFixed(1)}) scale(${Y.sx.toFixed(4)} ${Y.sc.toFixed(4)})">${scope}<path d="${LOWER3}"/><g transform="rotate(${lean.toFixed(1)} 50 112)"><path d="${UPPER3}"/>${R}${L}</g></g>`;
+}
+function youDraw(t) { if (!Y.el) return; const f = (LOOK ? youFig3 : youFig)(t); Y.el.innerHTML = f; Y.sh.innerHTML = f.replaceAll(`stroke="${C.ink}"`, `stroke="#9C7A45"`); }
 
 // ---------- Seagulls ----------
 // Two gulls glide across the scene the way the wind blows, faster in stronger wind. A third stands on the wet sand facing
