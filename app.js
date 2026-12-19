@@ -522,7 +522,7 @@ function render() {
   const sea = lowest("sea"), uv = peak("uv"), vis = hn?.vis;
   const fact = (k, v) => `<span><b>${k}:</b> ${v ?? "–"}</span>`;
   $("facts").innerHTML = fact("Water Temp", sea != null ? Math.round(sea) + "°C" : null) + fact("UV Index", uv != null ? (uv > 0 && uv < 0.95 ? uv.toFixed(1) : Math.round(uv)) : null)
-    + fact("Air Pressure", hn?.hpa != null ? Math.round(hn.hpa) + "hPa" : null) + fact("Visibility", vis != null ? (vis >= 10000 ? Math.round(vis / 1000) : (vis / 1000).toFixed(1)) + "km" : null);
+    + fact("Air Pressure", hn?.hpa != null ? Math.round(hn.hpa) + "mb" : null) + fact("Visibility", vis != null ? (vis >= 10000 ? Math.round(vis / 1000) : (vis / 1000).toFixed(1)) + "km" : null);
   const tu = $("turns");
   tu.innerHTML = tides.length ? line(1, true) + line(-1, true) : "<span><b>Tides</b> –</span>";
   if (tides.length && tu.scrollWidth > tu.clientWidth + 1) tu.innerHTML = line(1, false) + line(-1, false);
