@@ -353,13 +353,17 @@ const POSES = [[0, 8, 8, 0], [3, 8, 8, 0], [4.6, 132, 132, 0], [6, 132, 132, 0],
   [13, 8, 8, 0], [14.6, -88, 8, 0], [16, -88, 8, 0], [17.4, 8, 8, 0], [19, 8, -88, 0], [20.4, 8, -88, 0], [21.8, 8, 8, 0], [24, 8, 8, 0]];   // [seconds, right arm, left arm, lean]; -88 = pulled across the chest
 const poseAt = t => { const T = POSES[POSES.length - 1][0]; t = ((t % T) + T) % T; let i = 0; while (POSES[i + 1][0] <= t) i++;
   const a = POSES[i], b = POSES[i + 1], u = (t - a[0]) / (b[0] - a[0]), e = u * u * (3 - 2 * u); return [1, 2, 3].map(k => a[k] + (b[k] - a[k]) * e); };
-const armPath = (x, y, deg, side) => { const r = deg * Math.PI / 180, r2 = r - 0.06 + 2.1 * ((1 - Math.cos(r)) / 2) ** 2;   // forearm bends in a little
+// Each arm is one smooth curve from the shoulder, bending gently at the elbow, tapering a little to the hand.
+const armPath = (x, y, deg, side) => { const r = deg * Math.PI / 180, r2 = r - 0.06 + 1.5 * ((1 - Math.cos(r)) / 2) ** 2;   // forearm bends in a little
   const ex = x + side * 47 * Math.sin(r), ey = y + 47 * Math.cos(r), hx = ex + side * 45 * Math.sin(r2), hy = ey + 45 * Math.cos(r2);
-  return `M${x} ${y}L${ex.toFixed(1)} ${ey.toFixed(1)}L${hx.toFixed(1)} ${hy.toFixed(1)}`; };
+  const cx = ex + (ex - (x + hx) / 2) * 0.4, cy = ey + (ey - (y + hy) / 2) * 0.4;   // a soft bend at the elbow
+  return `M${x} ${y}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${hx.toFixed(1)} ${hy.toFixed(1)}`; };
 function youFig(t) {
-  const [ra, la, lean] = poseAt(t);
-  const arms = `<path d="${armPath(78, 62, ra, 1)} ${armPath(22, 62, la, -1)}" fill="none" stroke="${C.ink}" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/>`;
-  return `<g transform="translate(${Y.ox.toFixed(1)} ${(-Y.ph).toFixed(1)}) scale(${Y.sx.toFixed(4)} ${Y.sc.toFixed(4)})"><path d="${LEGS}"/><g transform="rotate(${lean.toFixed(1)} 50 136)"><path d="${TORSO}"/><ellipse cx="50" cy="23" rx="12.5" ry="16.5"/>${arms}</g></g>`;
+  const [ra, la, lean] = poseAt(t), A = [armPath(76, 60, ra, 1), armPath(24, 60, la, -1)];
+  const arms = A.map(d => `<path d="${d}" fill="none" stroke="${C.ink}" stroke-width="12.5" stroke-linecap="round"/>`).join("");
+  // Rounded shoulders cover where the arms join; a pelvis bridges the legs and the leaning body so the hips stay smooth.
+  const joints = `<circle cx="74" cy="62" r="9"/><circle cx="26" cy="62" r="9"/>`;
+  return `<g transform="translate(${Y.ox.toFixed(1)} ${(-Y.ph).toFixed(1)}) scale(${Y.sx.toFixed(4)} ${Y.sc.toFixed(4)})"><path d="${LEGS}"/><ellipse cx="50" cy="134" rx="23" ry="11"/><g transform="rotate(${lean.toFixed(1)} 50 136)"><path d="${TORSO}"/><ellipse cx="50" cy="23" rx="12.5" ry="16.5"/>${arms}${joints}</g></g>`;
 }
 function youDraw(t) { if (!Y.el) return; const f = youFig(t); Y.el.innerHTML = f; Y.sh.innerHTML = f.replaceAll(`stroke="${C.ink}"`, `stroke="#9C7A45"`); }
 
@@ -415,24 +419,35 @@ const qpts = (p0, c, p1, n) => Array.from({ length: n + 1 }, (_, i) => { const t
 const poly = p => "M" + p.map(([x, y]) => x.toFixed(2) + " " + y.toFixed(2)).join("L") + "Z";
 // Detailed herring gull seen from above: pale grey wings with black tips, white body and tail, yellow bill with a red spot.
 function gullDetail(s, shadow) {
-  if (s < 3) {   // standing, wings folded
-    const body = `M7.4 0L5.4 -0.5Q5.6 -2 3.6 -2.1Q1 -2.6 -3 -2.2L-8.8 -0.5L-8.8 0.5L-3 2.2Q1 2.6 3.6 2.1Q5.6 2 5.4 0.5Z`;
-    if (shadow) return `<path transform="scale(0.7)" d="${body}"/>`;
-    return `<g transform="scale(0.7)"><path d="${body}" fill="#FFFFFF" stroke="#20243F" stroke-opacity="0.35" stroke-width="0.5"/><path d="M2 -1.9Q-2 -2.6 -6 -1.2L-6 1.2Q-2 2.6 2 1.9Q3 0 2 -1.9Z" fill="#AEB9C4"/>
-      <path d="M-5.2 -1.1L-8.8 -0.45L-8.8 0.45L-5.2 1.1Z" fill="#1E2230"/><path d="M5.3 -0.45L7.6 0L5.3 0.45Z" fill="#F2B632"/><circle cx="6.6" cy="0.25" r="0.3" fill="#D7362B"/></g>`; }
-  const wing = sg => { const lead = qpts([1.2, sg * 1.2], [3.4, sg * s * 0.5], [-1.2, sg * s], 14), trail = qpts([-1.2, sg * s], [-3.8, sg * s * 0.5], [-2.8, sg * 1.2], 14); return [lead, trail]; };
-  const W = [1, -1].map(sg => { const [l, t] = wing(sg); return { all: [...l, ...t.slice(1)], tip: [...l, ...t.slice(1)].filter(([, y]) => Math.abs(y) > s * 0.7) }; });
-  const body = `M4.2 -0.6Q4.6 -1.9 2.8 -2.1Q0 -2.5 -3.5 -1.6L-6.6 -1.4Q-7.3 0 -6.6 1.4L-3.5 1.6Q0 2.5 2.8 2.1Q4.6 1.9 4.2 0.6Z`;
-  if (shadow) return `<path d="${W.map(w => poly(w.all)).join("")}"/><path transform="scale(1 0.66)" d="${body}"/>`;
-  return W.map(w => `<path d="${poly(w.all)}" fill="#B4BFCA" stroke="#20243F" stroke-opacity="0.35" stroke-width="0.5" stroke-linejoin="round"/><path d="${poly(w.tip)}" fill="#1E2230"/>` +
-      `<circle cx="-1.9" cy="${Math.sign(w.all[5][1]) * s * 0.9}" r="0.4" fill="#FFFFFF"/>`).join("") +
-    `<g><path transform="scale(1 0.66)" d="${body}" fill="#FFFFFF" stroke="#20243F" stroke-opacity="0.35" stroke-width="0.5"/><path d="M4.1 -0.45L6.4 0L4.1 0.45Z" fill="#F2B632"/><circle cx="5.5" cy="0.25" r="0.3" fill="#D7362B"/></g>`;
+  // Flying, seen from above: one smooth outline from bill to tail, the wings growing out of the body with broad roots.
+  const half = sg => [[6.2, 0], [5.5, sg * 0.55], [4.4, sg * 0.95], [3.2, sg * 1.2],
+    ...qpts([2.4, sg * 1.3], [4.0, sg * s * 0.5], [-1.4, sg * s], 14), ...qpts([-1.4, sg * s], [-4.4, sg * s * 0.45], [-3.4, sg * 1.2], 14).slice(1),
+    [-4.6, sg * 1.0], [-6.4, sg * 1.05], [-7.2, sg * 0.6], [-7.4, 0]];
+  const outline = [...half(1), ...half(-1).reverse()];
+  if (shadow) return `<path d="${poly(outline)}"/>`;
+  const wing = sg => [...qpts([2.6, sg * 0.5], [4.0, sg * s * 0.5], [-1.4, sg * s], 14), ...qpts([-1.4, sg * s], [-4.4, sg * s * 0.45], [-3.6, sg * 0.5], 14).slice(1)];
+  const tips = [1, -1].map(sg => poly(wing(sg).filter(([, y]) => Math.abs(y) > s * 0.72))).join("");
+  const body = "M6 0Q5.4 -0.9 4 -1.05Q1 -1.35 -3.5 -1Q-6.4 -0.9 -7.2 0Q-6.4 0.9 -3.5 1Q1 1.35 4 1.05Q5.4 0.9 6 0Z";
+  return `<path d="${poly(outline)}" fill="#FFFFFF" stroke="#20243F" stroke-opacity="0.4" stroke-width="0.5" stroke-linejoin="round"/>` +
+    `<path d="${poly(wing(1))}${poly(wing(-1))}" fill="#B4BFCA"/><path d="${tips}" fill="#1E2230"/>` +
+    `<path d="${body}" fill="#FFFFFF"/><path d="M5.2 -0.38L6.9 0L5.2 0.38Z" fill="#F2B632"/><circle cx="6.1" cy="0.2" r="0.24" fill="#D7362B"/>`;
+}
+// Standing on the sand, seen from the side (facing +x): white head and breast, grey back, black wingtips, yellow bill, pink legs.
+function gullStand(shadow) {
+  if (shadow) return `<ellipse cx="-0.6" cy="0.2" rx="4.6" ry="0.9"/>`;
+  return `<path d="M0.4 -1L0.6 0M1.8 -1L2 0" stroke="#D99A8B" stroke-width="0.45" stroke-linecap="round"/>` +
+    `<path d="M5.1 -6.9Q4.8 -8.4 3.1 -8.3Q1.6 -8.2 1.5 -6.6Q1.4 -5.2 -0.6 -4.7L-6.9 -3.1L-6.7 -2.6Q-3 -1 0.9 -0.9Q3.6 -1 3.9 -3.6Q4 -5 4.9 -5.9Z" fill="#FFFFFF" stroke="#20243F" stroke-opacity="0.4" stroke-width="0.4" stroke-linejoin="round"/>` +
+    `<path d="M1.6 -5.6Q-2.6 -5.4 -6.9 -3.1Q-3 -2.2 1.4 -3Q2.3 -4.4 1.6 -5.6Z" fill="#B4BFCA"/><path d="M-4.6 -3.9L-7.2 -3.05L-4.4 -2.75Z" fill="#1E2230"/>` +
+    `<path d="M4.9 -7.1L6.9 -6.6L4.9 -6.1Z" fill="#F2B632"/><circle cx="6.1" cy="-6.45" r="0.22" fill="#D7362B"/><circle cx="3.6" cy="-7.4" r="0.32" fill="#20243F"/>`;
 }
 function gullsDraw() {
   if (!G.layer) return;
   const shape = gullDetail;
   G.layer.innerHTML = G.gl.filter(g => !(g.kind === "glide" && g.wait > 0) && g.st !== "gone").map(g => {
     const sc = G.gs * (1 + 0.15 * g.alt), s = g.alt > 0.04 ? 11 * (1 - 0.45 * Math.abs(Math.sin(g.flap))) : 2.2, so = G.gs * (1.5 + 9 * g.alt), deg = (g.hd * 180 / Math.PI).toFixed(0);
+    if (g.alt <= 0.04) { const f = Math.cos(g.hd) < 0 ? -1 : 1, k = (G.gs * 1.05).toFixed(2);   // on the sand: side view, facing into the wind
+      return `<g transform="translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) scale(${f * k} ${k})" fill="#7A5A30" opacity="0.3">${gullStand(true)}</g>` +
+        `<g transform="translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) scale(${f * k} ${k})">${gullStand(false)}</g>`; }
     return `<g transform="translate(${(g.x + so).toFixed(1)} ${(g.y + so * 1.3).toFixed(1)}) rotate(${deg}) scale(${sc.toFixed(2)})" fill="#0A2A3A" color="#0A2A3A" opacity="${(0.22 - 0.1 * g.alt).toFixed(2)}">${shape(s, true)}</g>` +
       `<g transform="translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) rotate(${deg}) scale(${sc.toFixed(2)})">${shape(s, false)}</g>`; }).join("");
 }
