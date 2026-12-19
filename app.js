@@ -724,7 +724,9 @@ function drawMap(T = viewAt()) {
   const nr = (-BEACH.faces) * Math.PI / 180, cr = 13 * px, ccx = -Wm / 2 + 36 * px, ccy = y0 + 32 * px;
   const nx = Math.sin(nr), ny = -Math.cos(nr), bar = 500;   // N sits just outside the ring, the way north lies
   svg.setAttribute("viewBox", `${-Wm / 2} ${y0.toFixed(0)} ${Wm} ${Hm.toFixed(0)}`);
-  svg.innerHTML = `<defs><linearGradient id="mapSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2C8FC0"/><stop offset="1" stop-color="#7FD3D6"/></linearGradient></defs>` +
+  // The sea in the same colours as the 3D Forecast at this time: deep blue offshore to pale aqua at the shore, greyer when rough.
+  const ss = seaState(hourAt(T), streamAt(T)), water = WATER[ss ? ss[2] : 1];
+  svg.innerHTML = `<defs><linearGradient id="mapSea" gradientUnits="userSpaceOnUse" x1="0" y1="${y0.toFixed(0)}" x2="0" y2="0"><stop offset="0" stop-color="${water[0]}"/><stop offset="0.6" stop-color="${water[1]}"/><stop offset="1" stop-color="${water[2]}"/></linearGradient></defs>` +
     `<rect x="${-Wm / 2}" y="${y0}" width="${Wm}" height="${Hm}" fill="url(#mapSea)"/>` +
     `<path d="${m.d}" fill="#DED3AE" stroke="${C.ink}" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round" fill-rule="evenodd"/>` +
     `<path d="${m.b}" fill="${C.sand}" fill-rule="evenodd"/>` +
@@ -762,9 +764,13 @@ function mapIcons(T, px, ax, ay) {
       `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${C.wind}" stroke="${C.ink}" stroke-width="2" vector-effect="non-scaling-stroke"/>`); }
   if (BEACH.streams && st) {   // Stream: always an arrow, the way it runs (at slack, the way it's still going)
     const cx = ax * 0.42, cy = ay * 0.6;
-    const [ux, uy] = dir(st.north ? 0 : 180), nx = -uy, ny = ux, k = (13 + 5 * st.v) * px, q = (x, y) => `${(cx + ux * x + nx * y).toFixed(1)} ${(cy + uy * x + ny * y).toFixed(1)}`;
-    // A plain arrow: shaft and head, light blue with a navy edge. Slightly longer as the stream runs faster.
-    out.push(`<path d="M${q(k, 0)}L${q(k * 0.25, -k * 0.6)}L${q(k * 0.25, -k * 0.22)}L${q(-k, -k * 0.22)}L${q(-k, k * 0.22)}L${q(k * 0.25, k * 0.22)}L${q(k * 0.25, k * 0.6)}Z" fill="${C.stream}" stroke="${C.ink}" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`); }
+    // Exactly the 3D Forecast's stream arrow, smaller: a swept-back head and a long tail fading away behind it, longer as it runs faster.
+    const [ux, uy] = dir(st.north ? 0 : 180), nx = -uy, ny = ux, v = st.v, sc = 0.5 * px;
+    const Lg = 46 + 64 * v, sh_ = 9 + 5 * v, hw = 30 + 14 * v, hl = 19 + 8 * v, tip = Lg / 2;
+    const shape = [[tip, 0], [tip - hl * 1.15, -hw / 2], [tip - hl * 0.72, -sh_ / 2], [-Lg / 2, -sh_ * 0.16], [-Lg / 2, sh_ * 0.16], [tip - hl * 0.72, sh_ / 2], [tip - hl * 1.15, hw / 2]];
+    const q = (x, y) => [cx + (ux * x + nx * y) * sc, cy + (uy * x + ny * y) * sc], t0 = q(-Lg / 2, 0), t1 = q(tip, 0);
+    out.push(`<defs><linearGradient id="mapStA" gradientUnits="userSpaceOnUse" x1="${t0[0].toFixed(1)}" y1="${t0[1].toFixed(1)}" x2="${t1[0].toFixed(1)}" y2="${t1[1].toFixed(1)}"><stop offset="0" stop-color="${C.stream}" stop-opacity="0"/><stop offset="0.5" stop-color="${C.stream}" stop-opacity="0.75"/><stop offset="0.75" stop-color="${C.stream}"/></linearGradient></defs>`);
+    out.push(`<path d="${path(shape.map(([x, y]) => q(x, y)))}" fill="url(#mapStA)"/>`); }
   return out.join("");
 }
 
