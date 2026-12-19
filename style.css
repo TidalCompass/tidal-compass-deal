@@ -173,3 +173,4 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .why .l0 span { color: #2E8B57; } .why .l1 span { color: #E07B00; } .why .l2 span { color: #C0392B; } .why .l-1 span { color: var(--accent); font-style: italic; }
 .best { border-top: 1px solid #20243F1F; padding-top: 8px; }
 .plan-card .disc { font-size: 13px; color: var(--ink2); line-height: 1.4; border-top: 1px solid #20243F1F; padding-top: 8px; }
+.plan-card .nosurf { font-size: 16px; padding: 2px 0 8px; }

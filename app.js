@@ -7,7 +7,7 @@ const SPOT = { lat: 51.22, lon: 1.42 };
 
 // Open-Meteo (fallback source): swell, wind, weather, water temperature, and 15 days of sea level for the tidal coefficient.
 const OM_WHERE = `latitude=${SPOT.lat}&longitude=${SPOT.lon}&timeformat=unixtime&timezone=GMT&forecast_days=7`;
-const MARINE = "https://marine-api.open-meteo.com/v1/marine?" + OM_WHERE + "&past_days=15&cell_selection=sea&hourly=sea_level_height_msl,swell_wave_height,swell_wave_period,swell_wave_direction,wave_height,wave_direction,sea_surface_temperature";
+const MARINE = "https://marine-api.open-meteo.com/v1/marine?" + OM_WHERE + "&past_days=15&cell_selection=sea&hourly=sea_level_height_msl,swell_wave_height,swell_wave_period,wave_period,swell_wave_direction,wave_height,wave_direction,sea_surface_temperature";
 const SKY = "https://api.open-meteo.com/v1/forecast?" + OM_WHERE + "&past_days=1&wind_speed_unit=kn&hourly=temperature_2m,weather_code,is_day,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,pressure_msl,visibility";
 // Met Office 1.5 km North-West Shelf model (Copernicus Marine) for the sea just off Deal beach, 51.216 N 1.424 E:
 // hourly sea level (zos, m) and northward current (vo, m/s), one value per request.
@@ -58,7 +58,7 @@ const moSeries = async (v, from, to, every = 1) => { const ts = []; for (let t =
   return ts.map((t, k) => ({ t, h: vals[k] })).filter(p => p.h != null); };
 
 let D = null; // the loaded forecast
-const CACHE = "tc-deal-v5"; // bump when the stored data changes shape
+const CACHE = "tc-deal-v6"; // bump when the stored data changes shape
 const save = d => { try { localStorage.setItem(CACHE, JSON.stringify(d)); } catch {} };
 const restore = () => { try { const d = JSON.parse(localStorage.getItem(CACHE)); return d && d.at ? d : null; } catch { return null; } };
 
@@ -74,7 +74,7 @@ async function load() {
     const [marine, air] = om, m = marine.hourly, a = air.hourly, row = new Map(m.time.map((x, n) => [x, n]));
     d.hours = a.time.map((x, n) => { const k = row.get(x); return { t: x * 1000, c: num(a.temperature_2m?.[n]), code: num(a.weather_code?.[n]), day: num(a.is_day?.[n]),
       w: num(m.swell_wave_height?.[k]), sea: num(m.sea_surface_temperature?.[k]), x: big(num(m.wave_height?.[k]) ?? num(m.swell_wave_height?.[k])),
-      p: num(m.swell_wave_period?.[k]), d: num(m.wave_direction?.[k]) ?? num(m.swell_wave_direction?.[k]), k: num(a.wind_speed_10m?.[n]), g: num(a.wind_gusts_10m?.[n]), from: num(a.wind_direction_10m?.[n]), uv: num(a.uv_index?.[n]), hpa: num(a.pressure_msl?.[n]), vis: num(a.visibility?.[n]) }; });
+      p: num(m.wave_period?.[k]) ?? num(m.swell_wave_period?.[k]), d: num(m.wave_direction?.[k]) ?? num(m.swell_wave_direction?.[k]), k: num(a.wind_speed_10m?.[n]), g: num(a.wind_gusts_10m?.[n]), from: num(a.wind_direction_10m?.[n]), uv: num(a.uv_index?.[n]), hpa: num(a.pressure_msl?.[n]), vis: num(a.visibility?.[n]) }; });
     d.omTides = turns(m.time.map((x, n) => ({ t: x * 1000, h: num(m.sea_level_height_msl?.[n]) })).filter(p => p.h != null));
     d.omLevel = m.time.map((x, n) => ({ t: x * 1000, h: num(m.sea_level_height_msl?.[n]) })).filter(p => p.h != null && p.t > now - 8 * HOUR && p.t < now + 40 * HOUR);
     d.src.om = now;
@@ -593,7 +593,8 @@ const LESSONS = {
 const BEACH_FACES = 90;
 // Rip currents: a per-beach setting. Deal's steep shingle doesn't make surf rips, so it's off here; ?rip=1 previews it.
 // The nearest established surf beach, for beaches that aren't (information only, never a recommendation).
-const NEAREST_SURF = "The nearest surf beach is Joss Bay, Broadstairs, about 17km north, lifeguarded in summer.";
+const SURF_BEACH = false;   // only official surf beaches get surf reports (William's list, to come)
+const NOT_SURF = "Deal is not a recognised surf beach. The nearest official surf beach is Joss Bay, Broadstairs, about 17km north, lifeguarded in summer.";
 const RIP_BEACH = new URLSearchParams(location.search).has("rip");
 // Draft thresholds for William to check: rips run when waves push water onto a surf beach and it flows back out.
 const ripRisk = hr => !RIP_BEACH || hr?.x == null ? null : hr.x >= 1 ? "likely" : hr.x >= 0.6 && (hr.p ?? 0) >= 8 ? "possible" : null;
@@ -729,7 +730,6 @@ function planAt(a, T) {
     else if (rel === "onshore") { const l = band(k, 12, 26); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: messy, choppy waves` : `Light ${W}`); }
     else { const l = band(k, 15, 28); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: bumpy, and you'll drift along the beach` : `Light ${W}`); }
     if (S && sk >= 2) add(1, `${S[0].toUpperCase() + S.slice(1)}: you'll drift along the beach`);
-    add(-1, `Deal's steep shingle beach rarely makes good surf. ${NEAREST_SURF}`);
   } else if (a === "sail") {
     add(k < 6 ? 1 : k < 25 ? 0 : k < 37 ? 1 : 2, k < 6 ? `Very light wind, ${k}km/h` : k < 25 ? `Good sailing breeze, ${k}km/h` : k < 37 ? `Fresh to strong wind, ${k}km/h: powerful and tiring, and reefing helps` : `Strong wind, ${k}km/h`);
     if (g >= 45) add(2, `Gusts to ${g}km/h`); else if (g - k >= 15) add(1, `Gusty: up to ${g}km/h`);
@@ -761,7 +761,9 @@ function bestTime(a, T) {
 }
 function renderPlan(T) {
   $("actChips").innerHTML = Object.entries(ACTS).map(([k, n]) => `<button type="button" class="chip${k === act ? " on" : ""}" data-act="${k}" aria-pressed="${k === act}">${n}</button>`).join("");
-  const r = planAt(act, T), card = $("planCard");
+  const card = $("planCard");
+  if (act === "surf" && !SURF_BEACH) { card.innerHTML = `<p class="nosurf">${NOT_SURF}</p>`; return; }
+  const r = planAt(act, T);
   if (!r) { card.innerHTML = `<p>No forecast for this time yet.</p>`; return; }
   const b = bestTime(act, T), dw = dayWord(T).replace(/'s$/, "").toLowerCase();
   const icon = l => l < 0 ? "i" : ["✓", "!", "✕"][l];
