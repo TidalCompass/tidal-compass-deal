@@ -781,7 +781,8 @@ function renderPlan(T) {
   const icon = l => l < 0 ? "i" : ["✓", "!", "✕"][l];
   card.innerHTML = `<p class="verdict v${r.lv}"><span class="dot"></span><span><b>${VERDICT[r.lv]}</b> conditions for ${ACTS[act].toLowerCase()} at ${clock(T)}</span></p>`
     + `<ul class="why">${r.P.map(p => `<li class="l${p[0]}"><span>${icon(p[0])}</span>${esc(p[1])}</li>`).join("")}</ul>`
-    + `<p class="best"><b>Easiest conditions ${dw === "today" ? "today" : "on " + dw}:</b> ${b ? (b.lv === 2 ? "challenging all day in daylight" : `${clock(b.start)}${b.end > b.start ? " to " + clock(b.end + HOUR) : ""} (${VERDICT[b.lv].toLowerCase()})`) : "no daylight hours left"}</p>`
+    // The day's best stretch, with its rating first, so a challenging day never reads as a go-ahead.
+    + `<p class="best"><b>Optimum window ${dw === "today" ? "today" : "on " + dw}:</b> ${b ? (b.lv === 2 ? "none: <b>challenging</b> all day in daylight" : `${clock(b.start)}${b.end > b.start ? " to " + clock(b.end + HOUR) : ""}, <b>${VERDICT[b.lv].toLowerCase()}</b> conditions`) : "no daylight hours left"}</p>`
     + `<p class="disc">We never recommend doing something or not doing it. Conditions that are easy for one person can be challenging for someone else, depending on your <b>experience and skill</b>, <b>risk tolerance</b>, <b>fitness</b> and the <b>quality of your equipment</b>. Always look at the sea yourself.</p><p class="draft">Draft ratings for the beta.</p>`;
 }
 $("actChips").addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (!b) return; act = b.dataset.act; localStorage.setItem("tc-act", act); renderPlan(viewAt()); });
