@@ -155,7 +155,7 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 
 /* Planning Assistant */
 .plan { margin: 18px 0 24px; }
-.plan-title { font-size: 16px; font-weight: 600; margin: 0 0 8px; }
+.plan-title { font-size: 22px; font-weight: 700; margin: 0 0 10px; }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin: 0 -4px 8px; padding-left: 4px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; min-height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid #20243F33; background: #FFFFFF59; color: var(--ink); font-size: 15px; font-weight: 500; cursor: pointer; white-space: nowrap; }
