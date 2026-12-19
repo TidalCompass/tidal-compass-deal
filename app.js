@@ -637,7 +637,7 @@ const LESSONS = {
   wind: ["Wind", [
     ["What it is", "Wind pushes the surface of the sea and builds small, short waves on top of any swell."],
     ["How it shows here", "The round yellow badge gives the wind speed and gusts in km/h. Its arrowhead points the way the wind is blowing."],
-    ["What to look out for", "An offshore wind (blowing out to sea) makes the shore look calm but carries inflatables, paddleboards, kayaks and swimmers away from the beach. Read the gusts, not just the average."],
+    ["What to look out for", "An offshore wind (blowing out to sea) makes the shore look calm but blows paddleboards, kayaks, small boats and inflatables away from the beach. Swimmers are moved mostly by the tidal stream, not the wind. Read the gusts, not just the average."],
     ["How it combines", "Wind against the tidal stream makes short, steep, choppy seas. Wind with the stream smooths them."]]],
   swell: ["Swell", [
     ["What it is", "Swell is waves made by wind far away, arriving as long, regular lines."],
@@ -671,6 +671,7 @@ const slackNote = (st, T) => { const hr = hourAt(T), k = hr?.k != null ? kmh(hr.
   return `<p><b>Slack water times are a guide.</b> They're for calm weather, and wind can shift them by up to about an hour either way. Wind blowing the same way as the stream keeps it running longer and makes slack later. Wind blowing against it brings slack sooner.${x} If the water is behaving differently from the app, this is often why.</p>`; };
 // Wind over tide (William): wind blowing against the tidal stream piles the water into short, steep, choppy waves.
 // Shown in both the Streams and Wind pop-ups whenever the wind has a real push along the coast against a running stream.
+const isWindOverTide = (hr, st) => hr?.k != null && hr.from != null && st && (() => { const wx = Math.cos(hr.from * Math.PI / 180) * hr.k, sx = st.north ? -st.v : st.v; return wx * sx < 0 && Math.abs(wx) >= 8 && Math.abs(sx) >= 0.4; })();
 const windOverTide = T => { const hr = hourAt(T), st = streamAt(T); if (hr?.k == null || hr.from == null || !st) return "";
   // Same test as the sea state: along-shore wind of 8 knots or more against a stream at 40% or more of its top speed.
   const k = kmh(hr.k), wx = Math.cos(hr.from * Math.PI / 180) * hr.k, sx = st.north ? -st.v : st.v, toS = wx > 0;   // wx > 0: from the north, blowing south
@@ -702,10 +703,10 @@ const READ = {
     const pts = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"], name = pts[Math.round(from / 45) % 8];
     const out = [`<p>The wind is <b>${word}</b> from the <b>${name}</b>, averaging <b>${k}km/h</b>${g != null && g > k ? ` with gusts up to <b>${g}km/h</b>` : ""}.${g != null && g - k >= 15 ? " Gusts that much stronger than the average can catch you out, especially on a paddleboard or in a kayak." : ""}</p>`];
     if (off <= 50) out.push(`<p>It's <b>onshore</b>: blowing from the sea onto the beach. It builds short, choppy waves and makes the sea messier, but it pushes anything floating back towards the shore. Getting in and out through the waves can be harder.</p>`);
-    else if (off >= 130) out.push(`<p>It's <b>offshore</b>: blowing from the land out to sea. The water near the beach can look flat and inviting, but this is the wind to be most careful of. It pushes swimmers, paddleboards, kayaks and inflatables away from the shore, and it gets stronger further out. Inflatables are especially easy to lose this way.</p>`);
+    else if (off >= 130) out.push(`<p>It's <b>offshore</b>: blowing from the land out to sea. The water near the beach is flatter, and it gets choppier and windier further out. For anything that catches the wind, such as paddleboards, kayaks, small boats and inflatables, this is the wind to be most careful of: it pushes them away from the shore. Inflatables are especially easy to lose this way. A swimmer in the water is moved far more by the tidal stream than by the wind.</p>`);
     else { const st = streamAt(T), toSouth = Math.cos(from * Math.PI / 180) > 0, against = st && st.v >= 0.3 && st.north === toSouth;
-      out.push(`<p>It's <b>cross-shore</b>: blowing along the beach, so it will push you sideways ${toSouth ? "to the south (your right)" : "to the north (your left)"}.` +
-        (against ? "" : st && st.v >= 0.3 ? " Right now it's blowing the same way as the tidal stream, so together they'll carry you along faster." : "") + `</p>`); }
+      out.push(`<p>It's <b>cross-shore</b>: blowing along the beach, so it pushes boards, kayaks, boats and inflatables sideways ${toSouth ? "to the south (your right)" : "to the north (your left)"}, and makes the sea choppier. In the water, the tidal stream moves you far more than the wind.` +
+        (against ? "" : st && st.v >= 0.3 ? " Right now it's blowing the same way as the tidal stream, so anything on the surface is carried along faster." : "") + `</p>`); }
     const wt = windOverTide(T); if (wt) out.push(wt);
     return out; },
   swell(T) { const hr = hourAt(T); if (hr?.x == null) return ["<p>There's no wave forecast for this time.</p>"];
@@ -785,14 +786,15 @@ function planAt(a, T) {
   const st = streamAt(T), sk = st ? st.v * 0.9 * 3.6 : null, sdir = st ? (st.north ? "north" : "south") : "";
   const x = hr.x, P = [], add = (lv, txt) => P.push([lv, txt]);
   const band = (v, a1, a2) => v < a1 ? 0 : v < a2 ? 1 : 2;
-  const toSouth = Math.cos(from * Math.PI / 180) > 0.3, toNorth = Math.cos(from * Math.PI / 180) < -0.3, wvt = st && st.v >= 0.3 && ((toSouth && st.north) || (toNorth && !st.north));
+  const wvt = isWindOverTide(hr, st);   // same test as the sea state and the pop-ups
   const S = sk == null ? null : st.v < 0.15 ? "slack water" : `stream ${sk.toFixed(1)}km/h ${sdir}`;
   if (a === "swim") {
-    if (rel === "offshore") { const l = band(k, 26, 40); add(l, l ? `Strong ${W}: flat by the beach, but it pushes you out if you go far` : `Offshore wind ${k}km/h keeps the water flat by the beach`); }
+    // In the water the wind barely moves you (the stream does); it changes the sea state.
+    if (rel === "offshore") { const l = band(k, 26, 40); add(l, l ? `Strong ${W}: flat by the beach, choppier further out` : `Offshore wind ${k}km/h keeps the water flat by the beach`); }
     else if (rel === "onshore") { const l = band(k, 15, 30); add(l, l ? `Choppy: ${W}` : `Light ${W}`); }
-    else { const l = band(k, 20, 35); add(l, l ? `${W} will drift you along the beach` : `Light ${W}`); }
+    else { const l = band(k, 20, 35); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: a choppier sea` : `Light ${W}`); }
     if (x != null) { const l = band(x, 0.6, 1.2); add(l, l ? `Waves up to ${metres(x)}: harder to get in and out` : `Small waves, up to ${metres(x)}`); }
-    if (S) { const l = band(sk, 1.5, 2.8); add(l, l ? `${S[0].toUpperCase() + S.slice(1)}: you'll drift, so stay close in` : S[0].toUpperCase() + S.slice(1)); }
+    if (S) { const l = band(sk, 1.5, 2.8); add(l, l ? `${S[0].toUpperCase() + S.slice(1)}: it carries you along the beach` : S[0].toUpperCase() + S.slice(1)); }
   } else if (a === "sup") {
     if (rel === "offshore") { const l = band(k, 8, 15); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: it blows you out to sea and is hard to paddle back against` : `Light offshore wind ${k}km/h`); }
     else if (rel === "onshore") { const l = band(k, 12, 22); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: choppy and hard work` : `Light ${W}`); }
@@ -812,7 +814,7 @@ function planAt(a, T) {
     if (hr.p != null) { const p = Math.round(hr.p); add(p >= 12 ? 1 : -1, p < 7 ? `${p}s period: short, weak wind swell` : p < 12 ? `${p}s period: medium swell` : `${p}s period: powerful groundswell, bigger sets`); }
     if (rel === "offshore") { const l = band(k, 20, 32); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: hard to paddle into waves, and it blows you out` : `Offshore wind ${k}km/h: clean, smooth waves`); }
     else if (rel === "onshore") { const l = band(k, 12, 26); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: messy, choppy waves` : `Light ${W}`); }
-    else { const l = band(k, 15, 28); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: bumpy, and you'll drift along the beach` : `Light ${W}`); }
+    else { const l = band(k, 15, 28); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: bumpy, uneven waves` : `Light ${W}`); }
     if (S && sk >= 2) add(1, `${S[0].toUpperCase() + S.slice(1)}: you'll drift along the beach`);
   } else if (a === "sail") {
     add(k < 6 ? 1 : k < 25 ? 0 : k < 37 ? 1 : 2, k < 6 ? `Very light wind, ${k}km/h` : k < 25 ? `Good sailing breeze, ${k}km/h` : k < 37 ? `Fresh to strong wind, ${k}km/h: powerful and tiring, and reefing helps` : `Strong wind, ${k}km/h`);
@@ -831,7 +833,7 @@ function planAt(a, T) {
     if (st) add(st.v < 0.3 ? 0 : sk < 1.5 ? 1 : 2, st.v < 0.3 ? `Near slack water: the best time to dive` : `${S[0].toUpperCase() + S.slice(1)}: ${sk < 1.5 ? "dive close to slack" : "strong for diving"}`);
     add(-1, "Underwater visibility isn't forecast");
   }
-  if (wvt && a !== "dive" && a !== "surf") add(1, `Wind against tide: short, steep, choppy sea`);
+  if (wvt) add(1, `Wind over tide: wind against the stream makes a short, steep, choppy sea`);
   if (hr.vis != null) { const km = hr.vis / 1000; if (km < 4) add(km < 1 ? 2 : 1, km < 1 ? "Fog: you can't see or be seen" : `Poor visibility, ${km.toFixed(1)}km`); }
   { const rr = ripRisk(hr); if (rr && a !== "sail") add(rr === "likely" && a === "swim" ? 2 : 1, `Rip currents ${rr} with this swell`); }
   if (hr.day === 0) add(a === "swim" ? 1 : 2, "It's dark");
