@@ -477,7 +477,7 @@ function drawScene(T) {
   out.push(`<g transform="translate(${px.toFixed(1)} ${feet.toFixed(1)})" fill="${C.ink}" id="you"></g>`);
 
   // No tidal streams here (Llançà): a sailing boat out on the open sea instead, heeling with the wind, sails on the side the wind blows to.
-  if (!BEACH.streams) {
+  if (false && !BEACH.streams) {   // boat removed (William, 19 Dec: "the boat devalues it"); code kept in case it comes back
     // A small yacht seen side on: navy hull with a white stripe, a little cabin, a curved mainsail on its boom and a jib,
     // a yellow flag at the masthead streaming downwind, a soft reflection and a short wake.
     // William's rule: the boat always sails at 90° to the wind (a beam reach), slowly across the sea (moved in boatStep).
