@@ -309,7 +309,7 @@ function drawScene(T) {
     out.push(`<path d="M${px - cr - 14} ${feet}L${px - cr + 1} ${feet - 6.5}L${px - cr + 1} ${feet + 6.5}Z" fill="${ink}"/>`);
     out.push(`<text x="${px - cr - 31}" y="${feet + 6.5}" font-size="18" font-weight="700" fill="${ink}">N</text>`);
     out.push(`<g font-size="11" font-weight="600" fill="${ink}" text-anchor="middle"><text x="${px + cr + 9}" y="${feet + 4}">S</text><text x="${px}" y="${feet - ry - 3}">E</text><text x="${px}" y="${feet + ry + 12}">W</text></g>`); }
-  // You: plain navy with smooth edges, stretching before a swim (animated below).
+  // You: plain navy with smooth edges, stretching before going in (animated below).
   out.push(`<g transform="translate(${px.toFixed(1)} ${feet.toFixed(1)})" fill="${C.ink}" id="you"></g>`);
 
   out.push(`<g id="gulls"></g>`);   // seagulls, animated below (under the Wind and Swell badges)
@@ -567,12 +567,12 @@ const LESSONS = {
   streams: ["Tidal streams", [
     ["What it is", "The tide doesn't only rise and fall: it also moves water along the coast. At Deal the stream runs north for about six and a half hours, from 2 hours before high water, then south until 2 hours before the next high water."],
     ["How it shows here", "Light blue arrows lie flat on the sea: left for north, right for south. The longer and bolder they are, the faster the stream. The strip at the top says which way it flows and when it next turns."],
-    ["What to look out for", "It's strongest in the middle of each run and around strong spring tides, up to about 1.8 knots going north at Deal. That's faster than most people can swim. Swim against the stream first, so it brings you home."],
+    ["What to look out for", "It's strongest in the middle of each run and around strong spring tides, up to about 1.8 knots going north at Deal. That's faster than most people can swim or paddle for long. Head out against the stream first, so it brings you home."],
     ["How it combines", "Stream against the wind, or against the swell, makes the sea short, steep and choppy."]]],
   wind: ["Wind", [
     ["What it is", "Wind pushes the surface of the sea and builds small, short waves on top of any swell."],
     ["How it shows here", "The round yellow badge gives the wind speed and gusts in km/h. Its arrowhead points the way the wind is blowing."],
-    ["What to look out for", "An offshore wind (blowing out to sea) makes the shore look calm but carries inflatables, paddleboards and swimmers away from the beach. Read the gusts, not just the average."],
+    ["What to look out for", "An offshore wind (blowing out to sea) makes the shore look calm but carries inflatables, paddleboards, kayaks and swimmers away from the beach. Read the gusts, not just the average."],
     ["How it combines", "Wind against the tidal stream makes short, steep, choppy seas. Wind with the stream smooths them."]]],
   swell: ["Swell", [
     ["What it is", "Swell is waves made by wind far away, arriving as long, regular lines."],
@@ -601,14 +601,14 @@ const READ = {
     else phase = `It's <b>close to its strongest</b> right now. It turns to run ${st.north ? "south" : "north"} in about ${until(soon)}.`;
     return [`<p>The tidal stream is flowing <b>${dir}</b>, to your ${side} as you look out to sea, at about <b>${kph.toFixed(1)}km/h</b>.</p>`,
       `<p>${phase}${tideWord(T)}</p>`,
-      `<p>Anything floating, including you, drifts ${dir} with it. ${st.v >= 0.5 ? "At this speed it's hard to swim against, so get in up-stream of where you want to get out, and stay close to the shore." : "At this speed most swimmers can make headway against it, but you'll still drift if you stop."}</p>`]; },
+      `<p>Anything floating, including you, drifts ${dir} with it. ${st.v >= 0.5 ? "At this speed it's hard to make headway against, whether you're swimming or paddling, so start up-stream of where you want to finish, and stay close to the shore." : "At this speed most people can make headway against it, but you'll still drift if you stop."}</p>`]; },
   wind(T) { const hr = hourAt(T); if (hr?.k == null) return ["<p>There's no wind forecast for this time.</p>"];
     const k = kmh(hr.k), g = hr.g != null ? kmh(hr.g) : null, word = k < 12 ? "light" : k < 29 ? "moderate" : k < 39 ? "fresh" : k < 50 ? "strong" : "gale force";
     const from = hr.from ?? 0, off = Math.abs(((from - BEACH_FACES + 540) % 360) - 180);   // 0 = straight onshore, 180 = straight offshore
     const pts = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"], name = pts[Math.round(from / 45) % 8];
-    const out = [`<p>The wind is <b>${word}</b> from the <b>${name}</b>, averaging <b>${k}km/h</b>${g != null && g > k ? ` with gusts up to <b>${g}km/h</b>` : ""}.${g != null && g - k >= 15 ? " Gusts that much stronger than the average can catch you out, especially on a board." : ""}</p>`];
+    const out = [`<p>The wind is <b>${word}</b> from the <b>${name}</b>, averaging <b>${k}km/h</b>${g != null && g > k ? ` with gusts up to <b>${g}km/h</b>` : ""}.${g != null && g - k >= 15 ? " Gusts that much stronger than the average can catch you out, especially on a paddleboard or in a kayak." : ""}</p>`];
     if (off <= 50) out.push(`<p>It's <b>onshore</b>: blowing from the sea onto the beach. It builds short, choppy waves and makes the sea messier, but it pushes anything floating back towards the shore. Getting in and out through the waves can be harder.</p>`);
-    else if (off >= 130) out.push(`<p>It's <b>offshore</b>: blowing from the land out to sea. The water near the beach can look flat and inviting, but this is the wind to be most careful of. It pushes swimmers, paddleboards and inflatables away from the shore, and it gets stronger further out. Leave the inflatables at home and stay close in.</p>`);
+    else if (off >= 130) out.push(`<p>It's <b>offshore</b>: blowing from the land out to sea. The water near the beach can look flat and inviting, but this is the wind to be most careful of. It pushes swimmers, paddleboards, kayaks and inflatables away from the shore, and it gets stronger further out. Leave the inflatables at home, and stay close in whatever you're doing.</p>`);
     else { const st = streamAt(T), toSouth = Math.cos(from * Math.PI / 180) > 0, against = st && st.v >= 0.3 && st.north === toSouth;
       out.push(`<p>It's <b>cross-shore</b>: blowing along the beach, so it will push you sideways ${toSouth ? "to the south (your right)" : "to the north (your left)"}.` +
         (against ? ` Right now it's blowing <b>against the tidal stream</b>, which makes the sea short, steep and choppy: wind against tide.` : st && st.v >= 0.3 ? " Right now it's blowing the same way as the tidal stream, so together they'll carry you along faster." : "") + `</p>`); }
@@ -636,24 +636,24 @@ const todayHours = () => { const now = Date.now(); return (D?.hours ?? []).filte
 const FACT_READ = {
   water() { const v = todayHours().map(h => h.sea).filter(x => x != null); if (!v.length) return ["<p>There's no water temperature forecast for today.</p>"];
     const c = Math.min(...v), r = Math.round(c);
-    const band = c < 6 ? ["<b>very cold</b>", "Even experienced winter swimmers keep dips short at this temperature. Cold water shock and losing the use of your hands come quickly."]
-      : c < 11 ? ["<b>cold</b>", "This is winter-swimming water. Your body reacts to it within seconds, even if you swim all year."]
+    const band = c < 6 ? ["<b>very cold</b>", "Even people used to winter sea keep their time in the water short at this temperature, and a fall in from a board or kayak is serious. Cold water shock and losing the use of your hands come quickly."]
+      : c < 11 ? ["<b>cold</b>", "This is winter water. Your body reacts to it within seconds, even if you're in the sea all year."]
       : c < 15 ? ["<b>cool</b>", "It still takes your breath away when you get in, and you'll cool down faster than you think if you stay in long."]
-      : c < 18 ? ["<b>fresh</b>", "Comfortable for many people for a good swim, but a wetsuit still helps on longer ones."]
+      : c < 18 ? ["<b>fresh</b>", "Comfortable for many people, but a wetsuit still helps if you'll be in or on the water for long."]
       : ["<b>mild</b>", "This is about as warm as the sea gets here. You can stay in longer, but you still lose heat in the water."];
     return [`<p>The sea is about <b>${r}°C</b> today at its coldest, which is ${band[0]}. ${band[1]}</p>`,
-      `<p>For the first minute in cold water you'll gasp and breathe fast: that's <b>cold water shock</b>. Get in slowly, let your breathing settle before you start swimming, and don't put your face in until it has.</p>`,
-      c < 15 ? `<p>${c < 11 ? "Gloves, boots and a hat make a real difference. " : ""}Keep your swim short, get out before you feel numb, and dress warmly straight away. You can keep getting colder for a while after you get out (the <b>afterdrop</b>), so have warm layers and a hot drink ready.</p>` : "",
+      `<p>For the first minute in cold water you'll gasp and breathe fast: that's <b>cold water shock</b>. Get in slowly, and let your breathing settle before you swim or climb back on. If you fall in unexpectedly, float on your back for a minute until it passes.</p>`,
+      c < 15 ? `<p>${c < 11 ? "Gloves, boots and a hat make a real difference. " : ""}Dress for falling in, not just for the air. Keep time in the water short, get out before you feel numb, and get warm straight away. You can keep getting colder for a while after you get out (the <b>afterdrop</b>), so have warm layers and a hot drink ready.</p>` : "",
       `<p class="draft">This is the forecast for the sea off Deal, which can differ from the shallow water near the beach by a degree or so.</p>`].filter(Boolean); },
   uv() { const v = todayHours().map(h => h.uv).filter(x => x != null); if (!v.length) return ["<p>There's no UV forecast for today.</p>"];
     const u = Math.max(...v), shown = u > 0 && u < 0.95 ? u.toFixed(1) : Math.round(u);
     const pk = todayHours().reduce((a, h) => h.uv != null && (a == null || h.uv > a.uv) ? h : a, null);
-    const band = u < 3 ? ["<b>low</b>", "You don't need sun protection for a normal swim today."]
+    const band = u < 3 ? ["<b>low</b>", "You don't need sun protection today."]
       : u < 6 ? ["<b>moderate</b>", "Use sun cream on your face, neck and the backs of your shoulders, and wear sunglasses on the beach."]
-      : u < 8 ? ["<b>high</b>", "You'll burn in well under an hour. Use water-resistant sun cream, a rash vest helps, and find some shade between swims."]
+      : u < 8 ? ["<b>high</b>", "You'll burn in well under an hour. Use water-resistant sun cream, cover up with a top and hat, and find some shade on the beach."]
       : ["<b>very high</b>", "You can burn in 15 to 20 minutes. Cover up, use water-resistant sun cream often, and avoid the middle of the day."];
     return [`<p>The UV index peaks at <b>${shown}</b> today${pk && u >= 1 ? `, around <b>${clock(pk.t)}</b>` : ""}, which is ${band[0]}. ${band[1]}</p>`,
-      `<p>Water and wet sand reflect sunlight, so you get more UV in the sea than on land, and water washes sun cream off. ${u < 3 ? "Low sun can still dazzle you on the water, so it's worth knowing where your landmarks are before you swim out." : "Put more on after each swim."}</p>`]; },
+      `<p>Water and wet sand reflect sunlight, so you get more UV in the sea than on land, and water washes sun cream off. ${u < 3 ? "Low sun can still dazzle you on the water, so it's worth knowing where your landmarks are before you head out." : "Put more on after you've been in the water, and keep an eye on children."}</p>`]; },
   pressure() { const hn = hourAt(Date.now()); if (hn?.hpa == null) return ["<p>There's no air pressure forecast for now.</p>"];
     const p = hn.hpa, ahead = hourAt(Date.now() + 6 * HOUR)?.hpa, d = ahead != null ? ahead - p : null;
     const band = p < 990 ? "<b>very low</b>: a deep area of low pressure, which usually brings strong winds and rough seas"
@@ -666,12 +666,12 @@ const FACT_READ = {
     return out; },
   vis() { const hn = hourAt(Date.now()); if (hn?.vis == null) return ["<p>There's no visibility forecast for now.</p>"];
     const km = hn.vis / 1000, shown = km >= 10 ? Math.round(km) : km.toFixed(1);
-    const band = km < 1 ? ["<b>fog</b>", "Boats can't see you and you can lose sight of the shore within a few strokes. This isn't a day to swim or paddle away from the beach."]
+    const band = km < 1 ? ["<b>fog</b>", "Boats can't see you and you can lose sight of the shore very quickly. This isn't a day to go out from the beach."]
       : km < 4 ? ["<b>poor</b>", "It's hard to see landmarks, and hard for boats and people on the shore to see you. Stay close in and somewhere you're easy to find."]
       : km < 10 ? ["<b>moderate</b>", "You'll see the coast clearly, but things further out are hazy."]
       : ["<b>good</b>", "You can see a long way, which makes it easier to pick landmarks and spot boats."];
     return [`<p>Visibility is about <b>${shown}km</b> right now, which is ${band[0]}. ${band[1]}</p>`,
-      `<p>From a boat, a swimmer's head is tiny even on a clear day. A bright hat and a tow float make you much easier to see, and tell someone on the shore where you're going.</p>`]; },
+      `<p>From a boat, a head in the water or a low kayak is hard to spot even on a clear day. Bright colours, a bright hat or a tow float make you much easier to see, and tell someone on the shore where you're going.</p>`]; },
 };
 // Today's Tidal Intensity: how the moon makes strong springs and weak neaps, for the day being shown (drafts for William).
 const F_DATE = fmt({ weekday: "long", day: "numeric", month: "long" });
@@ -690,7 +690,7 @@ function intensityRead(T) {
     `<h3>Weak neaps</h3><p>At the <b>first quarter</b> and <b>last quarter</b> (the half moons), the sun pulls at right angles to the moon and partly cancels it out. The bulges are smaller: lower highs, higher lows, and gentler streams.</p>`,
     `<h3>The fortnightly rhythm</h3><p>So the tides swing from strong springs to weak neaps and back about every two weeks, taking about a week each way. Around the UK the biggest tides come a day or two after the new or full moon, because the sea takes time to respond. The very biggest strong springs of the year come around the equinoxes in March and September.</p>`,
     `<h3>What's coming</h3><p>${[[quart, `The next ${nextHalf} is around <b>${F_DATE.format(new Date(quart))}</b>, so expect weak neaps a day or two after.`], [syz, `The next ${nextBig} is around <b>${F_DATE.format(new Date(syz))}</b>, so expect strong springs a day or two after.`]].sort((x, y) => x[0] - y[0]).map(x => x[1]).join(" ")}</p>`,
-    `<h3>What it means for you</h3><p>On strong springs the streams at Deal run hardest (up to about 3.3km/h going north), the sea comes further up the beach at high water and goes further out at low water, so the beach changes fast in the middle of the tide. On weak neaps the streams are gentler and the sea moves less, which makes them a better time for beginners and longer swims.</p>`];
+    `<h3>What it means for you</h3><p>On strong springs the streams at Deal run hardest (up to about 3.3km/h going north), the sea comes further up the beach at high water and goes further out at low water, so the beach changes fast in the middle of the tide. On weak neaps the streams are gentler and the sea moves less, which makes them a better time for beginners, families and longer trips.</p>`];
   return out;
 }
 function openIntensity() {
