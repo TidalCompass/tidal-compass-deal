@@ -26,6 +26,8 @@ const BEACHES = {
   // (turn times within about 30 min; model speeds well below the 7-10 knots pilots report at strong springs).
   portland: { key: "portland", name: "Portland Bill", place: "Portland Bill", area: "Dorset", zone: "Europe/London", lat: 50.5132, lon: -2.4566, faces: 180,
     streams: true, rule: false, vmax: 2.5, left: "east", right: "west", bigTide: true, cd: 1.0, race: "Portland Race",
+    // Activities (William, 19 Dec): only the ones this spot is used for, plus a factual note about the place (never "you shouldn't").
+    acts: ["boat", "dive"], actsNote: "Portland Bill is a high-risk spot, used by boaters and experienced divers. It isn't a recognised swimming, paddleboarding, kayaking, dinghy sailing or surfing location.",
     model: "Met Office", models: "ukmo_seamless,best_match", cache: "tc-portland-v1", cell: "TILEROW=1380&TILECOL=2020&I=17&J=75",
     phy: "NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy-", lvl: "ssh_anfc_1.5km-2D_PT1H-i_202511/zos", lvl15: "ssh_anfc_1.5km-2D_PT15M-i_202511/zos", cur: "cur_anfc_1.5km-2D_PT1H-i_202511/uo",
     wav: "NWSHELF_ANALYSISFORECAST_WAV_004_014/cmems_mod_nws_wav_anfc_1.5km_PT1H-i_202511/",
@@ -1018,9 +1020,11 @@ const FACT_READ = {
 // ---------- Planning Assistant (draft rules for William to check: safety-critical) ----------
 // Pick an activity; each hour is rated from the wind (and which way it blows against the beach), waves, tidal stream,
 // visibility and daylight. Level 0 = easier, 1 = moderate, 2 = challenging conditions; -1 = a note that doesn't change the rating.
-const ACTS = { ...(BEACH.race ? { boat: "Boating" } : {}), swim: "Swimming", sup: "Paddleboarding", kayak: "Kayaking", sail: "Dinghy sailing", dive: "Diving", surf: "Surfing" };   // Surfing last: it only works at some beaches
+const ACTS_ALL = { ...(BEACH.race ? { boat: "Boating" } : {}), swim: "Swimming", sup: "Paddleboarding", kayak: "Kayaking", sail: "Dinghy sailing", dive: "Diving", surf: "Surfing" };
+// A beach can list only the activities it's used for (BEACH.acts), in that order; otherwise all of them.
+const ACTS = BEACH.acts ? Object.fromEntries(BEACH.acts.map(k => [k, ACTS_ALL[k]])) : ACTS_ALL;   // Surfing last: it only works at some beaches
 const VERDICT = ["Easier", "Moderate", "Challenging"];   // describes the conditions, never a go / no-go (William's rule)
-let act = localStorage.getItem("tc-act") || "swim"; if (!ACTS[act]) act = "swim";
+let act = localStorage.getItem("tc-act") || "swim"; if (!ACTS[act]) act = Object.keys(ACTS)[0];
 // A tide race beach opens on Boating the first time (William: Portland Bill is for boaters above all).
 if (BEACH.race) { try { if (!localStorage.getItem("tc-race-seen")) { act = "boat"; localStorage.setItem("tc-race-seen", "1"); } } catch {} }
 function planAt(a, T) {
@@ -1086,6 +1090,7 @@ function planAt(a, T) {
     if (x != null) { const l = band(x, 0.4, 0.8); add(l, l ? `Waves up to ${metres(x)}: rough entries, and it stirs up the bottom` : `Small waves, up to ${metres(x)}`); }
     if (rel === "onshore") { const l = band(k, 20, 30); add(l, l ? `Choppy: ${W}` : `Light ${W}`); } else add(k >= 35 ? 1 : 0, `${W[0].toUpperCase() + W.slice(1)}`);
     if (st) add(st.v < 0.3 ? 0 : sk < 1.5 ? 1 : 2, st.v < 0.3 ? `Near slack water: the best time to dive` : `${S[0].toUpperCase() + S.slice(1)}: ${sk < 1.5 ? "dive close to slack" : "strong for diving"}`);
+    if (BEACH.race) add(-1, `Strong streams off the Bill: around slack water they ease for only a short time`);
     add(-1, "Underwater visibility isn't forecast");
   }
   if (!BEACH.streams && (a === "swim" || a === "dive")) add(-1, "Almost no tidal stream here, but strong wind can set up a current");
@@ -1118,6 +1123,7 @@ function renderPlan(T) {
     + `<ul class="why">${r.P.map(p => `<li class="l${p[0]}"><span>${icon(p[0])}</span>${esc(p[1])}</li>`).join("")}</ul>`
     // The day's best stretch, with its rating first, so a challenging day never reads as a go-ahead.
     + `<p class="best"><b>Optimum window ${dw === "today" ? "today" : "on " + dw}:</b> ${b ? (b.lv === 2 ? "none: <b>challenging</b> all day in daylight" : `${clock(b.start)}${b.end > b.start ? " to " + clock(b.end + HOUR) : ""}, <b>${VERDICT[b.lv].toLowerCase()}</b> conditions`) : "no daylight hours left"}</p>`
+    + (BEACH.actsNote ? `<p class="disc">${esc(BEACH.actsNote)}</p>` : "")
     + `<p class="disc">We never recommend doing something or not doing it. Conditions that are easy for one person can be challenging for someone else, depending on your <b>experience and skill</b>, <b>risk tolerance</b>, <b>fitness</b> and the <b>quality of your equipment</b>. Always look at the sea yourself.</p><p class="draft">Draft ratings for the beta.</p>`;
 }
 $("actChips").addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (!b) return; act = b.dataset.act; localStorage.setItem("tc-act", act); renderPlan(viewAt()); });
