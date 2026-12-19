@@ -669,6 +669,13 @@ const slackNote = (st, T) => { const hr = hourAt(T), k = hr?.k != null ? kmh(hr.
   if (k >= 15 && (toN || toS)) { const along = (toN && st.north) || (toS && !st.north);
     x = ` Right now the wind is blowing ${toN ? "from the south, towards the north" : "from the north, towards the south"} at ${k}km/h. That's ${along ? "<b>the same way as the stream</b>, so it keeps the surface water moving and slack water is likely to come <b>later</b> than shown" : `<b>against the stream</b>, so it pushes the surface water ${next} early and slack water is likely to come <b>sooner</b> than shown`}.`; }
   return `<p><b>Slack water times are a guide.</b> They're for calm weather, and wind can shift them by up to about an hour either way. Wind blowing the same way as the stream keeps it running longer and makes slack later. Wind blowing against it brings slack sooner.${x} If the water is behaving differently from the app, this is often why.</p>`; };
+// Wind over tide (William): wind blowing against the tidal stream piles the water into short, steep, choppy waves.
+// Shown in both the Streams and Wind pop-ups whenever the wind has a real push along the coast against a running stream.
+const windOverTide = T => { const hr = hourAt(T), st = streamAt(T); if (hr?.k == null || hr.from == null || !st) return "";
+  // Same test as the sea state: along-shore wind of 8 knots or more against a stream at 40% or more of its top speed.
+  const k = kmh(hr.k), wx = Math.cos(hr.from * Math.PI / 180) * hr.k, sx = st.north ? -st.v : st.v, toS = wx > 0;   // wx > 0: from the north, blowing south
+  if (!(wx * sx < 0 && Math.abs(wx) >= 8 && Math.abs(sx) >= 0.4)) return "";
+  return `<p class="warn"><b>Wind over tide:</b> the ${k}km/h wind from the ${["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"][Math.round(hr.from / 45) % 8]} is blowing against the tidal stream running ${st.north ? "north" : "south"}. This makes the sea <b>short, steep and choppy</b>, often much rougher than the wind or waves alone would suggest${k >= 25 ? ", and with this much wind it can get rough quickly" : ""}. It eases when the stream turns${st.turn ? `, in about ${until(st.turn - T)}` : ""}.</p>`; };
 const READ = {
   rip(T) { const hr = hourAt(T), r = ripRisk(hr); return [
     `<p>Rip currents are ${r ? `<b>${r}</b>` : "possible"} with waves of up to <b>${hr?.x != null ? metres(hr.x) : "–"}</b>${hr?.p != null ? ` and a <b>${Math.round(hr.p)}s</b> period` : ""}. Waves push water up the beach, and it flows back out to sea in narrow, fast channels: rips. They can carry people and boards out beyond the breaking waves in seconds, even in shallow water.</p>`,
@@ -686,6 +693,7 @@ const READ = {
     else phase = `It's <b>close to its strongest</b> right now. It turns to run ${st.north ? "south" : "north"} in about ${until(soon)}.`;
     return [`<p>The tidal stream is flowing <b>${dir}</b>, to your ${side} as you look out to sea, at about <b>${kph.toFixed(1)}km/h</b>.</p>`,
       `<p>${phase}${tideWord(T)}</p>`,
+      windOverTide(T),
       slackNote(st, T),
       `<p>Anything floating, including you, drifts ${dir} with it. ${st.v >= 0.5 ? "At this speed it's hard to make headway against, whether you're swimming or paddling, so start up-stream of where you want to finish, and stay close to the shore." : "At this speed most people can make headway against it, but you'll still drift if you stop."}</p>`]; },
   wind(T) { const hr = hourAt(T); if (hr?.k == null) return ["<p>There's no wind forecast for this time.</p>"];
@@ -697,7 +705,8 @@ const READ = {
     else if (off >= 130) out.push(`<p>It's <b>offshore</b>: blowing from the land out to sea. The water near the beach can look flat and inviting, but this is the wind to be most careful of. It pushes swimmers, paddleboards, kayaks and inflatables away from the shore, and it gets stronger further out. Inflatables are especially easy to lose this way.</p>`);
     else { const st = streamAt(T), toSouth = Math.cos(from * Math.PI / 180) > 0, against = st && st.v >= 0.3 && st.north === toSouth;
       out.push(`<p>It's <b>cross-shore</b>: blowing along the beach, so it will push you sideways ${toSouth ? "to the south (your right)" : "to the north (your left)"}.` +
-        (against ? ` Right now it's blowing <b>against the tidal stream</b>, which makes the sea short, steep and choppy: wind against tide.` : st && st.v >= 0.3 ? " Right now it's blowing the same way as the tidal stream, so together they'll carry you along faster." : "") + `</p>`); }
+        (against ? "" : st && st.v >= 0.3 ? " Right now it's blowing the same way as the tidal stream, so together they'll carry you along faster." : "") + `</p>`); }
+    const wt = windOverTide(T); if (wt) out.push(wt);
     return out; },
   swell(T) { const hr = hourAt(T); if (hr?.x == null) return ["<p>There's no wave forecast for this time.</p>"];
     const typ = hr.hs ?? hr.x / 1.8, p = hr.p != null ? Math.round(hr.p) : null;
