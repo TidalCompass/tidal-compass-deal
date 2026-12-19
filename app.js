@@ -348,15 +348,15 @@ function drawScene(T) {
       return d.join(""); };
     G.sw = { bands, ph: G.sw?.ph ?? 0, per, hgt };
     out.push(`<defs><filter id="swB" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="${(14 + hgt * 3).toFixed(1)} ${(3 + hgt * 1.5).toFixed(1)}"/></filter></defs>`);
-    // Whitewater (William, 19 Dec: practice, off unless ?ww=F). Drawn from aerial photos: whitewater is the brightest thing on the
+    // Whitewater (William, 19 Dec: practice, ?ww=off hides it). Drawn from aerial photos: whitewater is the brightest thing on the
     // sea, opaque white with a crisp, lumpy leading edge; behind it the foam breaks into lacy streaks and holes, stretched along
     // the crest, fading over about a third of the gap to the next wave. Surf: broken white bands on the swell lines in the break
     // zone near the shore. Race: no tidy lines, but many short, steep crests breaking all over the race, each a sharp white cap
     // with a lacy streak trailing behind it, over a net of drifting foam streaks lined up with the stream.
-    { const wq = new URLSearchParams(location.search), ww = (wq.get("ww") ?? "").toUpperCase();
+    // Live since v=101 (William: "better for now"): in a tide race when it's lively or rougher, and at the shore when waves reach 1m.
+    { const wq = new URLSearchParams(location.search), ww = (wq.get("ww") ?? "F").toUpperCase(), zone = wq.get("zone") ?? (BEACH.race ? "race" : "shore");
       G.ww = null;
-      if (ww === "F") {
-        const zone = wq.get("zone") ?? (BEACH.race ? "race" : "shore"), lv = Math.round(wq.has("lv") ? +wq.get("lv") : zone === "race" ? (race?.lv ?? 2) : Math.max(0, Math.min(3, (hgt - 0.6) * 1.5)));
+      if (ww === "F" && (wq.has("lv") || (zone === "race" ? (race?.lv ?? 0) >= 1 : hgt >= 1))) { lv = Math.round(wq.has("lv") ? +wq.get("lv") : zone === "race" ? (race?.lv ?? 2) : Math.max(0, Math.min(3, (hgt - 0.6) * 1.5)));
         const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
         // Lace: sharp-edged foam with dark holes, stretched along the crest (no blur, so it never reads as mist).
         out.push(`<defs><filter id="wwLace" x="-5%" y="-30%" width="110%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.018 0.11" numOctaves="3" seed="21" result="n"/>
