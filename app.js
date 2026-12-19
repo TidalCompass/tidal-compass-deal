@@ -409,13 +409,16 @@ function drawScene(T) {
   // No tidal streams here (Llançà): a sailing boat out on the open sea instead, heeling with the wind, sails on the side the wind blows to.
   if (!BEACH.streams) {
     // A small yacht seen side on: navy hull with a white stripe, a little cabin, a curved mainsail on its boom and a jib,
-    // a yellow flag at the masthead streaming downwind, a soft reflection and a short wake. Bow into the wind's side.
-    const bs = Math.max(0.42, Math.min(0.72, R / 64)), bxp = w * 0.5, wl = Math.min(top + 100 * bs, midY - R - 6);
-    const rightward = hr?.from != null ? Math.cos(rad(hr.from - ROT)) >= 0 : true, heel = Math.min(1, (hr?.k ?? 8) / 22) * 9;
-    const flip = rightward ? 1 : -1, ink = C.ink;
+    // a yellow flag at the masthead streaming downwind, a soft reflection and a short wake.
+    // William's rule: the boat always sails at 90° to the wind (a beam reach), slowly across the sea (moved in boatStep).
+    const bs = Math.max(0.42, Math.min(0.72, R / 64)), ink = C.ink;
+    const a = rad((hr?.from ?? 0) - ROT), bwx = Math.cos(a), bwy = Math.sin(a);       // the way the wind blows: x along the shore (right), y towards the beach
+    let cx2 = -bwy, cy2 = bwx; if (cx2 < 0 || (cx2 === 0 && cy2 > 0)) { cx2 = -cx2; cy2 = -cy2; }   // course at right angles to it
+    const head = cx2 >= 0 ? 1 : -1, sx = head > 0 ? -1 : 1;                           // the drawing's bow points left; mirror it to head right
+    const down = bwx >= 0 ? 1 : -1, fl = down * sx, heel = Math.min(1, (hr?.k ?? 8) / 22) * 9 * fl;   // flag and heel towards where the wind blows
     out.push(`<defs><linearGradient id="sailG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.55" stop-color="#F4F6FA"/><stop offset="1" stop-color="#D9DEE8"/></linearGradient>
       <filter id="boatBlur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>`);
-    out.push(`<g id="boat" transform="translate(${bxp.toFixed(1)} ${wl.toFixed(1)}) scale(${(bs * flip).toFixed(3)} ${bs.toFixed(3)})">` +
+    out.push(`<g id="boat"><g transform="scale(${sx} 1)">` +
       `<ellipse cx="0" cy="7" rx="46" ry="5" fill="${ink}" opacity="0.22" filter="url(#boatBlur)"/>` +
       `<path d="M38 4Q56 6 74 3M34 8Q54 12 80 9" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>` +
       `<g class="boat-rock"><g transform="rotate(${heel.toFixed(1)})">` +
@@ -424,12 +427,19 @@ function drawScene(T) {
       `<path d="M-3 -70L14 -66M-3 -46L23 -41M-3 -27L28 -24" stroke="${ink}" stroke-width="0.9" opacity="0.35"/>` +
       `<path d="M-6 -14L33 -14" stroke="${ink}" stroke-width="2.6" stroke-linecap="round"/>` +
       `<path d="M-9 -86C-17 -60 -28 -34 -39 -8C-30 -11 -20 -12 -11 -12C-12 -40 -11 -62 -9 -86Z" fill="url(#sailG)" stroke="${ink}" stroke-width="1.8" stroke-linejoin="round"/>` +
-      `<path d="M-6 -96L10 -93L-6 -89Z" fill="${C.wind}" stroke="${ink}" stroke-width="1.2" stroke-linejoin="round"/>` +
+      `<path d="M-6 -96L${-6 + 16 * fl} -93L-6 -89Z" fill="${C.wind}" stroke="${ink}" stroke-width="1.2" stroke-linejoin="round"/>` +
       `<path d="M-2 -3L1 -8L18 -8L22 -3Z" fill="#FFFFFF" stroke="${ink}" stroke-width="1.4" stroke-linejoin="round"/>` +
       `<path d="M-44 -6C-20 -1 18 -1 42 -7L36 3C22 8 -20 8 -34 4Z" fill="${ink}"/>` +
       `<path d="M-41 -3.5C-20 0.5 18 0.5 40 -4.5" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/></g></g>` +
-      `<path d="M-44 -1Q-50 4 -56 5" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.8"/></g>`);
-  }
+      `<path d="M-44 -1Q-50 4 -56 5" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.8"/></g></g>`);
+    // Its track: a straight line through the open sea above the badges, along the course (depth foreshortened), fading in and out at the ends.
+    const yTop = 78 * bs + 4, yBot = Math.max(yTop + 4, midY - R - 6), ym = (yTop + yBot) / 2, dx = cx2;
+    // Mostly along the shore: squeeze the drift towards or away from the beach so it still crosses the whole screen.
+    const dy = Math.abs(dx) > 0.5 ? Math.sign(cy2) * Math.min(Math.abs(cy2) * 0.35, (yBot - yTop) / 2 / ((w / 2 + 70) / Math.abs(dx))) : cy2 * 0.35;
+    const reach = t => { const ts = []; if (dx) ts.push(((dx > 0 ? w + 70 : -70) - w / 2) / dx); if (dy) ts.push(((dy > 0 ? yBot : yTop) - ym) / dy); return Math.min(...ts.map(Math.abs)); };
+    const L = reach(), p0 = [w / 2 - dx * L, ym - dy * L], p1 = [w / 2 + dx * L, ym + dy * L], len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+    G.boat = { p0, p1, dur: Math.max(25, len / 9), u: G.boat?.u ?? 0.3, bs, yTop, yBot };
+  } else G.boat = null;
   out.push(`<g id="gulls"></g>`);   // seagulls, animated below (under the Wind and Swell badges)
 
   // Wind (yellow, navy rim): one shape, a circle that runs smoothly out into a point the way the wind blows
@@ -453,6 +463,7 @@ function drawScene(T) {
   svg.querySelectorAll(".tapword").forEach(t => { try { const b = t.getBBox(), col = t.closest("text").getAttribute("fill");
     svg.insertAdjacentHTML("beforeend", `<line x1="${b.x.toFixed(1)}" x2="${(b.x + b.width).toFixed(1)}" y1="${(b.y + b.height - 1).toFixed(1)}" y2="${(b.y + b.height - 1).toFixed(1)}" stroke="${col}" stroke-width="1.5" stroke-dasharray="1.5 2.5" stroke-linecap="round" opacity="0.8" pointer-events="none"/>`); } catch {} });
   if (G.drift) G.drift.el = svg.querySelector("#arrows");
+  if (G.boat) { G.boat.el = svg.querySelector("#boat"); boatStep(0); }
   if (G.sw) { G.sw.el = svg.querySelector("#swellBands"); G.sw.surf = svg.querySelector("#surf"); }
   Object.assign(G, { layer: svg.querySelector("#gulls"), w, h, top, shore, k: hr?.k ?? 6, ang: ang ?? Math.PI, gs: ph * 0.34 / 14.5 * 0.8,   // gull size in scale with you: about 0.6m long to your 1.8m
     spot: [w / 2 + 12, yAt(w / 2 + 12) + 14] });
@@ -588,7 +599,7 @@ function gullsDraw() {
 window.tcDebug = { G, gullsDraw };   // for design checks
 function gullsFrame(t) {
   if (!G.run) return;
-  if (t - G.last >= 32) { const dt = Math.min(0.1, (t - (G.last || t)) / 1000); gullsStep(dt); gullsDraw(); seaStep(dt); swellStep(dt); G.tt = (G.tt ?? 0) + dt; youDraw(G.tt); G.last = t; }
+  if (t - G.last >= 32) { const dt = Math.min(0.1, (t - (G.last || t)) / 1000); gullsStep(dt); gullsDraw(); seaStep(dt); swellStep(dt); boatStep(dt); G.tt = (G.tt ?? 0) + dt; youDraw(G.tt); G.last = t; }
   requestAnimationFrame(gullsFrame);
 }
 function swellStep(dt) { const S = G.sw; if (!S?.el) return; S.ph += dt / (S.per * 0.5); S.n = (S.n ?? 0) + 1;
@@ -596,6 +607,11 @@ function swellStep(dt) { const S = G.sw; if (!S?.el) return; S.ph += dt / (S.per
   const since = ((S.ph - 0.02) % 1 + 1) % 1, burst = Math.exp(-since * 5) * Math.min(1, since * 40);   // a band reaches the shore as ph passes a whole number
   S.surf.setAttribute("opacity", (Math.min(0.85, 0.3 + 0.2 * S.hgt) * burst).toFixed(2));
   S.surf.setAttribute("transform", `translate(0 ${(S.hgt * 3 * burst).toFixed(1)})`); }
+// The boat sails slowly along its track, then comes round again from the other side.
+function boatStep(dt) { const B = G.boat; if (!B?.el) return; B.u = (B.u + dt / B.dur) % 1;
+  const x = B.p0[0] + (B.p1[0] - B.p0[0]) * B.u, y = B.p0[1] + (B.p1[1] - B.p0[1]) * B.u, k = B.bs * (0.8 + 0.2 * (y - B.yTop) / Math.max(1, B.yBot - B.yTop));
+  B.el.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(3)})`);
+  B.el.setAttribute("opacity", Math.min(1, B.u / 0.06, (1 - B.u) / 0.06).toFixed(2)); }
 function seaStep(dt) { const d = G.drift; if (!d?.el) return; d.off = ((d.off + d.v * dt) % d.W + d.W) % d.W; d.el.setAttribute("transform", `translate(${d.off.toFixed(2)} 0)`); }
 function gullsRun() { const on = !G.still && G.vis && !document.hidden; if (on && !G.run) { G.run = true; G.last = 0; requestAnimationFrame(gullsFrame); } else if (!on) G.run = false; }
 document.addEventListener("visibilitychange", gullsRun);
