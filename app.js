@@ -498,7 +498,6 @@ function drawScene(T) {
       const bx = 6 + 26 * (0.62 + 0.38 * bwxA), by = -21 + 3 * toward, fly = 5 + 7 * bwxA;
       out.push(`<g id="boat"><g transform="scale(${sx} 1)">` +
         `<ellipse cx="0" cy="3" rx="46" ry="4.5" fill="${ink}" opacity="0.2" filter="url(#boatBlur)"/>` +
-        `<path d="M37 1Q58 3 82 0M35 4Q56 8 86 6" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.6"/>` +
         `<g class="boat-rock"><g transform="rotate(${lean.toFixed(1)})">` +
         `<path d="M-10 -11L-10 -118" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>` +
         `<path d="M-42 -11L-11 -105M-10 -118L36 -8" stroke="${ink}" stroke-width="0.6" opacity="0.55"/>` +          // forestay and backstay
@@ -512,8 +511,7 @@ function drawScene(T) {
         `<g fill="${ink}"><circle cx="21" cy="-14.6" r="2.4"/><path d="M18.6 -12.4Q21 -13.4 23.4 -12.4L24 -7L18 -7Z"/><circle cx="29" cy="-14.2" r="2.4"/><path d="M26.6 -12Q29 -13 31.4 -12L32 -7L26 -7Z"/></g>` +   // two crew in the cockpit
         `<path d="M-45 -9Q-10 -5.4 40 -7.6L37.6 0.6Q0 2.2 -38.4 0.6Q-42.2 -3.6 -45 -9Z" fill="#FFFFFF" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"/>` +
         `<path d="M-43.6 -7.2Q-10 -3.8 39.4 -5.8" fill="none" stroke="${ink}" stroke-width="1.1"/>` +
-        `<path d="M-40 -1.8Q0 -0.2 38.2 -1.8L37.6 0.6Q0 2.2 -38.4 0.6Z" fill="${ink}"/></g></g>` +
-        `<path d="M-38.5 0.5Q-44 2.5 -51 1.6M-38 1.2Q-41 4.5 -46 5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/></g></g>`);
+        `<path d="M-40 -1.8Q0 -0.2 38.2 -1.8L37.6 0.6Q0 2.2 -38.4 0.6Z" fill="${ink}"/></g></g></g></g>`);
     } else
     out.push(`<g id="boat"><g transform="scale(${sx} 1)">` +
       `<ellipse cx="0" cy="7" rx="46" ry="5" fill="${ink}" opacity="0.22" filter="url(#boatBlur)"/>` +
@@ -627,7 +625,7 @@ function youFig(t) {
 // Built like a real body seen from behind: every limb is a chain of rounded, tapering segments (shoulder, upper arm,
 // elbow, forearm, wrist, hand; hip, thigh, knee, calf, ankle, heel) all in one navy, so the joints run smoothly into
 // each other and into the torso. Arms are placed by where the hand should be; the elbow bends the natural way.
-const LOOK = new URLSearchParams(location.search).get("look") === "new";
+const LOOK = new URLSearchParams(location.search).get("look") !== "old";   // William, 19 Dec: new look is better (?look=old shows the previous drawings)
 const f1_ = v => v.toFixed(1);
 // A tapering segment between two round ends (the outline of two circles and the lines touching both).
 const seg = (ax, ay, ra, bx, by, rb) => { const dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy) || 0.01, t = Math.atan2(dy, dx), p = Math.acos(Math.max(-1, Math.min(1, (ra - rb) / d)));
