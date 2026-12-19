@@ -239,7 +239,7 @@ const tideAt = T => { const all = tidesOf(), i = all.findIndex(p => p.t > T); if
 const seaState = (h, st) => { if (!h || h.k == null) return null;
   const rad = d => (d ?? 0) * Math.PI / 180, sw = h.w ?? 0, k = h.k, wx = Math.cos(rad(h.from - ROT)) * k, wy = Math.sin(rad(h.from - ROT)) * k;
   const sx = st ? (st.north ? -st.v : st.v) : 0, swx = h.d != null ? Math.cos(rad(h.d - ROT)) : 0;
-  if (k >= 25 || sw >= 2) return ["Rough", "Rough: a big sea", 4];
+  if ((k >= 25 && wy > -0.6 * k) || sw >= 2) return ["Rough", "Rough: a big sea", 4];   // a strong offshore wind leaves the water by the beach flat
   if (wx * sx < 0 && Math.abs(wx) >= 8 && Math.abs(sx) >= 0.4) return ["Choppy", "Choppy: wind against tide", 3];
   if (swx * sx < -0.25 && sw >= 0.5 && Math.abs(sx) >= 0.4) return ["Steep", "Steep: swell against tide", 2];
   if (wy >= 10) return ["Messy", "Messy: onshore wind", 2];
@@ -408,18 +408,27 @@ function drawScene(T) {
 
   // No tidal streams here (Llançà): a sailing boat out on the open sea instead, heeling with the wind, sails on the side the wind blows to.
   if (!BEACH.streams) {
-    const bs = Math.max(0.55, Math.min(1, R / 48)), bxp = w * 0.5, wl = Math.min(top + 72 * bs, midY - R - 4);
-    const rightward = hr?.from != null ? Math.cos(rad(hr.from - ROT)) >= 0 : true, heel = Math.min(1, (hr?.k ?? 8) / 22) * 10;
+    // A small yacht seen side on: navy hull with a white stripe, a little cabin, a curved mainsail on its boom and a jib,
+    // a yellow flag at the masthead streaming downwind, a soft reflection and a short wake. Bow into the wind's side.
+    const bs = Math.max(0.42, Math.min(0.72, R / 64)), bxp = w * 0.5, wl = Math.min(top + 100 * bs, midY - R - 6);
+    const rightward = hr?.from != null ? Math.cos(rad(hr.from - ROT)) >= 0 : true, heel = Math.min(1, (hr?.k ?? 8) / 22) * 9;
     const flip = rightward ? 1 : -1, ink = C.ink;
-    out.push(`<g id="boat" transform="translate(${bxp.toFixed(1)} ${wl.toFixed(1)}) scale(${(bs * flip).toFixed(3)} ${bs.toFixed(3)})"><g class="boat-rock"><g transform="rotate(${heel.toFixed(1)})">` +
-      // Sails: the mainsail behind the mast, the jib in front, both white with a navy edge.
-      `<path d="M-3 -64L-3 -7L27 -7Q16 -34 -3 -64Z" fill="#FFFFFF" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>` +
-      `<path d="M-7 -58L-29 -5L-7 -6Q-12 -30 -7 -58Z" fill="#FFFFFF" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>` +
-      `<path d="M-5 -66L-5 -2" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>` +
-      // Hull: navy, with a little white wake and spray at the bow.
-      `<path d="M-33 -3Q0 0 33 -5Q30 6 21 9L-22 9Q-30 5 -33 -3Z" fill="${ink}"/></g></g>` +
-      `<path d="M28 8Q40 9 52 7M24 11Q40 14 58 12" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.7"/>` +
-      `<path d="M-33 3Q-38 7 -44 8" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.8"/></g>`);
+    out.push(`<defs><linearGradient id="sailG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.55" stop-color="#F4F6FA"/><stop offset="1" stop-color="#D9DEE8"/></linearGradient>
+      <filter id="boatBlur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>`);
+    out.push(`<g id="boat" transform="translate(${bxp.toFixed(1)} ${wl.toFixed(1)}) scale(${(bs * flip).toFixed(3)} ${bs.toFixed(3)})">` +
+      `<ellipse cx="0" cy="7" rx="46" ry="5" fill="${ink}" opacity="0.22" filter="url(#boatBlur)"/>` +
+      `<path d="M38 4Q56 6 74 3M34 8Q54 12 80 9" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>` +
+      `<g class="boat-rock"><g transform="rotate(${heel.toFixed(1)})">` +
+      `<path d="M-6 -96L-6 -2" stroke="${ink}" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<path d="M-3 -93C10 -66 26 -38 32 -15L-3 -15Z" fill="url(#sailG)" stroke="${ink}" stroke-width="1.8" stroke-linejoin="round"/>` +
+      `<path d="M-3 -70L14 -66M-3 -46L23 -41M-3 -27L28 -24" stroke="${ink}" stroke-width="0.9" opacity="0.35"/>` +
+      `<path d="M-6 -14L33 -14" stroke="${ink}" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<path d="M-9 -86C-17 -60 -28 -34 -39 -8C-30 -11 -20 -12 -11 -12C-12 -40 -11 -62 -9 -86Z" fill="url(#sailG)" stroke="${ink}" stroke-width="1.8" stroke-linejoin="round"/>` +
+      `<path d="M-6 -96L10 -93L-6 -89Z" fill="${C.wind}" stroke="${ink}" stroke-width="1.2" stroke-linejoin="round"/>` +
+      `<path d="M-2 -3L1 -8L18 -8L22 -3Z" fill="#FFFFFF" stroke="${ink}" stroke-width="1.4" stroke-linejoin="round"/>` +
+      `<path d="M-44 -6C-20 -1 18 -1 42 -7L36 3C22 8 -20 8 -34 4Z" fill="${ink}"/>` +
+      `<path d="M-41 -3.5C-20 0.5 18 0.5 40 -4.5" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/></g></g>` +
+      `<path d="M-44 -1Q-50 4 -56 5" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.8"/></g>`);
   }
   out.push(`<g id="gulls"></g>`);   // seagulls, animated below (under the Wind and Swell badges)
 
@@ -853,7 +862,8 @@ function planAt(a, T) {
   const S = sk == null ? null : st.v < 0.15 ? "slack water" : `stream ${sk.toFixed(1)}km/h ${sdir}`;
   if (a === "swim") {
     // In the water the wind barely moves you (the stream does); it changes the sea state.
-    if (rel === "offshore") { const l = band(k, 26, 40); add(l, l ? `Strong ${W}: flat by the beach, choppier further out` : `Offshore wind ${k}km/h keeps the water flat by the beach`); }
+    // Offshore wind keeps the water by the beach flat (William): easier for swimming; only a very strong one is a note of caution.
+    if (rel === "offshore") add(k < 50 ? 0 : 1, k < 50 ? `Offshore wind ${k}km/h keeps the water flat by the beach` : `Strong ${W}: flat by the beach, rough further out`);
     else if (rel === "onshore") { const l = band(k, 15, 30); add(l, l ? `Choppy: ${W}` : `Light ${W}`); }
     else { const l = band(k, 20, 35); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: a choppier sea` : `Light ${W}`); }
     if (x != null) { const l = band(x, 0.6, 1.2); add(l, l ? `Waves up to ${metres(x)}: harder to get in and out` : `Small waves, up to ${metres(x)}`); }
