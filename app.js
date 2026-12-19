@@ -2147,11 +2147,49 @@ const INFO = {
     <p id="infoUpdated"></p>`],
   install: ["Add to Home Screen", `<p>Open this page in Safari on your iPhone, then:</p><ol><li>Tap the <b>Share</b> button (the square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol><p>Tidal Compass then opens full screen from its own icon.</p>`],
 };
+// ---------- Feedback: testers leave a note, which lands in a Google Form (its answers go to a Google Sheet) ----------
+// Fill these in from the form's pre-filled link. Fields left "" are packed into the note instead.
+const FEEDBACK = { form: "", note: "", topic: "", context: "", email: "" };
+const FB_TOPICS = ["Idea", "Something looks wrong", "Confusing", "I like this"];
+function showFeedback() {
+  $("sheetTitle").textContent = "Send feedback";
+  $("sheetBody").innerHTML = `<p>What works, what's confusing, what's missing? Every note is read and helps shape Tidal Compass.</p>
+    <div class="fb-topics" role="group" aria-label="Kind of note">${FB_TOPICS.map(t => `<button type="button" aria-pressed="false">${esc(t)}</button>`).join("")}</div>
+    <label class="fb-label" for="fbNote">Your note</label>
+    <textarea id="fbNote" rows="5" maxlength="2000" placeholder="e.g. The stream arrows were easy to read, but I wasn't sure what Lively means."></textarea>
+    <label class="fb-label" for="fbEmail">Email, only if you'd like a reply (optional)</label>
+    <input id="fbEmail" type="email" autocomplete="email" inputmode="email">
+    <p class="when">We also send the beach and time you were looking at, the app version and your type of phone. Nothing else.</p>
+    <p class="fb-msg" id="fbMsg" role="status"></p>
+    <button type="button" class="primary" id="fbSend">Send</button>`;
+  const topics = [...$("sheetBody").querySelectorAll(".fb-topics button")];
+  topics.forEach(b => b.addEventListener("click", () => { const on = b.getAttribute("aria-pressed") !== "true"; topics.forEach(x => x.setAttribute("aria-pressed", "false")); b.setAttribute("aria-pressed", on); }));
+  $("fbSend").addEventListener("click", async () => {
+    const note = $("fbNote").value.trim(), email = $("fbEmail").value.trim(), msg = $("fbMsg");
+    const topic = topics.find(b => b.getAttribute("aria-pressed") === "true")?.textContent || "";
+    if (!note) { msg.textContent = "Please write a note first."; $("fbNote").focus(); return; }
+    const T = D ? viewAt() : Date.now();
+    const context = `${BEACH.place} · looking at ${fmt({ weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(T)} · app v${document.querySelector('script[src^="app.js"]')?.src.split("v=")[1] || "?"} · ${/iPhone|iPad/.test(navigator.userAgent) ? "iPhone/iPad" : /Android/.test(navigator.userAgent) ? "Android" : "computer"}${matchMedia("(display-mode: standalone)").matches ? ", Home Screen" : ""}`;
+    const f = { note, topic, context, email }, body = new URLSearchParams();
+    let packed = note;
+    for (const k of ["topic", "context", "email"]) if (f[k]) { if (FEEDBACK[k]) body.set(FEEDBACK[k], f[k]); else packed += `\n\n${k[0].toUpperCase() + k.slice(1)}: ${f[k]}`; }
+    if (!FEEDBACK.form || !FEEDBACK.note) { msg.textContent = "Feedback isn't switched on yet in this test version. Sorry!"; return; }
+    body.set(FEEDBACK.note, packed);
+    $("fbSend").disabled = true; msg.textContent = "Sending…";
+    try {
+      // Google Forms doesn't answer web pages directly, so we can't read its reply; a network error still shows.
+      await fetch(`https://docs.google.com/forms/d/e/${FEEDBACK.form}/formResponse`, { method: "POST", mode: "no-cors", body });
+      $("sheetBody").innerHTML = `<p><b>Thank you!</b> Your note has been sent.</p>`;
+    } catch { msg.textContent = "Couldn't send. Check your signal and try again."; $("fbSend").disabled = false; }
+  });
+  $("sheet").hidden = false; $("fbNote").focus();
+}
 const menuOpen = open => { $("menu").hidden = !open; $("menuBtn").setAttribute("aria-expanded", open); if (open) $("menu").querySelector("button").focus(); };
 $("menuBtn").addEventListener("click", e => { e.stopPropagation(); menuOpen($("menu").hidden); });
 document.addEventListener("click", e => { if (!$("menu").hidden && !e.target.closest("#menu")) menuOpen(false); });
 $("menu").querySelectorAll("[data-menu]").forEach(b => b.addEventListener("click", () => { menuOpen(false); const k = b.dataset.menu;
   if (k === "about") return showDisc();
+  if (k === "feedback") return showFeedback();
   if (k === "learn") { $("sheetTitle").textContent = "Learn to read the sea";
     $("sheetBody").innerHTML = `<div class="lessons">${[["streams", "Tidal streams", "Light blue arrows"], ["wind", "Wind", "Yellow badge"], ["swell", "Swell", "Navy box"], ["tide", "Tide", "White box"]].map(([k2, t, d]) => `<button type="button" data-l="${k2}" class="l-${k2}"><b>${t}</b><span>${d}</span></button>`).join("")}</div>`;
     $("sheetBody").querySelectorAll("[data-l]").forEach(x => x.addEventListener("click", () => openLesson(x.dataset.l)));
