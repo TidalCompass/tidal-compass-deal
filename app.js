@@ -215,6 +215,7 @@ function drawScene(T) {
   // and shade on a swell. The bands lie across the way the swell travels (from its forecast direction, seen from the
   // beach looking out to sea, north to the left). Near the shore they swing round toward the beach, as real swell bends
   // (refracts) in shallow water.
+  G.sw = null;
   if ((hr?.x ?? 0) >= 0.1) {
     const q2 = new URLSearchParams(location.search), dd = q2.has("swdir") ? +q2.get("swdir") : hr.d; // ?swdir= for design checks
     const hgt = Math.min(hr.x ?? hr.w * 1.8, 4), per = hr.p ?? 7;
@@ -222,15 +223,21 @@ function drawScene(T) {
     // so anything pointing away from the beach is treated as running along the shore.
     const tx = dd != null ? Math.cos(rad(dd)) : 0, ty = dd != null ? Math.max(0.35, Math.sin(rad(dd)) * 0.75) : 1;
     const m0 = Math.max(-0.75, Math.min(0.75, -tx / ty));        // slope of the crests far out
-    const n = Math.max(3, Math.min(8, Math.round(44 / (per + 1)))), gap = (shore - top - 14) / n, extra = Math.ceil(Math.abs(m0) * w / 2 / gap) + 1, d = [];
-    for (let k = -extra; k < n + extra; k++) { const s0 = (k + 0.6) / (n + 0.1), sc = Math.max(0, Math.min(1, s0)), y = top + (shore - top - 14) * Math.sign(s0) * Math.pow(Math.abs(s0), 1.3);
-      const f = 0.35 + 0.65 * sc, th = gap * 0.4 * f, am = (2 + hgt * 1.5) * f;
-      const edge = dy => Array.from({ length: 25 }, (_, i) => { const x = -20 + (w + 40) * i / 24, yb = y + dy, near = Math.max(0, Math.min(1, (yb - top) / (shore - top)));
-        const m = m0 * (1 - 0.75 * Math.pow(near, 1.5));            // refraction: crests turn parallel to the beach close in
-        return [x, Math.min(yAt(x) - 6, yb + m * (x - w / 2) + am * Math.sin(2 * Math.PI * x / (w * 0.9) + k * 2.3))]; });
-      d.push(path([...edge(0), ...edge(th).reverse()])); }
+    const n = Math.max(3, Math.min(8, Math.round(44 / (per + 1)))), gap = (shore - top - 14) / n, extra = Math.ceil(Math.abs(m0) * w / 2 / gap) + 1;
+    // The bands roll in toward the beach: one band arrives every half wave period (sped up for the screen, but longer
+    // periods still arrive less often). ph counts the bands that have arrived; each band keeps its own shape as it moves.
+    const bands = ph => { const cyc = Math.floor(ph), fr = ph - cyc, d = [];
+      for (let k = -extra; k < n + extra; k++) { const s0 = (k + fr + 0.1) / (n + 0.1); if (s0 > 1.02) continue;
+        const sc = Math.max(0, Math.min(1, s0)), y = top + (shore - top - 14) * Math.sign(s0) * Math.pow(Math.abs(s0), 1.3);
+        const f = 0.35 + 0.65 * sc, th = gap * 0.4 * f, am = (2 + hgt * 1.5) * f, id = k - cyc;
+        const edge = dy => Array.from({ length: 25 }, (_, i) => { const x = -20 + (w + 40) * i / 24, yb = y + dy, near = Math.max(0, Math.min(1, (yb - top) / (shore - top)));
+          const m = m0 * (1 - 0.75 * Math.pow(near, 1.5));            // refraction: crests turn parallel to the beach close in
+          return [x, Math.min(yAt(x) - 6, yb + m * (x - w / 2) + am * Math.sin(2 * Math.PI * x / (w * 0.9) + id * 2.3))]; });
+        d.push(path([...edge(0), ...edge(th).reverse()])); }
+      return d.join(""); };
+    G.sw = { bands, ph: G.sw?.ph ?? 0, per, hgt };
     out.push(`<defs><filter id="swB" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="${(14 + hgt * 3).toFixed(1)} ${(3 + hgt * 1.5).toFixed(1)}"/></filter></defs>`);
-    out.push(`<path d="${d.join("")}" fill="${C.swell}" opacity="${Math.min(0.5, 0.14 + 0.1 * hgt).toFixed(2)}" filter="url(#swB)"/>`);
+    out.push(`<path id="swellBands" d="${bands(G.sw.ph)}" fill="${C.swell}" opacity="${Math.min(0.5, 0.14 + 0.1 * hgt).toFixed(2)}" filter="url(#swB)"/>`);
   }
   // Tidal stream (light blue): flat arrows lying on the sea, in rows across the whole sea, seen from above the beach:
   // further out they are smaller, squashed (foreshortened) and closer together. Left for north, right for south;
@@ -260,6 +267,8 @@ function drawScene(T) {
       <filter id="soft" x="-5%" y="-50%" width="110%" height="200%"><feGaussianBlur stdDeviation="${(fw / 5).toFixed(1)}"/></filter></defs>`);
     out.push(`<path d="${strip(line(0), line(16, 2))}" fill="url(#wet)"/>`);
     out.push(`<path d="${strip(line(-fw * 1.1, 3), line(1))}" fill="#FFFFFF" opacity="0.55" filter="url(#soft)"/>`);
+    // Each band breaks at the waterline: a burst of white water that washes a little up the sand and fades. Bigger seas, bigger breaks.
+    out.push(`<path id="surf" d="${strip(line(-fw * 1.6, 3), line(3, 2))}" fill="#FFFFFF" opacity="0" filter="url(#soft)"/>`);
     out.push(`<path d="${strip(line(-fw * 0.45, 2), line(1))}" fill="#FFFFFF" opacity="0.6"/>`);
     // Lacy foam: a broken line further back, where the last wave broke.
     out.push(`<path d="${line(-fw * 0.8 - 4, 2.5).map(([x, y], i) => (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1)).join("")}" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="14 6 4 8" opacity="0.6"/>`);
@@ -314,6 +323,7 @@ function drawScene(T) {
   svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
   svg.innerHTML = out.join("");
   G.drift.el = svg.querySelector("#drift");
+  if (G.sw) { G.sw.el = svg.querySelector("#swellBands"); G.sw.surf = svg.querySelector("#surf"); }
   Object.assign(G, { layer: svg.querySelector("#gulls"), w, h, top, shore, k: hr?.k ?? 6, ang: ang ?? Math.PI, gs: ph * 0.34 / 14.5,   // gull size in scale with you: about 0.6m long to your 1.8m
     spot: [w / 2 + 12, yAt(w / 2 + 12) + 14] });
   Y.el = svg.querySelector("#you"); Y.sh = svg.querySelector("#youShadow"); youDraw(G.tt ?? 0);
@@ -425,9 +435,14 @@ function gullsDraw() {
 window.tcDebug = { G, gullsDraw };   // for design checks
 function gullsFrame(t) {
   if (!G.run) return;
-  if (t - G.last >= 32) { const dt = Math.min(0.1, (t - (G.last || t)) / 1000); gullsStep(dt); gullsDraw(); seaStep(dt); G.tt = (G.tt ?? 0) + dt; youDraw(G.tt); G.last = t; }
+  if (t - G.last >= 32) { const dt = Math.min(0.1, (t - (G.last || t)) / 1000); gullsStep(dt); gullsDraw(); seaStep(dt); swellStep(dt); G.tt = (G.tt ?? 0) + dt; youDraw(G.tt); G.last = t; }
   requestAnimationFrame(gullsFrame);
 }
+function swellStep(dt) { const S = G.sw; if (!S?.el) return; S.ph += dt / (S.per * 0.5); S.n = (S.n ?? 0) + 1;
+  if (S.n % 2 === 0) S.el.setAttribute("d", S.bands(S.ph));   // the bands at 15 frames a second: smooth enough, lighter on the battery
+  const since = ((S.ph - 0.02) % 1 + 1) % 1, burst = Math.exp(-since * 5) * Math.min(1, since * 40);   // a band reaches the shore as ph passes a whole number
+  S.surf.setAttribute("opacity", (Math.min(0.85, 0.3 + 0.2 * S.hgt) * burst).toFixed(2));
+  S.surf.setAttribute("transform", `translate(0 ${(S.hgt * 3 * burst).toFixed(1)})`); }
 function seaStep(dt) { const d = G.drift; if (!d?.el) return; d.off = ((d.off + d.v * dt) % d.W + d.W) % d.W; d.el.setAttribute("transform", `translate(${d.off.toFixed(2)} 0)`); }
 function gullsRun() { const on = !G.still && G.vis && !document.hidden; if (on && !G.run) { G.run = true; G.last = 0; requestAnimationFrame(gullsFrame); } else if (!on) G.run = false; }
 document.addEventListener("visibilitychange", gullsRun);
