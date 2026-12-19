@@ -682,7 +682,7 @@ function render() {
   $("hourNext").disabled = (sel ?? h0) + HOUR > end; $("dayNext").disabled = (sel ?? h0) + HOUR > end;
 
   drawScene(T);
-  drawMap();
+  drawMap(T);
   $("status").hidden = true;
 
   // Today's Tidal Intensity: a calm red gauge from the tidal coefficient; no number shown.
@@ -716,7 +716,7 @@ function drawCurve(now) {
 }
 
 // ---------- Map strip: the beach from above, sea at the top, with where you stand and the sea you're looking at ----------
-function drawMap() {
+function drawMap(T = viewAt()) {
   const m = BEACH.map, svg = $("mapSvg"); if (!m || !svg) return;
   const w = svg.clientWidth || 340, h = svg.clientHeight || 120, Wm = m.w ?? 3000, s = w / Wm, Hm = h / s, y0 = -Hm * (m.up ?? 0.66), px = 1 / s;
   const R = -y0 * 0.9, half = 42 * Math.PI / 180, ax = R * Math.sin(half), ay = -R * Math.cos(half);
@@ -740,6 +740,7 @@ function drawMap() {
     // The sea you're looking at: a fan out from where you stand.
     `<path d="M0 0L${(-ax).toFixed(0)} ${ay.toFixed(0)}A${R.toFixed(0)} ${R.toFixed(0)} 0 0 1 ${ax.toFixed(0)} ${ay.toFixed(0)}Z" fill="#FFFFFF" fill-opacity="0.22" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>` +
     `<circle r="${6 * px}" fill="${C.ink}" stroke="#FFFFFF" stroke-width="2" vector-effect="non-scaling-stroke"/>` +
+    mapIcons(T, px, ax, ay) +
     // Compass: a small ring with the north arrow.
     `<circle cx="${ccx}" cy="${ccy}" r="${cr}" fill="#FFFFFFCC" stroke="${C.ink}" stroke-width="1.2" vector-effect="non-scaling-stroke"/>` +
     `<path d="M${ccx + nx * cr * 0.8} ${ccy + ny * cr * 0.8}L${ccx - ny * cr * 0.32} ${ccy + nx * cr * 0.32}L${ccx + ny * cr * 0.32} ${ccy - nx * cr * 0.32}Z" fill="${C.ink}"/>` +
@@ -749,7 +750,22 @@ function drawMap() {
     `<text x="${ccx + 26 * px + bar / 2}" y="${ccy - 2 * px}" font-size="${10 * px}" fill="#FFFFFF" text-anchor="middle">500m</text>` +
     `<text x="${-Wm / 2 + 6 * px}" y="${y0 + Hm - 6 * px}" font-size="${8.5 * px}" fill="${C.ink}" opacity="0.75">© OpenStreetMap contributors</text>`;
 }
-addEventListener("resize", drawMap);
+addEventListener("resize", () => drawMap());
+// Simple wind and stream icons for the map, in the 3D Forecast's style, turned to their true direction on the map
+// (the map's up is the way the beach faces). Inside the fan of sea you're looking at: wind left, stream right.
+function mapIcons(T, px, ax, ay) {
+  const hr = hourAt(T), st = streamAt(T), dir = b => { const r = (b - BEACH.faces) * Math.PI / 180; return [Math.sin(r), -Math.cos(r)]; }, out = [];
+  if (hr?.from != null && hr.k != null) {   // Wind: yellow disc, navy rim, a point the way it blows
+    const r = 10 * px, L = r * 1.8, [ux, uy] = dir(hr.from + 180), a = Math.atan2(uy, ux), a0 = Math.acos(r / L), cx = -ax * 0.42, cy = ay * 0.6;
+    const P = t => `${(cx + r * Math.cos(t)).toFixed(1)} ${(cy + r * Math.sin(t)).toFixed(1)}`;
+    out.push(`<path d="M${(cx + L * ux).toFixed(1)} ${(cy + L * uy).toFixed(1)}L${P(a + a0)}A${r} ${r} 0 1 1 ${P(a - a0)}Z" fill="${C.wind}" stroke="${C.ink}" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`); }
+  if (BEACH.streams && st) {   // Stream: a light blue arrow with a swept-back head, or a dash at slack water
+    const cx = ax * 0.42, cy = ay * 0.6;
+    if (st.v < 0.15) out.push(`<rect x="${cx - 11 * px}" y="${cy - 3.5 * px}" width="${22 * px}" height="${7 * px}" rx="${3.5 * px}" fill="${C.stream}" stroke="${C.ink}" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`);
+    else { const [ux, uy] = dir(st.north ? 0 : 180), nx = -uy, ny = ux, k = (12 + 6 * st.v) * px, q = (x, y) => `${(cx + ux * x + nx * y).toFixed(1)} ${(cy + uy * x + ny * y).toFixed(1)}`;
+      out.push(`<path d="M${q(k, 0)}L${q(k * 0.1, -k * 0.62)}L${q(k * 0.3, -k * 0.2)}L${q(-k, -k * 0.1)}L${q(-k, k * 0.1)}L${q(k * 0.3, k * 0.2)}L${q(k * 0.1, k * 0.62)}Z" fill="${C.stream}" stroke="${C.ink}" stroke-width="1.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`); } }
+  return out.join("");
+}
 
 // ---------- Lessons (first drafts from the brief, for William to rewrite) ----------
 const LESSONS = {
