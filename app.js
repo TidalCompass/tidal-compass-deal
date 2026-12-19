@@ -609,7 +609,7 @@ const READ = {
     const pts = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"], name = pts[Math.round(from / 45) % 8];
     const out = [`<p>The wind is <b>${word}</b> from the <b>${name}</b>, averaging <b>${k}km/h</b>${g != null && g > k ? ` with gusts up to <b>${g}km/h</b>` : ""}.${g != null && g - k >= 15 ? " Gusts that much stronger than the average can catch you out, especially on a paddleboard or in a kayak." : ""}</p>`];
     if (off <= 50) out.push(`<p>It's <b>onshore</b>: blowing from the sea onto the beach. It builds short, choppy waves and makes the sea messier, but it pushes anything floating back towards the shore. Getting in and out through the waves can be harder.</p>`);
-    else if (off >= 130) out.push(`<p>It's <b>offshore</b>: blowing from the land out to sea. The water near the beach can look flat and inviting, but this is the wind to be most careful of. It pushes swimmers, paddleboards, kayaks and inflatables away from the shore, and it gets stronger further out. Leave the inflatables at home, and stay close in whatever you're doing.</p>`);
+    else if (off >= 130) out.push(`<p>It's <b>offshore</b>: blowing from the land out to sea. The water near the beach can look flat and inviting, but this is the wind to be most careful of. It pushes swimmers, paddleboards, kayaks and inflatables away from the shore, and it gets stronger further out. Inflatables are especially easy to lose this way.</p>`);
     else { const st = streamAt(T), toSouth = Math.cos(from * Math.PI / 180) > 0, against = st && st.v >= 0.3 && st.north === toSouth;
       out.push(`<p>It's <b>cross-shore</b>: blowing along the beach, so it will push you sideways ${toSouth ? "to the south (your right)" : "to the north (your left)"}.` +
         (against ? ` Right now it's blowing <b>against the tidal stream</b>, which makes the sea short, steep and choppy: wind against tide.` : st && st.v >= 0.3 ? " Right now it's blowing the same way as the tidal stream, so together they'll carry you along faster." : "") + `</p>`); }
@@ -667,7 +667,7 @@ const FACT_READ = {
     return out; },
   vis() { const hn = hourAt(Date.now()); if (hn?.vis == null) return ["<p>There's no visibility forecast for now.</p>"];
     const km = hn.vis / 1000, shown = km >= 10 ? Math.round(km) : km.toFixed(1);
-    const band = km < 1 ? ["<b>fog</b>", "Boats can't see you and you can lose sight of the shore very quickly. This isn't a day to go out from the beach."]
+    const band = km < 1 ? ["<b>fog</b>", "Boats can't see you and you can lose sight of the shore very quickly. Even close to the beach it's very hard to see or be seen."]
       : km < 4 ? ["<b>poor</b>", "It's hard to see landmarks, and hard for boats and people on the shore to see you. Stay close in and somewhere you're easy to find."]
       : km < 10 ? ["<b>moderate</b>", "You'll see the coast clearly, but things further out are hazy."]
       : ["<b>good</b>", "You can see a long way, which makes it easier to pick landmarks and spot boats."];
@@ -676,9 +676,9 @@ const FACT_READ = {
 };
 // ---------- Planning Assistant (draft rules for William to check: safety-critical) ----------
 // Pick an activity; each hour is rated from the wind (and which way it blows against the beach), waves, tidal stream,
-// visibility and daylight. Level 0 = good, 1 = take care, 2 = not advised; -1 = a note that doesn't change the rating.
+// visibility and daylight. Level 0 = easier, 1 = moderate, 2 = challenging conditions; -1 = a note that doesn't change the rating.
 const ACTS = { swim: "Swimming", sup: "Paddleboarding", kayak: "Kayaking", sail: "Dinghy sailing", dive: "Diving" };
-const VERDICT = ["Good", "Take care", "Not advised"];
+const VERDICT = ["Easier", "Moderate", "Challenging"];   // describes the conditions, never a go / no-go (William's rule)
 let act = localStorage.getItem("tc-act") || "swim"; if (!ACTS[act]) act = "swim";
 function planAt(a, T) {
   const hr = hourAt(T); if (!hr || hr.k == null) return null;
@@ -709,7 +709,7 @@ function planAt(a, T) {
     if (x != null) { const l = band(x, 0.6, 1.2); add(l, l ? `Waves up to ${metres(x)}: harder to launch and land` : `Small waves, up to ${metres(x)}`); }
     if (S) { const l = band(sk, 2, 99); add(l, l ? `${S[0].toUpperCase() + S.slice(1)}: plan to come back with it` : S[0].toUpperCase() + S.slice(1)); }
   } else if (a === "sail") {
-    add(k < 6 ? 1 : k < 25 ? 0 : k < 37 ? 1 : 2, k < 6 ? `Very light wind, ${k}km/h` : k < 25 ? `Good sailing breeze, ${k}km/h` : k < 37 ? `Fresh to strong wind, ${k}km/h: for experienced sailors, reef down` : `Strong wind, ${k}km/h`);
+    add(k < 6 ? 1 : k < 25 ? 0 : k < 37 ? 1 : 2, k < 6 ? `Very light wind, ${k}km/h` : k < 25 ? `Good sailing breeze, ${k}km/h` : k < 37 ? `Fresh to strong wind, ${k}km/h: powerful and tiring, and reefing helps` : `Strong wind, ${k}km/h`);
     if (g >= 45) add(2, `Gusts to ${g}km/h`); else if (g - k >= 15) add(1, `Gusty: up to ${g}km/h`);
     if (rel === "offshore" && k >= 12) add(1, `Offshore wind: shifty near the beach and stronger further out, and a capsized boat drifts out to sea`);
     if (x != null && rel !== "offshore") { const l = band(x, 1, 1.5); add(l, l ? `Waves up to ${metres(x)}: hard to launch and land through them` : `Waves up to ${metres(x)}`); }
@@ -717,7 +717,7 @@ function planAt(a, T) {
   } else if (a === "dive") {
     if (x != null) { const l = band(x, 0.4, 0.8); add(l, l ? `Waves up to ${metres(x)}: rough entries, and it stirs up the bottom` : `Small waves, up to ${metres(x)}`); }
     if (rel === "onshore") { const l = band(k, 20, 30); add(l, l ? `Choppy: ${W}` : `Light ${W}`); } else add(k >= 35 ? 1 : 0, `${W[0].toUpperCase() + W.slice(1)}`);
-    if (st) add(st.v < 0.3 ? 0 : sk < 1.5 ? 1 : 2, st.v < 0.3 ? `Near slack water: the best time to dive` : `${S[0].toUpperCase() + S.slice(1)}: ${sk < 1.5 ? "dive close to slack" : "too strong to dive"}`);
+    if (st) add(st.v < 0.3 ? 0 : sk < 1.5 ? 1 : 2, st.v < 0.3 ? `Near slack water: the best time to dive` : `${S[0].toUpperCase() + S.slice(1)}: ${sk < 1.5 ? "dive close to slack" : "strong for diving"}`);
     add(-1, "Underwater visibility isn't forecast");
   }
   if (wvt && a !== "dive") add(1, `Wind against tide: short, steep, choppy sea`);
@@ -742,10 +742,10 @@ function renderPlan(T) {
   if (!r) { card.innerHTML = `<p>No forecast for this time yet.</p>`; return; }
   const b = bestTime(act, T), dw = dayWord(T).replace(/'s$/, "").toLowerCase();
   const icon = l => l < 0 ? "i" : ["✓", "!", "✕"][l];
-  card.innerHTML = `<p class="verdict v${r.lv}"><span class="dot"></span><span><b>${VERDICT[r.lv]}</b> for ${ACTS[act].toLowerCase()} at ${clock(T)}</span></p>`
+  card.innerHTML = `<p class="verdict v${r.lv}"><span class="dot"></span><span><b>${VERDICT[r.lv]}</b> conditions for ${ACTS[act].toLowerCase()} at ${clock(T)}</span></p>`
     + `<ul class="why">${r.P.map(p => `<li class="l${p[0]}"><span>${icon(p[0])}</span>${esc(p[1])}</li>`).join("")}</ul>`
-    + `<p class="best"><b>Best time ${dw === "today" ? "today" : "on " + dw}:</b> ${b ? (b.lv === 2 ? "no good time in daylight" : `${clock(b.start)}${b.end > b.start ? " to " + clock(b.end + HOUR) : ""} (${VERDICT[b.lv].toLowerCase()})`) : "no daylight hours left"}</p>`
-    + `<p class="draft">Draft guidance for the beta. Always check conditions on the beach and know your own limits.</p>`;
+    + `<p class="best"><b>Easiest conditions ${dw === "today" ? "today" : "on " + dw}:</b> ${b ? (b.lv === 2 ? "challenging all day in daylight" : `${clock(b.start)}${b.end > b.start ? " to " + clock(b.end + HOUR) : ""} (${VERDICT[b.lv].toLowerCase()})`) : "no daylight hours left"}</p>`
+    + `<p class="disc">We never recommend doing something or not doing it. Conditions that are easy for one person can be challenging for someone else, depending on your <b>experience and skill</b>, <b>risk tolerance</b>, <b>fitness</b> and the <b>quality of your equipment</b>. Always look at the sea yourself.</p><p class="draft">Draft ratings for the beta.</p>`;
 }
 $("actChips").addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (!b) return; act = b.dataset.act; localStorage.setItem("tc-act", act); renderPlan(viewAt()); });
 
