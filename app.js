@@ -570,7 +570,7 @@ const LESSONS = {
   streams: ["Tidal streams", [
     ["What it is", "The tide doesn't only rise and fall: it also moves water along the coast. At Deal the stream runs north for about six and a half hours, from 2 hours before high water, then south until 2 hours before the next high water."],
     ["How it shows here", "Light blue arrows lie flat on the sea: left for north, right for south. The longer and bolder they are, the faster the stream. The strip at the top says which way it flows and when it next turns."],
-    ["What to look out for", "It's strongest in the middle of each run and around strong spring tides, up to about 1.8 knots going north at Deal. That's faster than most people can swim or paddle for long. Head out against the stream first, so it brings you home."],
+    ["What to look out for", "It's strongest in the middle of each run and around strong spring tides, up to about 1.8 knots going north at Deal. That's faster than most people can swim or paddle for long. Head out against the stream first, so it brings you home. Slack water times are for calm weather: wind can move them by up to an hour, later when it blows with the stream and sooner when it blows against it."],
     ["How it combines", "Stream against the wind, or against the swell, makes the sea short, steep and choppy."]]],
   wind: ["Wind", [
     ["What it is", "Wind pushes the surface of the sea and builds small, short waves on top of any swell."],
@@ -599,6 +599,14 @@ const RIP_BEACH = new URLSearchParams(location.search).has("rip");
 // Draft thresholds for William to check: rips run when waves push water onto a surf beach and it flows back out.
 const ripRisk = hr => !RIP_BEACH || hr?.x == null ? null : hr.x >= 1 ? "likely" : hr.x >= 0.6 && (hr.p ?? 0) >= 8 ? "possible" : null;
 const tideWord = T => { const c = coefOf(T); return c == null ? "" : c < 45 ? " These are weak neap tides, so the streams are gentler than usual." : c > 85 ? " These are strong spring tides, so the streams run harder than usual." : ""; };
+// Slack water times are for calm weather. Wind blowing the same way as the stream keeps the surface water moving and
+// delays the turn; wind blowing against it brings the turn sooner. Up to about an hour either side (William).
+const slackNote = (st, T) => { const hr = hourAt(T), k = hr?.k != null ? kmh(hr.k) : 0, c = hr?.from != null ? Math.cos(hr.from * Math.PI / 180) : 0;
+  const toN = c < -0.3, toS = c > 0.3, next = st.north ? "south" : "north";
+  let x = "";
+  if (k >= 15 && (toN || toS)) { const along = (toN && st.north) || (toS && !st.north);
+    x = ` Right now the wind is blowing ${toN ? "from the south, towards the north" : "from the north, towards the south"} at ${k}km/h. That's ${along ? "<b>the same way as the stream</b>, so it keeps the surface water moving and slack water is likely to come <b>later</b> than shown" : `<b>against the stream</b>, so it pushes the surface water ${next} early and slack water is likely to come <b>sooner</b> than shown`}.`; }
+  return `<p><b>Slack water times are a guide.</b> They're for calm weather, and wind can shift them by up to about an hour either way. Wind blowing the same way as the stream keeps it running longer and makes slack later. Wind blowing against it brings slack sooner.${x} If the water is behaving differently from the app, this is often why.</p>`; };
 const READ = {
   rip(T) { const hr = hourAt(T), r = ripRisk(hr); return [
     `<p>Rip currents are ${r ? `<b>${r}</b>` : "possible"} with waves of up to <b>${hr?.x != null ? metres(hr.x) : "–"}</b>${hr?.p != null ? ` and a <b>${Math.round(hr.p)}s</b> period` : ""}. Waves push water up the beach, and it flows back out to sea in narrow, fast channels: rips. They can carry people and boards out beyond the breaking waves in seconds, even in shallow water.</p>`,
@@ -616,6 +624,7 @@ const READ = {
     else phase = `It's <b>close to its strongest</b> right now. It turns to run ${st.north ? "south" : "north"} in about ${until(soon)}.`;
     return [`<p>The tidal stream is flowing <b>${dir}</b>, to your ${side} as you look out to sea, at about <b>${kph.toFixed(1)}km/h</b>.</p>`,
       `<p>${phase}${tideWord(T)}</p>`,
+      slackNote(st, T),
       `<p>Anything floating, including you, drifts ${dir} with it. ${st.v >= 0.5 ? "At this speed it's hard to make headway against, whether you're swimming or paddling, so start up-stream of where you want to finish, and stay close to the shore." : "At this speed most people can make headway against it, but you'll still drift if you stop."}</p>`]; },
   wind(T) { const hr = hourAt(T); if (hr?.k == null) return ["<p>There's no wind forecast for this time.</p>"];
     const k = kmh(hr.k), g = hr.g != null ? kmh(hr.g) : null, word = k < 12 ? "light" : k < 29 ? "moderate" : k < 39 ? "fresh" : k < 50 ? "strong" : "gale force";
