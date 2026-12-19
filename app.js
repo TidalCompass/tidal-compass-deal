@@ -604,7 +604,7 @@ function gullsDraw() {
 window.tcDebug = { G, gullsDraw };   // for design checks
 function gullsFrame(t) {
   if (!G.run) return;
-  if (t - G.last >= 32) { const dt = Math.min(0.1, (t - (G.last || t)) / 1000); gullsStep(dt); gullsDraw(); seaStep(dt); swellStep(dt); boatStep(dt); G.tt = (G.tt ?? 0) + dt; youDraw(G.tt); G.last = t; }
+  if (t - G.last >= 32) { const dt = Math.min(0.1, (t - (G.last || t)) / 1000); gullsStep(dt); gullsDraw(); seaStep(dt); swellStep(dt); boatStep(dt); mapStep(dt); G.tt = (G.tt ?? 0) + dt; youDraw(G.tt); G.last = t; }
   requestAnimationFrame(gullsFrame);
 }
 function swellStep(dt) { const S = G.sw; if (!S?.el) return; S.ph += dt / (S.per * 0.5); S.n = (S.n ?? 0) + 1;
@@ -728,6 +728,9 @@ function drawMap(T = viewAt()) {
   const ss = seaState(hourAt(T), streamAt(T)), water = WATER[ss ? ss[2] : 1];
   svg.innerHTML = `<defs><linearGradient id="mapSea" gradientUnits="userSpaceOnUse" x1="0" y1="${y0.toFixed(0)}" x2="0" y2="0"><stop offset="0" stop-color="${water[0]}"/><stop offset="0.6" stop-color="${water[1]}"/><stop offset="1" stop-color="${water[2]}"/></linearGradient></defs>` +
     `<rect x="${-Wm / 2}" y="${y0}" width="${Wm}" height="${Hm}" fill="url(#mapSea)"/>` +
+    // The sea you're looking at: a fan out from where you stand.
+    `<path d="M0 0L${(-ax).toFixed(0)} ${ay.toFixed(0)}A${R.toFixed(0)} ${R.toFixed(0)} 0 0 1 ${ax.toFixed(0)} ${ay.toFixed(0)}Z" fill="#FFFFFF" fill-opacity="0.22" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>` +
+    mapStreams(T, px, Wm, Hm, y0) +
     `<path d="${m.d}" fill="#DED3AE" stroke="${C.ink}" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round" fill-rule="evenodd"/>` +
     `<path d="${m.b}" fill="${C.sand}" fill-rule="evenodd"/>` +
     (m.pier ? `<path d="${m.pier}" fill="${C.ink}" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>` : "") +
@@ -739,8 +742,6 @@ function drawMap(T = viewAt()) {
       const below = y > 0 && kind !== "pier", near = x > Wm / 2 - 45 * px ? "end" : x < -Wm / 2 + 45 * px ? "start" : "middle";
       const tx = below ? (near === "end" ? x + 8 * px : near === "start" ? x - 8 * px : x) : x + (right ? 8 : -8) * px, ty = below ? (y + 17 * px > y0 + Hm - 16 * px ? y - 9 * px : y + 17 * px) : y + 3.5 * px;
       return sym + `<text x="${tx}" y="${ty}" font-size="${fs}" font-weight="600" fill="${C.ink}" text-anchor="${below ? near : right ? "start" : "end"}">${esc(name)}</text>`; }).join("") +
-    // The sea you're looking at: a fan out from where you stand.
-    `<path d="M0 0L${(-ax).toFixed(0)} ${ay.toFixed(0)}A${R.toFixed(0)} ${R.toFixed(0)} 0 0 1 ${ax.toFixed(0)} ${ay.toFixed(0)}Z" fill="#FFFFFF" fill-opacity="0.22" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>` +
     `<circle r="${6 * px}" fill="${C.ink}" stroke="#FFFFFF" stroke-width="2" vector-effect="non-scaling-stroke"/>` +
     mapIcons(T, px, ax, ay) +
     // Compass: a small ring with the north arrow.
@@ -755,6 +756,25 @@ function drawMap(T = viewAt()) {
 addEventListener("resize", () => drawMap());
 // Simple wind and stream icons for the map, in the 3D Forecast's style, turned to their true direction on the map
 // (the map's up is the way the beach faces). Inside the fan of sea you're looking at: wind left, stream right.
+// The tidal stream on the map: the 3D Forecast's arrows, in rows across the whole sea, all drifting the way it runs
+// (faster as it runs faster). Drawn under the land, so they only show on the water; moved in mapStep.
+function mapStreams(T, px, Wm, Hm, y0) {
+  G.map = null; const st = streamAt(T); if (!BEACH.streams || !st) return "";
+  const r = (st.north ? 0 : 180) - BEACH.faces, ux = Math.sin(r * Math.PI / 180), uy = -Math.cos(r * Math.PI / 180), nx = -uy, ny = ux;
+  const v = st.v, sc = 0.3 * px, Lg = 46 + 64 * v, sh_ = 9 + 5 * v, hw = 30 + 14 * v, hl = 19 + 8 * v, tip = Lg / 2;
+  const shape = [[tip, 0], [tip - hl * 1.15, -hw / 2], [tip - hl * 0.72, -sh_ / 2], [-Lg / 2, -sh_ * 0.16], [-Lg / 2, sh_ * 0.16], [tip - hl * 0.72, sh_ / 2], [tip - hl * 1.15, hw / 2]];
+  const Sx = (46 + 64 * 0.6) * sc * 1.45, Sy = 44 * sc * 1.15, cy0 = y0 + Hm / 2, Dm = Math.hypot(Wm, Hm) / 2 + Sx, d = [];
+  for (let j = -Math.ceil(Dm / Sy); j <= Math.ceil(Dm / Sy); j++) for (let i = -Math.ceil(Dm / Sx) - 1; i <= Math.ceil(Dm / Sx); i++) {
+    const a = (i + (j % 2 ? 0.5 : 0)) * Sx, b = j * Sy, cx = ux * a + nx * b, cy = cy0 + uy * a + ny * b;
+    if (cx < -Wm / 2 - Sx || cx > Wm / 2 + Sx || cy < y0 - Sx || cy > y0 + Hm + Sx) continue;
+    d.push(path(shape.map(([x, y]) => [cx + (ux * x + nx * y) * sc, cy + (uy * x + ny * y) * sc]))); }
+  G.map = { ux, uy, S: Sx, v: (3 + 30 * v) * px * 0.6, off: G.map?.off ?? 0 };
+  // One gradient across each arrow (tail fading in, head solid), in each arrow's own frame.
+  return `<defs><linearGradient id="mapStA" gradientUnits="objectBoundingBox" x1="${(0.5 - ux / 2).toFixed(2)}" y1="${(0.5 - uy / 2).toFixed(2)}" x2="${(0.5 + ux / 2).toFixed(2)}" y2="${(0.5 + uy / 2).toFixed(2)}"><stop offset="0" stop-color="${C.stream}" stop-opacity="0"/><stop offset="0.5" stop-color="${C.stream}" stop-opacity="0.75"/><stop offset="0.75" stop-color="${C.stream}"/></linearGradient></defs>` +
+    `<g id="mapArrows" fill="url(#mapStA)">${d.map(x => `<path d="${x}"/>`).join("")}</g>`;
+}
+function mapStep(dt) { const M = G.map; if (!M) return; if (!M.el || !M.el.isConnected) M.el = $("mapArrows"); if (!M.el) return;
+  M.off = (M.off + M.v * dt) % M.S; M.el.setAttribute("transform", `translate(${(M.ux * M.off).toFixed(1)} ${(M.uy * M.off).toFixed(1)})`); }
 function mapIcons(T, px, ax, ay) {
   const hr = hourAt(T), st = streamAt(T), dir = b => { const r = (b - BEACH.faces) * Math.PI / 180; return [Math.sin(r), -Math.cos(r)]; }, out = [];
   if (hr?.from != null && hr.k != null) {   // Wind: yellow disc, navy rim, a point the way it blows
@@ -762,15 +782,6 @@ function mapIcons(T, px, ax, ay) {
     const P = t => `${(cx + r * Math.cos(t)).toFixed(1)} ${(cy + r * Math.sin(t)).toFixed(1)}`;
     out.push(`<path d="M${(cx + L * ux).toFixed(1)} ${(cy + L * uy).toFixed(1)}L${P(a + a0)}A${r} ${r} 0 1 1 ${P(a - a0)}Z" fill="${C.wind}" stroke="${C.ink}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>` +
       `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${C.wind}" stroke="${C.ink}" stroke-width="2" vector-effect="non-scaling-stroke"/>`); }
-  if (BEACH.streams && st) {   // Stream: always an arrow, the way it runs (at slack, the way it's still going)
-    const cx = ax * 0.42, cy = ay * 0.6;
-    // Exactly the 3D Forecast's stream arrow, smaller: a swept-back head and a long tail fading away behind it, longer as it runs faster.
-    const [ux, uy] = dir(st.north ? 0 : 180), nx = -uy, ny = ux, v = st.v, sc = 0.5 * px;
-    const Lg = 46 + 64 * v, sh_ = 9 + 5 * v, hw = 30 + 14 * v, hl = 19 + 8 * v, tip = Lg / 2;
-    const shape = [[tip, 0], [tip - hl * 1.15, -hw / 2], [tip - hl * 0.72, -sh_ / 2], [-Lg / 2, -sh_ * 0.16], [-Lg / 2, sh_ * 0.16], [tip - hl * 0.72, sh_ / 2], [tip - hl * 1.15, hw / 2]];
-    const q = (x, y) => [cx + (ux * x + nx * y) * sc, cy + (uy * x + ny * y) * sc], t0 = q(-Lg / 2, 0), t1 = q(tip, 0);
-    out.push(`<defs><linearGradient id="mapStA" gradientUnits="userSpaceOnUse" x1="${t0[0].toFixed(1)}" y1="${t0[1].toFixed(1)}" x2="${t1[0].toFixed(1)}" y2="${t1[1].toFixed(1)}"><stop offset="0" stop-color="${C.stream}" stop-opacity="0"/><stop offset="0.5" stop-color="${C.stream}" stop-opacity="0.75"/><stop offset="0.75" stop-color="${C.stream}"/></linearGradient></defs>`);
-    out.push(`<path d="${path(shape.map(([x, y]) => q(x, y)))}" fill="url(#mapStA)"/>`); }
   return out.join("");
 }
 
