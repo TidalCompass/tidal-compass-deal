@@ -5,15 +5,23 @@
 const ZONE = "Europe/London", LANG = "en-GB", HOUR = 3600000, DAY = 86400000, AHEAD = 24;
 const SPOT = { lat: 51.22, lon: 1.42 };
 
-// Open-Meteo (fallback source): swell, wind, weather, water temperature, and 15 days of sea level for the tidal coefficient.
+// Open-Meteo: weather, wind, water temperature and 15 days of sea level for the tidal coefficient; waves only as a fallback.
+// Weather comes from the Met Office models (UKV 2 km for the next 2 days, then Met Office global), via Open-Meteo;
+// Open-Meteo's best match fills anything the Met Office models lack (UV beyond 2 days).
 const OM_WHERE = `latitude=${SPOT.lat}&longitude=${SPOT.lon}&timeformat=unixtime&timezone=GMT&forecast_days=7`;
 const MARINE = "https://marine-api.open-meteo.com/v1/marine?" + OM_WHERE + "&past_days=15&cell_selection=sea&hourly=sea_level_height_msl,swell_wave_height,swell_wave_period,wave_period,swell_wave_direction,wave_height,wave_direction,sea_surface_temperature";
-const SKY = "https://api.open-meteo.com/v1/forecast?" + OM_WHERE + "&past_days=1&wind_speed_unit=kn&hourly=temperature_2m,weather_code,is_day,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,pressure_msl,visibility";
+const SKY = "https://api.open-meteo.com/v1/forecast?" + OM_WHERE + "&past_days=1&wind_speed_unit=kn&models=ukmo_seamless,best_match&hourly=temperature_2m,weather_code,is_day,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,pressure_msl,visibility";
 // Met Office 1.5 km North-West Shelf model (Copernicus Marine) for the sea just off Deal beach, 51.216 N 1.424 E:
 // hourly sea level (zos, m) and northward current (vo, m/s), one value per request.
 const MO = "https://wmts.marine.copernicus.eu/teroWmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetFeatureInfo&LAYER=NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy-";
 const MO_AT = "&STYLE=&TILEMATRIXSET=EPSG:3857&TILEMATRIX=12&TILEROW=1367&TILECOL=2064&I=69&J=67&INFOFORMAT=application/json&TIME=";
-const moUrl = (v, t) => MO + (v === "vo" ? "cur" : "ssh") + "_anfc_1.5km-2D_PT1H-i_202511/" + v + MO_AT + new Date(t).toISOString().slice(0, 19) + "Z";
+// Met Office 1.5 km wave model (same service, same spot): typical (significant) wave height VHM0, largest (maximum) wave height VCMX,
+// peak period VTPK, direction waves come from VMDR, and the main swell's height VHM0_SW1.
+const WAV = "https://wmts.marine.copernicus.eu/teroWmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetFeatureInfo&LAYER=NWSHELF_ANALYSISFORECAST_WAV_004_014/cmems_mod_nws_wav_anfc_1.5km_PT1H-i_202511/";
+const WAVES = ["VHM0", "VCMX", "VTPK", "VMDR", "VHM0_SW1"];
+// zos15 = the same sea level every 15 minutes, used to pin down the times of high and low water.
+const moUrl = (v, t) => (WAVES.includes(v) ? WAV + v : MO + (v === "vo" ? "cur_anfc_1.5km-2D_PT1H-i_202511/vo" : v === "zos15" ? "ssh_anfc_1.5km-2D_PT15M-i_202511/zos" : "ssh_anfc_1.5km-2D_PT1H-i_202511/zos"))
+  + MO_AT + new Date(t).toISOString().slice(0, 19) + "Z";
 
 const C = { ink: "#20243F", sand: "#E9C686", stream: "#9FE4FF", swell: "#0C285A", tide: "#FFFFFF", wind: "#FFD700", accent: "#12459C" };
 const num = v => (typeof v === "number" && isFinite(v) ? v : null);
@@ -37,7 +45,8 @@ const compass = d => (d == null ? "" : ROSE[Math.round(d / 22.5) % 16]);
 const until = ms => { const m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60); return h ? h + "h" + (m % 60 ? " " + (m % 60) + "m" : "") : m + "m"; };
 
 // ---------- Data ----------
-// Wave sizes are the largest waves you will meet: 1.8 x the forecast's total wave height (swell and wind waves together).
+// Wave sizes are the largest waves you will meet: the Met Office's maximum wave height. Only when that model can't be reached,
+// 1.8 x Open-Meteo's total wave height (swell and wind waves together) stands in for it.
 const big = v => (v == null ? null : v * 1.8);
 
 // Highs and lows from evenly spaced levels: the top of a parabola through the 3 points around each turn.
@@ -53,37 +62,69 @@ const getJson = async url => { const r = await fetch(url); if (!r.ok) throw new 
 // Run many small requests, a few at a time.
 const pool = async (items, n, fn) => { const out = new Array(items.length); let next = 0;
   await Promise.all(Array.from({ length: n }, async () => { while (next < items.length) { const i = next++; out[i] = await fn(items[i]); } })); return out; };
+const moVals = (v, ts) => pool(ts, 10, t => fetch(moUrl(v, t)).then(r => (r.ok ? r.json() : null)).then(j => num(j?.features?.[0]?.properties?.value)).catch(() => null));
 const moSeries = async (v, from, to, every = 1) => { const ts = []; for (let t = from; t <= to; t += every * HOUR) ts.push(t);
-  const vals = await pool(ts, 8, t => fetch(moUrl(v, t)).then(r => (r.ok ? r.json() : null)).then(j => num(j?.features?.[0]?.properties?.value)).catch(() => null));
+  const vals = await moVals(v, ts);
   return ts.map((t, k) => ({ t, h: vals[k] })).filter(p => p.h != null); };
+// Met Office waves every few hours: { t, hs: typical height, x: largest, p: peak period, d: from (degrees), w: swell height }.
+const moWaves = async (from, to, every) => { const ts = []; for (let t = from; t <= to; t += every * HOUR) ts.push(t);
+  const [hs, x, p, d, w] = await Promise.all(WAVES.map(v => moVals(v, ts)));
+  return ts.map((t, k) => ({ t, hs: hs[k], x: x[k], p: p[k], d: d[k], w: w[k] })).filter(q => q.x != null && q.hs != null); };
+// The waves at any hour, eased between the model's steps (directions the short way round); null outside the model's range.
+const waveAt = (W, T) => { const i = (W ?? []).findIndex(q => q.t >= T); if (i < 0) return null; const b = W[i]; if (b.t === T) return b; if (i < 1 || b.t - W[i - 1].t > 4 * HOUR) return null;
+  const a = W[i - 1], f = (T - a.t) / (b.t - a.t), mix = k => (a[k] == null || b[k] == null ? a[k] ?? b[k] : a[k] + (b[k] - a[k]) * f);
+  const dd = a.d == null || b.d == null ? null : ((((b.d - a.d) % 360) + 540) % 360) - 180;
+  return { t: T, hs: mix("hs"), x: mix("x"), p: mix("p"), w: mix("w"), d: dd == null ? a.d ?? b.d : (a.d + dd * f + 360) % 360 }; };
+// Put the Met Office waves into each hour, in place of Open-Meteo's.
+const applyWaves = d => { for (const h of d.hours ?? []) { const q = waveAt(d.waves, h.t); if (q) Object.assign(h, { hs: q.hs, x: q.x, p: q.p, d: q.d, w: q.w, wsrc: "mo" }); } };
+// Highs and lows pinned down with the 15-minute sea level: 5 readings around each turn found in the hourly levels,
+// and the top of a parabola through the highest (or lowest) and its neighbours. Turns already pinned down are kept.
+const Q = 15 * 60000;
+const sharpen = async (tt, old = []) => {
+  const keep = tt.map(p => old.find(o => o.q && o.k === p.k && Math.abs(o.t - p.t) < 90 * 60000) ?? null), todo = tt.filter((p, i) => !keep[i]);
+  const ts = todo.flatMap(p => { const c = Math.round(p.t / Q) * Q; return [-2, -1, 0, 1, 2].map(k => c + k * Q); }), vals = ts.length ? await moVals("zos15", ts) : [];
+  let j = 0;
+  return tt.map((p, i) => { if (keep[i]) return keep[i]; const v = vals.slice(j * 5, j * 5 + 5), t0 = ts[j * 5]; j++;
+    if (v.some(x => x == null)) return p;
+    const m = v.indexOf(p.k > 0 ? Math.max(...v) : Math.min(...v)); if (m < 1 || m > 3) return p;
+    const a = v[m - 1], b = v[m], c = v[m + 1], bend = a - 2 * b + c, x = bend ? (a - c) / (2 * bend) : 0;
+    return { t: Math.round(t0 + (m + x) * Q), h: b - (a - c) * x / 4, k: p.k, q: 1 }; }); };
 
 let D = null; // the loaded forecast
-const CACHE = "tc-deal-v6"; // bump when the stored data changes shape
+const CACHE = "tc-deal-v7"; // bump when the stored data changes shape
 const save = d => { try { localStorage.setItem(CACHE, JSON.stringify(d)); } catch {} };
 const restore = () => { try { const d = JSON.parse(localStorage.getItem(CACHE)); return d && d.at ? d : null; } catch { return null; } };
 
 async function load() {
   const now = Date.now(), h0 = Math.floor(now / HOUR) * HOUR, old = D;
-  const [om, mo] = await Promise.all([
+  const [om, mo, wv] = await Promise.all([
     Promise.all([getJson(MARINE), getJson(SKY)]).catch(e => { console.warn("Open-Meteo", e); return null; }),
     // Sea level from 3 hours before today's midnight, so today's early tides are in the High and Low lines.
-    Promise.all([moSeries("zos", h0 - Math.max(10, +fmt({ hour: "numeric", hourCycle: "h23" }).format(new Date(h0)) + 3) * HOUR, h0 + 40 * HOUR), moSeries("vo", h0 - 3 * HOUR, h0 + 40 * HOUR)]).catch(e => { console.warn("Met Office", e); return null; }),
+    Promise.all([moSeries("zos", h0 - Math.max(10, +fmt({ hour: "numeric", hourCycle: "h23" }).format(new Date(h0)) + 3) * HOUR, h0 + 40 * HOUR), moSeries("vo", h0 - 3 * HOUR, h0 + 40 * HOUR)])
+      .then(async ([zs, vs]) => { const tt = zs.length > 20 ? turns(zs) : []; return [zs, vs, tt.length >= 3 ? await sharpen(tt).catch(() => tt) : tt]; })
+      .catch(e => { console.warn("Met Office", e); return null; }),
+    moWaves(h0 - 2 * HOUR, h0 + 40 * HOUR, 2).catch(e => { console.warn("Met Office waves", e); return []; }),
   ]);
-  const d = { at: now, hours: old?.hours ?? [], omTides: old?.omTides ?? [], level: old?.level ?? null, moTides: old?.moTides ?? null, flow: old?.flow ?? null, src: { ...(old?.src ?? {}) } };
+  const d = { at: now, hours: old?.hours ?? [], omTides: old?.omTides ?? [], level: old?.level ?? null, moTides: old?.moTides ?? null, flow: old?.flow ?? null, waves: old?.waves ?? [], src: { ...(old?.src ?? {}) } };
   if (om) {
     const [marine, air] = om, m = marine.hourly, a = air.hourly, row = new Map(m.time.map((x, n) => [x, n]));
-    d.hours = a.time.map((x, n) => { const k = row.get(x); return { t: x * 1000, c: num(a.temperature_2m?.[n]), code: num(a.weather_code?.[n]), day: num(a.is_day?.[n]),
-      w: num(m.swell_wave_height?.[k]), sea: num(m.sea_surface_temperature?.[k]), x: big(num(m.wave_height?.[k]) ?? num(m.swell_wave_height?.[k])),
-      p: num(m.wave_period?.[k]) ?? num(m.swell_wave_period?.[k]), d: num(m.wave_direction?.[k]) ?? num(m.swell_wave_direction?.[k]), k: num(a.wind_speed_10m?.[n]), g: num(a.wind_gusts_10m?.[n]), from: num(a.wind_direction_10m?.[n]), uv: num(a.uv_index?.[n]), hpa: num(a.pressure_msl?.[n]), vis: num(a.visibility?.[n]) }; });
+    const A = (v, n) => num(a[v + "_ukmo_seamless"]?.[n]) ?? num(a[v + "_best_match"]?.[n]) ?? num(a[v]?.[n]);   // Met Office first
+    d.hours = a.time.map((x, n) => { const k = row.get(x); return { t: x * 1000, c: A("temperature_2m", n), code: A("weather_code", n), day: A("is_day", n),
+      w: num(m.swell_wave_height?.[k]), sea: num(m.sea_surface_temperature?.[k]), hs: num(m.wave_height?.[k]) ?? num(m.swell_wave_height?.[k]), x: big(num(m.wave_height?.[k]) ?? num(m.swell_wave_height?.[k])),
+      p: num(m.wave_period?.[k]) ?? num(m.swell_wave_period?.[k]), d: num(m.wave_direction?.[k]) ?? num(m.swell_wave_direction?.[k]), k: A("wind_speed_10m", n), g: A("wind_gusts_10m", n), from: A("wind_direction_10m", n), uv: A("uv_index", n), hpa: A("pressure_msl", n), vis: A("visibility", n) }; });
     d.omTides = turns(m.time.map((x, n) => ({ t: x * 1000, h: num(m.sea_level_height_msl?.[n]) })).filter(p => p.h != null));
     d.omLevel = m.time.map((x, n) => ({ t: x * 1000, h: num(m.sea_level_height_msl?.[n]) })).filter(p => p.h != null && p.t > now - 8 * HOUR && p.t < now + 40 * HOUR);
     d.src.om = now;
   }
   if (mo) {
-    const [zs, vs] = mo, tt = zs.length > 20 ? turns(zs) : [];
+    const [zs, vs, tt] = mo;
     if (tt.length >= 3 && vs.length > 20) { d.moTides = tt; d.level = zs; d.flow = vs.map(p => ({ t: p.t, v: p.h })); d.src.mo = now; d.moEnd = null; }
   }
   if (!d.level && d.omLevel) d.level = d.omLevel;
+  if (wv?.length >= 6) { d.waves = wv; d.src.wav = now; }
+  // No Open-Meteo at all: still show the Met Office waves, hour by hour.
+  if (!d.hours.length && d.waves.length) for (let t = d.waves[0].t; t <= d.waves[d.waves.length - 1].t; t += HOUR) d.hours.push({ t });
+  applyWaves(d);
   if (!om && !mo && !old) throw new Error("No forecast");
   D = d; save(d);
 }
@@ -92,10 +133,12 @@ async function extend() {
   if (!D?.level?.length || !D.flow?.length || !D.src.mo) return;
   const from = Math.max(D.level[D.level.length - 1].t, D.flow[D.flow.length - 1].t) + 2 * HOUR, to = Math.floor(Date.now() / HOUR) * HOUR + 7 * DAY;
   if (from >= to) return;
-  const [zs, vs] = await Promise.all([moSeries("zos", from, to, 2), moSeries("vo", from, to, 2)]);
-  if (zs.length < 6 || vs.length < 6) return;
+  const wFrom = (D.waves?.length ? D.waves[D.waves.length - 1].t : from) + 3 * HOUR;
+  const [zs, vs, wv] = await Promise.all([moSeries("zos", from, to, 2), moSeries("vo", from, to, 2), wFrom < to ? moWaves(wFrom, to, 3).catch(() => []) : []]);
+  if (wv.length) { D.waves = [...(D.waves ?? []), ...wv]; applyWaves(D); }
+  if (zs.length < 6 || vs.length < 6) { save(D); return; }
   D.level = [...D.level, ...zs]; D.flow = [...D.flow, ...vs.map(p => ({ t: p.t, v: p.h }))];
-  const tt = turns(D.level); if (tt.length >= 3) D.moTides = tt;
+  const tt = turns(D.level); if (tt.length >= 3) D.moTides = await sharpen(tt, D.moTides ?? []).catch(() => tt);
   save(D);
 }
 
@@ -555,6 +598,7 @@ function render() {
 
   const parts = [];
   if (D.src.mo) parts.push("Met Office " + clock(D.src.mo)); else parts.push("Met Office model not reached: tide and stream from Open-Meteo and the Deal rule");
+  if (!D.src.wav) parts.push("Met Office waves not reached: waves from Open-Meteo");
   if (D.src.om) parts.push("Open-Meteo " + clock(D.src.om)); else parts.push("Open-Meteo not reached");
   $("updated").textContent = "Updated: " + parts.join(" · ") + ".";
 }
@@ -582,7 +626,7 @@ const LESSONS = {
     ["How it combines", "Wind against the tidal stream makes short, steep, choppy seas. Wind with the stream smooths them."]]],
   swell: ["Swell", [
     ["What it is", "Swell is waves made by wind far away, arriving as long, regular lines."],
-    ["How it shows here", "The navy box gives the largest waves you're likely to meet (1.8 × the forecast wave height) and the period in seconds. Navy shadows on the sea show the swell lines: closer together for short periods, darker as they grow."],
+    ["How it shows here", "The navy box gives the largest waves you're likely to meet (the Met Office's maximum wave height) and the period in seconds. Navy shadows on the sea show the swell lines: closer together for short periods, darker as they grow."],
     ["What to look out for", "Waves arrive in sets, so the biggest are well above the average. A longer period carries more power and surge at the shore."],
     ["How it combines", "Swell running against the tidal stream stands up into steep, dangerous waves."]]],
   tide: ["Tide", [
@@ -641,7 +685,7 @@ const READ = {
         (against ? ` Right now it's blowing <b>against the tidal stream</b>, which makes the sea short, steep and choppy: wind against tide.` : st && st.v >= 0.3 ? " Right now it's blowing the same way as the tidal stream, so together they'll carry you along faster." : "") + `</p>`); }
     return out; },
   swell(T) { const hr = hourAt(T); if (hr?.x == null) return ["<p>There's no wave forecast for this time.</p>"];
-    const typ = hr.x / 1.8, p = hr.p != null ? Math.round(hr.p) : null;
+    const typ = hr.hs ?? hr.x / 1.8, p = hr.p != null ? Math.round(hr.p) : null;
     const out = [`<p>Most waves are around <b>${metres(typ)}</b>, but every so often a bigger one comes through, up to <b>${metres(hr.x)}</b>. Plan for the biggest, not the average.</p>`];
     if (p != null) out.push(`<p>The period is <b>${p}s</b>: the time between one wave and the next. ` + (p < 7 ? "That's short, so the waves are close together and made by the wind nearby. Expect a messy, choppy sea with less power in each wave, but less time to recover between them."
       : p <= 10 ? "That's a medium period: fairly organised waves with a moderate amount of power."
@@ -895,7 +939,7 @@ async function shareCard() {
   const y0 = headH + sh;
   txt("Full forecast:", P, y0 + 24, 14, 700); txt(APP_URL.replace("https://", "").replace(/\/$/, ""), P, y0 + 42, 14, 500);
   txt("Data: Met Office model via E.U. Copernicus Marine Service", P, y0 + 61, 10.5, 400, "#20243FCC");
-  txt("and Open-Meteo.com (CC BY 4.0).", P, y0 + 74, 10.5, 400, "#20243FCC");
+  txt("and Open-Meteo.com (Met Office data, CC BY-SA 4.0).", P, y0 + 74, 10.5, 400, "#20243FCC");
   txt("A guide, not a guarantee. Always look at the sea yourself.", P, y0 + 87, 10.5, 400, "#20243FCC");
   return await new Promise(ok => cv.toBlob(ok, "image/png"));
 }
@@ -992,9 +1036,9 @@ const showDisc = () => { $("disclaimer").hidden = false; $("discOk").focus(); };
 $("discOk").addEventListener("click", () => { $("disclaimer").hidden = true; try { localStorage.setItem("tc-disclaimer", "1"); } catch {} });
 // The menu (top left): the less-used pages.
 const INFO = {
-  data: ["Data sources", `<p><b>Tide and tidal streams:</b> Met Office North-West Shelf model (1.5 km), for the sea just off Deal beach. Generated using E.U. Copernicus Marine Service Information. Stream direction and turns follow the local rule for Deal (north from 2 hours before high water to 4½ hours after, then south); strength comes from the model.</p>
-    <p><b>Swell, wind, weather, water temperature, UV, pressure and visibility:</b> <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0).</p>
-    <p><b>Accuracy:</b> tide times can differ from the tide tables by up to about 35 minutes and heights by about 0.3m. Heights are above chart datum, as in tide tables. Waves are the largest you're likely to meet (1.8 × the forecast wave height). Water temperature is the day's lowest reading, because models run warm near the coast.</p>
+  data: ["Data sources", `<p><b>Tide, tidal streams and waves:</b> Met Office North-West Shelf ocean and wave models (1.5 km), for the sea just off Deal beach. Generated using E.U. Copernicus Marine Service Information. Stream direction and turns follow the local rule for Deal (north from 2 hours before high water to 4½ hours after, then south); strength comes from the model.</p>
+    <p><b>Wind, weather, UV, pressure and visibility:</b> Met Office UKV (2 km) and global models, contains Met Office data licensed under CC BY-SA 4.0, via <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). <b>Water temperature</b>, and waves when the Met Office wave model can't be reached: Open-Meteo.</p>
+    <p><b>Accuracy:</b> tide times are usually within about 15 minutes of the Deal tide table and heights within about 0.3m; the forecast includes the effect of the weather, which tide tables leave out. Heights are above chart datum, as in tide tables. Waves are the largest you're likely to meet (the Met Office's maximum wave height); close in at the beach they're often smaller than this. Water temperature is the day's lowest reading, because models run warm near the coast.</p>
     <p id="infoUpdated"></p>`],
   install: ["Add to Home Screen", `<p>Open this page in Safari on your iPhone, then:</p><ol><li>Tap the <b>Share</b> button (the square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol><p>Tidal Compass then opens full screen from its own icon.</p>`],
 };
