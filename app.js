@@ -207,8 +207,7 @@ function drawScene(T) {
     out.push(`<defs><clipPath id="seaClip"><path d="${seaD}"/></clipPath></defs><g clip-path="url(#seaClip)"><g id="drift">` +
       [-W, 0, W].map(o => `<image href="${img}" x="${o}" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/>`).join("") +
       `<path d="${rip.join("")}" fill="none" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round" opacity="0.28"/></g></g>`);
-    // The surface drifts with the tidal stream: left when it runs north, right when south; almost still at slack.
-    G.drift = { W, v: st ? (st.north ? -1 : 1) * (1.5 + 24 * st.v) : 0, off: G.drift?.off ?? 0 };
+    G.drift = null;   // the sea surface itself stays put: the rolling swell is the water's movement
   }
 
   // Swell (navy shadows only): soft broad bands, the troughs between swell lines as wide, blurred navy bands, like light
@@ -252,10 +251,12 @@ function drawScene(T) {
     // The faded tails may run under the next arrow, so only the solid front part is kept clear.
     const rows = 5, cols = 3;
     for (let r = 0; r < rows - 1; r++) { const u = r / (rows - 1), y = y0 + (y1 - y0) * u, k = Math.min(0.9 + 1.0 * u, (w / cols - 10) / (Lg * 0.75)), fore = 0.3 + 0.35 * u;
-      for (let c = 0; c < (r % 2 ? cols - 1 : cols); c++) { const cx = w * (c + (r % 2 ? 1 : 0.5)) / cols + dir * Lg * k * 0.12;
+      for (let c = -1; c <= cols; c++) { const cx = w * (c + (r % 2 ? 1 : 0.5)) / cols + dir * Lg * k * 0.12;
         // Perspective: the arrow's far edge is a little narrower than its near edge.
         d.push(`<path d="${path(shape.map(([sx, sz]) => { const kz = k * (1 + 0.06 * sz / hw); return [cx + dir * sx * kz, y + sz * kz * fore]; }))}"/>`); } }
-    out.push(`<g fill="url(#stA)">${d.join("")}</g>`);
+    out.push(`<g fill="url(#stA)" id="arrows">${d.join("")}</g>`);
+    // The arrows drift the way the stream runs, faster as it runs faster, almost still at slack; they loop seamlessly.
+    G.drift = { W: w / cols, v: dir * (3 + 30 * v), off: G.drift?.off ?? 0 };
   }
   // Tide (white): a realistic waterline. Wet sand just above the water, a thin bright edge where the water meets the sand,
   // white foam fading back into the sea, and bubbles. The foam is wider with bigger waves.
@@ -322,7 +323,7 @@ function drawScene(T) {
   out.push(`<text x="${bx}" y="${sy + sh / 2 - fs * 1.25 * swLines.length / 2 + fs * 0.35}" text-anchor="middle" font-size="${fs}" fill="#fff"><tspan font-weight="700">Swell</tspan>${swLines.map(s => `<tspan x="${bx}" dy="${fs * 1.25}">${esc(s)}</tspan>`).join("")}</text>`);
   svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
   svg.innerHTML = out.join("");
-  G.drift.el = svg.querySelector("#drift");
+  if (G.drift) G.drift.el = svg.querySelector("#arrows");
   if (G.sw) { G.sw.el = svg.querySelector("#swellBands"); G.sw.surf = svg.querySelector("#surf"); }
   Object.assign(G, { layer: svg.querySelector("#gulls"), w, h, top, shore, k: hr?.k ?? 6, ang: ang ?? Math.PI, gs: ph * 0.34 / 14.5,   // gull size in scale with you: about 0.6m long to your 1.8m
     spot: [w / 2 + 12, yAt(w / 2 + 12) + 14] });
