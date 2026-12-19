@@ -58,7 +58,7 @@ const moSeries = async (v, from, to, every = 1) => { const ts = []; for (let t =
   return ts.map((t, k) => ({ t, h: vals[k] })).filter(p => p.h != null); };
 
 let D = null; // the loaded forecast
-const CACHE = "tc-deal-v4"; // bump when the stored data changes shape
+const CACHE = "tc-deal-v5"; // bump when the stored data changes shape
 const save = d => { try { localStorage.setItem(CACHE, JSON.stringify(d)); } catch {} };
 const restore = () => { try { const d = JSON.parse(localStorage.getItem(CACHE)); return d && d.at ? d : null; } catch { return null; } };
 
@@ -66,7 +66,8 @@ async function load() {
   const now = Date.now(), h0 = Math.floor(now / HOUR) * HOUR, old = D;
   const [om, mo] = await Promise.all([
     Promise.all([getJson(MARINE), getJson(SKY)]).catch(e => { console.warn("Open-Meteo", e); return null; }),
-    Promise.all([moSeries("zos", h0 - 10 * HOUR, h0 + 40 * HOUR), moSeries("vo", h0 - 3 * HOUR, h0 + 40 * HOUR)]).catch(e => { console.warn("Met Office", e); return null; }),
+    // Sea level from 3 hours before today's midnight, so today's early tides are in the High and Low lines.
+    Promise.all([moSeries("zos", h0 - Math.max(10, +fmt({ hour: "numeric", hourCycle: "h23" }).format(new Date(h0)) + 3) * HOUR, h0 + 40 * HOUR), moSeries("vo", h0 - 3 * HOUR, h0 + 40 * HOUR)]).catch(e => { console.warn("Met Office", e); return null; }),
   ]);
   const d = { at: now, hours: old?.hours ?? [], omTides: old?.omTides ?? [], level: old?.level ?? null, moTides: old?.moTides ?? null, flow: old?.flow ?? null, src: { ...(old?.src ?? {}) } };
   if (om) {
@@ -307,7 +308,7 @@ function drawScene(T) {
     out.push(`<path d="M${px - cr} ${feet}L${px + cr} ${feet}M${px} ${feet - ry}L${px} ${feet + ry}" stroke="${ink}" stroke-width="1.1" opacity="0.55"/>`);
     out.push(`<path d="M${px - cr - 14} ${feet}L${px - cr + 1} ${feet - 6.5}L${px - cr + 1} ${feet + 6.5}Z" fill="${ink}"/>`);
     out.push(`<text x="${px - cr - 31}" y="${feet + 6.5}" font-size="18" font-weight="700" fill="${ink}">N</text>`);
-    out.push(`<g font-size="11" font-weight="600" fill="${ink}" text-anchor="middle"><text x="${px + cr + 9}" y="${feet + 4}">S</text><text x="${px + cr * 0.32}" y="${feet - ry - 3}">E</text><text x="${px}" y="${feet + ry + 12}">W</text></g>`); }
+    out.push(`<g font-size="11" font-weight="600" fill="${ink}" text-anchor="middle"><text x="${px + cr + 9}" y="${feet + 4}">S</text><text x="${px}" y="${feet - ry - 3}">E</text><text x="${px}" y="${feet + ry + 12}">W</text></g>`); }
   // You: plain navy with smooth edges, stretching before a swim (animated below).
   out.push(`<g transform="translate(${px.toFixed(1)} ${feet.toFixed(1)})" fill="${C.ink}" id="you"></g>`);
 
@@ -511,9 +512,9 @@ function render() {
   const hn = hourAt(now), [icon, word] = weather(hn);
   $("wxIcon").innerHTML = `<svg viewBox="0 0 24 24" role="img" aria-label="${word}">${ICON[icon]}</svg>`;
   $("airT").textContent = hn?.c != null ? Math.round(hn.c) + "°C" : "–";
-  // Two rows: the next two highs, then the next two lows, with heights above chart datum in brackets
-  // where they fit on one line, and times only where they don't.
-  const line = (k, hts) => { const ps = tides.filter(p => p.t > now && p.k === k).slice(0, 2);
+  // Two rows: the day's highs, then the day's lows, earliest first (like a tide table), with heights above chart datum
+  // in brackets where they fit on one line, and times only where they don't.
+  const line = (k, hts) => { const ps = tides.filter(p => dayKey(p.t) === dayKey(now) && p.k === k).slice(0, 2);
     return `<span><b>${k > 0 ? "High" : "Low"}</b> ${ps.length ? ps.map(p => clock(p.t) + (hts ? " (" + aboveCD(p.h) + ")" : "")).join(" · ") : "–"}</span>`; };
   // Right half: water temperature (today's lowest), UV index (today's peak; one decimal below 1, so a dull winter day isn't shown as 0), air pressure and visibility now.
   const today = (D.hours ?? []).filter(h => dayKey(h.t) === dayKey(now)), lowest = k => { const v = today.map(h => h[k]).filter(x => x != null); return v.length ? Math.min(...v) : null; };
