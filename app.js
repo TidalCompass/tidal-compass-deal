@@ -731,7 +731,7 @@ function drawMap(T = viewAt()) {
     // The sea you're looking at: a fan out from where you stand.
     `<path d="M0 0L${(-ax).toFixed(0)} ${ay.toFixed(0)}A${R.toFixed(0)} ${R.toFixed(0)} 0 0 1 ${ax.toFixed(0)} ${ay.toFixed(0)}Z" fill="#FFFFFF" fill-opacity="0.22" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>` +
     mapStreams(T, px, Wm, Hm, y0) +
-    `<path d="${m.d}" fill="#DED3AE" stroke="${C.ink}" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round" fill-rule="evenodd"/>` +
+    `<path d="${m.d}" fill="${C.sand}" stroke="${C.ink}" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round" fill-rule="evenodd"/>` +
     `<path d="${m.b}" fill="${C.sand}" fill-rule="evenodd"/>` +
     (m.pier ? `<path d="${m.pier}" fill="${C.ink}" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>` : "") +
     // Landmarks (William: piers, castles, lighthouses), each with a small symbol and its name.
