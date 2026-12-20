@@ -795,7 +795,7 @@ function upper3(R, L, eR, eL) {
   const r = half(R, eR, 1), l = half(L, eL, -1);
   return smoothPath([...r, [50, 121], ...l.reverse()].filter((p, i, a) => !(p[0] === 50 && i === a.length - 1))); }
 const lift = a => { const u = Math.max(0, Math.min(1, (a - 50) / 100)); return u * u * (3 - 2 * u); };   // how far a shoulder rises, by how high the hand is
-const STRETCH_TIP = new URLSearchParams(location.search).get("stretch") === "1";
+const STRETCH_TIP = new URLSearchParams(location.search).get("stretch") !== "0";   // live for all (William, 20 Dec); ?stretch=0 hides it
 function youFig3(t) {
   const watch = BEACH.pose === "watch", sweep16 = Math.sin(2 * Math.PI * t / 16);
   let [ra, rd, la, ld, lean, ru, lu, fold] = pose2At(t);
