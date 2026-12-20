@@ -1362,9 +1362,8 @@ const FACT_READ = {
 // visibility and daylight. Level 0 = easier, 1 = moderate, 2 = challenging conditions; -1 = a note that doesn't change the rating.
 // Walking (William, 20 Dec): LIVE for all (rulebook T4, V5, E6, E7, E8); ?walk=0 hides it.
 const WALK = new URLSearchParams(location.search).get("walk") !== "0";
-// Fishing (William, 20 Dec): PREVIEW behind ?fish=1 (remembered; ?fish=0 turns it off) until William agrees its draft rules (rulebook "Fishing").
-const FISH = (() => { const q = new URLSearchParams(location.search).get("fish");
-  try { if (q === "1") localStorage.setItem("tc-fish", "1"); if (q === "0") localStorage.removeItem("tc-fish"); return !!localStorage.getItem("tc-fish"); } catch { return q === "1"; } })();
+// Fishing (William, 20 Dec): LIVE for all (rulebook "Fishing"); ?fish=0 hides it.
+const FISH = new URLSearchParams(location.search).get("fish") !== "0";
 const ACTS_ALL = { ...(BEACH.race ? { boat: "Boating" } : {}), swim: "Swimming", sup: "Paddleboarding", kayak: "Kayaking", sail: "Dinghy sailing", dive: "Diving", ...(WALK ? { walk: "Walking" } : {}), ...(FISH ? { fish: "Fishing" } : {}), surf: "Surfing" };
 // A beach can list only the activities it's used for (BEACH.acts), in that order; otherwise all of them.
 const ACTS = BEACH.acts ? Object.fromEntries([...BEACH.acts, ...(WALK ? ["walk"] : []), ...(FISH ? ["fish"] : [])].map(k => [k, ACTS_ALL[k]])) : ACTS_ALL;   // Surfing last: it only works at some beaches
