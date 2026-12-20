@@ -742,7 +742,7 @@ const polyD = P => "M" + P.map(([x, y]) => f1_(x) + " " + f1_(y)).join("L") + "Z
 // One arm: shoulder joint, elbow (two-bone reach, as before), wrist, then the hand carrying on the line of the forearm with a
 // slight curl. Widths from a real arm seen from behind, different on each side: the round deltoid cap on the outside, the
 // triceps, a slim bony elbow, the forearm muscles swelling just below it (more on the thumb side), a slim wrist, the hand.
-const ARM_W = [[0, 6.6, 8], [0.07, 6.9, 8.6], [0.2, 6.6, 7.9], [0.32, 6.1, 6.6], [0.44, 5.1, 5.4], [0.52, 5.4, 5.8], [0.62, 4.8, 5.1],
+const ARM_W = [[0, 5.2, 5.6], [0.07, 6.9, 8.6], [0.2, 6.6, 7.9], [0.32, 6.1, 6.6], [0.44, 5.1, 5.4], [0.52, 5.4, 5.8], [0.62, 4.8, 5.1],
   [0.74, 3.9, 4], [0.79, 3.7, 3.8], [0.86, 4.1, 4.3], [0.94, 3.9, 3.8], [1, 2.6]];
 function arm3(sx, sy, ang, dist, side, up, hold) {
   const { ex, ey, wx, wy } = reach(sx, sy, ang, dist, side, up, hold, 44, 34);
@@ -755,7 +755,10 @@ function arm3(sx, sy, ang, dist, side, up, hold) {
   // C: the top of the rounded shoulder, so the line from the neck runs smoothly over it onto the arm.
   const ul = Math.hypot(ux, uy) || 1, ox = side * uy / ul, oy = -side * ux / ul;   // ox, oy: towards the outside of the upper arm
   const C = [sx + (ox * 0.8 - ux / ul * 0.55) * 8, sy + (oy * 0.8 - uy / ul * 0.55) * 8];
-  return { svg: `<path d="${polyD(P)}"/>`, C, O: lerp2(outer[Math.round(N * 0.1)], inner[Math.round(N * 0.1)], 0.1), U: inner[Math.round(N * 0.27)] }; }
+  // K: just outside the round end of the arm at the shoulder, so the side of the back passes outside it rather than leaving it
+  // hanging below a raised arm.
+  const K = [sx + side * 8.2, sy + 7.5];
+  return { svg: `<path d="${polyD(P)}"/>`, C, K, S: [sx, sy], O: lerp2(outer[Math.round(N * 0.1)], inner[Math.round(N * 0.1)], 0.1), U: inner[Math.round(N * 0.27)], under: inner.slice(Math.round(N * 0.03), Math.round(N * 0.42)), up: (() => { const a = Math.acos(Math.max(-1, Math.min(1, uy / Math.hypot(ux, uy)))) * 180 / Math.PI, u = Math.max(0, Math.min(1, (a - 40) / 80)); return u * u * (3 - 2 * u); })() }; }
 // Head, neck and back to the waist, drawn each frame: raising an arm lifts that shoulder and bunches the muscle beside the
 // neck, and the side of the back sweeps up into the underside of the arm, the way a real body does (no ball joints).
 const HEAD3 = [[50, 5.6], [55.2, 6.4], [59.4, 9.3], [61.9, 14], [62.7, 20], [62.6, 26], [62.2, 31], [60.8, 35], [58.9, 38.6], [58.1, 42.2]];
@@ -763,7 +766,17 @@ const WAIST3 = [[73.6, 81], [72, 90], [70.4, 98], [70.1, 106], [69.6, 113], [63,
 const lerp2 = (a, b, e) => [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e];
 function upper3(R, L, eR, eL) {
   const half = (A, e, s) => { const m = ([x, y]) => [s > 0 ? x : 100 - x, y];
-    return [...HEAD3.map(m), m([60.8 - 0.6 * e, 46.6 - 2.2 * e]), m([66.4 - 1.2 * e, 50.2 - 4.6 * e]), lerp2(A.C, A.O, e), A.O, lerp2(m([74.8, 71]), A.U, e), lerp2(m([74.2, 76.5]), lerp2(A.U, m(WAIST3[0]), 0.45), e), ...WAIST3.map(m)]; };
+    // The side under the arm: by your side, the back's own outline; as the arm rises, a straight run from the underside of the
+    // arm down to the waist (no shoulder knob left showing below it).
+    const side = [[74.8, 71], [74.2, 76.5]].map((p, k) => lerp2(m(p), m([[76.9, 66], [75.4, 74]][k]), A.up));
+    const under = A.up > 0.05 ? [A.under[Math.round(A.under.length * 0.2)]] : [];
+    return [...HEAD3.map(m), m([60.8 - 0.6 * e, 46.6 - 2.2 * e]), m([66.4 - 1.2 * e, 50.2 - 4.6 * e]), lerp2(A.C, A.O, e), A.O, ...under, ...side, ...WAIST3.map(m)]; };
+  // The armpit: the point on the underside of the arm nearest where the side of the back would be, so the back always
+  // runs smoothly into the arm and never bulges out beside it (William, 20 Dec: a block stuck out under raised arms).
+  const pitI = (A, m) => { const q = m([74.6, 72]); let k = 0; A.under.forEach((p, i) => { if (Math.hypot(p[0] - q[0], p[1] - q[1]) < Math.hypot(A.under[k][0] - q[0], A.under[k][1] - q[1])) k = i; }); return k; };
+  const pit = (A, m) => A.under[pitI(A, m)];
+  // ...and a point a little further along the arm first, so the line leaves the arm along it, not across it.
+  const pitUp = (A, m) => A.under[Math.min(A.under.length - 1, pitI(A, m) + 8)];
   const r = half(R, eR, 1), l = half(L, eL, -1);
   return smoothPath([...r, [50, 121], ...l.reverse()].filter((p, i, a) => !(p[0] === 50 && i === a.length - 1))); }
 const lift = a => { const u = Math.max(0, Math.min(1, (a - 50) / 100)); return u * u * (3 - 2 * u); };   // how far a shoulder rises, by how high the hand is
