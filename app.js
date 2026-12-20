@@ -958,7 +958,7 @@ function gullStand2(shadow) {
 // A seal in the water off the beach, on a 32 s loop: its head pops up and looks at the beach, goes down, comes up again
 // further along and swims on the surface a while (head and a low back showing, a V of wake behind), then rolls under.
 // Drawn in local units with the water surface at y 0; anything below the surface is clipped off.
-const SEAL = new URLSearchParams(location.search).get("seal") === "1";
+const SEAL = new URLSearchParams(location.search).get("seal") !== "0";   // live for all (William, 20 Dec); ?seal=0 hides it
 const SEAL_C = { body: "#545B64", dark: "#40464E", muzzle: "#7A818A", eye: "#14171C" };
 function sealHead(turn) {   // facing the beach, "bottling": a thick neck rises out of the water and runs smoothly into the head; turn -1..1 looks left/right
   const t = turn * 1.0, m = t * 0.8;
