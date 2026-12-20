@@ -579,7 +579,7 @@ function drawScene(T) {
   Object.assign(G, { layer: svg.querySelector("#gulls"), w, h, top, shore, band: [top + 6, Math.max(top + 20, midY - R - 6)], k: hr?.k ?? 6, ang: ang ?? Math.PI, gs: ph * 0.34 / 14.5 * 0.8,   // gull size in scale with you: about 0.6m long to your 1.8m
     spot: [w / 2 + 12, yAt(w / 2 + 12) + 14] });
   if (SEAL) { const xa = Math.max(M + 24, cx - R * 0.6), xb = Math.max(xa + 40, Math.min(w * 0.5, cx + R * 1.4)), ya = midY + R + 18, yb = Math.max(ya + 4, Math.min(shore - 22, ya + 40));
-    G.seal = { el: svg.querySelector("#seal"), xa, xb, ya, yb, s: ph * 0.016, t: G.seal?.t ?? 0, x: G.seal?.x, y: G.seal?.y, dir: G.seal?.dir ?? 1 }; sealStep(0); }
+    G.seal = { el: svg.querySelector("#seal"), xa, xb, ya, yb, s: ph * 0.016, t: G.seal?.t ?? 0, x: G.seal?.x, y: G.seal?.y, dir: -1 }; sealStep(0); }
   Y.el = svg.querySelector("#you"); Y.sh = svg.querySelector("#youShadow"); youDraw(G.tt ?? 0);
   gullsReset();
   svg.setAttribute("aria-label", "Sea at " + BEACH.place + ": " + (sea ? sea[1] : "no forecast") + ".");
@@ -960,14 +960,17 @@ function gullStand2(shadow) {
 // Drawn in local units with the water surface at y 0; anything below the surface is clipped off.
 const SEAL = new URLSearchParams(location.search).get("seal") === "1";
 const SEAL_C = { body: "#545B64", dark: "#40464E", muzzle: "#7A818A", eye: "#14171C" };
-function sealHead(turn) {   // facing the beach; turn -1..1 looks left/right
-  const t = turn * 1.1;
-  return `<ellipse cx="0" cy="-5.4" rx="4.7" ry="5.6" fill="${SEAL_C.body}"/><path d="M-3.4 -8.4Q0 -11.6 3.4 -8.4Q0 -9.8 -3.4 -8.4Z" fill="${SEAL_C.dark}" opacity="0.6"/>` +
-    `<ellipse cx="${t * 0.8}" cy="-2.5" rx="3" ry="2.3" fill="${SEAL_C.muzzle}"/>` +
-    `<ellipse cx="${-1.95 + t}" cy="-5.9" rx="1.05" ry="1.2" fill="${SEAL_C.eye}"/><ellipse cx="${1.95 + t}" cy="-5.9" rx="1.05" ry="1.2" fill="${SEAL_C.eye}"/>` +
-    `<circle cx="${-1.7 + t}" cy="-6.3" r="0.3" fill="#fff" opacity="0.8"/><circle cx="${2.2 + t}" cy="-6.3" r="0.3" fill="#fff" opacity="0.8"/>` +
-    `<path d="M${-0.35 + t * 0.8} -3.6l-0.55 0.7M${0.35 + t * 0.8} -3.6l0.55 0.7" stroke="${SEAL_C.eye}" stroke-width="0.5" fill="none" stroke-linecap="round"/>` +
-    `<path d="M${-2.2 + t * 0.8} -2.2l-3 -0.5M${-2.2 + t * 0.8} -1.7l-3 0.3M${2.2 + t * 0.8} -2.2l3 -0.5M${2.2 + t * 0.8} -1.7l3 0.3" stroke="#fff" stroke-width="0.22" opacity="0.7"/>`;
+function sealHead(turn) {   // facing the beach, "bottling": a thick neck rises out of the water and runs smoothly into the head; turn -1..1 looks left/right
+  const t = turn * 1.0, m = t * 0.8;
+  return `<path d="M-7.2 1C-6.8 -2.6 -5.6 -5 -5 -7.4C-4.6 -10.6 -2.6 -12.6 0 -12.6C2.6 -12.6 4.6 -10.6 5 -7.4C5.6 -5 6.8 -2.6 7.2 1Z" fill="${SEAL_C.body}"/>` +
+    `<path d="M-3.6 -11.2Q0 -13.4 3.6 -11.2Q0 -12 -3.6 -11.2Z" fill="${SEAL_C.dark}" opacity="0.5"/>` +
+    `<path d="M-6.6 0C-6 -2.2 -4.6 -3.4 -3 -3.8M6.6 0C6 -2.2 4.6 -3.4 3 -3.8" stroke="${SEAL_C.dark}" stroke-width="0.7" fill="none" opacity="0.55"/>` +    // where the neck meets the shoulders
+    `<ellipse cx="${m}" cy="-4.4" rx="2.6" ry="0.7" fill="${SEAL_C.dark}" opacity="0.45"/>` +                                              // shadow under the chin
+    `<path d="M${-2.9 + m} -6.2C${-2.9 + m} -7.9 ${2.9 + m} -7.9 ${2.9 + m} -6.2C${2.9 + m} -4.6 ${1.4 + m} -4.3 ${m} -4.3C${-1.4 + m} -4.3 ${-2.9 + m} -4.6 ${-2.9 + m} -6.2Z" fill="${SEAL_C.muzzle}"/>` +
+    `<ellipse cx="${-1.9 + t}" cy="-9.3" rx="0.95" ry="1.05" fill="${SEAL_C.eye}"/><ellipse cx="${1.9 + t}" cy="-9.3" rx="0.95" ry="1.05" fill="${SEAL_C.eye}"/>` +
+    `<circle cx="${-1.65 + t}" cy="-9.65" r="0.28" fill="#fff" opacity="0.8"/><circle cx="${2.15 + t}" cy="-9.65" r="0.28" fill="#fff" opacity="0.8"/>` +
+    `<path d="M${-0.3 + m} -7.1l-0.5 0.65M${0.3 + m} -7.1l0.5 0.65" stroke="${SEAL_C.eye}" stroke-width="0.45" fill="none" stroke-linecap="round"/>` +
+    `<path d="M${-2.4 + m} -5.8l-2.8 -0.5M${-2.4 + m} -5.3l-2.8 0.3M${2.4 + m} -5.8l2.8 -0.5M${2.4 + m} -5.3l2.8 0.3" stroke="#fff" stroke-width="0.2" opacity="0.7"/>`;
 }
 function sealSide(hump) {   // swimming to the right: rounded crown, dog-like snout, a low back behind
   return `<path d="M-3 0.6C-4.6 ${(0.4 - 1.9 * hump).toFixed(2)} -10 ${(0.4 - 1.9 * hump).toFixed(2)} -15.5 0.8Z" fill="${SEAL_C.dark}"/>` +
@@ -978,19 +981,19 @@ function sealSide(hump) {   // swimming to the right: rounded crown, dog-like sn
 }
 function sealStep(dt) {
   const S = G.seal; if (!S?.el) return;
-  const pick = () => { S.x = S.xa + (S.xb - S.xa) * (0.2 + 0.6 * Math.random()); S.y = S.ya + (S.yb - S.ya) * Math.random(); };
+  const pick = () => { S.x = S.xa + (S.xb - S.xa) * (0.15 + 0.5 * Math.random()); S.y = S.ya + (S.yb - S.ya) * Math.random(); };
   if (S.x == null) pick();
   const before = S.t % 32; S.t += dt; const c = S.t % 32;
   if (c < before) { pick(); }                                                    // a new loop: somewhere else
-  if (before < 8 && c >= 8) { S.dir = S.x > (S.xa + S.xb) / 2 ? -1 : 1; S.x += S.dir * 10; }  // comes up again a little way along
+  if (before < 8 && c >= 8) { S.dir = -1; S.x = Math.max(S.x, S.xa + (S.xb - S.xa) * 0.7); }   // comes up again and swims LEFT, away from you (William)
   const ss = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
   let body = "", sink = 12, wake = "", ring = 0, rx = 0;
   if (c < 6) {                                   // pops up, looks at the beach, looks around, goes down
-    sink = 12 * (1 - ss(0, 1.1, c)) + 12 * ss(4.6, 5.8, c) - 0.5 * Math.sin(c * 2.2) * ss(1, 1.6, c) * (1 - ss(4.4, 4.8, c));
+    sink = 15 * (1 - ss(0, 1.1, c)) + 15 * ss(4.6, 5.8, c) - 0.5 * Math.sin(c * 2.2) * ss(1, 1.6, c) * (1 - ss(4.4, 4.8, c));
     const turn = Math.sin(Math.max(0, c - 1.6) * 1.3) * ss(1.6, 2.2, c) * (1 - ss(4, 4.6, c));
-    body = sealHead(turn); ring = c; rx = 6;
+    body = sealHead(turn); ring = c; rx = 7.6;
   } else if (c >= 8.5 && c < 21) {               // comes up and swims on the surface, then rolls under
-    const u = c - 8.5; if (u > 0.8 && u < 10.2) S.x += S.dir * 9 * dt * (S.s / 0.6);
+    const u = c - 8.5; if (u > 0.8 && u < 10.2) S.x += S.dir * 3.2 * S.s * dt;
     sink = 12 * (1 - ss(0, 1, u)) + 12 * ss(10.4, 11.8, u) - 0.35 * Math.sin(u * 3);
     const hump = 0.6 + 2.2 * Math.exp(-Math.pow((u - 10.9) / 0.6, 2)) + 0.25 * Math.sin(u * 3 + 1);
     body = `<g transform="scale(${S.dir} 1)">${sealSide(hump)}</g>`; ring = u; rx = 7;
@@ -1000,7 +1003,7 @@ function sealStep(dt) {
   // A ring of ripples spreads out where the head breaks the surface (as it comes up and as it goes down).
   const rp = (a) => { const k = ss(0, 1, a / 2.2); return a > 0 && a < 2.2 ? `<ellipse cx="0" cy="0" rx="${(rx + 9 * k).toFixed(2)}" ry="${((rx + 9 * k) * 0.28).toFixed(2)}" fill="none" stroke="#fff" stroke-width="0.45" opacity="${(0.5 * (1 - k)).toFixed(2)}"/>` : ""; };
   const r1 = rp(ring), r2 = c < 6 ? rp(c - 4.8) : c >= 8.5 && c < 21 ? rp(c - 8.5 - 10.6) : "";
-  const vis = sink < 11.8, wet = vis ? `<ellipse cx="${c >= 8.5 ? -2 * S.dir : 0}" cy="0.2" rx="${rx}" ry="${(rx * 0.26).toFixed(2)}" fill="none" stroke="#fff" stroke-width="0.45" opacity="0.45"/>` +
+  const vis = sink < 14.8, wet = vis ? `<ellipse cx="${c >= 8.5 ? -2 * S.dir : 0}" cy="0.2" rx="${rx}" ry="${(rx * 0.26).toFixed(2)}" fill="none" stroke="#fff" stroke-width="0.45" opacity="0.45"/>` +
     `<ellipse cx="${c >= 8.5 ? -4 * S.dir : 0}" cy="2" rx="${rx * 0.9}" ry="1.8" fill="#0B2545" opacity="0.18"/>` : "";
   S.el.innerHTML = `<g transform="translate(${S.x.toFixed(1)} ${S.y.toFixed(1)}) scale(${S.s.toFixed(3)})">${wake}${wet}${r1}${r2}` +
     (vis ? `<g clip-path="url(#sealClip)"><g transform="translate(0 ${sink.toFixed(2)})">${body}</g></g>` : "") + `</g>`;
