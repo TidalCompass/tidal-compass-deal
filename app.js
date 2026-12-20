@@ -1516,7 +1516,7 @@ function openReading(key) {
   $("learnMore")?.addEventListener("click", () => openLesson(key));
   $("sheet").hidden = false; $("sheetClose").focus();
 }
-// The stretches pop-up (DRAFT wording for William). Each stretch is drawn with the same figure as the scene, at one moment of its loop.
+// The stretches pop-up (wording approved by William, 20 Dec). Each stretch is drawn with the same figure as the scene, at one moment of its loop.
 const STRETCHES = [
   ["Reach and side bend", "Shoulders, sides and back", 9.2, "Reach both arms up tall. Take one arm over your head and lean slowly the other way, letting your other hand slide down your leg. Hold for about 15 seconds, then swap sides."],
   ["Elbow behind the head", "Shoulders and the backs of the arms", 24, "Lift one arm, bend the elbow and let your hand drop behind your head. Use your other hand to ease the elbow back gently. Hold for about 15 seconds, then swap arms."],
@@ -1528,8 +1528,7 @@ function openStretch() {
   $("sheetTitle").textContent = "Don't forget to stretch!";
   $("sheetBody").innerHTML = `<p>The sea is colder than your body, and cold muscles are stiff. A minute or two of gentle stretching on the beach warms up your shoulders, back and arms, loosens the joints and gives your breathing a chance to settle before the cold water hits. Whether you swim, paddle, sail or dive, these are the muscles that do the work in the first few minutes.</p>
 <p>Three quick stretches, about 15 seconds each. Move slowly, don't bounce, and ease off if anything hurts.</p>` +
-    STRETCHES.map(([h, what, , how], i) => `<div style="display:flex;gap:12px;align-items:center;margin:10px 0">${figs[i]}<div><h3 style="margin:0 0 2px">${i + 1}. ${h}</h3><p style="margin:0 0 4px;font-size:14px"><b>${what}</b></p><p style="margin:0">${how}</p></div></div>`).join("") +
-    '<p class="draft">Draft wording for the beta.</p>';
+    STRETCHES.map(([h, what, , how], i) => `<div style="display:flex;gap:12px;align-items:center;margin:10px 0">${figs[i]}<div><h3 style="margin:0 0 2px">${i + 1}. ${h}</h3><p style="margin:0 0 4px;font-size:14px"><b>${what}</b></p><p style="margin:0">${how}</p></div></div>`).join("");
   $("sheet").hidden = false; $("sheetClose").focus();
 }
 document.addEventListener("click", e => { if (e.target.closest?.("#stretchTip")) openStretch(); });
