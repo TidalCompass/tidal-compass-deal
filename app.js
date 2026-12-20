@@ -557,7 +557,10 @@ function drawScene(T) {
   svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
   svg.innerHTML = out.join("");
   // A dotted line under "Wind" and "Swell", like the other tappable labels.
-  svg.querySelectorAll(".tapword").forEach(t => { try { const b = t.getBBox(), col = t.closest("text").getAttribute("fill");
+  // Measured from the label's own letters (getBBox on a tspan gives the whole text block on some phones, which put the line under the numbers).
+  svg.querySelectorAll(".tapword").forEach(t => { try { const tx = t.closest("text"), n = t.textContent.length, col = tx.getAttribute("fill");
+    const ex = Array.from({ length: n }, (_, i) => tx.getExtentOfChar(i)), x0 = Math.min(...ex.map(e => e.x)), x1 = Math.max(...ex.map(e => e.x + e.width)), yb = Math.max(...ex.map(e => e.y + e.height));
+    const b = { x: x0, width: x1 - x0, y: yb - ex[0].height, height: ex[0].height };
     svg.insertAdjacentHTML("beforeend", `<line x1="${b.x.toFixed(1)}" x2="${(b.x + b.width).toFixed(1)}" y1="${(b.y + b.height - 1).toFixed(1)}" y2="${(b.y + b.height - 1).toFixed(1)}" stroke="${col}" stroke-width="1.5" stroke-dasharray="1.5 2.5" stroke-linecap="round" opacity="0.8" pointer-events="none"/>`); } catch {} });
   if (G.drift) G.drift.el = svg.querySelector("#arrows");
   if (G.boat) { G.boat.el = svg.querySelector("#boat"); boatStep(0); }

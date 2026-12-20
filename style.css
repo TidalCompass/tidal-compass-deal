@@ -33,7 +33,8 @@ button { font: inherit; color: inherit; }
 .facts { display: flex; flex-direction: column; gap: 2px; font-size: 15px; color: var(--ink2); margin-top: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .facts b { color: var(--ink); }
 .fact { display: inline; align-self: flex-end; background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; text-align: right;
-  text-decoration: underline dotted #20243F99; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+ }
+.fact b, .gauge-btn { text-decoration: underline dotted #20243F99; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }   /* only the name is dotted, not the number (William) */
 .search {
   flex: 1; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; width: 100%;
   background: #FFFFFF59; border: 1.5px solid #20243F33; border-radius: 22px; color: var(--ink); font-size: 17px; text-align: left; cursor: pointer;
