@@ -1360,8 +1360,8 @@ const FACT_READ = {
 // ---------- Planning Assistant (draft rules for William to check: safety-critical) ----------
 // Pick an activity; each hour is rated from the wind (and which way it blows against the beach), waves, tidal stream,
 // visibility and daylight. Level 0 = easier, 1 = moderate, 2 = challenging conditions; -1 = a note that doesn't change the rating.
-// Walking (William, 20 Dec): PREVIEW only, behind ?walk=1, until William agrees its draft rules (rulebook T4, V5, E6, E7, E8).
-const WALK = new URLSearchParams(location.search).get("walk") === "1";
+// Walking (William, 20 Dec): LIVE for all (rulebook T4, V5, E6, E7, E8); ?walk=0 hides it.
+const WALK = new URLSearchParams(location.search).get("walk") !== "0";
 const ACTS_ALL = { ...(BEACH.race ? { boat: "Boating" } : {}), swim: "Swimming", sup: "Paddleboarding", kayak: "Kayaking", sail: "Dinghy sailing", dive: "Diving", ...(WALK ? { walk: "Walking" } : {}), surf: "Surfing" };
 // A beach can list only the activities it's used for (BEACH.acts), in that order; otherwise all of them.
 const ACTS = BEACH.acts ? Object.fromEntries([...BEACH.acts, ...(WALK ? ["walk"] : [])].map(k => [k, ACTS_ALL[k]])) : ACTS_ALL;   // Surfing last: it only works at some beaches
@@ -1486,7 +1486,7 @@ function renderPlan(T) {
     // The day's best stretch, with its rating first, so a challenging day never reads as a go-ahead.
     + `<p class="best"><b>Optimum window ${dw === "today" ? "today" : "on " + dw}:</b> ${b ? (b.lv === 2 ? "none: <b>challenging</b> all day in daylight" : `${clock(b.start)}${b.end > b.start ? " to " + clock(b.end + HOUR) : ""}, <b>${VERDICT[b.lv].toLowerCase()}</b> conditions`) : "no daylight hours left"}</p>`
     + (BEACH.actsNote ? `<p class="disc">${esc(BEACH.actsNote)}</p>` : "")
-    + `<p class="disc">We never recommend doing something or not doing it. Conditions that are easy for one person can be challenging for someone else, depending on your <b>experience and skill</b>, <b>risk tolerance</b>, <b>fitness</b> and the <b>quality of your equipment</b>. Always look at the sea yourself.</p><p class="draft">${act === "walk" ? "Walking is a preview: draft rules, not live yet." : "Draft ratings for the beta."}</p>`;
+    + `<p class="disc">We never recommend doing something or not doing it. Conditions that are easy for one person can be challenging for someone else, depending on your <b>experience and skill</b>, <b>risk tolerance</b>, <b>fitness</b> and the <b>quality of your equipment</b>. Always look at the sea yourself.</p><p class="draft">Draft ratings for the beta.</p>`;
 }
 $("actChips").addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (!b) return; act = b.dataset.act; localStorage.setItem("tc-act", act); renderPlan(viewAt()); });
 
