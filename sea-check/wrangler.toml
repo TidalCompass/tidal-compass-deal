@@ -1,0 +1,9 @@
+name = "tidal-compass-sea-check"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Only the app's own pages may call this.
+ALLOWED_ORIGINS = "https://tidalcompass.github.io"
+# The API key is a secret, never in this file: run  npx wrangler secret put ANTHROPIC_API_KEY

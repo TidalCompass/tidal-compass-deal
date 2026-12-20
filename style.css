@@ -201,3 +201,7 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .wwc { animation: wwc 3s ease-out infinite; opacity: 0; }
 @keyframes wwc { 0% { opacity: 0; } 12% { opacity: 1; } 55% { opacity: 0.9; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .wwc { animation: none; opacity: 0.9; } }
+/* Sea Check camera button: sits just above the share button. */
+.share-btn.cam-btn { bottom: 56px; }
+.share-btn.cam-btn[hidden] { display: none; }
+.sc-take { display: block; line-height: 48px; text-align: center; cursor: pointer; margin: 10px 0; }

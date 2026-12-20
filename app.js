@@ -1578,6 +1578,77 @@ $("shareBtn").addEventListener("click", async () => {
     (can ? `<button type="button" class="primary" id="shareGo">Share…</button>` : `<a class="primary share-dl" href="${url}" download="tidal-compass-${BEACH.key}.png">Save picture</a>`);
   $("shareGo")?.addEventListener("click", () => navigator.share({ files: [file], text }).catch(() => {}));
 });
+// ---------- Sea Check: point the camera at the sea and get a reading of it (William, 20 Dec 2026) ----------
+// The photo goes to the Sea Check server (sea-check/worker.js), which reads it with Claude next to this forecast.
+// Until that server is set up (SEA_CHECK_URL empty), the sheet shows what the forecast says to look for instead.
+// Preview only for now: open the app with ?seacheck=1 (remembered on that phone; ?seacheck=0 turns it off).
+const SEA_CHECK_URL = "";
+const SEACHECK = (() => { const q = new URLSearchParams(location.search).get("seacheck");
+  try { if (q === "1") localStorage.setItem("tc-seacheck", "1"); if (q === "0") localStorage.removeItem("tc-seacheck"); return !!localStorage.getItem("tc-seacheck"); } catch { return q === "1"; } })();
+const POINTS = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
+const compassName = b => POINTS[Math.round((((b ?? 0) % 360) + 360) % 360 / 45) % 8];
+// What the forecast says about the sea right now, in words: sent with the photo, and the base of the guide below.
+function seaNow(T) {
+  const hr = hourAt(T), st = streamAt(T), td = tideAt(T), lv = levelAt(T), sea = seaState(hr, st), out = [];
+  out.push(`Beach: ${BEACH.name} (${BEACH.place}), ${BEACH.shore}, facing ${compassName(BEACH.faces)} (${BEACH.faces}°). Time: ${F_DAY.format(new Date(T))} ${clock(T)}.`);
+  if (hr?.k != null) { const off = Math.abs(((hr.from - BEACH.faces + 540) % 360) - 180);
+    out.push(`Wind: from the ${compassName(hr.from)}, average ${kmh(hr.k)}km/h${hr.g != null ? `, gusts ${kmh(hr.g)}km/h` : ""}, ${off <= 50 ? "onshore" : off >= 112 ? "offshore" : "cross-shore"}.`); }
+  if (hr?.x != null) out.push(`Waves: most around ${metres(hr.hs ?? hr.x / 1.8)}, largest up to ${metres(hr.x)}${hr.p != null ? `, period ${Math.round(hr.p)}s` : ""}${hr.d != null ? `, coming from the ${compassName(hr.d)}` : ""}.`);
+  if (st) out.push(`Tidal stream: ${st.v < 0.15 ? "slack water" : `flowing ${sDir(st.north)} (to the ${st.north ? "left" : "right"} looking out to sea) at about ${sKmh(st).toFixed(1)}km/h`}, turns in ${until(st.turn - T)}.`);
+  else out.push(BEACH.streams ? "Tidal stream: no forecast." : "Tidal stream: almost none at this beach.");
+  if (td) out.push(`Tide: ${td.rising ? "rising" : "falling"}, ${td.rising ? "high" : "low"} at ${clock(td.next.t)}${lv != null && td.next.h != null ? `, ${Math.abs(td.next.h - lv).toFixed(1)}m still to ${td.rising ? "rise" : "fall"}` : ""}.${tideWord(T)}`);
+  if (sea) out.push(`Forecast sea state: ${sea[1]}.`);
+  if (hr?.vis != null) out.push(`Visibility: about ${(hr.vis / 1000).toFixed(hr.vis < 10000 ? 1 : 0)}km.`);
+  if (hr?.sea != null) out.push(`Water temperature: about ${Math.round(hr.sea)}°C.`);
+  return out.join("\n");
+}
+// The guide: what the forecast means you should see, and how to check it with your own eyes.
+function lookFor(T) {
+  const hr = hourAt(T), st = streamAt(T), td = tideAt(T), k = hr?.k != null ? kmh(hr.k) : null, out = [];
+  if (k != null) { const s = k < 6 ? "a glassy, mirror-like sea" : k < 12 ? "small ripples, with no foam" : k < 20 ? "small wavelets with glassy crests, and maybe the odd white horse further out"
+      : k < 29 ? "small waves with some white horses (whitecaps)" : k < 39 ? "lots of white horses and some spray" : k < 50 ? "bigger waves with white foam crests everywhere and spray off the tops" : "foam blowing across the sea in streaks";
+    out.push(`<h3>Wind</h3><p>With ${k}km/h from the ${compassName(hr.from)} you'd expect <b>${s}</b>. More white horses than that means the wind is stronger than forecast; fewer means it's lighter.</p>`); }
+  if (hr?.x != null) out.push(`<h3>Waves</h3><p>The biggest waves should be up to <b>${metres(hr.x)}</b>: ${hr.x < 0.3 ? "ankle-high at most" : hr.x < 0.6 ? "about knee-high" : hr.x < 1 ? "about waist-high" : hr.x < 1.5 ? "about chest-high" : "head-high or more"} on an adult. Watch a few minutes, as the big ones come in sets.${hr.p != null ? ` Count the seconds between waves breaking: about <b>${Math.round(hr.p)}s</b> is forecast.` : ""}</p>`);
+  if (st) out.push(`<h3>Tidal stream</h3><p>You usually can't see the stream itself. ${st.v < 0.15 ? "It's near <b>slack water</b> now, so there should be little sign of it." : `It should be running <b>${sDir(st.north)}</b> (to your ${st.north ? "left" : "right"} as you look out to sea).`} Look for buoys and moored boats lying to it, water piling up on one side of ${BEACH.key === "deal" ? "the pier legs" : "groynes, posts or rocks"}, and seaweed or foam drifting along the shore.${st.v >= 0.4 && hr?.k != null && hr.k >= 8 ? " Where the wind blows against the stream, the waves get shorter and steeper: wind over tide." : ""}</p>`);
+  if (td) out.push(`<h3>Tide</h3><p>The tide is <b>${td.rising ? "rising" : "falling"}</b>, ${td.rising ? "high" : "low"} at <b>${clock(td.next.t)}</b>. Pick a stone or mark at the water's edge and check it again in 10 minutes. ${td.rising ? "The dark wet strip above the waves will be covered as the water comes up." : "A wet strip will appear above the water as it drops."}</p>`);
+  return out.join("");
+}
+// Shrink the photo on the phone first (about 1,300px across) so it sends quickly and costs less to read.
+async function shrinkPhoto(file) {
+  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" }), s = Math.min(1, 1344 / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * s); cv.height = Math.round(bmp.height * s);
+  cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height); bmp.close?.();
+  return cv.toDataURL("image/jpeg", 0.82);
+}
+const SEA_CHECK_NOTE = `<p class="draft">Sea Check describes conditions; it doesn't tell you what to do. A photo shows only part of the picture, and what's easy for one person is hard for another: it depends on your experience and skill, how much risk you accept, your fitness and your equipment. In an emergency call <b>999</b> and ask for the <b>Coastguard</b>.</p>`;
+function openSeaCheck() {
+  $("sheetTitle").textContent = "Sea Check";
+  $("sheetBody").innerHTML = `<p>Point your camera at the sea, with the waterline and some horizon in the picture, and take a photo. ${SEA_CHECK_URL ? "Tidal Compass reads it and compares it with the forecast for right now." : "You'll see what the forecast says you should be seeing, so you can compare it with the sea in front of you."}</p>` +
+    `<label class="primary sc-take">Take a photo<input type="file" id="scFile" accept="image/*" capture="environment" hidden></label>` +
+    (SEA_CHECK_URL ? `<p class="when">Your photo is sent to be read by Claude (Anthropic's AI) and isn't kept by Tidal Compass.</p>` : `<p class="when">Preview: reading the photo itself is switched on once the Sea Check server is set up.</p>`);
+  $("scFile").addEventListener("change", e => { const f = e.target.files?.[0]; if (f) readSeaPhoto(f); });
+  $("sheet").hidden = false; $("sheetClose").focus();
+}
+async function readSeaPhoto(file) {
+  const T = Date.now(), body = $("sheetBody");
+  let url; try { url = await shrinkPhoto(file); } catch { body.innerHTML = "<p>Sorry, that photo couldn't be opened on this device.</p>"; return; }
+  const head = `<img class="share-img" src="${url}" alt="Your photo of the sea"><p class="when">${F_DAY.format(new Date(T))}, ${clock(T)} at ${esc(BEACH.place)}</p>`;
+  const again = `<button type="button" class="learn-more" id="scAgain">Take another photo</button>`;
+  const done = html => { body.innerHTML = head + html + again + SEA_CHECK_NOTE; $("scAgain").addEventListener("click", openSeaCheck); };
+  if (!SEA_CHECK_URL) return done(`<h3>What the forecast says you should see</h3>${lookFor(T)}`);
+  body.innerHTML = head + `<p class="when">Reading the sea…</p>`;
+  try {
+    const r = await fetch(SEA_CHECK_URL, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image: url.split(",")[1], forecast: seaNow(T), beach: BEACH.key }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.reading) throw new Error(j.error || "Sea Check failed");
+    const R = j.reading, p = (h, t) => t ? `<h3>${h}</h3><p>${esc(t)}</p>` : "";
+    if (!R.is_sea) return done(`<p>${esc(R.summary)}</p>`);
+    const MATCH = { calmer: "The sea looks <b>calmer</b> than forecast.", "as forecast": "The sea looks <b>about as forecast</b>.", rougher: "The sea looks <b>rougher</b> than forecast.", "can't tell": "" };
+    done(`<p>${esc(R.summary)} ${MATCH[R.match] ?? ""}</p>` + p("Wind", R.wind) + p("Waves", R.waves) + p("Tidal stream", R.stream) + p("Tide", R.tide) + p("Also", R.other));
+  } catch (e) { done(`<p>${esc(e.message === "Sea Check failed" ? "The photo couldn't be read just now." : e.message)} Here's what the forecast says you should see instead.</p>${lookFor(T)}`); }
+}
+if (SEACHECK) { $("seaCheckBtn").hidden = false; $("seaCheckBtn").addEventListener("click", openSeaCheck); }
 // ---------- Beach search (beta: the checked beaches) ----------
 // Picking another beach reloads the page for it (?beach=), and it's remembered for next time.
 function listBeaches() {
