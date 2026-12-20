@@ -481,9 +481,11 @@ function drawScene(T) {
   out.push(`<g transform="translate(${px.toFixed(1)} ${feet.toFixed(1)})" fill="${C.ink}" id="you"></g>`);
   // "Don't forget to stretch!" speech bubble by your head; tap it for the stretches (William, 20 Dec; preview with ?stretch=1).
   if (STRETCH_TIP && BEACH.pose !== "watch") {
-    const bw = 112, bh = 40, hx = px - 13 * sc * 1.1 - 7, hy = feet - ph + 24 * sc, x0 = hx - bw - 8, y0 = hy - bh / 2, r = 12;
-    out.push(`<g id="stretchTip" role="button" aria-label="Don't forget to stretch: show the stretches" style="cursor:pointer"><path d="M${f1_(x0 + r)} ${f1_(y0)}h${bw - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${f1_(bh / 2 - r - 4)}l8 3l-8 3v${f1_(bh / 2 - r - 2)}a${r} ${r} 0 0 1 ${-r} ${r}h${-(bw - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(bh - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}Z" fill="#fff" stroke="${C.ink}" stroke-width="1.5"/>` +
-      `<text x="${f1_(x0 + bw / 2)}" font-size="12.5" font-weight="700" fill="${C.ink}" text-anchor="middle"><tspan y="${f1_(y0 + 17)}">Don't forget</tspan><tspan x="${f1_(x0 + bw / 2)}" y="${f1_(y0 + 32)}">to stretch!</tspan></text></g>`); }
+    // Quiet on purpose (William): white text and a thin white outline, no fill, small, to the right of your head.
+    const hx = px + 13 * sc * 1.1 + 5, hy = feet - ph + 24 * sc, bw = 64, bh = 28, x0 = Math.min(hx + 6, w - M - 3 - bw), y0 = hy - bh / 2, r = 9;
+    out.push(`<g id="stretchTip" role="button" aria-label="Don't forget to stretch: show the stretches" style="cursor:pointer"><rect x="${f1_(x0 - 4)}" y="${f1_(y0 - 4)}" width="${f1_(bw + 8)}" height="${bh + 8}" fill="transparent"/>` +
+      `<path d="M${f1_(x0 + r)} ${f1_(y0)}h${f1_(bw - 2 * r)}a${r} ${r} 0 0 1 ${r} ${r}v${bh - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${f1_(-(bw - 2 * r))}a${r} ${r} 0 0 1 ${-r} ${-r}v${f1_(-(bh / 2 - r - 3))}l-6 -3l6 -3v${f1_(-(bh / 2 - r - 3))}a${r} ${r} 0 0 1 ${r} ${-r}Z" fill="none" stroke="#fff" stroke-width="1" opacity="0.9"/>` +
+      `<text x="${f1_(x0 + bw / 2)}" font-size="9.5" font-weight="500" fill="#fff" text-anchor="middle"><tspan y="${f1_(y0 + 12.3)}">Don't forget</tspan><tspan x="${f1_(x0 + bw / 2)}" y="${f1_(y0 + 23.3)}">to stretch!</tspan></text></g>`); }
 
   // No tidal streams here (Llançà): a sailing boat out on the open sea instead, heeling with the wind, sails on the side the wind blows to.
   if (false && !BEACH.streams) {   // boat removed (William, 19 Dec: "the boat devalues it"); code kept in case it comes back
