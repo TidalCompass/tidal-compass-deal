@@ -1655,7 +1655,7 @@ let coachAct = COACH_ACTS[0];
 function renderCoach() {
   $("coachSub").textContent = `Qualified coaches, clubs and schools near ${BEACH.name}`;
   $("coachChips").innerHTML = COACH_ACTS.map(a => `<button type="button" class="chip${a === coachAct ? " on" : ""}" data-act="${a}">${a}</button>`).join("");
-  $("coachCard").innerHTML = `<h3>Coming soon</h3><p>We're building a directory of ${coachAct.toLowerCase()} coaches, clubs and schools across the UK and Ireland. Each one is checked first, and listed only with their agreement.</p>` +
+  $("coachCard").innerHTML = `<h3>Coming soon</h3><p>We're building a community of watersports coaches, clubs and schools across the UK and Ireland. Each one is checked first, and listed only with their agreement.</p>` +
     `<p>A good coach is the quickest way to learn how the tide, streams, wind and waves behave at your beach.</p>` +
     `<h3>Are you a coach or a school?</h3><p>You'll be able to ask to be listed here before the app launches.</p>` +
     `<p class="draft">Preview for the beta: no listings yet.</p>`;
