@@ -1362,9 +1362,12 @@ const FACT_READ = {
 // visibility and daylight. Level 0 = easier, 1 = moderate, 2 = challenging conditions; -1 = a note that doesn't change the rating.
 // Walking (William, 20 Dec): LIVE for all (rulebook T4, V5, E6, E7, E8); ?walk=0 hides it.
 const WALK = new URLSearchParams(location.search).get("walk") !== "0";
-const ACTS_ALL = { ...(BEACH.race ? { boat: "Boating" } : {}), swim: "Swimming", sup: "Paddleboarding", kayak: "Kayaking", sail: "Dinghy sailing", dive: "Diving", ...(WALK ? { walk: "Walking" } : {}), surf: "Surfing" };
+// Fishing (William, 20 Dec): PREVIEW behind ?fish=1 (remembered; ?fish=0 turns it off) until William agrees its draft rules (rulebook "Fishing").
+const FISH = (() => { const q = new URLSearchParams(location.search).get("fish");
+  try { if (q === "1") localStorage.setItem("tc-fish", "1"); if (q === "0") localStorage.removeItem("tc-fish"); return !!localStorage.getItem("tc-fish"); } catch { return q === "1"; } })();
+const ACTS_ALL = { ...(BEACH.race ? { boat: "Boating" } : {}), swim: "Swimming", sup: "Paddleboarding", kayak: "Kayaking", sail: "Dinghy sailing", dive: "Diving", ...(WALK ? { walk: "Walking" } : {}), ...(FISH ? { fish: "Fishing" } : {}), surf: "Surfing" };
 // A beach can list only the activities it's used for (BEACH.acts), in that order; otherwise all of them.
-const ACTS = BEACH.acts ? Object.fromEntries([...BEACH.acts, ...(WALK ? ["walk"] : [])].map(k => [k, ACTS_ALL[k]])) : ACTS_ALL;   // Surfing last: it only works at some beaches
+const ACTS = BEACH.acts ? Object.fromEntries([...BEACH.acts, ...(WALK ? ["walk"] : []), ...(FISH ? ["fish"] : [])].map(k => [k, ACTS_ALL[k]])) : ACTS_ALL;   // Surfing last: it only works at some beaches
 const VERDICT = ["Easier", "Moderate", "Challenging"];   // describes the conditions, never a go / no-go (William's rule)
 let act = localStorage.getItem("tc-act") || "swim"; if (!ACTS[act]) act = Object.keys(ACTS)[0];
 // A tide race beach opens on Boating the first time (William: Portland Bill is for boaters above all).
@@ -1385,7 +1388,7 @@ function planAt(a, T) {
   const ENTRY = { swim: [0.5, 1.0], sup: [0.3, 0.6], kayak: [0.4, 0.8], sail: [0.4, 0.8], dive: [0.3, 0.6], surf: [1.2, 2.0] };
   if (x != null && ENTRY[a]) { const p = hr.p ?? 6, shore = /rock/.test(BEACH.shore) ? 1.3 : /steep/.test(BEACH.shore) ? 1.15 : 1;
     const e = x * (p >= 10 ? 1.3 : p >= 8 ? 1.15 : 1) * shore, l = band(e, ...ENTRY[a]), how = a === "swim" || a === "dive" ? "getting in and out" : "launching and landing";
-    add(l, l === 0 ? `Entry and exit: small waves at the shore (up to ${metres(x)})` : `Entry and exit: ${l === 1 ? "harder" : "difficult"} ${how}, waves up to ${metres(x)}${hr.p != null && p >= 8 ? ` with a ${Math.round(p)}s period` : ""}${shore > 1.2 ? " onto rocky ledges" : shore > 1 ? " dumping on a steep beach" : ""}`); }
+    add(l, l === 0 ? `Entry and exit: small waves at the shore (up to ${metres(x)})` : `Entry and exit: ${l === 1 ? "harder" : "difficult"} ${how}, waves up to ${metres(x)}${hr.p != null && p >= 8 ? ` with ${[8, 11, 18].includes(Math.round(p)) ? "an" : "a"} ${Math.round(p)}s period` : ""}${shore > 1.2 ? " onto rocky ledges" : shore > 1 ? " dumping on a steep beach" : ""}`); }
   if (a === "swim") {
     // In the water the wind barely moves you (the stream does); it changes the sea state.
     // Offshore wind keeps the water by the beach flat (William): easier for swimming; only a very strong one is a note of caution.
@@ -1441,26 +1444,31 @@ function planAt(a, T) {
     if (BEACH.race) add(-1, `Strong streams off the Bill: around slack water they ease for only a short time`);
     add(-1, "Underwater visibility isn't forecast");
   }
-  if (a === "walk") {
-    // On the beach and coast path, not in the water. Draft rules, rulebook "Walking (preview)".
-    add(g < 50 ? 0 : g < 70 ? 1 : 2, g < 50 ? `Wind ${k}${g > k ? "-" + g : ""}km/h` : g < 70 ? `Blustery, gusts to ${g}km/h: hard going into the wind, and sand and spray blow about` : `Gale-force gusts to ${g}km/h can knock you off your feet`);
+  if (a === "walk" || a === "fish") {
+    // On the beach, rocks, pier or coast path, not in the water. Draft rules, rulebook "Walking" and "Fishing".
+    const [g1, g2] = a === "walk" ? [50, 70] : [45, 65];
+    add(g < g1 ? 0 : g < g2 ? 1 : 2, g < g1 ? `Wind ${k}${g > k ? "-" + g : ""}km/h` : g < g2 ? `Blustery, gusts to ${g}km/h: ${a === "walk" ? "hard going into the wind, and sand and spray blow about" : "hard to cast and to hold your footing"}` : `Gale-force gusts to ${g}km/h can knock you off your feet`);
+    // Fishing: waves at the shore (V3 shore impact), for anyone on the beach, rocks or a ledge by the water.
+    if (a === "fish" && x != null) { const p = hr.p ?? 6, shore = /rock/.test(BEACH.shore) ? 1.3 : /steep/.test(BEACH.shore) ? 1.15 : 1, e = x * (p >= 10 ? 1.3 : p >= 8 ? 1.15 : 1) * shore, l = band(e, 1.0, 2.0);
+      add(l, l === 0 ? `Small waves at the shore, up to ${metres(x)}` : `Waves up to ${metres(x)}${hr.p != null && p >= 8 ? ` with ${[8, 11, 18].includes(Math.round(p)) ? "an" : "a"} ${Math.round(p)}s period` : ""} ${shore > 1.2 ? "washing over low rocks and ledges" : "surging up the beach"}`); }
     // T4 rising-tide notice: big-tide beaches only.
     const td = tideAt(T), lvNow = levelAt(T), dh = td && lvNow != null && td.next.h != null ? Math.abs(td.next.h - lvNow) : null;
-    if (BEACH.bigTide && td) { if (td.rising) add(dh != null && dh >= 1 ? 1 : -1, `Tide rising: high at ${clock(td.next.t)}${dh != null ? `, the sea will rise another ${dh.toFixed(1)}m` : ""}. Bays and paths under cliffs can be cut off well before high water`);
+    if (BEACH.bigTide && td) { if (td.rising) add(dh != null && dh >= 1 ? 1 : -1, `Tide rising: high at ${clock(td.next.t)}${dh != null ? `, the sea will rise another ${dh.toFixed(1)}m` : ""}. ${a === "fish" ? "Rocks, sandbars and" : "Bays and"} paths under cliffs can be cut off well before high water`);
       else add(0, `Tide falling: low at ${clock(td.next.t)}`); }
     // V5 sneaker waves: long-period swell sends the odd wave much further up the beach.
-    if (x != null && hr.p != null && hr.p >= 12 && x >= 1.2) add(x >= 2 ? 2 : 1, `Sneaker waves: ${Math.round(hr.p)}s swell up to ${metres(x)} can send the odd wave much further up the beach than the rest, without warning`);
+    if (x != null && hr.p != null && hr.p >= 12 && x >= 1.2) add(x >= 2 ? 2 : 1, `Sneaker waves: ${Math.round(hr.p)}s swell up to ${metres(x)} can send the odd wave much further up the ${a === "fish" ? "beach or rocks" : "beach"} than the rest, without warning`);
     // E6 heat, E7 UV, E8 thunderstorms.
     if (hr.c != null && hr.c >= 28) add(hr.c >= 32 ? 2 : 1, `${hr.c >= 32 ? "Very hot" : "Hot"}, ${Math.round(hr.c)}°C: little shade on a beach`);
     if (hr.uv != null && hr.uv >= 6) add(1, `UV ${Math.round(hr.uv)} (${hr.uv >= 11 ? "extreme" : hr.uv >= 8 ? "very high" : "high"}): skin burns quickly`);
-    if (hr.code != null && hr.code >= 95) add(2, "Thunderstorms: lightning on an open beach or headland");
+    if (hr.code != null && hr.code >= 95) add(2, a === "fish" ? "Thunderstorms: a long rod on an open beach or rocks attracts lightning" : "Thunderstorms: lightning on an open beach or headland");
+    if (a === "fish" && S && sk >= 2) add(-1, `${S[0].toUpperCase() + S.slice(1)}: strong enough to drag light tackle along the shore`);
   }
   if (!BEACH.streams && (a === "swim" || a === "dive")) add(-1, "Almost no tidal stream here, but strong wind can set up a current");
-  if (wvt && a !== "boat" && a !== "walk") add(1, `Wind over tide: wind against the stream makes a short, steep, choppy sea`);
+  if (wvt && a !== "boat" && a !== "walk" && a !== "fish") add(1, `Wind over tide: wind against the stream makes a short, steep, choppy sea`);
   if (hr.vis != null) { const km = hr.vis / 1000; if (km < 4) add(km < 1 ? 2 : 1, km < 1 ? "Fog: you can't see or be seen" : `Poor visibility, ${km.toFixed(1)}km`); }
-  { const rr = ripRisk(hr); if (rr && a !== "sail" && a !== "boat" && a !== "walk") add(rr === "likely" && a === "swim" ? 2 : 1, `Rip currents ${rr} with this swell`); }
-  if (hr.day === 0) add(a === "swim" || a === "boat" || a === "walk" ? 1 : 2, "It's dark");
-  if (hr.sea != null && hr.sea < 12 && a !== "sail" && a !== "boat" && a !== "walk") add(-1, `Water ${Math.round(hr.sea)}°C: dress for being in it`);
+  { const rr = ripRisk(hr); if (rr && a !== "sail" && a !== "boat" && a !== "walk" && a !== "fish") add(rr === "likely" && a === "swim" ? 2 : 1, `Rip currents ${rr} with this swell`); }
+  if (hr.day === 0) add(a === "swim" || a === "boat" || a === "walk" || a === "fish" ? 1 : 2, "It's dark");
+  if (hr.sea != null && hr.sea < 12 && a !== "sail" && a !== "boat" && a !== "walk" && a !== "fish") add(-1, `Water ${Math.round(hr.sea)}°C: dress for being in it`);
   const lv = Math.max(0, ...P.map(p => p[0]));
   return { lv, P, score: lv * 100 + P.reduce((n, p) => n + Math.max(0, p[0]), 0) };
 }
@@ -1736,9 +1744,11 @@ const SAMPLE_COACHES = [
   { id: 6, claimed: false, town: "Sample Haven", name: "Morgan Sandwich", org: "Independent coach", acts: ["kayak", "sail"], dx: -11.4, dy: 3.0, hue: 192, rating: 4.9, n: 8 },
   { id: 7, claimed: true, town: "Sample Head", name: "Taylor Kingsdown", org: "Sample Surf School", acts: ["surf", "sup", "swim"], dx: 14.0, dy: 15.2, hue: 200, featured: true, rating: 4.8, n: 52 },
   { id: 8, claimed: false, town: "Sample Ness", name: "Jamie Ness", org: "Independent coach", acts: ["surf", "dive", "boat"], dx: -18.5, dy: -9.0, hue: 215, rating: 4.5, n: 6 },
+  { id: 9, claimed: false, town: "Sample Rocks", name: "Pat Rockley", org: "Sample Angling Guides", acts: ["fish", "walk"], dx: 6.4, dy: 5.2, hue: 215, rating: 4.5, n: 6 },
 ];
 const BIO = { swim: "open water swimming, from first dips to longer sea swims", sup: "paddleboarding, from first strokes to sea trips", kayak: "sea kayaking, from sheltered bays to coastal journeys",
-  sail: "dinghy sailing, from first sails to racing", dive: "scuba diving, from try-dives to advanced courses", surf: "surfing, from foam boards to green waves", boat: "powerboat handling and passage planning" };
+  sail: "dinghy sailing, from first sails to racing", dive: "scuba diving, from try-dives to advanced courses", surf: "surfing, from foam boards to green waves", boat: "powerboat handling and passage planning",
+  walk: "guided coastal walks, from rock pools to cliff paths", fish: "sea angling, from first casts off the beach to rock and boat fishing" };
 const REVIEWS = [["Really clear about how the tide and streams work here.", 5], ["Patient, friendly and well organised.", 5], ["Great session, learned a lot about reading the sea.", 4]];
 const coachKm = c => { const o = coachFrom ?? SPOT, lat = SPOT.lat + c.dy / 111.2, lon = SPOT.lon + c.dx / (111.2 * Math.cos(SPOT.lat * Math.PI / 180));
   const r = Math.PI / 180, a = Math.sin((lat - o.lat) * r / 2) ** 2 + Math.cos(o.lat * r) * Math.cos(lat * r) * Math.sin((lon - o.lon) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(a)); };
@@ -1806,8 +1816,9 @@ const SAMPLE_BRANDS = [
   { name: "Coastline Paddle (sample)", hue: 185, acts: ["sup", "kayak"], what: "Boards, paddles and leashes for touring and beginners." },
   { name: "Deepline Dive (sample)", hue: 220, acts: ["dive"], what: "Masks, fins, regulators and dive computers." },
   { name: "Groundswell Boards (sample)", hue: 200, acts: ["surf"], what: "Surfboards, fins and wax." },
+  { name: "Rockpool Tackle (sample)", hue: 200, acts: ["fish"], what: "Beach and rock rods, reels, rigs and bait." },
   { name: "Saltmarsh Swim (sample)", hue: 190, acts: ["swim"], what: "Swimsuits, goggles, gloves and boots for cold water." },
-  { name: "Tidewear (sample)", hue: 210, acts: ["swim", "sup", "kayak", "sail", "dive", "surf", "boat"], what: "Changing robes, warm layers and hats." },
+  { name: "Tidewear (sample)", hue: 210, acts: ["swim", "sup", "kayak", "sail", "dive", "surf", "boat", "walk", "fish"], what: "Changing robes, warm layers and hats." },
   { name: "Westerly Sails (sample)", hue: 215, acts: ["sail", "boat"], what: "Sailing jackets, salopettes and gloves." },
 ];
 const brandLogo = b => `<svg class="coach-photo" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Sample logo for ${esc(b.name)}"><rect width="64" height="64" rx="14" fill="hsl(${b.hue},60%,30%)"/><text x="32" y="41" text-anchor="middle" font-size="26" font-weight="700" fill="#9FE4FF" font-family="-apple-system, Helvetica, Arial, sans-serif">${esc(b.name[0])}</text></svg>`;
