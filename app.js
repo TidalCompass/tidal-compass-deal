@@ -479,6 +479,11 @@ function drawScene(T) {
     out.push(`<g font-size="11" font-weight="600" fill="${ink}" text-anchor="middle">${lab(90, "E")}${lab(180, "S")}${lab(270, "W")}</g>`); }
   // You: plain navy with smooth edges, stretching before going in (animated below).
   out.push(`<g transform="translate(${px.toFixed(1)} ${feet.toFixed(1)})" fill="${C.ink}" id="you"></g>`);
+  // "Don't forget to stretch!" speech bubble by your head; tap it for the stretches (William, 20 Dec; preview with ?stretch=1).
+  if (STRETCH_TIP && BEACH.pose !== "watch") {
+    const bw = 112, bh = 40, hx = px - 13 * sc * 1.1 - 7, hy = feet - ph + 24 * sc, x0 = hx - bw - 8, y0 = hy - bh / 2, r = 12;
+    out.push(`<g id="stretchTip" role="button" aria-label="Don't forget to stretch: show the stretches" style="cursor:pointer"><path d="M${f1_(x0 + r)} ${f1_(y0)}h${bw - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${f1_(bh / 2 - r - 4)}l8 3l-8 3v${f1_(bh / 2 - r - 2)}a${r} ${r} 0 0 1 ${-r} ${r}h${-(bw - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(bh - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}Z" fill="#fff" stroke="${C.ink}" stroke-width="1.5"/>` +
+      `<text x="${f1_(x0 + bw / 2)}" font-size="12.5" font-weight="700" fill="${C.ink}" text-anchor="middle"><tspan y="${f1_(y0 + 17)}">Don't forget</tspan><tspan x="${f1_(x0 + bw / 2)}" y="${f1_(y0 + 32)}">to stretch!</tspan></text></g>`); }
 
   // No tidal streams here (Llançà): a sailing boat out on the open sea instead, heeling with the wind, sails on the side the wind blows to.
   if (false && !BEACH.streams) {   // boat removed (William, 19 Dec: "the boat devalues it"); code kept in case it comes back
@@ -679,9 +684,8 @@ const POSES2 = [[0, 6, 76, 6, 76, 0], [3, 6, 76, 6, 76, 0],
   [23, 250, 24, 214, 68, -3, 1], [25, 250, 24, 214, 68, -3, 1],                        // right elbow up, hand behind your head, left hand on the elbow
   [26.6, 120, 70, 120, 70, 0],
   [28.4, 214, 68, 250, 24, 3, 0, 1], [30.4, 214, 68, 250, 24, 3, 0, 1],                      // and the other arm
-  [32, 6, 76, 6, 76, 0], [33, 6, 76, 6, 76, 0],
-  [35.6, 6, 76, 6, 76, 0, 0, 0, 1], [38.4, 6, 76, 6, 76, 0, 0, 0, 1],               // bend forward from the hips and touch your toes (William, 20 Dec)
-  [41, 6, 76, 6, 76, 0], [43, 6, 76, 6, 76, 0]];
+  [32, 6, 76, 6, 76, 0], [34, 6, 76, 6, 76, 0]];
+// (A touch-your-toes fold was tried on 20 Dec and taken out again by William. youFig3 can still draw it: 9th value = fold 0..1.)
 const pose2At = t => { const T = POSES2[POSES2.length - 1][0]; t = ((t % T) + T) % T; let i = 0; while (POSES2[i + 1][0] <= t) i++;
   const a = POSES2[i], b = POSES2[i + 1], u = (t - a[0]) / (b[0] - a[0]), e = u * u * (3 - 2 * u);
   return [1, 2, 3, 4, 5, 6, 7, 8].map(k => (a[k] ?? 0) + ((b[k] ?? 0) - (a[k] ?? 0)) * e); };
@@ -789,6 +793,7 @@ function upper3(R, L, eR, eL) {
   const r = half(R, eR, 1), l = half(L, eL, -1);
   return smoothPath([...r, [50, 121], ...l.reverse()].filter((p, i, a) => !(p[0] === 50 && i === a.length - 1))); }
 const lift = a => { const u = Math.max(0, Math.min(1, (a - 50) / 100)); return u * u * (3 - 2 * u); };   // how far a shoulder rises, by how high the hand is
+const STRETCH_TIP = new URLSearchParams(location.search).get("stretch") === "1";
 function youFig3(t) {
   const watch = BEACH.pose === "watch", sweep16 = Math.sin(2 * Math.PI * t / 16);
   let [ra, rd, la, ld, lean, ru, lu, fold] = pose2At(t);
@@ -1509,6 +1514,23 @@ function openReading(key) {
   $("learnMore")?.addEventListener("click", () => openLesson(key));
   $("sheet").hidden = false; $("sheetClose").focus();
 }
+// The stretches pop-up (DRAFT wording for William). Each stretch is drawn with the same figure as the scene, at one moment of its loop.
+const STRETCHES = [
+  ["Reach and side bend", "Shoulders, sides and back", 9.2, "Reach both arms up tall. Take one arm over your head and lean slowly the other way, letting your other hand slide down your leg. Hold for about 15 seconds, then swap sides."],
+  ["Elbow behind the head", "Shoulders and the backs of the arms", 24, "Lift one arm, bend the elbow and let your hand drop behind your head. Use your other hand to ease the elbow back gently. Hold for about 15 seconds, then swap arms."],
+  ["Hands behind the back", "Chest and the fronts of the shoulders", 18.6, "Link your hands behind your back, draw your shoulders back and down, and lift your hands a little away from you. Hold for about 15 seconds."]];
+function openStretch() {
+  const keep = { ...Y }; Object.assign(Y, { ox: -55, ph: 240, sc: 1, sx: 1.1 });
+  const fig = t => `<svg viewBox="-62 -12 124 272" width="62" height="136" aria-hidden="true" style="flex:none"><g fill="${C.ink}" transform="translate(0 250)">${youFig3(t)}</g></svg>`;
+  const figs = STRETCHES.map(([, , t]) => BEACH.pose === "watch" ? "" : fig(t)); Object.assign(Y, keep);
+  $("sheetTitle").textContent = "Don't forget to stretch!";
+  $("sheetBody").innerHTML = `<p>The sea is colder than your body, and cold muscles are stiff. A minute or two of gentle stretching on the beach warms up your shoulders, back and arms, loosens the joints and gives your breathing a chance to settle before the cold water hits. Whether you swim, paddle, sail or dive, these are the muscles that do the work in the first few minutes.</p>
+<p>Three quick stretches, about 15 seconds each. Move slowly, don't bounce, and ease off if anything hurts.</p>` +
+    STRETCHES.map(([h, what, , how], i) => `<div style="display:flex;gap:12px;align-items:center;margin:10px 0">${figs[i]}<div><h3 style="margin:0 0 2px">${i + 1}. ${h}</h3><p style="margin:0 0 4px;font-size:14px"><b>${what}</b></p><p style="margin:0">${how}</p></div></div>`).join("") +
+    '<p class="draft">Draft wording for the beta.</p>';
+  $("sheet").hidden = false; $("sheetClose").focus();
+}
+document.addEventListener("click", e => { if (e.target.closest?.("#stretchTip")) openStretch(); });
 function openLesson(key) {
   const [title, parts] = LESSONS[key];
   $("sheetTitle").textContent = title;
