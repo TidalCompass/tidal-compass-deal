@@ -482,7 +482,7 @@ function drawScene(T) {
   // "Don't forget to stretch!" speech bubble by your head; tap it for the stretches (William, 20 Dec; preview with ?stretch=1).
   if (STRETCH_TIP && BEACH.pose !== "watch") {
     // Quiet on purpose (William): white text and a thin white outline, no fill, small, to the right of your head.
-    const hx = px + 13 * sc * 1.1 + 5, hy = feet - ph + 24 * sc, bw = 64, bh = 28, x0 = Math.min(hx + 6, w - M - 3 - bw), y0 = hy - bh / 2, r = 9;
+    const hx = px + 25 * sc * 1.1 + 3, hy = feet - ph + 64 * sc, bw = 64, bh = 28, x0 = Math.min(hx + 6, w - M - 3 - bw), y0 = hy - bh / 2, r = 9;
     out.push(`<g id="stretchTip" role="button" aria-label="Don't forget to stretch: show the stretches" style="cursor:pointer"><rect x="${f1_(x0 - 4)}" y="${f1_(y0 - 4)}" width="${f1_(bw + 8)}" height="${bh + 8}" fill="transparent"/>` +
       `<path d="M${f1_(x0 + r)} ${f1_(y0)}h${f1_(bw - 2 * r)}a${r} ${r} 0 0 1 ${r} ${r}v${bh - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${f1_(-(bw - 2 * r))}a${r} ${r} 0 0 1 ${-r} ${-r}v${f1_(-(bh / 2 - r - 3))}l-6 -3l6 -3v${f1_(-(bh / 2 - r - 3))}a${r} ${r} 0 0 1 ${r} ${-r}Z" fill="none" stroke="#fff" stroke-width="1" opacity="0.9"/>` +
       `<text x="${f1_(x0 + bw / 2)}" font-size="9.5" font-weight="500" fill="#fff" text-anchor="middle"><tspan y="${f1_(y0 + 12.3)}">Don't forget</tspan><tspan x="${f1_(x0 + bw / 2)}" y="${f1_(y0 + 23.3)}">to stretch!</tspan></text></g>`); }
