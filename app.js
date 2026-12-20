@@ -1351,26 +1351,33 @@ function planAt(a, T) {
   const band = (v, a1, a2) => v < a1 ? 0 : v < a2 ? 1 : 2;
   const wvt = isWindOverTide(hr, st);   // same test as the sea state and the pop-ups
   const S = sk == null ? null : st.v < 0.15 ? "slack water" : `stream ${sk.toFixed(1)}km/h ${sdir}`;
+  // Entry and exit (William, 20 Dec): a key part of the rating, and mostly down to the swell. Waves break harder at the shore
+  // the longer their period, and harder on a steep shingle beach (they dump) or rocky ledges. ENTRY = [easier below, challenging from]
+  // for each activity, in metres of the largest waves after those effects.
+  const ENTRY = { swim: [0.5, 1.0], sup: [0.3, 0.6], kayak: [0.4, 0.8], sail: [0.4, 0.8], dive: [0.3, 0.6], surf: [1.2, 2.0] };
+  if (x != null && ENTRY[a]) { const p = hr.p ?? 6, shore = /rock/.test(BEACH.shore) ? 1.3 : /steep/.test(BEACH.shore) ? 1.15 : 1;
+    const e = x * (p >= 10 ? 1.3 : p >= 8 ? 1.15 : 1) * shore, l = band(e, ...ENTRY[a]), how = a === "swim" || a === "dive" ? "getting in and out" : "launching and landing";
+    add(l, l === 0 ? `Entry and exit: small waves at the shore (up to ${metres(x)})` : `Entry and exit: ${l === 1 ? "harder" : "difficult"} ${how}, waves up to ${metres(x)}${hr.p != null && p >= 8 ? ` with a ${Math.round(p)}s period` : ""}${shore > 1.2 ? " onto rocky ledges" : shore > 1 ? " dumping on a steep beach" : ""}`); }
   if (a === "swim") {
     // In the water the wind barely moves you (the stream does); it changes the sea state.
     // Offshore wind keeps the water by the beach flat (William): easier for swimming; only a very strong one is a note of caution.
     if (rel === "offshore") add(k < 50 ? 0 : 1, k < 50 ? `${W[0].toUpperCase() + W.slice(1)}: the water by the beach stays flat` : `Strong ${W}: flat by the beach, rough further out`);
     else if (rel === "onshore") { const l = band(k, 15, 30); add(l, l ? `Choppy: ${W}` : `Light ${W}`); }
     else { const l = band(k, 20, 35); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: a choppier sea` : `Light ${W}`); }
-    if (x != null) { const l = band(x, 0.6, 1.2); add(l, l ? `Waves up to ${metres(x)}: harder to get in and out` : `Small waves, up to ${metres(x)}`); }
+    if (x != null && x >= 1) add(band(x, 1.5, 2.2) || 1, `Waves up to ${metres(x)}: a rough sea to swim in`);   // out in the water; getting in and out is rated above
     if (S) { const l = band(sk, 1.5, 2.8); add(l, l ? `${S[0].toUpperCase() + S.slice(1)}: it carries you along the beach` : S[0].toUpperCase() + S.slice(1)); }
   } else if (a === "sup") {
     if (rel === "offshore") { const l = band(k, 8, 15); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: it blows you out to sea and is hard to paddle back against` : `Light offshore wind ${k}km/h`); }
     else if (rel === "onshore") { const l = band(k, 12, 22); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: choppy and hard work` : `Light ${W}`); }
     else { const l = band(k, 10, 18); add(l, l ? `${W[0].toUpperCase() + W.slice(1)} will push you along the beach` : `Light ${W}`); }
     if (g - k >= 12 || g >= 25) add(band(g, 25, 32) || 1, `Gusts to ${g}km/h can knock you off balance`);
-    if (x != null) { const l = band(x, 0.4, 0.8); add(l, l ? `Waves up to ${metres(x)}: hard to stay on and to launch` : `Small waves, up to ${metres(x)}`); }
+    if (x != null) { const l = band(x, 0.4, 0.8); add(l, l ? `Waves up to ${metres(x)}: hard to stay on` : `Small waves, up to ${metres(x)}`); }
     if (S) { const l = band(sk, 1.5, 2.5); add(l, l ? `${S[0].toUpperCase() + S.slice(1)}: paddle against it first` : S[0].toUpperCase() + S.slice(1)); }
   } else if (a === "kayak") {
     if (rel === "offshore") { const l = band(k, 12, 22); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: it blows you out to sea and gets stronger further out` : `Light offshore wind ${k}km/h`); }
     else { const l = band(k, 18, 30); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: rough and tiring` : `Light ${W}`); }
     if (g >= 40) add(2, `Gusts to ${g}km/h`);
-    if (x != null) { const l = band(x, 0.6, 1.2); add(l, l ? `Waves up to ${metres(x)}: harder to launch and land` : `Small waves, up to ${metres(x)}`); }
+    if (x != null) { const l = band(x, 0.8, 1.5); add(l, l ? `Waves up to ${metres(x)}: a rough, tiring sea to paddle` : `Small waves, up to ${metres(x)}`); }
     if (S) { const l = band(sk, 2, 99); add(l, l ? `${S[0].toUpperCase() + S.slice(1)}: plan to come back with it` : S[0].toUpperCase() + S.slice(1)); }
   } else if (a === "surf") {
     // Bigger waves are the point here, so the rating is how demanding the surf is, not whether there is any.
@@ -1387,7 +1394,6 @@ function planAt(a, T) {
     // Swell and waves: out on the water, and at the shore when launching and landing (not with an offshore wind).
     if (x != null) { const p = hr.p != null ? Math.round(hr.p) : null, l = band(x, 0.8, 1.6);
       add(l, `Waves up to ${metres(x)}${p != null ? `, ${p}s period` : ""}: ${x < 0.8 ? "a small swell" : x < 1.6 ? "a lively sea, harder to keep the boat flat and to recover after a capsize" : "big waves, hard to sail through and to recover after a capsize"}${p != null && p < 6 && x >= 0.8 ? ", short and steep" : ""}`);
-      if (rel !== "offshore" && x >= 0.8) add(x < 1.3 ? 1 : 2, `Waves breaking at the shore make launching and landing harder`);
       if (st && st.v >= 0.4 && x >= 0.6 && ((hr.d != null && Math.cos((hr.d - ROT) * Math.PI / 180) > 0.25 && st.north) || (hr.d != null && Math.cos((hr.d - ROT) * Math.PI / 180) < -0.25 && !st.north)))   // d = where waves come from
         add(1, `Waves running against the tidal stream: steeper, quicker-breaking waves`); }
     if (S) add(sk >= 2 ? 1 : -1, S[0].toUpperCase() + S.slice(1));
@@ -1401,7 +1407,7 @@ function planAt(a, T) {
     if (x != null) add(band(x, 1.5, 2.5), `Waves up to ${metres(x)}${hr.p != null ? `, ${Math.round(hr.p)}s period` : ""}`);
     add(-1, "Model stream speeds at the race are lower than pilots report; slack times shift with the weather");
   } else if (a === "dive") {
-    if (x != null) { const l = band(x, 0.4, 0.8); add(l, l ? `Waves up to ${metres(x)}: rough entries, and it stirs up the bottom` : `Small waves, up to ${metres(x)}`); }
+    if (x != null) { const l = band(x, 0.4, 0.8); add(l, l ? `Waves up to ${metres(x)}: surge underwater, and it stirs up the bottom` : `Small waves, up to ${metres(x)}`); }
     if (rel === "onshore") { const l = band(k, 20, 30); add(l, l ? `Choppy: ${W}` : `Light ${W}`); } else add(k >= 35 ? 1 : 0, `${W[0].toUpperCase() + W.slice(1)}`);
     if (st) add(st.v < 0.3 ? 0 : sk < 1.5 ? 1 : 2, st.v < 0.3 ? `Near slack water: the best time to dive` : `${S[0].toUpperCase() + S.slice(1)}: ${sk < 1.5 ? "dive close to slack" : "strong for diving"}`);
     if (BEACH.race) add(-1, `Strong streams off the Bill: around slack water they ease for only a short time`);
