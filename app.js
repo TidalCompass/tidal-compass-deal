@@ -482,10 +482,10 @@ function drawScene(T) {
   // "Don't forget to stretch!" speech bubble by your head; tap it for the stretches (William, 20 Dec; preview with ?stretch=1).
   if (STRETCH_TIP && BEACH.pose !== "watch") {
     // Quiet on purpose (William): white text and a thin white outline, no fill, small, to the right of your head.
-    const hx = px + 25 * sc * 1.1 + 3, hy = feet - ph + 64 * sc, bw = 64, bh = 28, x0 = Math.min(hx + 6, w - M - 3 - bw), y0 = hy - bh / 2, r = 9;
+    const hx = px + 25 * sc * 1.1 + 3, hy = feet - ph + 64 * sc, bw = 70, bh = 32, x0 = Math.min(hx + 6, w - M - 3 - bw), y0 = hy - bh / 2, r = 9;
     out.push(`<g id="stretchTip" role="button" aria-label="Don't forget to stretch: show the stretches" style="cursor:pointer"><rect x="${f1_(x0 - 4)}" y="${f1_(y0 - 4)}" width="${f1_(bw + 8)}" height="${bh + 8}" fill="transparent"/>` +
       `<path d="M${f1_(x0 + r)} ${f1_(y0)}h${f1_(bw - 2 * r)}a${r} ${r} 0 0 1 ${r} ${r}v${bh - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${f1_(-(bw - 2 * r))}a${r} ${r} 0 0 1 ${-r} ${-r}v${f1_(-(bh / 2 - r - 3))}l-6 -3l6 -3v${f1_(-(bh / 2 - r - 3))}a${r} ${r} 0 0 1 ${r} ${-r}Z" fill="none" stroke="#fff" stroke-width="1" opacity="0.9"/>` +
-      `<text x="${f1_(x0 + bw / 2)}" font-size="9.5" font-weight="500" fill="#fff" text-anchor="middle"><tspan y="${f1_(y0 + 12.3)}">Don't forget</tspan><tspan x="${f1_(x0 + bw / 2)}" y="${f1_(y0 + 23.3)}">to stretch!</tspan></text></g>`); }
+      `<text x="${f1_(x0 + bw / 2)}" font-size="9.5" font-weight="500" fill="#fff" text-anchor="middle"><tspan y="${f1_(y0 + 12.6)}">Don't forget</tspan><tspan x="${f1_(x0 + bw / 2)}" y="${f1_(y0 + 25.4)}">to stretch!</tspan></text></g>`); }
 
   // No tidal streams here (Llançà): a sailing boat out on the open sea instead, heeling with the wind, sails on the side the wind blows to.
   if (false && !BEACH.streams) {   // boat removed (William, 19 Dec: "the boat devalues it"); code kept in case it comes back
@@ -572,6 +572,9 @@ function drawScene(T) {
     const ex = Array.from({ length: n }, (_, i) => tx.getExtentOfChar(i)), x0 = Math.min(...ex.map(e => e.x)), x1 = Math.max(...ex.map(e => e.x + e.width)), yb = Math.max(...ex.map(e => e.y + e.height));
     const b = { x: x0, width: x1 - x0, y: yb - ex[0].height, height: ex[0].height };
     svg.insertAdjacentHTML("beforeend", `<line x1="${b.x.toFixed(1)}" x2="${(b.x + b.width).toFixed(1)}" y1="${(b.y + b.height - 1).toFixed(1)}" y2="${(b.y + b.height - 1).toFixed(1)}" stroke="${col}" stroke-width="1.5" stroke-dasharray="1.5 2.5" stroke-linecap="round" opacity="0.8" pointer-events="none"/>`); } catch {} });
+  // The stretch bubble's words get the same dotted underline as everything else you can tap (William), measured per line.
+  svg.querySelectorAll("#stretchTip tspan").forEach(t => { try { const L = t.getComputedTextLength(), cx = +t.closest("text").getAttribute("x"), y = +t.getAttribute("y") + 2;
+    t.closest("g").insertAdjacentHTML("beforeend", `<line x1="${(cx - L / 2).toFixed(1)}" x2="${(cx + L / 2).toFixed(1)}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#fff" stroke-width="1" stroke-dasharray="1 1.8" stroke-linecap="round" opacity="0.9" pointer-events="none"/>`); } catch {} });
   if (G.drift) G.drift.el = svg.querySelector("#arrows");
   if (G.boat) { G.boat.el = svg.querySelector("#boat"); boatStep(0); }
   if (G.sw) { G.sw.el = svg.querySelector("#swellBands"); G.sw.surf = svg.querySelector("#surf"); G.sw.lace = svg.querySelector("#wwLaceP"); G.sw.edgeEl = svg.querySelector("#wwEdgeP"); }
