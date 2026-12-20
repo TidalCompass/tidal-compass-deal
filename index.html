@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=96">
+<link rel="stylesheet" href="style.css?v=97">
 </head>
 <body>
 <main id="app">
@@ -78,7 +78,6 @@
     <button class="strip tide-strip" id="tideStrip" type="button" data-lesson="tide"></button>
     <button class="hit" id="windHit" type="button" data-lesson="wind" aria-label="Wind lesson"></button>
     <button class="hit" id="swellHit" type="button" data-lesson="swell" aria-label="Swell lesson"></button>
-    <button type="button" class="share-btn cam-btn" id="seaCheckBtn" aria-label="Sea Check: photograph the sea" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
     <button type="button" class="share-btn" id="shareBtn" aria-label="Share this forecast"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5M6 11H5v10h14V11h-1"/></svg></button>
     <div class="status" id="status">Loading the Deal forecast…</div>
   </section>
@@ -92,6 +91,25 @@
   </section>
   <p id="updated" hidden></p>
 </main>
+
+<main id="coachView" class="app-view" hidden aria-labelledby="coachTitle">
+  <h1 class="coach-title" id="coachTitle">Coach Finder</h1>
+  <p class="coach-sub" id="coachSub">Qualified coaches, clubs and schools near you</p>
+  <div class="chips" id="coachChips" role="group" aria-label="Activity"></div>
+  <div class="plan-card coach-card" id="coachCard"></div>
+</main>
+
+<nav class="tabbar" id="tabbar" aria-label="Sections">
+  <button type="button" class="tab on" data-view="forecast" aria-current="page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M4 7.4l8 4.6 8-4.6M12 12v9.2"/></svg>
+    <span>3D Forecast</span></button>
+  <button type="button" class="tab" data-view="camera" id="tabCamera" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8h3.5l2-3h6l2 3h3.5v11.5h-17z"/><circle cx="12" cy="13.5" r="3.6"/></svg>
+    <span>Camera View</span></button>
+  <button type="button" class="tab" data-view="coach">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="7" r="3.4"/><path d="M3.5 20c.6-4 3.2-6.3 6.5-6.3 1.4 0 2.6.4 3.6 1.1"/><circle cx="17" cy="16.5" r="3"/><path d="M19.2 18.7l2.3 2.3"/></svg>
+    <span>Coach Finder</span></button>
+</nav>
 
 <div class="sheet" id="sheet" hidden>
   <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -143,6 +161,6 @@
   </div>
 </div>
 
-<script src="app.js?v=110"></script>
+<script src="app.js?v=111"></script>
 </body>
 </html>

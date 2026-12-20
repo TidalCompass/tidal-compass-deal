@@ -1581,7 +1581,7 @@ $("shareBtn").addEventListener("click", async () => {
 // ---------- Sea Check: point the camera at the sea and get a reading of it (William, 20 Dec 2026) ----------
 // The photo goes to the Sea Check server (sea-check/worker.js), which reads it with Claude next to this forecast.
 // Until that server is set up (SEA_CHECK_URL empty), the sheet shows what the forecast says to look for instead.
-// Preview only for now: open the app with ?seacheck=1 (remembered on that phone; ?seacheck=0 turns it off).
+// Preview only for now (footer Camera View tab): open the app with ?seacheck=1 (remembered on that phone; ?seacheck=0 turns it off).
 const SEA_CHECK_URL = "";
 const SEACHECK = (() => { const q = new URLSearchParams(location.search).get("seacheck");
   try { if (q === "1") localStorage.setItem("tc-seacheck", "1"); if (q === "0") localStorage.removeItem("tc-seacheck"); return !!localStorage.getItem("tc-seacheck"); } catch { return q === "1"; } })();
@@ -1648,7 +1648,29 @@ async function readSeaPhoto(file) {
     done(`<p>${esc(R.summary)} ${MATCH[R.match] ?? ""}</p>` + p("Wind", R.wind) + p("Waves", R.waves) + p("Tidal stream", R.stream) + p("Tide", R.tide) + p("Also", R.other));
   } catch (e) { done(`<p>${esc(e.message === "Sea Check failed" ? "The photo couldn't be read just now." : e.message)} Here's what the forecast says you should see instead.</p>${lookFor(T)}`); }
 }
-if (SEACHECK) { $("seaCheckBtn").hidden = false; $("seaCheckBtn").addEventListener("click", openSeaCheck); }
+// ---------- Footer tabs: 3D Forecast, Camera View (hidden for now), Coach Finder (William, 20 Dec 2026) ----------
+// Camera View opens Sea Check; it shows only with ?seacheck=1 while it's being developed.
+const COACH_ACTS = ["Swimming", "Paddleboarding", "Kayaking", "Dinghy sailing", "Diving", "Surfing"];
+let coachAct = COACH_ACTS[0];
+function renderCoach() {
+  $("coachSub").textContent = `Qualified coaches, clubs and schools near ${BEACH.name}`;
+  $("coachChips").innerHTML = COACH_ACTS.map(a => `<button type="button" class="chip${a === coachAct ? " on" : ""}" data-act="${a}">${a}</button>`).join("");
+  $("coachCard").innerHTML = `<h3>Coming soon</h3><p>We're building a directory of ${coachAct.toLowerCase()} coaches, clubs and schools across the UK and Ireland. Each one is checked first, and listed only with their agreement.</p>` +
+    `<p>A good coach is the quickest way to learn how the tide, streams, wind and waves behave at your beach.</p>` +
+    `<h3>Are you a coach or a school?</h3><p>You'll be able to ask to be listed here before the app launches.</p>` +
+    `<p class="draft">Preview for the beta: no listings yet.</p>`;
+  $("coachChips").querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => { coachAct = b.dataset.act; renderCoach(); }));
+}
+function showView(v) {
+  if (v === "camera") { openSeaCheck(); return; }
+  $("app").hidden = v !== "forecast"; $("coachView").hidden = v !== "coach";
+  document.querySelectorAll("#tabbar .tab").forEach(t => { const on = t.dataset.view === v; t.classList.toggle("on", on); if (on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current"); });
+  if (v === "coach") renderCoach();
+  else dispatchEvent(new Event("resize"));   // the scene and map redraw at their real size once visible again
+  scrollTo(0, 0);
+}
+$("tabbar").addEventListener("click", e => { const t = e.target.closest("[data-view]"); if (t) showView(t.dataset.view); });
+if (SEACHECK) $("tabCamera").hidden = false;
 // ---------- Beach search (beta: the checked beaches) ----------
 // Picking another beach reloads the page for it (?beach=), and it's remembered for next time.
 function listBeaches() {
