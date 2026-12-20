@@ -1,9 +1,9 @@
-// Sea Check: reads a phone photo of the sea with Claude, next to the app's own forecast for that beach and time.
+// SeaScan: reads a phone photo of the sea with Claude, next to the app's own forecast for that beach and time.
 // Runs as a Cloudflare Worker so the Anthropic API key never reaches the phone. The photo is not stored here.
 import Anthropic from "@anthropic-ai/sdk";
 
 // William's rules for every reading (Tidal Compass project memory, Dec 2026).
-const SYSTEM = `You are the Sea Check reader in Tidal Compass, a UK beach forecast app by Tide School.
+const SYSTEM = `You are the SeaScan reader in Tidal Compass, a UK beach forecast app by Tide School.
 Someone standing on a beach has pointed their phone camera at the sea. You get their photo and the app's forecast for that beach right now.
 Describe what the photo shows about the sea, and how it compares with the forecast, in plain, friendly British English for sea swimmers, paddleboarders, kayakers and families.
 

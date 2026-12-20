@@ -1,4 +1,4 @@
-# Sea Check server
+# SeaScan server
 
 A tiny Cloudflare Worker that reads a phone photo of the sea with Claude (Anthropic API, model `claude-opus-5-5`)
 and compares it with the app's forecast. The app on the phone sends the photo here; the API key stays here.
@@ -14,11 +14,11 @@ Set a monthly spend limit in the Claude Console so it can't run away.
 2. Free Cloudflare account: https://dash.cloudflare.com/sign-up
 3. In Terminal:
    ```
-   cd tidal-compass-deal/sea-check
+   cd tidal-compass-deal/seascan
    npm install
    npx wrangler login
    npx wrangler secret put ANTHROPIC_API_KEY     # paste the key when asked
    npx wrangler deploy
    ```
-4. Wrangler prints the Worker address, like `https://tidal-compass-sea-check.<name>.workers.dev`.
-   Put it in `SEA_CHECK_URL` near the top of the Sea Check section in `app.js` (or send it to Claude).
+4. Wrangler prints the Worker address, like `https://tidal-compass-seascan.<name>.workers.dev`.
+   Put it in `SEASCAN_URL` near the top of the SeaScan section in `app.js` (or send it to Claude).

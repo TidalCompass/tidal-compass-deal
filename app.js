@@ -1578,13 +1578,13 @@ $("shareBtn").addEventListener("click", async () => {
     (can ? `<button type="button" class="primary" id="shareGo">Share…</button>` : `<a class="primary share-dl" href="${url}" download="tidal-compass-${BEACH.key}.png">Save picture</a>`);
   $("shareGo")?.addEventListener("click", () => navigator.share({ files: [file], text }).catch(() => {}));
 });
-// ---------- Sea Check: point the camera at the sea and get a reading of it (William, 20 Dec 2026) ----------
-// The photo goes to the Sea Check server (sea-check/worker.js), which reads it with Claude next to this forecast.
-// Until that server is set up (SEA_CHECK_URL empty), the sheet shows what the forecast says to look for instead.
-// Preview only for now (footer Camera View tab): open the app with ?seacheck=1 (remembered on that phone; ?seacheck=0 turns it off).
-const SEA_CHECK_URL = "";
-const SEACHECK = (() => { const q = new URLSearchParams(location.search).get("seacheck");
-  try { if (q === "1") localStorage.setItem("tc-seacheck", "1"); if (q === "0") localStorage.removeItem("tc-seacheck"); return !!localStorage.getItem("tc-seacheck"); } catch { return q === "1"; } })();
+// ---------- SeaScan: point the camera at the sea and get a reading of it (William, 20 Dec 2026) ----------
+// The photo goes to the SeaScan server (seascan/worker.js), which reads it with Claude next to this forecast.
+// Until that server is set up (SEASCAN_URL empty), the sheet shows what the forecast says to look for instead.
+// Preview only for now (footer SeaScan tab): open the app with ?seascan=1 (remembered on that phone; ?seascan=0 turns it off).
+const SEASCAN_URL = "";
+const SEASCAN = (() => { const q = new URLSearchParams(location.search).get("seascan");
+  try { if (q === "1") localStorage.setItem("tc-seascan", "1"); if (q === "0") localStorage.removeItem("tc-seascan"); return !!localStorage.getItem("tc-seascan"); } catch { return q === "1"; } })();
 const POINTS = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
 const compassName = b => POINTS[Math.round((((b ?? 0) % 360) + 360) % 360 / 45) % 8];
 // What the forecast says about the sea right now, in words: sent with the photo, and the base of the guide below.
@@ -1620,12 +1620,12 @@ async function shrinkPhoto(file) {
   cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height); bmp.close?.();
   return cv.toDataURL("image/jpeg", 0.82);
 }
-const SEA_CHECK_NOTE = `<p class="draft">Sea Check describes conditions; it doesn't tell you what to do. A photo shows only part of the picture, and what's easy for one person is hard for another: it depends on your experience and skill, how much risk you accept, your fitness and your equipment. In an emergency call <b>999</b> and ask for the <b>Coastguard</b>.</p>`;
-function openSeaCheck() {
-  $("sheetTitle").textContent = "Sea Check";
-  $("sheetBody").innerHTML = `<p>Point your camera at the sea, with the waterline and some horizon in the picture, and take a photo. ${SEA_CHECK_URL ? "Tidal Compass reads it and compares it with the forecast for right now." : "You'll see what the forecast says you should be seeing, so you can compare it with the sea in front of you."}</p>` +
+const SEASCAN_NOTE = `<p class="draft">SeaScan describes conditions; it doesn't tell you what to do. A photo shows only part of the picture, and what's easy for one person is hard for another: it depends on your experience and skill, how much risk you accept, your fitness and your equipment. In an emergency call <b>999</b> and ask for the <b>Coastguard</b>.</p>`;
+function openSeaScan() {
+  $("sheetTitle").textContent = "SeaScan";
+  $("sheetBody").innerHTML = `<p>Point your camera at the sea, with the waterline and some horizon in the picture, and take a photo. ${SEASCAN_URL ? "Tidal Compass reads it and compares it with the forecast for right now." : "You'll see what the forecast says you should be seeing, so you can compare it with the sea in front of you."}</p>` +
     `<label class="primary sc-take">Take a photo<input type="file" id="scFile" accept="image/*" capture="environment" hidden></label>` +
-    (SEA_CHECK_URL ? `<p class="when">Your photo is sent to be read by Claude (Anthropic's AI) and isn't kept by Tidal Compass.</p>` : `<p class="when">Preview: reading the photo itself is switched on once the Sea Check server is set up.</p>`);
+    (SEASCAN_URL ? `<p class="when">Your photo is sent to be read by Claude (Anthropic's AI) and isn't kept by Tidal Compass.</p>` : `<p class="when">Preview: reading the photo itself is switched on once the SeaScan server is set up.</p>`);
   $("scFile").addEventListener("change", e => { const f = e.target.files?.[0]; if (f) readSeaPhoto(f); });
   $("sheet").hidden = false; $("sheetClose").focus();
 }
@@ -1634,22 +1634,22 @@ async function readSeaPhoto(file) {
   let url; try { url = await shrinkPhoto(file); } catch { body.innerHTML = "<p>Sorry, that photo couldn't be opened on this device.</p>"; return; }
   const head = `<img class="share-img" src="${url}" alt="Your photo of the sea"><p class="when">${F_DAY.format(new Date(T))}, ${clock(T)} at ${esc(BEACH.place)}</p>`;
   const again = `<button type="button" class="learn-more" id="scAgain">Take another photo</button>`;
-  const done = html => { body.innerHTML = head + html + again + SEA_CHECK_NOTE; $("scAgain").addEventListener("click", openSeaCheck); };
-  if (!SEA_CHECK_URL) return done(`<h3>What the forecast says you should see</h3>${lookFor(T)}`);
+  const done = html => { body.innerHTML = head + html + again + SEASCAN_NOTE; $("scAgain").addEventListener("click", openSeaScan); };
+  if (!SEASCAN_URL) return done(`<h3>What the forecast says you should see</h3>${lookFor(T)}`);
   body.innerHTML = head + `<p class="when">Reading the sea…</p>`;
   try {
-    const r = await fetch(SEA_CHECK_URL, { method: "POST", headers: { "Content-Type": "application/json" },
+    const r = await fetch(SEASCAN_URL, { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ image: url.split(",")[1], forecast: seaNow(T), beach: BEACH.key }) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok || !j.reading) throw new Error(j.error || "Sea Check failed");
+    if (!r.ok || !j.reading) throw new Error(j.error || "SeaScan failed");
     const R = j.reading, p = (h, t) => t ? `<h3>${h}</h3><p>${esc(t)}</p>` : "";
     if (!R.is_sea) return done(`<p>${esc(R.summary)}</p>`);
     const MATCH = { calmer: "The sea looks <b>calmer</b> than forecast.", "as forecast": "The sea looks <b>about as forecast</b>.", rougher: "The sea looks <b>rougher</b> than forecast.", "can't tell": "" };
     done(`<p>${esc(R.summary)} ${MATCH[R.match] ?? ""}</p>` + p("Wind", R.wind) + p("Waves", R.waves) + p("Tidal stream", R.stream) + p("Tide", R.tide) + p("Also", R.other));
-  } catch (e) { done(`<p>${esc(e.message === "Sea Check failed" ? "The photo couldn't be read just now." : e.message)} Here's what the forecast says you should see instead.</p>${lookFor(T)}`); }
+  } catch (e) { done(`<p>${esc(e.message === "SeaScan failed" ? "The photo couldn't be read just now." : e.message)} Here's what the forecast says you should see instead.</p>${lookFor(T)}`); }
 }
-// ---------- Footer tabs: 3D Forecast, Camera View (hidden for now), Coach Finder (William, 20 Dec 2026) ----------
-// Camera View opens Sea Check; it shows only with ?seacheck=1 while it's being developed.
+// ---------- Footer tabs: 3D Forecast, SeaScan (hidden for now), Coach Finder (William, 20 Dec 2026) ----------
+// SeaScan opens SeaScan; it shows only with ?seascan=1 while it's being developed.
 const COACH_ACTS = ["Swimming", "Paddleboarding", "Kayaking", "Dinghy sailing", "Diving", "Surfing"];
 let coachAct = COACH_ACTS[0];
 function renderCoach() {
@@ -1662,7 +1662,7 @@ function renderCoach() {
   $("coachChips").querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => { coachAct = b.dataset.act; renderCoach(); }));
 }
 function showView(v) {
-  if (v === "camera") { openSeaCheck(); return; }
+  if (v === "camera") { openSeaScan(); return; }
   $("app").hidden = v !== "forecast"; $("coachView").hidden = v !== "coach";
   document.querySelectorAll("#tabbar .tab").forEach(t => { const on = t.dataset.view === v; t.classList.toggle("on", on); if (on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current"); });
   if (v === "coach") renderCoach();
@@ -1670,7 +1670,7 @@ function showView(v) {
   scrollTo(0, 0);
 }
 $("tabbar").addEventListener("click", e => { const t = e.target.closest("[data-view]"); if (t) showView(t.dataset.view); });
-if (SEACHECK) $("tabCamera").hidden = false;
+if (SEASCAN) $("tabCamera").hidden = false;
 // ---------- Beach search (beta: the checked beaches) ----------
 // Picking another beach reloads the page for it (?beach=), and it's remembered for next time.
 function listBeaches() {
