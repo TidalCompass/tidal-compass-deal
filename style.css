@@ -242,3 +242,14 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .coach-links span { padding: 8px 14px; border-radius: 18px; background: var(--swell); color: var(--stream); font-weight: 600; font-size: 14px; opacity: .7; }
 .chips[hidden] { display: none; }
 .kit-shop { display: inline-flex; align-items: center; }
+/* In-app review pop-up (preview) */
+.rev-pick { flex-wrap: wrap; overflow: visible; }
+.primary:disabled { opacity: .4; cursor: default; }
+.rev-name { font-size: 18px !important; }
+.rev-stars { display: flex; gap: 6px; margin: 6px 0 12px; }
+.rev-stars button { width: 48px; height: 48px; border: 0; background: none; font-size: 36px; line-height: 1; color: var(--swell); cursor: pointer; padding: 0; }
+.rev-stars button.on { color: #C98A00; }
+.rev-label { display: block; font-weight: 600; margin-bottom: 4px; }
+.sheet-card textarea { width: 100%; font: inherit; font-size: 16px; border-radius: 12px; border: 1.5px solid #20243F33; padding: 10px; background: #FFFFFFB3; color: var(--ink); }
+.rev-check { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 4px; font-size: 15px; }
+.rev-check input { width: 22px; height: 22px; flex: none; margin: 0; }

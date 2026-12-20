@@ -1797,8 +1797,10 @@ function renderCoach() {
       `${c.claimed ? coachPhoto(c, 64) : initials(c, 64)}<div class="coach-txt"><b>${esc(c.name)}</b><span>${esc(c.org)}</span><span class="coach-meta">${esc(c.town)} · ${kmText(c.km)} away${c.claimed ? ` · <span class="coach-stars" aria-hidden="true">★</span> ${c.rating.toFixed(1)}` : ""}</span></div>` +
       `<button type="button" class="coach-profile" data-coach="${c.id}">Profile</button></div>`).join("")
       : `<p>No ${esc(ACTS[coachAct].toLowerCase())} coaches listed near here yet.</p>`) +
-    (coachFrom ? "" : `<button type="button" class="learn-more" id="coachNear">Sort by distance from me</button>`);
+    (coachFrom ? "" : `<button type="button" class="learn-more" id="coachNear">Sort by distance from me</button>`) +
+    (REVIEWS_PREVIEW ? `<button type="button" class="learn-more" id="coachRev">Preview the review pop-up</button>` : "");
   $("coachCard").querySelectorAll("[data-coach]").forEach(b => b.addEventListener("click", () => { coachOpen = +b.dataset.coach; renderCoach(); scrollTo(0, 0); }));
+  $("coachRev")?.addEventListener("click", () => openReviewPrompt("coach"));
   $("coachNear")?.addEventListener("click", () => navigator.geolocation?.getCurrentPosition(p => { coachFrom = { lat: p.coords.latitude, lon: p.coords.longitude }; renderCoach(); }, () => {}, { maximumAge: 600000, timeout: 10000 }));
 }
 // ---------- Kit Store (William, 20 Dec 2026) ----------
@@ -1835,7 +1837,43 @@ function renderKit() {
   $("kitCard").innerHTML = `<p class="coach-sample">Preview with made-up sample brands. They aren't real businesses.</p>` + list.map((b, i) =>
     `<div class="coach-item${b.featured && i === 0 ? " feat" : ""}">${b.featured && i === 0 ? '<span class="coach-feat">Featured (paid)</span>' : ""}${brandLogo(b)}` +
     `<div class="coach-txt"><b>${esc(b.name)}</b><span>${esc(b.what)}</span></div><span class="coach-profile kit-shop" aria-disabled="true">Shop</span></div>`).join("") +
-    `<p class="draft">Sample cards: the Shop buttons don't go anywhere yet. Each will open the brand's own website. Tidal Compass doesn't sell kit or earn from what you buy.</p>`;
+    `<p class="draft">Sample cards: the Shop buttons don't go anywhere yet. Each will open the brand's own website. Tidal Compass doesn't sell kit or earn from what you buy.</p>` +
+    (REVIEWS_PREVIEW ? `<button type="button" class="learn-more" id="kitRev">Preview the review pop-up</button>` : "");
+  $("kitRev")?.addEventListener("click", () => openReviewPrompt("kit"));
+}
+// ---------- In-app reviews (William's idea, 20 Dec 2026): PREVIEW only, ?reviews=1 ----------
+// An occasional prompt asks whether you've used kit from, or had a session with, ANY listed brand or coach for your
+// activity: every one, A to Z, paying or not (asking only about paying brands would skew reviews: UK DMCC Act 2024).
+// Star rating + optional text + a "this is my own experience, no connection" declaration. Every review is checked
+// and published good or bad. Nothing is sent anywhere in the preview: reviews will need a small server (not built).
+const REVIEWS_PREVIEW = (() => { const q = new URLSearchParams(location.search).get("reviews");
+  try { if (q === "1") localStorage.setItem("tc-reviews", "1"); if (q === "0") localStorage.removeItem("tc-reviews"); return !!localStorage.getItem("tc-reviews"); } catch { return q === "1"; } })();
+const REVIEW_RULES = `<h3>How reviews are checked</h3><p>Anyone can leave a review after signing in, about any coach or brand listed here, paid or not. We check every review before it appears and publish good and bad ones alike. We remove reviews only if they're fake, offensive, about something else, or break the law, and we never take payment to change, remove or move reviews. Coaches and brands can reply publicly. Featured (paid) listings get no say over their reviews.</p>`;
+function openReviewPrompt(kind) {
+  const list = kind === "kit" ? SAMPLE_BRANDS.filter(b => b.acts.includes(kitAct)).map(b => b.name).sort((a, b) => a.localeCompare(b, "en-GB"))
+    : SAMPLE_COACHES.filter(c => c.claimed && c.acts.includes(coachAct)).sort((a, b) => a.name.localeCompare(b.name, "en-GB")).map(c => c.name);
+  const actName = ACTS[kind === "kit" ? kitAct : coachAct].toLowerCase(), picked = new Set();
+  $("sheetTitle").textContent = "Quick review";
+  const step1 = () => { $("sheetBody").innerHTML = `<p>${kind === "kit" ? `Have you used ${actName} kit from any of these brands?` : `Have you had a ${actName} session with any of these coaches?`} Pick any you'd like to review.</p>` +
+      `<div class="chips rev-pick">${list.map((n, i) => `<button type="button" class="chip${picked.has(i) ? " on" : ""}" data-i="${i}" aria-pressed="${picked.has(i)}">${esc(n)}</button>`).join("")}</div>` +
+      `<button type="button" class="primary" id="revNext"${picked.size ? "" : " disabled"}>Next</button><button type="button" class="learn-more" id="revSkip">Not now</button>` +
+      `<p class="draft">Preview: nothing is sent or saved. Everyone is asked about all the ${kind === "kit" ? "brands" : "coaches"} for their activity, in A to Z order, not just featured ones.</p>`;
+    $("sheetBody").querySelectorAll("[data-i]").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.i; picked.has(i) ? picked.delete(i) : picked.add(i); step1(); }));
+    $("revSkip").addEventListener("click", () => { $("sheet").hidden = true; });
+    $("revNext").addEventListener("click", () => step2([...picked].sort((a, b) => a - b), 0)); };
+  const step2 = (ids, k) => { const name = list[ids[k]]; let stars = 0;
+    $("sheetBody").innerHTML = `<p class="when">${ids.length > 1 ? `${k + 1} of ${ids.length}` : ""}</p><h3 class="rev-name">${esc(name)}</h3>` +
+      `<div class="rev-stars" role="radiogroup" aria-label="Your rating">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="false" aria-label="${n} star${n > 1 ? "s" : ""}" data-n="${n}">☆</button>`).join("")}</div>` +
+      `<label class="rev-label" for="revText">Anything to add? (optional)</label><textarea id="revText" maxlength="500" rows="4" placeholder="${kind === "kit" ? "What did you like, or not?" : "How was your session?"}"></textarea>` +
+      `<label class="rev-check"><input type="checkbox" id="revOwn"> This is my own experience, and I'm not connected to ${kind === "kit" ? "this brand" : "this coach"} or paid to review.</label>` +
+      `<button type="button" class="primary" id="revSend" disabled>Send review</button>` + REVIEW_RULES;
+    const ok = () => { $("revSend").disabled = !(stars && $("revOwn").checked); };
+    $("sheetBody").querySelectorAll("[data-n]").forEach(b => b.addEventListener("click", () => { stars = +b.dataset.n;
+      $("sheetBody").querySelectorAll("[data-n]").forEach(x => { const on = +x.dataset.n <= stars; x.textContent = on ? "★" : "☆"; x.classList.toggle("on", on); x.setAttribute("aria-checked", +x.dataset.n === stars); }); ok(); }));
+    $("revOwn").addEventListener("change", ok);
+    $("revSend").addEventListener("click", () => k + 1 < ids.length ? step2(ids, k + 1) : done()); };
+  const done = () => { $("sheetBody").innerHTML = `<p><b>Thank you.</b> Your review will appear once it's been checked, usually within 2 days.</p>` + REVIEW_RULES + `<p class="draft">Preview: nothing was sent.</p>`; };
+  step1(); $("sheet").hidden = false; $("sheetClose").focus();
 }
 function showView(v) {
   if (v === "camera") { openSeaScan(); return; }
