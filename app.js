@@ -579,7 +579,7 @@ function drawScene(T) {
   Object.assign(G, { layer: svg.querySelector("#gulls"), w, h, top, shore, band: [top + 6, Math.max(top + 20, midY - R - 6)], k: hr?.k ?? 6, ang: ang ?? Math.PI, gs: ph * 0.34 / 14.5 * 0.8,   // gull size in scale with you: about 0.6m long to your 1.8m
     spot: [w / 2 + 12, yAt(w / 2 + 12) + 14] });
   if (SEAL) { const xa = Math.max(M + 24, cx - R * 0.6), xb = Math.max(xa + 40, Math.min(w * 0.5, cx + R * 1.4)), ya = midY + R + 18, yb = Math.max(ya + 4, Math.min(shore - 22, ya + 40));
-    G.seal = { el: svg.querySelector("#seal"), xa, xb, ya, yb, s: ph * 0.0085, t: G.seal?.t ?? 0, x: G.seal?.x, y: G.seal?.y, dir: -1 }; sealStep(0); }
+    G.seal = { el: svg.querySelector("#seal"), xa, xb, ya, yb, s: ph * 0.0106, t: G.seal?.t ?? 0, x: G.seal?.x, y: G.seal?.y, dir: -1 }; sealStep(0); }
   Y.el = svg.querySelector("#you"); Y.sh = svg.querySelector("#youShadow"); youDraw(G.tt ?? 0);
   gullsReset();
   svg.setAttribute("aria-label", "Sea at " + BEACH.place + ": " + (sea ? sea[1] : "no forecast") + ".");
