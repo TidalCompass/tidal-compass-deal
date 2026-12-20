@@ -241,3 +241,4 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .coach-links { display: flex; gap: 8px; flex-wrap: wrap; }
 .coach-links span { padding: 8px 14px; border-radius: 18px; background: var(--swell); color: var(--stream); font-weight: 600; font-size: 14px; opacity: .7; }
 .chips[hidden] { display: none; }
+.kit-shop { display: inline-flex; align-items: center; }

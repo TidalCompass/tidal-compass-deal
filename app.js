@@ -1767,11 +1767,47 @@ function renderCoach() {
   $("coachCard").querySelectorAll("[data-coach]").forEach(b => b.addEventListener("click", () => { coachOpen = +b.dataset.coach; renderCoach(); scrollTo(0, 0); }));
   $("coachNear")?.addEventListener("click", () => navigator.geolocation?.getCurrentPosition(p => { coachFrom = { lat: p.coords.latitude, lon: p.coords.longitude }; renderCoach(); }, () => {}, { maximumAge: 600000, timeout: 10000 }));
 }
+// ---------- Kit Store (William, 20 Dec 2026) ----------
+// Same pattern as Coach Finder: pick an activity, then one card per brand selling kit for it, A to Z.
+// Brands pay to be featured (about £100 a month, sales plan): a paid card is pinned at the top and labelled
+// "Featured (paid)"; links go straight to the brand's own website (no affiliate links), and nothing claims to keep you safe.
+// PREVIEW with made-up sample brands, only with ?kit=1 (remembered; ?kit=0 turns it off). Everyone else sees "coming soon".
+const KIT_PREVIEW = (() => { const q = new URLSearchParams(location.search).get("kit");
+  try { if (q === "1") localStorage.setItem("tc-kit", "1"); if (q === "0") localStorage.removeItem("tc-kit"); return !!localStorage.getItem("tc-kit"); } catch { return q === "1"; } })();
+let kitAct = act;
+const SAMPLE_BRANDS = [
+  { name: "Anchorline (sample)", hue: 205, acts: ["sail", "kayak", "sup", "boat"], what: "Buoyancy aids, deck shoes and dry bags." },
+  { name: "Bluewater Gear (sample)", hue: 195, acts: ["swim", "sup", "kayak", "surf"], what: "Wetsuits, swim caps and tow floats.", featured: true },
+  { name: "Coastline Paddle (sample)", hue: 185, acts: ["sup", "kayak"], what: "Boards, paddles and leashes for touring and beginners." },
+  { name: "Deepline Dive (sample)", hue: 220, acts: ["dive"], what: "Masks, fins, regulators and dive computers." },
+  { name: "Groundswell Boards (sample)", hue: 200, acts: ["surf"], what: "Surfboards, fins and wax." },
+  { name: "Saltmarsh Swim (sample)", hue: 190, acts: ["swim"], what: "Swimsuits, goggles, gloves and boots for cold water." },
+  { name: "Tidewear (sample)", hue: 210, acts: ["swim", "sup", "kayak", "sail", "dive", "surf", "boat"], what: "Changing robes, warm layers and hats." },
+  { name: "Westerly Sails (sample)", hue: 215, acts: ["sail", "boat"], what: "Sailing jackets, salopettes and gloves." },
+];
+const brandLogo = b => `<svg class="coach-photo" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Sample logo for ${esc(b.name)}"><rect width="64" height="64" rx="14" fill="hsl(${b.hue},60%,30%)"/><text x="32" y="41" text-anchor="middle" font-size="26" font-weight="700" fill="#9FE4FF" font-family="-apple-system, Helvetica, Arial, sans-serif">${esc(b.name[0])}</text></svg>`;
+function renderKit() {
+  if (!ACTS[kitAct]) kitAct = Object.keys(ACTS)[0];
+  $("kitSub").textContent = KIT_PREVIEW ? `Brands selling ${ACTS[kitAct].toLowerCase()} kit, A to Z` : "Brands selling kit for your activity";
+  $("kitChips").innerHTML = Object.entries(ACTS).map(([k, n]) => `<button type="button" class="chip${k === kitAct ? " on" : ""}" data-act="${k}" aria-pressed="${k === kitAct}">${n}</button>`).join("");
+  $("kitChips").querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => { kitAct = b.dataset.act; renderKit(); }));
+  if (!KIT_PREVIEW) { $("kitCard").className = "plan-card coach-card";
+    $("kitCard").innerHTML = `<h3>Coming soon</h3><p>Brands that make and sell kit for swimming, paddling, sailing, diving and surfing, all in one place, with links straight to their own shops.</p>` +
+      `<h3>Are you a brand?</h3><p>You'll be able to ask to be listed here before the app launches.</p><p class="draft">Preview for the beta: no brands yet.</p>`; return; }
+  $("kitCard").className = "coach-list";
+  const all = SAMPLE_BRANDS.filter(b => b.acts.includes(kitAct)).sort((a, b) => a.name.localeCompare(b.name, "en-GB")), f = all.find(b => b.featured);
+  const list = f ? [f, ...all.filter(b => b !== f)] : all;
+  $("kitCard").innerHTML = `<p class="coach-sample">Preview with made-up sample brands. They aren't real businesses.</p>` + list.map((b, i) =>
+    `<div class="coach-item${b.featured && i === 0 ? " feat" : ""}">${b.featured && i === 0 ? '<span class="coach-feat">Featured (paid)</span>' : ""}${brandLogo(b)}` +
+    `<div class="coach-txt"><b>${esc(b.name)}</b><span>${esc(b.what)}</span></div><span class="coach-profile kit-shop" aria-disabled="true">Shop</span></div>`).join("") +
+    `<p class="draft">Sample cards: the Shop buttons don't go anywhere yet. Each will open the brand's own website. Tidal Compass doesn't sell kit or earn from what you buy.</p>`;
+}
 function showView(v) {
   if (v === "camera") { openSeaScan(); return; }
-  $("app").hidden = v !== "forecast"; $("coachView").hidden = v !== "coach";
+  $("app").hidden = v !== "forecast"; $("coachView").hidden = v !== "coach"; $("kitView").hidden = v !== "kit";
   document.querySelectorAll("#tabbar .tab").forEach(t => { const on = t.dataset.view === v; t.classList.toggle("on", on); if (on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current"); });
   if (v === "coach") renderCoach();
+  else if (v === "kit") renderKit();
   else dispatchEvent(new Event("resize"));   // the scene and map redraw at their real size once visible again
   scrollTo(0, 0);
 }
