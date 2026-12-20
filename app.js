@@ -1716,23 +1716,123 @@ async function readSeaPhoto(file) {
   } catch (e) { done(`<p>${esc(e.message === "SeaScan failed" ? "The photo couldn't be read just now." : e.message)} Here's what the forecast says you should see instead.</p>${lookFor(T)}`); }
 }
 // ---------- Footer tabs: 3D Forecast, SeaScan (hidden for now), Coach Finder (William, 20 Dec 2026) ----------
-// SeaScan opens SeaScan; it shows only with ?seascan=1 while it's being developed.
-const COACH_ACTS = ["Swimming", "Paddleboarding", "Kayaking", "Dinghy sailing", "Diving", "Surfing"];
-let coachAct = COACH_ACTS[0];
+// The SeaScan tab opens SeaScan; it shows only with ?seascan=1 while it's being developed.
+// ---------- Coach Finder (William, 20 Dec 2026) ----------
+// Pick an activity (same chips, same order as the Planning Assistant), then coach cards, closest first.
+// Each card: photo, name, distance and a Profile button; the profile has more photos, a bio, reviews and links.
+// Listings are opt-in, so until coaches sign up this is a PREVIEW with made-up sample coaches, only with ?coaches=1
+// (remembered on that phone; ?coaches=0 turns it off). Everyone else sees the "coming soon" card.
+const COACH_PREVIEW = (() => { const q = new URLSearchParams(location.search).get("coaches");
+  try { if (q === "1") localStorage.setItem("tc-coaches", "1"); if (q === "0") localStorage.removeItem("tc-coaches"); return !!localStorage.getItem("tc-coaches"); } catch { return q === "1"; } })();
+let coachAct = act, coachFrom = null, coachOpen = null;   // coachFrom = the person's own location once they share it
+// Unclaimed listings show only public facts (name, town, activities, website); photos, bio and reviews only once the
+// coach claims their listing. Featured (paid) listings are always claimed. Made-up sample coaches, placed around whichever beach is shown (dx, dy in km east and north of it).
+const SAMPLE_COACHES = [
+  { id: 1, claimed: true, town: "Sample Bay", name: "Alex Marlow", org: "Sample Sea School", acts: ["swim", "sup", "kayak"], dx: 1.2, dy: 0.8, hue: 198, featured: true, rating: 4.9, n: 23 },
+  { id: 2, claimed: false, town: "Sample Harbour", name: "Jo Pembury", org: "Independent coach", acts: ["swim"], dx: -0.6, dy: -1.1, hue: 210, rating: 5.0, n: 11 },
+  { id: 3, claimed: true, town: "Sample Sands", name: "Sam Fairlight", org: "Sample Paddle Co.", acts: ["sup", "kayak"], dx: 3.5, dy: -2.2, hue: 185, rating: 4.7, n: 38 },
+  { id: 4, claimed: false, town: "Sample Point", name: "Chris Westcott", org: "Sample Sailing Club", acts: ["sail", "sup", "boat"], dx: -4.8, dy: 6.1, hue: 220, rating: 4.8, n: 17 },
+  { id: 5, claimed: true, town: "Sample Cove", name: "Riley Hythe", org: "Sample Dive Centre", acts: ["dive", "swim", "boat"], dx: 8.2, dy: 9.5, hue: 205, featured: true, rating: 4.6, n: 29 },
+  { id: 6, claimed: false, town: "Sample Haven", name: "Morgan Sandwich", org: "Independent coach", acts: ["kayak", "sail"], dx: -11.4, dy: 3.0, hue: 192, rating: 4.9, n: 8 },
+  { id: 7, claimed: true, town: "Sample Head", name: "Taylor Kingsdown", org: "Sample Surf School", acts: ["surf", "sup", "swim"], dx: 14.0, dy: 15.2, hue: 200, featured: true, rating: 4.8, n: 52 },
+  { id: 8, claimed: false, town: "Sample Ness", name: "Jamie Ness", org: "Independent coach", acts: ["surf", "dive", "boat"], dx: -18.5, dy: -9.0, hue: 215, rating: 4.5, n: 6 },
+];
+const BIO = { swim: "open water swimming, from first dips to longer sea swims", sup: "paddleboarding, from first strokes to sea trips", kayak: "sea kayaking, from sheltered bays to coastal journeys",
+  sail: "dinghy sailing, from first sails to racing", dive: "scuba diving, from try-dives to advanced courses", surf: "surfing, from foam boards to green waves", boat: "powerboat handling and passage planning" };
+const REVIEWS = [["Really clear about how the tide and streams work here.", 5], ["Patient, friendly and well organised.", 5], ["Great session, learned a lot about reading the sea.", 4]];
+const coachKm = c => { const o = coachFrom ?? SPOT, lat = SPOT.lat + c.dy / 111.2, lon = SPOT.lon + c.dx / (111.2 * Math.cos(SPOT.lat * Math.PI / 180));
+  const r = Math.PI / 180, a = Math.sin((lat - o.lat) * r / 2) ** 2 + Math.cos(o.lat * r) * Math.cos(lat * r) * Math.sin((lon - o.lon) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(a)); };
+const kmText = km => km < 10 ? km.toFixed(1) + "km" : Math.round(km) + "km";
+// Placeholder pictures (drawn, not photos): a head-and-shoulders portrait, and simple sea scenes for the profile.
+const coachPhoto = (c, size) => `<svg class="coach-photo" width="${size}" height="${size}" viewBox="0 0 64 64" role="img" aria-label="Sample photo of ${esc(c.name)}"><defs><linearGradient id="cg${c.id}-${size}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${c.hue},70%,78%)"/><stop offset="1" stop-color="hsl(${c.hue},60%,48%)"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#cg${c.id}-${size})"/><circle cx="32" cy="25" r="11" fill="#0C285A"/><path d="M10 64c2-14 11-21 22-21s20 7 22 21z" fill="#0C285A"/></svg>`;
+const initials = (c, size) => `<svg class="coach-photo" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#FFFFFF8C" stroke="#20243F33"/><text x="32" y="40" text-anchor="middle" font-size="22" font-weight="700" fill="#20243F" font-family="-apple-system, Helvetica, Arial, sans-serif">${esc(c.name.split(" ").map(w => w[0]).join(""))}</text></svg>`;
+const seaPic = (c, i) => `<svg class="coach-pic" viewBox="0 0 120 80" role="img" aria-label="Sample photo"><rect width="120" height="80" fill="hsl(${c.hue + i * 12},65%,${80 - i * 6}%)"/><rect y="34" width="120" height="46" fill="hsl(${c.hue + i * 8},60%,${42 + i * 4}%)"/><path d="M0 50q15-6 30 0t30 0 30 0 30 0" stroke="#fff" stroke-opacity=".6" stroke-width="2" fill="none"/><path d="M0 64q15-6 30 0t30 0 30 0 30 0" stroke="#fff" stroke-opacity=".4" stroke-width="2" fill="none"/>${i === 1 ? '<circle cx="86" cy="18" r="8" fill="#FFD700"/>' : ""}</svg>`;
+const stars = n => "★★★★★".slice(0, Math.round(n)) + "☆☆☆☆☆".slice(0, 5 - Math.round(n));
+function coachList() {
+  const list = SAMPLE_COACHES.filter(c => c.acts.includes(coachAct)).map(c => ({ ...c, km: coachKm(c) })).sort((a, b) => a.km - b.km);
+  const f = list.find(c => c.featured && c.claimed);   // one paid Featured spot at the top, clearly labelled; the rest closest first
+  return f ? [f, ...list.filter(c => c !== f)] : list;
+}
 function renderCoach() {
-  $("coachSub").textContent = `Qualified coaches, clubs and schools near ${BEACH.name}`;
-  $("coachChips").innerHTML = COACH_ACTS.map(a => `<button type="button" class="chip${a === coachAct ? " on" : ""}" data-act="${a}">${a}</button>`).join("");
-  $("coachCard").innerHTML = `<h3>Coming soon</h3><p>We're building a community of watersports coaches, clubs and schools across the UK and Ireland. Each one is checked first, and listed only with their agreement.</p>` +
-    `<p>A good coach is the quickest way to learn how the tide, streams, wind and waves behave at your beach.</p>` +
-    `<h3>Are you a coach or a school?</h3><p>You'll be able to ask to be listed here before the app launches.</p>` +
-    `<p class="draft">Preview for the beta: no listings yet.</p>`;
-  $("coachChips").querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => { coachAct = b.dataset.act; renderCoach(); }));
+  $("coachSub").textContent = COACH_PREVIEW ? `A list of independent coaches, clubs and schools, closest to ${coachFrom ? "you" : BEACH.name} first` : `Qualified coaches, clubs and schools near ${BEACH.name}`;
+  if (!ACTS[coachAct]) coachAct = Object.keys(ACTS)[0];
+  $("coachChips").innerHTML = Object.entries(ACTS).map(([k, n]) => `<button type="button" class="chip${k === coachAct ? " on" : ""}" data-act="${k}" aria-pressed="${k === coachAct}">${n}</button>`).join("");
+  $("coachChips").querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => { coachAct = b.dataset.act; coachOpen = null; renderCoach(); }));
+  $("coachChips").hidden = !!coachOpen;
+  if (!COACH_PREVIEW) { $("coachCard").className = "plan-card coach-card";
+    $("coachCard").innerHTML = `<h3>Coming soon</h3><p>We're building a community of watersports coaches, clubs and schools across the UK and Ireland. Each one is checked first, and listed only with their agreement.</p>` +
+      `<p>A good coach is the quickest way to learn how the tide, streams, wind and waves behave at your beach.</p>` +
+      `<h3>Are you a coach or a school?</h3><p>You'll be able to ask to be listed here before the app launches.</p>` +
+      `<p class="draft">Preview for the beta: no listings yet.</p>`; return; }
+  $("coachCard").className = "coach-list";
+  const banner = `<p class="coach-sample">Preview with made-up sample coaches. They aren't real people or businesses.</p>`;
+  if (coachOpen) { const c = SAMPLE_COACHES.find(x => x.id === coachOpen), km = coachKm(c);
+    const back = `<button type="button" class="coach-back" id="coachBack">‹ All ${esc(ACTS[coachAct].toLowerCase())} coaches</button>`;
+    if (!c.claimed) { $("coachCard").innerHTML = banner + back +
+      `<div class="coach-head">${initials(c, 88)}<div><h2>${esc(c.name)}</h2><p>${esc(c.org)}</p><p class="coach-meta">${esc(c.town)} · ${kmText(km)} away</p></div></div>` +
+      `<p><b>Activities:</b> ${c.acts.map(a => ACTS_ALL[a]).filter(Boolean).join(", ")}</p><div class="coach-links"><span>Website</span></div>` +
+      `<h3>Is this you?</h3><p>This listing shows only information the coach publishes themselves. Claim it to add photos, a bio and reviews, or ask for it to be removed.</p>` +
+      `<p class="draft">Sample listing. Tidal Compass lists coaches; it doesn't vouch for them, so check their qualifications and insurance.</p>`;
+      $("coachBack").addEventListener("click", () => { coachOpen = null; renderCoach(); scrollTo(0, 0); }); return; }
+    $("coachCard").innerHTML = banner + back +
+      `<div class="coach-head">${coachPhoto(c, 88)}<div><h2>${esc(c.name)}</h2><p>${esc(c.org)}</p><p class="coach-meta">${kmText(km)} away · <span class="coach-stars" aria-label="${c.rating} out of 5">${stars(c.rating)}</span> ${c.rating.toFixed(1)} (${c.n})</p></div></div>` +
+      `<div class="coach-pics">${[0, 1, 2].map(i => seaPic(c, i)).join("")}</div>` +
+      `<h3>About</h3><p>${esc(c.name.split(" ")[0])} coaches ${c.acts.map(a => BIO[a]).filter(Boolean).slice(0, 2).join(", and ")}. Sessions for individuals, families and groups, all year round.</p>` +
+      `<p><b>Activities:</b> ${c.acts.map(a => ACTS_ALL[a]).filter(Boolean).join(", ")}</p>` +
+      `<h3>Reviews</h3>` + REVIEWS.map(([t, s]) => `<p class="coach-review"><span class="coach-stars" aria-label="${s} out of 5">${stars(s)}</span><br>“${esc(t)}”</p>`).join("") +
+      `<h3>Links</h3><div class="coach-links"><span>Website</span><span>Instagram</span><span>Facebook</span></div>` +
+      `<p class="draft">Sample profile: the links don't go anywhere. Coaches will write their own profiles. Tidal Compass lists coaches; it doesn't vouch for them, so check their qualifications and insurance.</p>`;
+    $("coachBack").addEventListener("click", () => { coachOpen = null; renderCoach(); scrollTo(0, 0); }); return; }
+  const list = coachList();
+  $("coachCard").innerHTML = banner + (list.length ? list.map((c, i) => `<div class="coach-item${c.featured && i === 0 ? " feat" : ""}">${c.featured && i === 0 ? '<span class="coach-feat">Featured (paid)</span>' : ""}` +
+      `${c.claimed ? coachPhoto(c, 64) : initials(c, 64)}<div class="coach-txt"><b>${esc(c.name)}</b><span>${esc(c.org)}</span><span class="coach-meta">${esc(c.town)} · ${kmText(c.km)} away${c.claimed ? ` · <span class="coach-stars" aria-hidden="true">★</span> ${c.rating.toFixed(1)}` : ""}</span></div>` +
+      `<button type="button" class="coach-profile" data-coach="${c.id}">Profile</button></div>`).join("")
+      : `<p>No ${esc(ACTS[coachAct].toLowerCase())} coaches listed near here yet.</p>`) +
+    (coachFrom ? "" : `<button type="button" class="learn-more" id="coachNear">Sort by distance from me</button>`);
+  $("coachCard").querySelectorAll("[data-coach]").forEach(b => b.addEventListener("click", () => { coachOpen = +b.dataset.coach; renderCoach(); scrollTo(0, 0); }));
+  $("coachNear")?.addEventListener("click", () => navigator.geolocation?.getCurrentPosition(p => { coachFrom = { lat: p.coords.latitude, lon: p.coords.longitude }; renderCoach(); }, () => {}, { maximumAge: 600000, timeout: 10000 }));
+}
+// ---------- Kit Store (William, 20 Dec 2026) ----------
+// Same pattern as Coach Finder: pick an activity, then one card per brand selling kit for it, A to Z.
+// Brands pay to be featured (about £100 a month, sales plan): a paid card is pinned at the top and labelled
+// "Featured (paid)"; links go straight to the brand's own website (no affiliate links), and nothing claims to keep you safe.
+// PREVIEW with made-up sample brands, only with ?kit=1 (remembered; ?kit=0 turns it off). Everyone else sees "coming soon".
+const KIT_PREVIEW = (() => { const q = new URLSearchParams(location.search).get("kit");
+  try { if (q === "1") localStorage.setItem("tc-kit", "1"); if (q === "0") localStorage.removeItem("tc-kit"); return !!localStorage.getItem("tc-kit"); } catch { return q === "1"; } })();
+let kitAct = act;
+const SAMPLE_BRANDS = [
+  { name: "Anchorline (sample)", hue: 205, acts: ["sail", "kayak", "sup", "boat"], what: "Buoyancy aids, deck shoes and dry bags." },
+  { name: "Bluewater Gear (sample)", hue: 195, acts: ["swim", "sup", "kayak", "surf"], what: "Wetsuits, swim caps and tow floats.", featured: true },
+  { name: "Coastline Paddle (sample)", hue: 185, acts: ["sup", "kayak"], what: "Boards, paddles and leashes for touring and beginners." },
+  { name: "Deepline Dive (sample)", hue: 220, acts: ["dive"], what: "Masks, fins, regulators and dive computers." },
+  { name: "Groundswell Boards (sample)", hue: 200, acts: ["surf"], what: "Surfboards, fins and wax." },
+  { name: "Saltmarsh Swim (sample)", hue: 190, acts: ["swim"], what: "Swimsuits, goggles, gloves and boots for cold water." },
+  { name: "Tidewear (sample)", hue: 210, acts: ["swim", "sup", "kayak", "sail", "dive", "surf", "boat"], what: "Changing robes, warm layers and hats." },
+  { name: "Westerly Sails (sample)", hue: 215, acts: ["sail", "boat"], what: "Sailing jackets, salopettes and gloves." },
+];
+const brandLogo = b => `<svg class="coach-photo" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Sample logo for ${esc(b.name)}"><rect width="64" height="64" rx="14" fill="hsl(${b.hue},60%,30%)"/><text x="32" y="41" text-anchor="middle" font-size="26" font-weight="700" fill="#9FE4FF" font-family="-apple-system, Helvetica, Arial, sans-serif">${esc(b.name[0])}</text></svg>`;
+function renderKit() {
+  if (!ACTS[kitAct]) kitAct = Object.keys(ACTS)[0];
+  $("kitSub").textContent = KIT_PREVIEW ? `A list of brands selling ${ACTS[kitAct].toLowerCase()} kit, A to Z` : "Brands selling kit for your activity";
+  $("kitChips").innerHTML = Object.entries(ACTS).map(([k, n]) => `<button type="button" class="chip${k === kitAct ? " on" : ""}" data-act="${k}" aria-pressed="${k === kitAct}">${n}</button>`).join("");
+  $("kitChips").querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => { kitAct = b.dataset.act; renderKit(); }));
+  if (!KIT_PREVIEW) { $("kitCard").className = "plan-card coach-card";
+    $("kitCard").innerHTML = `<h3>Coming soon</h3><p>Brands that make and sell kit for swimming, paddling, sailing, diving and surfing, all in one place, with links straight to their own shops.</p>` +
+      `<h3>Are you a brand?</h3><p>You'll be able to ask to be listed here before the app launches.</p><p class="draft">Preview for the beta: no brands yet.</p>`; return; }
+  $("kitCard").className = "coach-list";
+  const all = SAMPLE_BRANDS.filter(b => b.acts.includes(kitAct)).sort((a, b) => a.name.localeCompare(b.name, "en-GB")), f = all.find(b => b.featured);
+  const list = f ? [f, ...all.filter(b => b !== f)] : all;
+  $("kitCard").innerHTML = `<p class="coach-sample">Preview with made-up sample brands. They aren't real businesses.</p>` + list.map((b, i) =>
+    `<div class="coach-item${b.featured && i === 0 ? " feat" : ""}">${b.featured && i === 0 ? '<span class="coach-feat">Featured (paid)</span>' : ""}${brandLogo(b)}` +
+    `<div class="coach-txt"><b>${esc(b.name)}</b><span>${esc(b.what)}</span></div><span class="coach-profile kit-shop" aria-disabled="true">Shop</span></div>`).join("") +
+    `<p class="draft">Sample cards: the Shop buttons don't go anywhere yet. Each will open the brand's own website. Tidal Compass doesn't sell kit or earn from what you buy.</p>`;
 }
 function showView(v) {
   if (v === "camera") { openSeaScan(); return; }
-  $("app").hidden = v !== "forecast"; $("coachView").hidden = v !== "coach";
+  $("app").hidden = v !== "forecast"; $("coachView").hidden = v !== "coach"; $("kitView").hidden = v !== "kit";
   document.querySelectorAll("#tabbar .tab").forEach(t => { const on = t.dataset.view === v; t.classList.toggle("on", on); if (on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current"); });
   if (v === "coach") renderCoach();
+  else if (v === "kit") renderKit();
   else dispatchEvent(new Event("resize"));   // the scene and map redraw at their real size once visible again
   scrollTo(0, 0);
 }
