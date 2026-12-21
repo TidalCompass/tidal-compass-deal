@@ -2244,12 +2244,25 @@ const ABOUT_PAGE = `<img class="about-photo" src="img/william.jpg" width="640" h
 <h3>About me</h3>
 <p>I'm William Thomson. I've spent my life in and on the sea as a watersports professional: swimmer, sailor, surfer, paddleboarder, wakeboarder and rescue diver.</p>
 <p>I'm Head of <b>Tide School</b> and the author of the bestselling <b>The Book of Tides</b>. The Telegraph called me "The Prince of Tides".</p>`;
+// Third-person About copy (William, 21 Dec): PREVIEW behind ?about=v2 (remembered per phone; ?about=1 goes back to the live copy).
+const ABOUT_V2 = (() => { const q = new URLSearchParams(location.search).get("about"); try { if (q === "v2") localStorage.setItem("tc-about-v", "2"); if (q === "1") localStorage.removeItem("tc-about-v"); return localStorage.getItem("tc-about-v") === "2"; } catch { return q === "v2"; } })();
+const ABOUT_PAGE2 = `<img class="about-photo" src="img/william.jpg" width="640" height="800" alt="William Thomson on the beach below white chalk cliffs">
+<p>The <b>3D Beach Forecast</b> app was designed by <b>William Thomson FRGS</b>, dubbed "The Prince of Tides" by The Telegraph.</p>
+<p>William is an experienced watersports professional: a swimmer, sailor, surfer, paddleboarder, wakeboarder and rescue diver. He is Head of <b>Tide School</b> and the author of the bestselling <b>The Book of Tides</b>.</p>
+<h3>Why William built it</h3>
+<p>William designed the app to make planning simpler and safer for people who love the beach.</p>
+<p>Until now, to know what the sea was going to do, you had to open several apps: one for the tide, one for <b>tidal streams</b>, one for <b>wind</b>, one for <b>swell</b>. Then you had to work out in your head how all those directions and strengths combine, what the conditions would actually be like, and what to look out for.</p>
+<p><b>3D Beach Forecast</b> does all of that for you. It brings the tide, tidal streams, wind and swell together in one 3D view of your beach, so you can see at a glance how they work together and what the sea will be doing.</p>
+<h3>Help us improve it</h3>
+<p>Tell us what works, what doesn't, and what you'd like to see next.</p>
+<button type="button" class="learn-more" id="aboutFeedback">Send feedback</button>
+<p class="draft">Preview of the new wording.</p>`;
 const menuOpen = open => { $("menu").hidden = !open; $("menuBtn").setAttribute("aria-expanded", open); if (open) $("menu").querySelector("button").focus(); };
 $("menuBtn").addEventListener("click", e => { e.stopPropagation(); menuOpen($("menu").hidden); });
 document.addEventListener("click", e => { if (!$("menu").hidden && !e.target.closest("#menu")) menuOpen(false); });
 $("menu").querySelectorAll("[data-menu]").forEach(b => b.addEventListener("click", () => { menuOpen(false); const k = b.dataset.menu;
   if (k === "about") return showDisc();
-  if (k === "founder") { $("sheetTitle").textContent = "About"; $("sheetBody").innerHTML = ABOUT_PAGE; $("sheet").hidden = false; $("sheetClose").focus({ preventScroll: true }); for (let e = $("sheetBody"); e && e !== document.body; e = e.parentElement) e.scrollTop = 0; return; }
+  if (k === "founder") { $("sheetTitle").textContent = "About"; $("sheetBody").innerHTML = ABOUT_V2 ? ABOUT_PAGE2 : ABOUT_PAGE; $("aboutFeedback")?.addEventListener("click", showFeedback); $("sheet").hidden = false; $("sheetClose").focus({ preventScroll: true }); for (let e = $("sheetBody"); e && e !== document.body; e = e.parentElement) e.scrollTop = 0; return; }
   if (k === "feedback") return showFeedback();
   if (k === "survey") return showSurvey();
   if (k === "learn") { $("sheetTitle").textContent = "Learn to read the sea";
