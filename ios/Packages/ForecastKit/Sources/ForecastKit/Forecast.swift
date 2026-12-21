@@ -1,0 +1,100 @@
+import Foundation
+
+/// One beach's forecast, exactly as the data server writes it (`server/build_forecast.py`, schema 1).
+/// Times are UTC; show them in the beach's `timeZone` with `Units.clock`.
+public struct Forecast: Codable, Sendable, Equatable {
+    public static let schemaVersion = 1
+
+    public let schema: Int
+    public let beach: String
+    public let name: String
+    public let area: String
+    public let timeZone: String
+    /// Compass bearing you look along out to sea (Deal faces 90°, east).
+    public let facesDeg: Double
+    /// nil where there are no tidal streams worth showing (Llançà).
+    public let streams: StreamSides?
+    /// "chart datum" (heights as in tide tables) or "model mean sea level" (small-tide beaches).
+    public let levelDatum: String
+    public let generatedAt: Date
+    /// Sources the server could not reach on its last run ("weather", "marine", "tide", "streams", "waves").
+    public let missing: [String]
+    public let tidesSource: String
+    public let tides: [TideTurn]
+    public let tidalCoefficient: [DailyCoefficient]
+    public let hours: [HourlyConditions]
+    /// Attribution lines the data licences require. Show them in the app.
+    public let credits: [String]
+
+    public var zone: TimeZone { TimeZone(identifier: timeZone) ?? TimeZone(identifier: "Europe/London")! }
+}
+
+public struct StreamSides: Codable, Sendable, Equatable {
+    /// Direction the stream runs when it flows to your left as you look out to sea ("north" at Deal).
+    public let left: String
+    public let right: String
+    /// Top speed at strong springs, m/s (Deal 0.9 m/s, about 1.8 kn).
+    public let fullMs: Double
+    /// The beach's local stream rule, which wins over the model's direction ("deal"), or nil.
+    public let rule: String?
+}
+
+public struct TideTurn: Codable, Sendable, Equatable {
+    public enum Kind: String, Codable, Sendable { case high, low }
+    public let t: Date
+    public let heightM: Double
+    public let type: Kind
+}
+
+public struct DailyCoefficient: Codable, Sendable, Equatable {
+    /// Local date, "2026-12-21".
+    public let date: String
+    /// 20 (weakest neaps) to 120 (strongest springs). Never shown as a number in the app.
+    public let value: Int
+}
+
+public struct HourlyConditions: Codable, Sendable, Equatable {
+    public let t: Date
+    public let levelM: Double?
+    /// Along-shore stream, m/s; + = towards `StreamSides.left`.
+    public let streamMs: Double?
+    /// Largest wave someone will meet (Met Office VCMX). Always show this one, with the period.
+    public let waveMaxM: Double?
+    public let waveSigM: Double?
+    public let wavePeriodS: Double?
+    public let waveFromDeg: Double?
+    public let swellM: Double?
+    /// "metoffice", "openmeteo" (fallback, 1.8 x total sea) or nil.
+    public let waveSource: String?
+    public let airC: Double?
+    public let weatherCode: Double?
+    public let isDay: Double?
+    public let windKmh: Double?
+    public let gustKmh: Double?
+    public let windFromDeg: Double?
+    public let uv: Double?
+    public let pressureMb: Double?
+    public let visibilityKm: Double?
+    public let waterC: Double?
+}
+
+public extension Forecast {
+    static func decode(_ data: Data) throws -> Forecast {
+        let d = JSONDecoder()
+        d.dateDecodingStrategy = .iso8601
+        let f = try d.decode(Forecast.self, from: data)
+        guard f.schema == schemaVersion else { throw ForecastError.unsupportedSchema(f.schema) }
+        return f
+    }
+
+    func encoded() throws -> Data {
+        let e = JSONEncoder()
+        e.dateEncodingStrategy = .iso8601
+        return try e.encode(self)
+    }
+}
+
+public enum ForecastError: Error, Equatable {
+    case unsupportedSchema(Int)
+    case http(Int)
+}

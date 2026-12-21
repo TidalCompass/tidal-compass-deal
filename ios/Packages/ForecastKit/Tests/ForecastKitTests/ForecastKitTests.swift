@@ -1,0 +1,84 @@
+import XCTest
+@testable import ForecastKit
+
+final class ForecastKitTests: XCTestCase {
+    private func deal() throws -> Forecast {
+        let url = try XCTUnwrap(Bundle.module.url(forResource: "deal", withExtension: "json", subdirectory: "Fixtures"))
+        return try Forecast.decode(Data(contentsOf: url))
+    }
+
+    func testDecodesServerFile() throws {
+        let f = try deal()
+        XCTAssertEqual(f.beach, "deal")
+        XCTAssertEqual(f.streams?.rule, "deal")
+        XCTAssertGreaterThan(f.hours.count, 100)
+        XCTAssertGreaterThan(f.tides.count, 10)
+        XCTAssertEqual(f.levelDatum, "chart datum")
+        // Round trip, as the cache does.
+        XCTAssertEqual(try Forecast.decode(f.encoded()), f)
+    }
+
+    func testRejectsOtherSchema() {
+        let json = #"{"schema":2}"#.data(using: .utf8)!
+        XCTAssertThrowsError(try Forecast.decode(json))
+    }
+
+    func testDealRuleNorthUntilHWPlus4h30() throws {
+        let f = try deal()
+        let hw = try XCTUnwrap(f.tides.first { $0.type == .high })
+        let atHW = try XCTUnwrap(f.dealRule(at: hw.t))
+        XCTAssertTrue(atHW.left, "north (left) at high water")
+        XCTAssertEqual(atHW.turn, hw.t.addingTimeInterval(4.5 * 3600))
+        XCTAssertEqual(atHW.share, sin(.pi * 2 / 6.5), accuracy: 1e-9)
+        let later = try XCTUnwrap(f.dealRule(at: hw.t.addingTimeInterval(5 * 3600)))
+        XCTAssertFalse(later.left, "south (right) after HW+4.5h")
+        let before = try XCTUnwrap(f.dealRule(at: hw.t.addingTimeInterval(-1.5 * 3600)))
+        XCTAssertTrue(before.left, "north from HW-2h")
+    }
+
+    func testStreamAndTideReadings() throws {
+        let f = try deal()
+        let t = f.tides[3].t.addingTimeInterval(3600)
+        let s = try XCTUnwrap(f.stream(at: t))
+        XCTAssertTrue((0...1).contains(s.strength))
+        XCTAssertLessThanOrEqual(s.speedKmh, 0.9 * 3.6 + 1e-9)
+        XCTAssertTrue(["north", "south"].contains(f.streamDirection(s)))
+        let tide = try XCTUnwrap(f.tide(at: t))
+        XCTAssertEqual(tide.next.t, f.tides[4].t)
+        XCTAssertEqual(tide.rising, f.tides[4].type == .high)
+    }
+
+    func testColdestWaterIsTheMinimum() throws {
+        let f = try deal()
+        let day = f.hours[30].t
+        let all = f.hours.filter { f.dayKey($0.t) == f.dayKey(day) }.compactMap(\.waterC)
+        XCTAssertEqual(f.coldestWater(on: day), all.min())
+    }
+
+    func testHouseStyleUnits() {
+        let london = TimeZone(identifier: "Europe/London")!
+        XCTAssertEqual(Units.clock(Date(timeIntervalSince1970: 1_798_092_000 + 5 * 60), in: london), "06:05")  // 2026-12-24 06:05 UTC = GMT
+        XCTAssertEqual(Units.metres(1.24), "1.2m")
+        XCTAssertEqual(Units.seconds(6.4), "6s")
+        XCTAssertEqual(Units.kmh(22.6), "23km/h")
+        XCTAssertEqual(Units.signedMetres(-1.23), "−1.2m")
+        XCTAssertEqual(Units.compass(359), "N")
+        XCTAssertEqual(Units.compass(100), "E")
+        XCTAssertEqual(Units.duration(2 * 3600 + 15 * 60), "2h 15m")
+        XCTAssertEqual(Units.duration(40 * 60), "40m")
+    }
+
+    func testFreeIsNowOnly() {
+        let now = Date(timeIntervalSince1970: 1_798_092_000 + 20 * 60)
+        XCTAssertTrue(Access.canView(now, now: now, subscribed: false))
+        XCTAssertFalse(Access.canView(now.addingTimeInterval(3600), now: now, subscribed: false))
+        XCTAssertTrue(Access.canView(now.addingTimeInterval(3 * 86400), now: now, subscribed: true))
+    }
+
+    func testIntensityWording() {
+        XCTAssertEqual(TidalIntensity.phrase(30), "weak neaps")
+        XCTAssertEqual(TidalIntensity.phrase(100), "strong springs")
+        XCTAssertNil(TidalIntensity.phrase(60))
+        XCTAssertEqual(TidalIntensity.gauge(120), 1)
+    }
+}

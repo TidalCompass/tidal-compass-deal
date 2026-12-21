@@ -1,0 +1,350 @@
+#!/usr/bin/env python3
+"""Tidal Compass data server: builds one forecast file per beach.
+
+Step 1 of the app (data collection): every source is fetched here, once, instead of on every phone.
+The iPhone app, its widgets and (later) the web app then read one small JSON file per beach.
+
+Sources (same as the web app, see /data-sources.md in project memory):
+  - Tide level and tidal stream: Met Office North-West Shelf 1.5 km model (Mediterranean model for Llançà)
+    via the public Copernicus Marine WMTS. "Generated using E.U. Copernicus Marine Service Information."
+  - Waves: Met Office NWS wave model 1.5 km (largest wave VCMX, typical VHM0, peak period VTPK, direction VMDR, swell VHM0_SW1).
+  - Weather, wind, UV, pressure, visibility: Met Office UKV/global via Open-Meteo (CC BY 4.0, Met Office data CC BY-SA 4.0).
+  - Water temperature and 15 days of past sea level (for the tidal coefficient): Open-Meteo marine.
+    The free Open-Meteo tier is for non-commercial use: set OPEN_METEO_API_KEY (commercial plan) before the paid launch.
+
+Standard library only, so it runs anywhere Python 3.10+ runs (GitHub Actions, a small server, a Mac).
+
+Usage:
+  python3 server/build_forecast.py                 # all beaches into ./forecast/v1/
+  python3 server/build_forecast.py deal --out /tmp # one beach
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import sys
+import time
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from beaches import BEACHES  # noqa: E402
+
+SCHEMA = 1
+HOUR = 3600
+DAY = 86400
+AHEAD_DAYS = 7
+UA = "TidalCompassDataServer/1 (+https://tidalcompass.github.io/tidal-compass-deal/)"
+WMTS = "https://wmts.marine.copernicus.eu/teroWmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetFeatureInfo&LAYER="
+WAVE_VARS = ["VHM0", "VCMX", "VTPK", "VMDR", "VHM0_SW1"]
+CREDITS = [
+    "Tide, tidal streams and waves: Met Office model data. Generated using E.U. Copernicus Marine Service Information.",
+    "Weather and wind: contains Met Office data licensed under CC BY-SA 4.0, via Open-Meteo.com (CC BY 4.0).",
+    "Water temperature and tidal coefficient: Open-Meteo.com (CC BY 4.0).",
+]
+
+
+# ---------- HTTP ----------
+def get_json(url: str, tries: int = 3):
+    for k in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.load(r)
+        except Exception:  # network blip, 5xx, bad JSON: try again, then give up quietly
+            if k == tries - 1:
+                return None
+            time.sleep(1 + 2 * k)
+
+
+def num(v):
+    return v if isinstance(v, (int, float)) and math.isfinite(v) else None
+
+
+# ---------- Met Office via Copernicus WMTS (one value per request) ----------
+def wmts_url(beach: dict, layer: str, t: int) -> str:
+    stamp = datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return (WMTS + layer + "&STYLE=&TILEMATRIXSET=EPSG:3857&TILEMATRIX=12&" + beach["cell"]
+            + "&INFOFORMAT=application/json&TIME=" + stamp)
+
+
+def wmts_values(pool: ThreadPoolExecutor, beach: dict, layer: str, times: list[int]) -> list:
+    def one(t):
+        j = get_json(wmts_url(beach, layer, t), tries=2)
+        try:
+            return num(j["features"][0]["properties"]["value"])
+        except Exception:
+            return None
+    return list(pool.map(one, times))
+
+
+def series(pool, beach, layer, start, end, every_h=1):
+    ts = list(range(start, end + 1, every_h * HOUR))
+    return [(t, v) for t, v in zip(ts, wmts_values(pool, beach, layer, ts)) if v is not None]
+
+
+# ---------- Tide turns (ported from app.js turns / sharpen) ----------
+def turns(pts: list[tuple[int, float]]) -> list[dict]:
+    """Highs and lows from evenly spaced levels: the top of a parabola through the 3 points around each turn."""
+    out = []
+    for i in range(3, len(pts) - 3):
+        near = [h for _, h in pts[i - 3:i + 4]]
+        t, h = pts[i]
+        k = 1 if h == max(near) else -1 if h == min(near) else 0
+        if not k or pts[i - 1][1] == h:
+            continue
+        a, c = pts[i - 1][1], pts[i + 1][1]
+        bend = a - 2 * h + c
+        x = (a - c) / (2 * bend) if bend else 0
+        out.append({"t": round(t + x * (pts[i + 1][0] - t)), "h": h - (a - c) * x / 4, "k": k})
+    return out
+
+
+def sharpen(pool, beach, tt: list[dict]) -> list[dict]:
+    """Pin each turn down with the 15-minute sea level (5 readings around it)."""
+    q = 15 * 60
+    starts = [round(p["t"] / q) * q - 2 * q for p in tt]
+    flat = [s + k * q for s in starts for k in range(5)]
+    vals = wmts_values(pool, beach, beach["phy"] + beach["level15"], flat)
+    out = []
+    for j, p in enumerate(tt):
+        v = vals[j * 5:j * 5 + 5]
+        if any(x is None for x in v):
+            out.append(p)
+            continue
+        m = v.index(max(v) if p["k"] > 0 else min(v))
+        if m < 1 or m > 3:
+            out.append(p)
+            continue
+        a, b, c = v[m - 1], v[m], v[m + 1]
+        bend = a - 2 * b + c
+        x = (a - c) / (2 * bend) if bend else 0
+        out.append({"t": round(starts[j] + (m + x) * q), "h": b - (a - c) * x / 4, "k": p["k"]})
+    return out
+
+
+# ---------- Tidal coefficient (ported from app.js coefOf) ----------
+def coefficients(om_turns: list[dict], zone: ZoneInfo, days: list[str]) -> dict[str, int]:
+    """20 (deepest weak neaps) to 120 (biggest strong springs): the day's largest rise or fall against the
+    smallest and largest in the last 15 days and the days ahead (Open-Meteo sea level, the only 18+ day source)."""
+    if len(om_turns) < 8 or (om_turns[-1]["t"] - om_turns[0]["t"]) / DAY < 12:
+        return {}
+    rs = [((p["t"] + o["t"]) / 2, abs(p["h"] - o["h"])) for o, p in zip(om_turns, om_turns[1:])]
+    lo, hi = min(r for _, r in rs), max(r for _, r in rs)
+    if hi - lo < 0.05:
+        return {}
+    out = {}
+    for d in days:
+        today = [r for t, r in rs if datetime.fromtimestamp(t, zone).date().isoformat() == d]
+        if today:
+            out[d] = round(20 + 100 * (max(today) - lo) / (hi - lo))
+    return out
+
+
+# ---------- Open-Meteo ----------
+def open_meteo(beach: dict):
+    key = os.environ.get("OPEN_METEO_API_KEY")
+    host = "customer-" if key else ""
+    where = (f"latitude={beach['lat']}&longitude={beach['lon']}&timeformat=unixtime&timezone=GMT"
+             f"&forecast_days={AHEAD_DAYS}" + (f"&apikey={urllib.parse.quote(key)}" if key else ""))
+    marine = get_json(f"https://{host}marine-api.open-meteo.com/v1/marine?{where}&past_days=15&cell_selection=sea"
+                      "&hourly=sea_level_height_msl,swell_wave_height,wave_period,wave_height,wave_direction,sea_surface_temperature")
+    sky = get_json(f"https://{host}api.open-meteo.com/v1/forecast?{where}&past_days=1&wind_speed_unit=kmh"
+                   f"&models={beach['weather_models']}"
+                   "&hourly=temperature_2m,weather_code,is_day,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,pressure_msl,visibility")
+    return marine, sky
+
+
+def model_value(hourly: dict, var: str, n: int, models: list[str]):
+    """First model in the list that has a value (Met Office first), else the plain variable."""
+    for m in models:
+        v = num((hourly.get(f"{var}_{m}") or [None] * (n + 1))[n])
+        if v is not None:
+            return v
+    return num((hourly.get(var) or [None] * (n + 1))[n])
+
+
+# ---------- Build one beach ----------
+def build(key: str, pool: ThreadPoolExecutor) -> dict:
+    b = BEACHES[key]
+    zone = ZoneInfo(b["zone"])
+    now = int(time.time())
+    h0 = now - now % HOUR
+    local_midnight = int(datetime.fromtimestamp(h0, zone).replace(hour=0, minute=0, second=0).timestamp())
+    start = local_midnight - 3 * HOUR            # so today's early tides are in the High and Low lines
+    end = h0 + AHEAD_DAYS * DAY
+    marine, sky = open_meteo(b)
+    missing = [name for name, d in (("weather", sky), ("marine", marine)) if not d or "hourly" not in d]
+    if missing:
+        print(f"{key}: Open-Meteo {' and '.join(missing)} not available", file=sys.stderr)
+        sky = None if "weather" in missing else sky
+        marine = None if "marine" in missing else marine
+
+    # Met Office sea level and stream, hourly; waves 2-hourly to +40h then 3-hourly (as the web app does).
+    level = series(pool, b, b["phy"] + b["level"], start, end)
+    stream = series(pool, b, b["phy"] + b["current"], start, end) if b["streams"] and b["current"] else []
+    wave_ts = list(range(h0 - 2 * HOUR, h0 + 40 * HOUR + 1, 2 * HOUR)) + list(range(h0 + 43 * HOUR, end + 1, 3 * HOUR))
+    wave_cols = {v: wmts_values(pool, b, b["wav"] + v, wave_ts) for v in WAVE_VARS}
+    waves = {t: {v: wave_cols[v][i] for v in WAVE_VARS} for i, t in enumerate(wave_ts)
+             if wave_cols["VCMX"][i] is not None and wave_cols["VHM0"][i] is not None}
+
+    mo_turns = turns(level) if len(level) > 20 else []
+    if len(mo_turns) >= 3:
+        mo_turns = sharpen(pool, b, mo_turns)
+    if not level:
+        missing.append("tide")
+    if b["streams"] and not stream:
+        missing.append("streams")
+    if not waves:
+        missing.append("waves")
+
+    # Open-Meteo rows by time.
+    hours = {}
+    om_turns = []
+    if sky:
+        a = sky["hourly"]
+        models = b["weather_models"].split(",")
+        for n, t in enumerate(a["time"]):
+            vis = model_value(a, "visibility", n, [b["vis_model"]] if b["vis_model"] else models)
+            hours[t] = {
+                "airC": model_value(a, "temperature_2m", n, models),
+                "weatherCode": model_value(a, "weather_code", n, models),
+                "isDay": model_value(a, "is_day", n, models),
+                "windKmh": model_value(a, "wind_speed_10m", n, models),
+                "gustKmh": model_value(a, "wind_gusts_10m", n, models),
+                "windFromDeg": model_value(a, "wind_direction_10m", n, models),
+                "uv": model_value(a, "uv_index", n, models),
+                "pressureMb": model_value(a, "pressure_msl", n, models),
+                "visibilityKm": None if vis is None else round(vis / 1000, 1),
+            }
+    if marine:
+        m = marine["hourly"]
+        for n, t in enumerate(m["time"]):
+            if t < start:
+                continue
+            row = hours.setdefault(t, {})
+            row["waterC"] = num(m["sea_surface_temperature"][n])
+            hs = num(m["wave_height"][n])
+            # Fallback waves only: 1.8 x total wave height stands in for the largest wave when the Met Office model is missing.
+            row["fallbackWaves"] = None if hs is None else {
+                "waveSigM": hs, "waveMaxM": round(hs * 1.8, 2), "wavePeriodS": num(m["wave_period"][n]),
+                "waveFromDeg": num(m["wave_direction"][n]), "swellM": num(m["swell_wave_height"][n])}
+        om_turns = turns([(t, num(h)) for t, h in zip(m["time"], m["sea_level_height_msl"]) if num(h) is not None])
+
+    level_at = dict(level)
+    stream_at = dict(stream)
+    cd = b["cd"]
+    rows = []
+    for t in range(start, end + 1, HOUR):
+        h = hours.get(t, {})
+        w = waves.get(t) or interpolate_waves(waves, t)
+        fb = h.pop("fallbackWaves", None) if h else None
+        src = "metoffice" if w else "openmeteo" if fb else None
+        row = {
+            "t": iso(t),
+            "levelM": None if level_at.get(t) is None else round(level_at[t] + (cd or 0), 2),
+            "streamMs": None if stream_at.get(t) is None else round(stream_at[t], 3),
+            "waveMaxM": rnd(w["VCMX"]) if w else fb["waveMaxM"] if fb else None,
+            "waveSigM": rnd(w["VHM0"]) if w else fb["waveSigM"] if fb else None,
+            "wavePeriodS": rnd(w["VTPK"], 1) if w else fb["wavePeriodS"] if fb else None,
+            "waveFromDeg": rnd(w["VMDR"], 0) if w else fb["waveFromDeg"] if fb else None,
+            "swellM": rnd(w["VHM0_SW1"]) if w else fb["swellM"] if fb else None,
+            "waveSource": src,
+            **h,
+        }
+        if any(v is not None for k, v in row.items() if k not in ("t", "waveSource")):
+            rows.append(row)
+
+    days = sorted({datetime.fromtimestamp(t, zone).date().isoformat() for t in range(h0, end, DAY)})
+    tides = mo_turns if len(mo_turns) >= 3 else om_turns
+    return {
+        "schema": SCHEMA,
+        "beach": key,
+        "name": b["name"],
+        "area": b["area"],
+        "timeZone": b["zone"],
+        "facesDeg": b["faces"],
+        # Stream along the shore: + = towards `left` (as you look out to sea); fullMs = top speed at strong springs;
+        # rule = the beach's local stream rule (direction and turn times), which wins over the model's direction.
+        "streams": {"left": b["left"], "right": b["right"], "fullMs": b["full_ms"], "rule": b["rule"]} if b["streams"] else None,
+        "levelDatum": "chart datum" if cd is not None else "model mean sea level",
+        "generatedAt": iso(now),
+        "missing": missing,   # sources that could not be reached this run; the app says so rather than guessing
+        "tidesSource": "metoffice" if len(mo_turns) >= 3 else "openmeteo",
+        "tides": [{"t": iso(p["t"]), "heightM": round(p["h"] + (cd or 0) if len(mo_turns) >= 3 else p["h"], 2),
+                   "type": "high" if p["k"] > 0 else "low"} for p in tides if p["t"] >= start],
+        "tidalCoefficient": [{"date": d, "value": v} for d, v in coefficients(om_turns, zone, days).items()],
+        "hours": rows,
+        "credits": CREDITS,
+    }
+
+
+def interpolate_waves(waves: dict, t: int):
+    """Waves at any hour, eased between the model's steps (directions the short way round)."""
+    after = [s for s in waves if s >= t]
+    before = [s for s in waves if s < t]
+    if not after or not before:
+        return None
+    a, b = max(before), min(after)
+    if b - a > 4 * HOUR:
+        return None
+    f = (t - a) / (b - a)
+    out = {}
+    for v in WAVE_VARS:
+        x, y = waves[a][v], waves[b][v]
+        if x is None or y is None:
+            out[v] = x if x is not None else y
+        elif v == "VMDR":
+            d = ((y - x) % 360 + 540) % 360 - 180
+            out[v] = (x + d * f + 360) % 360
+        else:
+            out[v] = x + (y - x) * f
+    return out
+
+
+def rnd(v, n=2):
+    return None if v is None else round(v, n)
+
+
+def iso(t: int) -> str:
+    return datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("beaches", nargs="*", default=list(BEACHES), help="beach keys (default: all)")
+    ap.add_argument("--out", default="forecast/v1", help="output folder")
+    args = ap.parse_args()
+    os.makedirs(args.out, exist_ok=True)
+    index = []
+    failed = 0
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for key in args.beaches:
+            t0 = time.time()
+            try:
+                data = build(key, pool)
+            except Exception as e:  # one beach failing must not stop the others
+                print(f"{key}: FAILED {e!r}", file=sys.stderr)
+                failed += 1
+                continue
+            if not data["hours"]:
+                print(f"{key}: no data, file not written", file=sys.stderr)
+                failed += 1
+                continue
+            with open(os.path.join(args.out, f"{key}.json"), "w") as f:
+                json.dump(data, f, separators=(",", ":"))
+            index.append({"beach": key, "name": data["name"], "generatedAt": data["generatedAt"]})
+            print(f"{key}: {len(data['hours'])} hours, {len(data['tides'])} tides, waves from "
+                  f"{sum(1 for h in data['hours'] if h['waveSource'] == 'metoffice')} MO hours, {time.time() - t0:.0f}s")
+    with open(os.path.join(args.out, "index.json"), "w") as f:
+        json.dump({"schema": SCHEMA, "beaches": index}, f, separators=(",", ":"))
+    sys.exit(1 if failed == len(args.beaches) else 0)
+
+
+if __name__ == "__main__":
+    main()

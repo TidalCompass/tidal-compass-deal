@@ -1,0 +1,44 @@
+import Foundation
+
+/// House style (project brief): metric only (km/h, m, °C, mb), 24-hour times ("06:18"), unit right beside the number ("1.2m", "6s").
+public enum Units {
+    public static func clock(_ date: Date, in zone: TimeZone) -> String {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = zone
+        let c = cal.dateComponents([.hour, .minute], from: date)
+        return String(format: "%02d:%02d", c.hour!, c.minute!)
+    }
+
+    public static func metres(_ m: Double) -> String { String(format: "%.1fm", m) }
+    public static func seconds(_ s: Double) -> String { "\(Int(s.rounded()))s" }
+    public static func kmh(_ v: Double) -> String { "\(Int(v.rounded()))km/h" }
+    public static func celsius(_ c: Double) -> String { "\(Int(c.rounded()))°C" }
+    public static func millibars(_ mb: Double) -> String { "\(Int(mb.rounded()))mb" }
+    public static func kilometres(_ km: Double) -> String { km < 10 ? String(format: "%.1fkm", km) : "\(Int(km.rounded()))km" }
+
+    /// "+0.4m" / "−1.2m" (true minus sign) for "from now" tide changes.
+    public static func signedMetres(_ m: Double) -> String {
+        (m >= 0 ? "+" : "−") + String(format: "%.1fm", abs(m))
+    }
+
+    /// "2h 15m", "40m".
+    public static func duration(_ seconds: TimeInterval) -> String {
+        let m = max(0, Int((seconds / 60).rounded())), h = m / 60
+        return h > 0 ? "\(h)h" + (m % 60 > 0 ? " \(m % 60)m" : "") : "\(m)m"
+    }
+
+    private static let rose = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"]
+    public static func compass(_ deg: Double) -> String {
+        rose[Int((deg.truncatingRemainder(dividingBy: 360) + 360) / 22.5 + 0.5) % 16]
+    }
+}
+
+/// Freemium rule (William, 19 Dec 2026): free = live "now" conditions only; any future time, even +1h, needs a subscription.
+/// No free trial. The ‹ › time buttons always show; for a non-subscriber they open the subscribe prompt.
+public enum Access {
+    public static func canView(_ date: Date, now: Date = Date(), subscribed: Bool) -> Bool {
+        if subscribed { return true }
+        let hourStart = floor(now.timeIntervalSince1970 / 3600) * 3600
+        return date.timeIntervalSince1970 < hourStart + 3600
+    }
+}
