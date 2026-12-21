@@ -2244,8 +2244,8 @@ const ABOUT_PAGE = `<img class="about-photo" src="img/william.jpg" width="640" h
 <h3>About me</h3>
 <p>I'm William Thomson. I've spent my life in and on the sea as a watersports professional: swimmer, sailor, surfer, paddleboarder, wakeboarder and rescue diver.</p>
 <p>I'm Head of <b>Tide School</b> and the author of the bestselling <b>The Book of Tides</b>. The Telegraph called me "The Prince of Tides".</p>`;
-// Third-person About copy (William, 21 Dec): PREVIEW behind ?about=v2 (remembered per phone; ?about=1 goes back to the live copy).
-const ABOUT_V2 = (() => { const q = new URLSearchParams(location.search).get("about"); try { if (q === "v2") localStorage.setItem("tc-about-v", "2"); if (q === "1") localStorage.removeItem("tc-about-v"); return localStorage.getItem("tc-about-v") === "2"; } catch { return q === "v2"; } })();
+// Third-person About copy (William, 21 Dec).
+const ABOUT_V2 = true;   // third-person copy LIVE since v=148 (William: "that's good"); ABOUT_PAGE (first person) kept for history
 const ABOUT_PAGE2 = `<img class="about-photo" src="img/william.jpg" width="640" height="800" alt="William Thomson on the beach below white chalk cliffs">
 <p>The <b>3D Beach Forecast</b> app was designed by <b>William Thomson FRGS</b>, dubbed "The Prince of Tides" by The Telegraph.</p>
 <p>William is an experienced watersports professional: a swimmer, sailor, surfer, paddleboarder, wakeboarder and rescue diver. He is Head of <b>Tide School</b> and the author of the bestselling <b>The Book of Tides</b>.</p>
@@ -2255,8 +2255,26 @@ const ABOUT_PAGE2 = `<img class="about-photo" src="img/william.jpg" width="640" 
 <p><b>3D Beach Forecast</b> does all of that for you. It brings the tide, tidal streams, wind and swell together in one 3D view of your beach, so you can see at a glance how they work together and what the sea will be doing.</p>
 <h3>Help us improve it</h3>
 <p>Tell us what works, what doesn't, and what you'd like to see next.</p>
-<button type="button" class="learn-more" id="aboutFeedback">Send feedback</button>
-<p class="draft">Preview of the new wording.</p>`;
+<button type="button" class="learn-more" id="aboutFeedback">Send feedback</button>`;
+// Slim menu (William, 21 Dec): About, Data & safety, Feedback only. PREVIEW behind ?menu=v2 (remembered per phone; ?menu=v1 back).
+// Removed from the menu: Add to Home Screen, Learn to read the sea (lessons still open from "Learn more" in each scene pop-up).
+const MENU2 = (() => { const q = new URLSearchParams(location.search).get("menu"); try { if (q === "v2") localStorage.setItem("tc-menu", "2"); if (q === "v1") localStorage.removeItem("tc-menu"); return localStorage.getItem("tc-menu") === "2"; } catch { return q === "v2"; } })();
+if (MENU2) $("menu").querySelectorAll("[data-menu]").forEach(b => { b.hidden = !["founder", "datasafety", "fbhub"].includes(b.dataset.menu); });
+function showDataSafety() {
+  $("sheetTitle").textContent = "Data & safety";
+  const disc = [...$("disclaimer").querySelectorAll(".sheet-card > p")].map(p => p.outerHTML).join("");
+  $("sheetBody").innerHTML = `<h3>Safety</h3>${disc}<h3>Data sources</h3>${INFO.data[1]}`;
+  $("infoUpdated").textContent = $("updated").textContent;
+  $("sheet").hidden = false; $("sheetClose").focus({ preventScroll: true }); for (let e = $("sheetBody"); e && e !== document.body; e = e.parentElement) e.scrollTop = 0;
+}
+function showFbHub() {
+  $("sheetTitle").textContent = "Feedback";
+  $("sheetBody").innerHTML = `<p>What works, what's confusing, what's missing? Every note is read and helps shape 3D Forecast.</p>
+    <button type="button" class="learn-more" id="hubNote">Send a note</button>
+    <button type="button" class="learn-more" id="hubSurvey">Take the 2-minute survey</button>`;
+  $("hubNote").addEventListener("click", showFeedback); $("hubSurvey").addEventListener("click", showSurvey);
+  $("sheet").hidden = false; $("sheetClose").focus();
+}
 const menuOpen = open => { $("menu").hidden = !open; $("menuBtn").setAttribute("aria-expanded", open); if (open) $("menu").querySelector("button").focus(); };
 $("menuBtn").addEventListener("click", e => { e.stopPropagation(); menuOpen($("menu").hidden); });
 document.addEventListener("click", e => { if (!$("menu").hidden && !e.target.closest("#menu")) menuOpen(false); });
@@ -2264,6 +2282,8 @@ $("menu").querySelectorAll("[data-menu]").forEach(b => b.addEventListener("click
   if (k === "about") return showDisc();
   if (k === "founder") { $("sheetTitle").textContent = "About"; $("sheetBody").innerHTML = ABOUT_V2 ? ABOUT_PAGE2 : ABOUT_PAGE; $("aboutFeedback")?.addEventListener("click", showFeedback); $("sheet").hidden = false; $("sheetClose").focus({ preventScroll: true }); for (let e = $("sheetBody"); e && e !== document.body; e = e.parentElement) e.scrollTop = 0; return; }
   if (k === "feedback") return showFeedback();
+  if (k === "datasafety") return showDataSafety();
+  if (k === "fbhub") return showFbHub();
   if (k === "survey") return showSurvey();
   if (k === "learn") { $("sheetTitle").textContent = "Learn to read the sea";
     $("sheetBody").innerHTML = `<div class="lessons">${[["streams", "Tidal streams", "Light blue arrows"], ["wind", "Wind", "Yellow badge"], ["swell", "Swell", "Navy box"], ["tide", "Tide", "White box"]].map(([k2, t, d]) => `<button type="button" data-l="${k2}" class="l-${k2}"><b>${t}</b><span>${d}</span></button>`).join("")}</div>`;
