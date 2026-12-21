@@ -2234,8 +2234,8 @@ function showSurvey() {
   $("svYes").addEventListener("click", () => { $("survey").hidden = true; showSurvey(); });
   $("svLater").addEventListener("click", () => { $("survey").hidden = true; fbStore("tc-survey-later", now); });
 })();
-// About page on William (his idea, 21 Dec): PREVIEW behind ?about=1 (remembered per phone; ?about=0 hides). Draft copy in William's voice, for him to edit.
-const ABOUT_PREVIEW = (() => { const q = new URLSearchParams(location.search).get("about"); try { if (q === "1") localStorage.setItem("tc-about", "1"); if (q === "0") localStorage.removeItem("tc-about"); return localStorage.getItem("tc-about") === "1"; } catch { return q === "1"; } })();
+// About page on William (his idea, 21 Dec): LIVE for all since v=146 (William: "build it now"); ?about=0 hides (remembered per phone), ?about=1 returns. Copy in William's voice; he may edit it.
+const ABOUT_PREVIEW = (() => { const q = new URLSearchParams(location.search).get("about"); try { if (q === "0") localStorage.setItem("tc-about", "0"); if (q === "1") localStorage.removeItem("tc-about"); return localStorage.getItem("tc-about") !== "0"; } catch { return q !== "0"; } })();
 if (ABOUT_PREVIEW) { $("founderBtn").hidden = false; $("safetyBtn").textContent = "Safety"; }
 const ABOUT_PAGE = `<img class="about-photo" src="img/william.jpg" width="640" height="800" alt="William Thomson on the beach below white chalk cliffs">
 <h3>Why I built 3D Forecast</h3>
@@ -2243,8 +2243,7 @@ const ABOUT_PAGE = `<img class="about-photo" src="img/william.jpg" width="640" h
 <p><b>3D Forecast</b> does all of that for you. It brings the tide, tidal streams, wind and swell together in one 3D view of your beach, so you can see at a glance how they work together and what the sea will be doing.</p>
 <h3>About me</h3>
 <p>I'm William Thomson. I've spent my life in and on the sea as a watersports professional: swimmer, sailor, surfer, paddleboarder, wakeboarder and rescue diver.</p>
-<p>I'm Head of <b>Tide School</b> and the author of the bestselling <b>The Book of Tides</b>. The Telegraph called me "The Prince of Tides".</p>
-<p class="draft">Draft for William to edit.</p>`;
+<p>I'm Head of <b>Tide School</b> and the author of the bestselling <b>The Book of Tides</b>. The Telegraph called me "The Prince of Tides".</p>`;
 const menuOpen = open => { $("menu").hidden = !open; $("menuBtn").setAttribute("aria-expanded", open); if (open) $("menu").querySelector("button").focus(); };
 $("menuBtn").addEventListener("click", e => { e.stopPropagation(); menuOpen($("menu").hidden); });
 document.addEventListener("click", e => { if (!$("menu").hidden && !e.target.closest("#menu")) menuOpen(false); });
