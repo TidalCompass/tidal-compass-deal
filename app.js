@@ -446,7 +446,7 @@ function drawScene(T) {
   const wTop = base - bend - 6, room = wTop - top; let sw;
   const R = Math.round(Math.min(w * 0.115, (room / 2 - 6) / 1.8)), L = R * 1.75, FS = Math.round(Math.min(17, w / 23, R / 2.8));   // one text size for all four boxes
   const sh = 2 * R; sw = 2 * R;
-  const gap = (w - 2 * L - sw) / 3, cx = gap + L, midY = Math.round((top + wTop) / 2), sx0 = Math.round(w - gap - sw), sy = Math.round(midY - sh / 2);
+  const gap = SW2 ? (w - 4 * L) / 3 : (w - 2 * L - sw) / 3, cx = gap + L, midY = Math.round((top + wTop) / 2), sx0 = Math.round(SW2 ? w - gap - L - R : w - gap - sw), sy = Math.round(midY - sh / 2);
   // You, standing at the water's edge in the right half of the beach. The compass ring at your feet (N to the left) sits
   // in the middle of the open beach: the same space to the waterline above, the card edge below, the Tide box to the
   // left (counting the N label) and the card edge to the right.
@@ -577,8 +577,15 @@ function drawScene(T) {
   out.push(`<text x="${cx}" y="${midY - fs * 0.85}" text-anchor="middle" font-size="${fs}" fill="${C.ink}"><tspan font-weight="700" class="tapword">Wind</tspan><tspan x="${cx}" dy="${fs * 1.25}" font-size="${fs}">${esc(windLabel)}</tspan><tspan x="${cx}" dy="${fs * 1.25}">km/h</tspan></text>`);
   // Swell (navy box, the same size as the wind badge): Swell, the largest waves, the period.
   const swLines = hr?.x != null ? ["up to " + metres(hr.x), ...(hr.p != null ? [Math.round(hr.p) + "s period"] : [])] : ["–"], bx = sx0 + sw / 2;
+  if (SW2) {   // round Swell badge with an arrowhead the way the swell travels, like Wind (William, 21 Dec; preview): navy, white rim = text colour
+    const scy = sy + R, sa = hr?.d != null && hr?.x != null ? Math.atan2(Math.sin(rad(hr.d - ROT)) * 0.75, Math.cos(rad(hr.d - ROT))) : null;
+    if (sa != null) { const a0 = Math.acos(R / L), p = t => [bx + R * Math.cos(t), scy + R * Math.sin(t)], A = p(sa + a0), B = p(sa - a0), tip = [bx + L * Math.cos(sa), scy + L * Math.sin(sa)];
+      out.push(`<path d="M${tip[0].toFixed(1)} ${tip[1].toFixed(1)}L${A[0].toFixed(1)} ${A[1].toFixed(1)}A${R} ${R} 0 1 1 ${B[0].toFixed(1)} ${B[1].toFixed(1)}Z" fill="${C.swell}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>`); }
+    out.push(`<circle cx="${bx}" cy="${scy}" r="${R}" fill="${C.swell}" stroke="#fff" stroke-width="2.5"/>`);
+  } else
   out.push(`<rect x="${sx0}" y="${sy}" width="${sw}" height="${sh}" rx="${Math.round(R * 0.32)}" fill="${C.swell}"/>`);
-  out.push(`<text x="${bx}" y="${sy + sh / 2 - fs * 1.25 * swLines.length / 2 + fs * 0.35}" text-anchor="middle" font-size="${fs}" fill="#fff"><tspan font-weight="700" class="tapword">Swell</tspan>${swLines.map(s => `<tspan x="${bx}" dy="${fs * 1.25}">${esc(s)}</tspan>`).join("")}</text>`);
+  const sfs = SW2 ? Math.round(fs * 0.82) : fs;   // in the round badge the two value lines are a little smaller, so they sit inside the rim
+  out.push(`<text x="${bx}" y="${sy + sh / 2 - fs * 1.25 * swLines.length / 2 + fs * 0.35}" text-anchor="middle" font-size="${fs}" fill="#fff"><tspan font-weight="700" class="tapword">Swell</tspan>${swLines.map(s => `<tspan x="${bx}" dy="${fs * 1.25}" font-size="${sfs}">${esc(s)}</tspan>`).join("")}</text>`);
   svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
   svg.innerHTML = out.join("");
   // A dotted line under "Wind" and "Swell", like the other tappable labels.
@@ -828,6 +835,10 @@ const lift = a => { const u = Math.max(0, Math.min(1, (a - 50) / 100)); return u
 // Eye view (William, 21 Dec): no person anywhere. The scene is what you see from your own eyes standing on the beach:
 // the Tide strip runs along the bottom like the Streams strip at the top, with a flat compass strip above it.
 // (The old person code is kept but never drawn.)
+// Round Swell badge with a direction arrow (William, 21 Dec): PREVIEW behind ?swell2=1 (remembered per phone; ?swell2=0 back to the box).
+const SW2 = (() => { const q = new URLSearchParams(location.search).get("swell2"); try { if (q === "1") localStorage.setItem("tc-swell2", "1"); if (q === "0") localStorage.removeItem("tc-swell2"); return localStorage.getItem("tc-swell2") === "1"; } catch { return q === "1"; } })();
+// Sound (wind + sea) is OFF for now (William, 21 Dec: the speaker button distracts from Share); ?sound=1 brings the button back for testing.
+const SOUND = new URLSearchParams(location.search).get("sound") === "1";
 const EYES = true;
 try { localStorage.removeItem("tc-person"); localStorage.removeItem("tc-eyes"); } catch {}
 const STRETCH_TIP = new URLSearchParams(location.search).get("stretch") !== "0";   // live for all (William, 20 Dec); ?stretch=0 hides it
@@ -1806,7 +1817,7 @@ async function shareCard() {
   return await new Promise(ok => cv.toBlob(ok, "image/png"));
 }
 // Tap Share: build the card and show it; the second tap (a fresh tap, which iPhone needs) opens the share sheet.
-$("soundBtn").addEventListener("click", sndToggle);
+$("soundBtn").addEventListener("click", sndToggle); $("soundBtn").hidden = !SOUND;
 $("shareBtn").addEventListener("click", async () => {
   $("sheetTitle").textContent = "Share this forecast"; $("sheetBody").innerHTML = `<p class="when">Making the picture…</p>`; $("sheet").hidden = false;
   let blob; try { blob = await shareCard(); } catch (e) { console.warn("share", e); }
