@@ -1701,7 +1701,7 @@ function renderWarn(T, card) {
   const b = fewestWarn(act, T), d0 = dayWord(T).replace(/'s$/, ""), dw = /^(Today|Tomorrow)$/.test(d0) ? d0.toLowerCase() : d0, n = w.length;
   card.classList.add("icons", "warn-mode");
   card.innerHTML = (n
-    ? `<p class="verdict wv"><b>${n} warning${n > 1 ? "s" : ""}</b>&nbsp;for ${name} at ${clock(T)}</p><ul class="why">${w.map(p => `<li><span>${I_WARN}</span>${esc(p[1])}</li>`).join("")}</ul>`
+    ? `<p class="verdict wv"><b>${n} warning${n > 1 ? "s" : ""}</b>&nbsp;for ${name} at ${clock(T)}</p><ul class="why">${w.map(p => `<li><span>${I_WARN}</span>${p[0] >= 2 ? "<b>Serious:</b> " : ""}${esc(p[1])}</li>`).join("")}</ul>`
     // Nothing flagged must never read as "safe" (William's rule: describe, never recommend).
     : `<p class="verdict wv"><b>No warnings</b>&nbsp;for ${name} at ${clock(T)}</p><p class="nowarn">The forecast shows none of the conditions we warn about. That doesn't mean it's safe: the sea can change quickly, and the forecast can't see everything.</p>`)
     // Optimum window (William, 21 Dec: "the lowest risk is ..:.."): worked out from these same warnings, and only ever the lowest
