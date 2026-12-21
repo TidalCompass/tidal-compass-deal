@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=108">
+<link rel="stylesheet" href="style.css?v=109">
 </head>
 <body>
 <main id="app">
@@ -28,6 +28,8 @@
       <button type="button" data-menu="data">Data sources</button>
       <button type="button" data-menu="install">Add to Home Screen</button>
       <button type="button" data-menu="learn">Learn to read the sea</button>
+      <button type="button" data-menu="feedback">Send feedback</button>
+      <button type="button" data-menu="survey">2-minute survey</button>
     </nav>
   </header>
 
@@ -107,6 +109,11 @@
   <div class="plan-card coach-card" id="kitCard"></div>
 </main>
 
+<aside class="survey-banner" id="survey" hidden aria-label="Survey">
+  <p><b>Got 2 minutes?</b> Help shape 3D Forecast</p>
+  <div><button type="button" class="sv-yes" id="svYes">Yes</button><button type="button" class="sv-later" id="svLater">Not now</button></div>
+</aside>
+
 <nav class="tabbar" id="tabbar" aria-label="Sections">
   <button type="button" class="tab" data-view="coach">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="7" r="3.4"/><path d="M3.5 20c.6-4 3.2-6.3 6.5-6.3 1.4 0 2.6.4 3.6 1.1"/><circle cx="17" cy="16.5" r="3"/><path d="M19.2 18.7l2.3 2.3"/></svg>
@@ -172,6 +179,6 @@
   </div>
 </div>
 
-<script src="app.js?v=143"></script>
+<script src="app.js?v=144"></script>
 </body>
 </html>

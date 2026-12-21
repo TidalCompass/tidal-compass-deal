@@ -2157,11 +2157,90 @@ const INFO = {
     <p id="infoUpdated"></p>`],
   install: ["Add to Home Screen", `<p>Open this page in Safari on your iPhone, then:</p><ol><li>Tap the <b>Share</b> button (the square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol><p>Tidal Compass then opens full screen from its own icon.</p>`],
 };
+// ---------- Beta feedback: a quick note from the ☰ menu, and a 2-minute survey offered by a banner ----------
+// Both post to one Google Form; its answers go to a Google Sheet. The ids come from the form's pre-filled link.
+const FEEDBACK = { form: "1FAIpQLSerffoY57QpUoRokMoUpVAtwOt1QxKtvex5UkDHV2o06RC7BA", activities: "entry.1735601245", ease: "entry.635823511", safer: "entry.735013416",
+  price: "entry.1734935761", improve: "entry.856286144", note: "entry.1606271427", details: "entry.2122561674", email: "entry.1236423541" };
+// These must match the form's choices word for word, or Google drops the answer.
+const SV_ACTS = ["Swimming", "Paddleboarding", "Kayaking", "Surfing", "Dinghy sailing", "Diving", "Boating", "Walking", "Fishing", "Other"];
+const SV_SAFER = ["Yes", "No"], SV_PRICE = ["Free", "£3.99 a month", "£29.99 a year"];
+const FB_TOPICS = ["Idea", "Something looks wrong", "Confusing", "I like this"];
+const fbOn = () => !!(FEEDBACK.form && FEEDBACK.note);
+const fbStore = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch {} };
+// What the tester was looking at, so a note can be matched to the forecast they saw. No personal data.
+const fbDetails = topic => [topic, `${BEACH.place} · looking at ${fmt({ weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(D ? viewAt() : Date.now())}`,
+  `app v${document.querySelector('script[src^="app.js"]')?.src.split("v=")[1] || "?"}`,
+  (/iPhone|iPad/.test(navigator.userAgent) ? "iPhone/iPad" : /Android/.test(navigator.userAgent) ? "Android" : "computer") + (matchMedia("(display-mode: standalone)").matches ? ", Home Screen" : "")].filter(Boolean).join(" · ");
+async function fbPost(fields) {
+  const body = new URLSearchParams();
+  for (const [k, v] of Object.entries(fields)) if (FEEDBACK[k] && v != null && v !== "") [].concat(v).forEach(x => body.append(FEEDBACK[k], x));
+  // Google Forms doesn't answer web pages directly, so its reply can't be read; a network failure still throws.
+  await fetch(`https://docs.google.com/forms/d/e/${FEEDBACK.form}/formResponse`, { method: "POST", mode: "no-cors", body });
+}
+const chips = (name, opts, multi) => `<div class="fb-topics" role="group" aria-labelledby="${name}L" data-name="${name}"${multi ? " data-multi" : ""}>${opts.map(t => `<button type="button" aria-pressed="false">${esc(t)}</button>`).join("")}</div>`;
+const wireChips = root => root.querySelectorAll(".fb-topics").forEach(g => { const bs = [...g.querySelectorAll("button")];
+  bs.forEach(b => b.addEventListener("click", () => { const on = b.getAttribute("aria-pressed") !== "true"; if (!g.hasAttribute("data-multi")) bs.forEach(x => x.setAttribute("aria-pressed", "false")); b.setAttribute("aria-pressed", on); })); });
+const picked = (root, name) => [...root.querySelectorAll(`[data-name="${name}"] [aria-pressed="true"]`)].map(b => b.textContent);
+function fbSender(btn, msg, check, send) {
+  btn.addEventListener("click", async () => {
+    const err = check(); if (err) { msg.textContent = err; return; }
+    if (!fbOn()) { msg.textContent = "Feedback isn't switched on yet in this test version. Sorry!"; return; }
+    btn.disabled = true; msg.textContent = "Sending…";
+    try { await send(); } catch { msg.textContent = "Couldn't send. Check your signal and try again."; btn.disabled = false; }
+  });
+}
+function showFeedback() {
+  $("sheetTitle").textContent = "Send feedback";
+  $("sheetBody").innerHTML = `<p>What works, what's confusing, what's missing? Every note is read and helps shape Tidal Compass.</p>
+    <span class="fb-label" id="topicL">Kind of note</span>${chips("topic", FB_TOPICS)}
+    <label class="fb-label" for="fbNote">Your note</label>
+    <textarea id="fbNote" rows="5" maxlength="2000" placeholder="e.g. The stream arrows were easy to read, but I wasn't sure what Lively means."></textarea>
+    <label class="fb-label" for="fbEmail">Email, only if you'd like a reply (optional)</label>
+    <input id="fbEmail" type="email" autocomplete="email" inputmode="email">
+    <p class="when">We also send the beach and time you were looking at, the app version and your type of phone. Nothing else.</p>
+    <p class="fb-msg" id="fbMsg" role="status"></p>
+    <button type="button" class="primary" id="fbSend">Send</button>`;
+  const root = $("sheetBody"); wireChips(root);
+  fbSender($("fbSend"), $("fbMsg"), () => $("fbNote").value.trim() ? "" : ($("fbNote").focus(), "Please write a note first."), async () => {
+    await fbPost({ note: $("fbNote").value.trim(), details: fbDetails(picked(root, "topic")[0]), email: $("fbEmail").value.trim() });
+    root.innerHTML = `<p><b>Thank you!</b> Your note has been sent.</p>`; });
+  $("sheet").hidden = false; $("fbNote").focus();
+}
+function showSurvey() {
+  $("sheetTitle").textContent = "Help shape 3D Forecast";
+  $("sheetBody").innerHTML = `<p>Five quick questions, about 2 minutes. Answer as many as you like.</p>
+    <p class="fb-q" id="activitiesL"><b>1.</b> Select the activities you do</p>${chips("activities", SV_ACTS, true)}
+    <p class="fb-q" id="easeL"><b>2.</b> How easy is the 3D Forecast to understand? <span class="when">1 = hard, 5 = very easy</span></p>${chips("ease", ["1", "2", "3", "4", "5"])}
+    <p class="fb-q" id="saferL"><b>3.</b> Does it make you feel safer when planning an activity?</p>${chips("safer", SV_SAFER)}
+    <p class="fb-q" id="priceL"><b>4.</b> The app will be free to use for seeing live conditions, but if you want to see future conditions it will be £3.99/month or £29.99/year. What option would you go for?</p>${chips("price", SV_PRICE)}
+    <label class="fb-q" for="svImprove"><b>5.</b> Is there anything you can think of that might help us improve the app?</label>
+    <textarea id="svImprove" rows="4" maxlength="2000"></textarea>
+    <p class="when">We also send the beach you're looking at, the app version and your type of phone. Nothing else.</p>
+    <p class="fb-msg" id="svMsg" role="status"></p>
+    <button type="button" class="primary" id="svSend">Send answers</button>`;
+  const root = $("sheetBody"); wireChips(root);
+  const ans = () => ({ activities: picked(root, "activities"), ease: picked(root, "ease")[0], safer: picked(root, "safer")[0], price: picked(root, "price")[0], improve: $("svImprove").value.trim() });
+  fbSender($("svSend"), $("svMsg"), () => Object.values(ans()).some(v => v && v.length) ? "" : "Please answer at least one question.", async () => {
+    await fbPost({ ...ans(), details: fbDetails("Survey") }); fbStore("tc-survey", "done"); $("survey").hidden = true;
+    root.innerHTML = `<p><b>Thank you!</b> Your answers help shape 3D Forecast.</p>`; });
+  $("sheet").hidden = false;
+}
+// The survey banner: from a tester's 3rd visit (visits 30+ minutes apart), at most once a week, never again once answered.
+(() => {
+  const now = Date.now(), last = +fbStore("tc-last-open") || 0; let visits = +fbStore("tc-visits") || 0;
+  if (now - last > 30 * 60000) fbStore("tc-visits", ++visits); fbStore("tc-last-open", now);
+  const later = +fbStore("tc-survey-later") || 0, forced = new URLSearchParams(location.search).has("survey");
+  if (forced || (fbOn() && fbStore("tc-survey") !== "done" && visits >= 3 && now - later > 7 * DAY)) $("survey").hidden = false;
+  $("svYes").addEventListener("click", () => { $("survey").hidden = true; showSurvey(); });
+  $("svLater").addEventListener("click", () => { $("survey").hidden = true; fbStore("tc-survey-later", now); });
+})();
 const menuOpen = open => { $("menu").hidden = !open; $("menuBtn").setAttribute("aria-expanded", open); if (open) $("menu").querySelector("button").focus(); };
 $("menuBtn").addEventListener("click", e => { e.stopPropagation(); menuOpen($("menu").hidden); });
 document.addEventListener("click", e => { if (!$("menu").hidden && !e.target.closest("#menu")) menuOpen(false); });
 $("menu").querySelectorAll("[data-menu]").forEach(b => b.addEventListener("click", () => { menuOpen(false); const k = b.dataset.menu;
   if (k === "about") return showDisc();
+  if (k === "feedback") return showFeedback();
+  if (k === "survey") return showSurvey();
   if (k === "learn") { $("sheetTitle").textContent = "Learn to read the sea";
     $("sheetBody").innerHTML = `<div class="lessons">${[["streams", "Tidal streams", "Light blue arrows"], ["wind", "Wind", "Yellow badge"], ["swell", "Swell", "Navy box"], ["tide", "Tide", "White box"]].map(([k2, t, d]) => `<button type="button" data-l="${k2}" class="l-${k2}"><b>${t}</b><span>${d}</span></button>`).join("")}</div>`;
     $("sheetBody").querySelectorAll("[data-l]").forEach(x => x.addEventListener("click", () => openLesson(x.dataset.l)));

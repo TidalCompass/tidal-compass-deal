@@ -270,3 +270,28 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .plan-card .key { gap: 4px 14px; }
 .plan-card .key span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .plan-card .key svg { width: 15px; height: 15px; flex: none; }
+
+/* Feedback pop-up */
+.fb-topics { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.fb-topics button { min-height: 40px; padding: 6px 14px; border-radius: 20px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; }
+.fb-topics button[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
+.fb-label { display: block; font-weight: 600; font-size: 15px; margin: 6px 0 4px; }
+#fbNote, #fbEmail { display: block; width: 100%; border: 1.5px solid var(--ink); border-radius: 12px; background: #FFFFFFB3; color: var(--ink); font: inherit; font-size: 16px; padding: 10px 12px; margin-bottom: 10px; }
+#fbNote { resize: vertical; }
+#fbNote:focus-visible, #fbEmail:focus-visible, .fb-topics button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.fb-msg:empty { display: none; }
+.fb-msg { font-weight: 600; }
+.fb-q { display: block; margin: 14px 0 6px !important; font-size: 16px; }
+.fb-q .when { display: block; margin: 2px 0 0 !important; }
+#svImprove { display: block; width: 100%; border: 1.5px solid var(--ink); border-radius: 12px; background: #FFFFFFB3; color: var(--ink); font: inherit; font-size: 16px; padding: 10px 12px; margin-bottom: 10px; resize: vertical; }
+#svImprove:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* Survey banner: sits just above the tab bar */
+.survey-banner { position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 76px); z-index: 7; max-width: 536px; margin: 0 auto;
+  display: flex; align-items: center; gap: 10px; background: var(--swell); color: #fff; border-radius: 14px; padding: 10px 10px 10px 14px; box-shadow: 0 4px 14px #0C285A59; }
+.survey-banner[hidden] { display: none; }
+.survey-banner p { margin: 0; flex: 1; font-size: 15px; line-height: 1.3; }
+.survey-banner div { display: flex; gap: 6px; }
+.survey-banner button { min-height: 44px; padding: 0 14px; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.sv-yes { background: var(--ground); color: var(--ink); border: 0; }
+.sv-later { background: transparent; color: #fff; border: 1.5px solid #FFFFFF99; }
+.survey-banner button:focus-visible { outline: 3px solid var(--stream); outline-offset: 2px; }
