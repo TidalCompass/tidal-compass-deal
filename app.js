@@ -1635,8 +1635,8 @@ function bestTime(a, T) {
     if (!best || run.score < best.score || (run.score === best.score && run.end - run.start > best.end - best.start)) best = { ...run }; }
   return best;
 }
-// Icon preview (tester's idea via William, 21 Dec): ?icons=flag = red, amber and green flags (William, 21 Dec: red = serious dangers at the top, amber = potential hazards in the middle, green = gentle conditions; rulebook "Planning Assistant flags"), reasons sorted red first; ?icons=tri = green tick dots + amber/red warning triangles. Remembered per phone; ?icons=off returns to the plain marks.
-const ICONS = (() => { const q = new URLSearchParams(location.search).get("icons"); try { if (q === "off") localStorage.removeItem("tc-icons"); else if (q === "flag" || q === "tri") localStorage.setItem("tc-icons", q); return localStorage.getItem("tc-icons"); } catch { return q === "flag" || q === "tri" ? q : null; } })();
+// Reason flags, LIVE for all since v=143 (tester's idea via William, 21 Dec): red, amber and green flags (William, 21 Dec: red = serious dangers at the top, amber = potential hazards in the middle, green = gentle conditions; rulebook "Planning Assistant flags"), reasons sorted red first; ?icons=tri previews triangles, ?icons=off the old plain marks (remembered per phone), ?icons=flag returns.
+const ICONS = (() => { const q = new URLSearchParams(location.search).get("icons"); try { if (q === "flag" || q === "tri" || q === "off") localStorage.setItem("tc-icons", q); const v = localStorage.getItem("tc-icons") || "flag"; return v === "off" ? null : v; } catch { return q === "off" ? null : q === "tri" ? "tri" : "flag"; } })();
 const SV = b => `<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">${b}</svg>`,
   I_TICK = SV('<circle cx="10" cy="10" r="9" fill="#2E8B57"/><path d="M5.6 10.3l3 3 5.8-6.4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'),
   I_INFO = SV('<circle cx="10" cy="10" r="9" fill="#3F7FBF"/><circle cx="10" cy="6" r="1.4" fill="#fff"/><path d="M10 9v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>'),
@@ -1656,6 +1656,7 @@ function renderPlan(T) {
     + `<ul class="why">${(ICONS === "flag" ? [...r.P].sort((x, y) => (y[0] < 0 ? -0.5 : y[0]) - (x[0] < 0 ? -0.5 : x[0])) : r.P).map(p => `<li class="l${p[0]}"><span>${icon(p[0])}</span>${esc(p[1])}</li>`).join("")}</ul>`
     // The day's best stretch, with its rating first, so a challenging day never reads as a go-ahead.
     + `<p class="best"><b>Optimum window ${dw === "today" ? "today" : "on " + dw}:</b> ${b ? (b.lv === 2 ? "none: <b>challenging</b> all day in daylight" : `${clock(b.start)}${b.end > b.start ? " to " + clock(b.end + HOUR) : ""}, <b>${VERDICT[b.lv].toLowerCase()}</b> conditions`) : "no daylight hours left"}</p>`
+    + (ICONS === "flag" ? `<p class="key">${[[2, "serious dangers"], [1, "potential hazards"], [0, "gentle conditions"]].map(([l, t]) => `<span>${ICON_SVG.flag[l]}${t}</span>`).join("")}</p>` : "")
     + (BEACH.actsNote ? `<p class="disc">${esc(BEACH.actsNote)}</p>` : "")
     + `<p class="disc">We never recommend doing something or not doing it. Conditions that are easy for one person can be challenging for someone else, depending on your <b>experience and skill</b>, <b>risk tolerance</b>, <b>fitness</b> and the <b>quality of your equipment</b>. Always look at the sea yourself.</p><p class="draft">Draft ratings for the beta.</p>`;
 }

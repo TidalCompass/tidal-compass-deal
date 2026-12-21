@@ -266,6 +266,10 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .plan-card.icons .why li span { width: 20px; height: 20px; margin-top: 0; }
 .plan-card.icons .why li span svg { display: block; }
 .plan-card.icons .why li.l0 { color: var(--ink); }
+.plan-card .key { font-size: 13px; color: var(--ink2); border-top: 1px solid #20243F1F; padding-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; }
+.plan-card .key { gap: 4px 14px; }
+.plan-card .key span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.plan-card .key svg { width: 15px; height: 15px; flex: none; }
 
 /* Feedback pop-up */
 .fb-topics { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
