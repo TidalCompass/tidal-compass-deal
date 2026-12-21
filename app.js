@@ -840,8 +840,8 @@ const lift = a => { const u = Math.max(0, Math.min(1, (a - 50) / 100)); return u
 const SW2 = (() => { const q = new URLSearchParams(location.search).get("swell2"); try { if (q === "0") localStorage.setItem("tc-swell2", "0"); if (q === "1") localStorage.removeItem("tc-swell2"); return localStorage.getItem("tc-swell2") !== "0"; } catch { return q !== "0"; } })();
 // Sound (wind + sea) is OFF for now (William, 21 Dec: the speaker button distracts from Share); ?sound=1 brings the button back for testing.
 const SOUND = new URLSearchParams(location.search).get("sound") === "1";
-// Swell icon on the map (William, 21 Dec): PREVIEW behind ?mapswell=1 (remembered per phone; ?mapswell=0 hides).
-const MAP_SW = (() => { const q = new URLSearchParams(location.search).get("mapswell"); try { if (q === "1") localStorage.setItem("tc-mapsw", "1"); if (q === "0") localStorage.removeItem("tc-mapsw"); return localStorage.getItem("tc-mapsw") === "1"; } catch { return q === "1"; } })();
+// Swell icon on the map (William, 21 Dec): LIVE since v=154; ?mapswell=0 hides (remembered per phone), ?mapswell=1 returns.
+const MAP_SW = (() => { const q = new URLSearchParams(location.search).get("mapswell"); try { if (q === "0") localStorage.setItem("tc-mapsw", "0"); if (q === "1") localStorage.removeItem("tc-mapsw"); return localStorage.getItem("tc-mapsw") !== "0"; } catch { return q !== "0"; } })();
 const EYES = true;
 try { localStorage.removeItem("tc-person"); localStorage.removeItem("tc-eyes"); } catch {}
 const STRETCH_TIP = new URLSearchParams(location.search).get("stretch") !== "0";   // live for all (William, 20 Dec); ?stretch=0 hides it
