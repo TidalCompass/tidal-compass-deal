@@ -2234,11 +2234,22 @@ function showSurvey() {
   $("svYes").addEventListener("click", () => { $("survey").hidden = true; showSurvey(); });
   $("svLater").addEventListener("click", () => { $("survey").hidden = true; fbStore("tc-survey-later", now); });
 })();
+// About page on William (his idea, 21 Dec): PREVIEW behind ?about=1 (remembered per phone; ?about=0 hides). Draft copy in William's voice, for him to edit.
+const ABOUT_PREVIEW = (() => { const q = new URLSearchParams(location.search).get("about"); try { if (q === "1") localStorage.setItem("tc-about", "1"); if (q === "0") localStorage.removeItem("tc-about"); return localStorage.getItem("tc-about") === "1"; } catch { return q === "1"; } })();
+if (ABOUT_PREVIEW) { $("founderBtn").hidden = false; $("safetyBtn").textContent = "Safety"; }
+const ABOUT_PAGE = `<h3>Why I built 3D Forecast</h3>
+<p>To know what the sea is going to do, most of us open four or five apps: one for the tide, one for <b>tidal streams</b>, one for <b>wind</b>, one for <b>swell</b>. Then we have to work out in our heads how all those directions and strengths combine, what the conditions will actually be like, and what to look out for.</p>
+<p><b>3D Forecast</b> does all of that for you. It brings the tide, tidal streams, wind and swell together in one 3D view of your beach, so you can see at a glance how they work together and what the sea will be doing.</p>
+<h3>About me</h3>
+<p>I'm William Thomson. I've spent my life in and on the sea as a watersports professional: swimmer, sailor, surfer, paddleboarder, wakeboarder and rescue diver.</p>
+<p>I'm Head of <b>Tide School</b> and the author of the bestselling <b>The Book of Tides</b>. The Telegraph called me "The Prince of Tides".</p>
+<p class="draft">Draft for William to edit.</p>`;
 const menuOpen = open => { $("menu").hidden = !open; $("menuBtn").setAttribute("aria-expanded", open); if (open) $("menu").querySelector("button").focus(); };
 $("menuBtn").addEventListener("click", e => { e.stopPropagation(); menuOpen($("menu").hidden); });
 document.addEventListener("click", e => { if (!$("menu").hidden && !e.target.closest("#menu")) menuOpen(false); });
 $("menu").querySelectorAll("[data-menu]").forEach(b => b.addEventListener("click", () => { menuOpen(false); const k = b.dataset.menu;
   if (k === "about") return showDisc();
+  if (k === "founder") { $("sheetTitle").textContent = "About"; $("sheetBody").innerHTML = ABOUT_PAGE; $("sheet").hidden = false; $("sheetClose").focus(); return; }
   if (k === "feedback") return showFeedback();
   if (k === "survey") return showSurvey();
   if (k === "learn") { $("sheetTitle").textContent = "Learn to read the sea";
