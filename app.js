@@ -623,6 +623,8 @@ function drawScene(T) {
   Object.assign(tb.style, { left: M + "px", width: Math.round(w / 2 - M - 6) + "px", height: "auto", fontSize: FS + "px" });
   tb.style.top = Math.round(Math.max(tTop, h - M - tb.offsetHeight)) + "px";   // fits its lines; as far from the bottom as the Streams box is from the top
   $("shareBtn").style.bottom = ""; }
+  $("soundBtn").style.bottom = $("shareBtn").style.bottom;
+  sndSet(hr);   // the wind and sea sounds follow the time being shown
   Object.assign($("windHit").style, { left: cx - R - 6 + "px", top: midY - R - 6 + "px", width: 2 * R + 12 + "px", height: 2 * R + 12 + "px" });
   Object.assign($("swellHit").style, { left: sx0 + "px", top: sy + "px", width: sw + "px", height: sh + "px" });
 }
@@ -823,11 +825,11 @@ function upper3(R, L, eR, eL) {
   const r = half(R, eR, 1), l = half(L, eL, -1);
   return smoothPath([...r, [50, 121], ...l.reverse()].filter((p, i, a) => !(p[0] === 50 && i === a.length - 1))); }
 const lift = a => { const u = Math.max(0, Math.min(1, (a - 50) / 100)); return u * u * (3 - 2 * u); };   // how far a shoulder rises, by how high the hand is
-// Eye view (William, 21 Dec): no person, the scene is what you see from your own eyes standing on the beach. The Tide box runs
-// along the bottom like the Streams strip at the top, and a flat compass strip sits above it. LIVE for all (William, 21 Dec);
-// ?view=person brings back the old view with the person on this phone (remembered), ?view=eyes returns to the eye view.
-const EYES = (() => { const q = new URLSearchParams(location.search).get("view");
-  try { if (q === "person") localStorage.setItem("tc-person", "1"); if (q === "eyes") localStorage.removeItem("tc-person"); localStorage.removeItem("tc-eyes"); return !localStorage.getItem("tc-person"); } catch { return q !== "person"; } })();
+// Eye view (William, 21 Dec): no person anywhere. The scene is what you see from your own eyes standing on the beach:
+// the Tide strip runs along the bottom like the Streams strip at the top, with a flat compass strip above it.
+// (The old person code is kept but never drawn.)
+const EYES = true;
+try { localStorage.removeItem("tc-person"); localStorage.removeItem("tc-eyes"); } catch {}
 const STRETCH_TIP = new URLSearchParams(location.search).get("stretch") !== "0";   // live for all (William, 20 Dec); ?stretch=0 hides it
 function youFig3(t) {
   const watch = BEACH.pose === "watch", sweep16 = Math.sin(2 * Math.PI * t / 16);
@@ -859,6 +861,72 @@ function youFig3(t) {
   return `<g transform="${box}">${scope}<path d="${LOWER3}"/><g transform="rotate(${lean.toFixed(1)} 50 112)"><path d="${upper3(R, L, eR, eL)}"/>${R.svg}${L.svg}</g></g>`;
 }
 function youDraw(t) { if (!Y.el) return; const f = (LOOK ? youFig3 : youFig)(t); Y.el.innerHTML = f; Y.sh.innerHTML = f.replaceAll(`stroke="${C.ink}"`, `stroke="#9C7A45"`); }
+
+// ---------- Sound (William, 21 Dec): wind and sea, both following the forecast ----------
+// Two sounds made on the phone (no recordings, so nothing to license): the wind, silent in a calm and a roaring,
+// whistling gale at 50 knots, rising and falling with the gusts; and the sea, from a gentle lap at the waterline to
+// heavy breaking waves, one wave every swell period. Off until you tap the speaker button (phones only allow sound
+// after a tap); it pauses when the app is hidden. On iPhone the ring/silent switch mutes it.
+const SND = { on: false, ctx: null, k: 0, g: 0, x: 0, p: 8, next: 0, gustAt: 0 };
+function sndNoise(ctx, brown) { const n = ctx.sampleRate * 4, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); let last = 0;
+  for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; }
+  return b; }
+function sndLoop(ctx, buf) { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.loopStart = Math.random(); s.start(); return s; }
+function sndStart() {
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+  const ctx = SND.ctx = new AC(), out = ctx.createGain(), lim = ctx.createDynamicsCompressor(); out.gain.value = 0.9; SND.out = out;
+  lim.threshold.value = -10; lim.knee.value = 8; lim.ratio.value = 12; lim.attack.value = 0.005; lim.release.value = 0.25; out.connect(lim); lim.connect(ctx.destination);   // keeps a full gale and big surf from distorting
+  SND.white = sndNoise(ctx, false); SND.brown = sndNoise(ctx, true);
+  // Wind: broad noise through a band-pass (brighter as it blows harder), plus a narrow whistle that comes in above ~22 knots.
+  const wbp = SND.wbp = ctx.createBiquadFilter(); wbp.type = "bandpass"; wbp.Q.value = 0.7; wbp.frequency.value = 300;
+  const wg = SND.wg = ctx.createGain(); wg.gain.value = 0; sndLoop(ctx, SND.white).connect(wbp); wbp.connect(wg); wg.connect(out);
+  const wlo = ctx.createBiquadFilter(); wlo.type = "lowpass"; wlo.frequency.value = 180; const wlg = SND.wlg = ctx.createGain(); wlg.gain.value = 0;
+  sndLoop(ctx, SND.brown).connect(wlo); wlo.connect(wlg); wlg.connect(out);   // the low buffeting rumble of a strong wind
+  const hbp = SND.hbp = ctx.createBiquadFilter(); hbp.type = "bandpass"; hbp.Q.value = 14; hbp.frequency.value = 700;
+  const hg = SND.hg = ctx.createGain(); hg.gain.value = 0; sndLoop(ctx, SND.white).connect(hbp); hbp.connect(hg); hg.connect(out);
+  // Sea: a distant roar under everything when the waves are big, and each wave played on its own (sndWave).
+  const slp = SND.slp = ctx.createBiquadFilter(); slp.type = "lowpass"; slp.frequency.value = 400;
+  const sg = SND.sg = ctx.createGain(); sg.gain.value = 0; sndLoop(ctx, SND.brown).connect(slp); slp.connect(sg); sg.connect(out);
+  SND.next = ctx.currentTime + 0.4; SND.timer = setInterval(sndTick, 120); return true; }
+const clamp01 = v => Math.max(0, Math.min(1, v));
+function sndSet(hr) { SND.k = hr?.k ?? 0; SND.g = Math.max(SND.k, hr?.g ?? SND.k); SND.x = hr?.x ?? 0; SND.p = hr?.p ?? 6; }
+// One wave reaching the shore: it builds, breaks (a bright crash, with a low thump when it's big) and washes up the beach.
+function sndWave(t0, s) {
+  const ctx = SND.ctx, src = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+  src.buffer = SND.white; lp.type = "lowpass"; src.connect(lp); lp.connect(g); g.connect(SND.out);
+  const lap = s < 0.12, peak = lap ? 0.05 + 0.25 * s : 0.08 + 0.55 * Math.pow(s, 1.1), rise = lap ? 0.35 : 0.4 + 0.9 * s, wash = lap ? 0.9 : 1.2 + 3.8 * s;
+  lp.frequency.setValueAtTime(lap ? 900 : 500, t0); lp.frequency.linearRampToValueAtTime(lap ? 1800 : 1800 + 3500 * s, t0 + rise); lp.frequency.exponentialRampToValueAtTime(lap ? 700 : 900, t0 + rise + wash);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(peak, t0 + rise); g.gain.exponentialRampToValueAtTime(0.0001, t0 + rise + wash);
+  src.start(t0, Math.random() * 2); src.stop(t0 + rise + wash + 0.1);
+  if (lap) {   // a small second slap as the little wave runs back
+    const s2 = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g2 = ctx.createGain(), t1 = t0 + rise + 0.45; s2.buffer = SND.white; bp.type = "bandpass"; bp.frequency.value = 1400; bp.Q.value = 1.2;
+    s2.connect(bp); bp.connect(g2); g2.connect(SND.out); g2.gain.setValueAtTime(0.0001, t1); g2.gain.exponentialRampToValueAtTime(peak * 0.6, t1 + 0.08); g2.gain.exponentialRampToValueAtTime(0.0001, t1 + 0.5);
+    s2.start(t1, Math.random() * 2); s2.stop(t1 + 0.6); }
+  if (s > 0.35) {   // the thump of a big wave breaking
+    const b = ctx.createBufferSource(), lo = ctx.createBiquadFilter(), gb = ctx.createGain(), tb = t0 + rise * 0.92; b.buffer = SND.brown; lo.type = "lowpass"; lo.frequency.value = 160;
+    b.connect(lo); lo.connect(gb); gb.connect(SND.out); gb.gain.setValueAtTime(0.0001, tb); gb.gain.exponentialRampToValueAtTime(1.6 * Math.pow(s, 1.5), tb + 0.06); gb.gain.exponentialRampToValueAtTime(0.0001, tb + 1.4 + s);
+    b.start(tb, Math.random() * 2); b.stop(tb + 1.6 + s); } }
+function sndTick() {
+  const ctx = SND.ctx; if (!ctx || !SND.on) return; const t = ctx.currentTime, set = (prm, v, tc) => prm.setTargetAtTime(v, t, tc);
+  // Wind: silent below 1.5 knots, full at 50 knots and above; gusts swing it around the average.
+  const lv = clamp01((SND.k - 1.5) / 48.5), gr = SND.k > 0 ? clamp01((SND.g - SND.k) / Math.max(SND.k, 4)) : 0;
+  if (t >= SND.gustAt) { SND.gv = lv ? 1 + gr * (Math.random() * 1.6 - 0.6) : 0; SND.gustAt = t + 0.6 + Math.random() * (2.4 - 1.4 * gr); }
+  const gv = SND.gv ?? 1, amp = Math.pow(lv, 1.1) * 0.5 * gv;
+  set(SND.wg.gain, amp, 0.5); set(SND.wbp.frequency, 260 + 1100 * lv * Math.min(1.4, gv), 0.6);
+  set(SND.wlg.gain, Math.pow(lv, 1.6) * 0.9 * gv, 0.4);
+  set(SND.hg.gain, Math.pow(clamp01((SND.k - 22) / 28), 1.4) * 0.35 * gv, 0.4); set(SND.hbp.frequency, 520 + 700 * lv + 140 * (gv - 1), 0.5);
+  // Sea: silent with no waves; a size from 0 (flat) to 1 (3m+ largest waves).
+  const s = SND.x < 0.05 ? 0 : clamp01(SND.x / 3);
+  set(SND.sg.gain, Math.pow(s, 1.6) * 0.45, 1.5); set(SND.slp.frequency, 250 + 450 * s, 1.5);
+  if (s > 0 && t >= SND.next - 0.15) { sndWave(Math.max(t, SND.next), s); const per = Math.max(3, Math.min(16, SND.p || 6)); SND.next = Math.max(t, SND.next) + per * (0.8 + 0.4 * Math.random()); }
+  else if (!s) SND.next = t + 1; }
+function sndToggle() {
+  if (!SND.ctx && !sndStart()) return;
+  SND.on = !SND.on; const ctx = SND.ctx;
+  if (SND.on) { ctx.resume(); SND.out.gain.setTargetAtTime(0.9, ctx.currentTime, 0.3); SND.next = ctx.currentTime + 0.3; sndTick(); }
+  else SND.out.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
+  const b = $("soundBtn"); b.classList.toggle("on", SND.on); b.setAttribute("aria-pressed", SND.on); b.setAttribute("aria-label", SND.on ? "Turn sound off" : "Turn sound on"); }
+document.addEventListener("visibilitychange", () => { if (!SND.ctx) return; if (document.hidden) SND.ctx.suspend(); else if (SND.on) SND.ctx.resume(); });
 
 // ---------- Seagulls ----------
 // Two gulls glide across the scene the way the wind blows, faster in stronger wind. A third stands on the wet sand facing
@@ -1728,6 +1796,7 @@ async function shareCard() {
   return await new Promise(ok => cv.toBlob(ok, "image/png"));
 }
 // Tap Share: build the card and show it; the second tap (a fresh tap, which iPhone needs) opens the share sheet.
+$("soundBtn").addEventListener("click", sndToggle);
 $("shareBtn").addEventListener("click", async () => {
   $("sheetTitle").textContent = "Share this forecast"; $("sheetBody").innerHTML = `<p class="when">Making the picture…</p>`; $("sheet").hidden = false;
   let blob; try { blob = await shareCard(); } catch (e) { console.warn("share", e); }
