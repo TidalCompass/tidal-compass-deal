@@ -299,7 +299,7 @@ function drawScene(T) {
   let st = streamAt(T); const q = new URLSearchParams(location.search); if (BEACH.streams && q.has("streamv")) st = { v: +q.get("streamv"), north: q.get("dir") !== "s", turn: T + 3 * HOUR }; // for design checks
   const sea = seaState(hr, st);
   const M = 8, stripH = Math.round(Math.max(38, h * 0.1)), topH = BEACH.streams ? stripH : 0, race = raceAt(T), rip = race ? null : ripRisk(hr), ripH = Math.round(stripH * 0.72), ripTop = M + (topH ? topH + 6 : 0), top = rip || race ? ripTop + ripH : M + topH;   // the Streams strip (and the rip warning under it)
-  const bend = Math.min(9, h * 0.025), base = h * 0.7, shore = base - 8 * (1 - (td?.full ?? 0.5)); // the waterline: lower as the tide comes in
+  const bend = Math.min(9, h * 0.025), base = h * (EYES ? 0.67 : 0.7), shore = base - 8 * (1 - (td?.full ?? 0.5)); // the waterline: lower as the tide comes in
   const yAt = x => shore + bend * Math.sin(Math.PI * x / w * 1.4 - 0.5);
   const curve = Array.from({ length: 25 }, (_, i) => [i * w / 24, yAt(i * w / 24)]);
   const water = WATER[sea ? sea[2] : 1], out = [];
@@ -456,31 +456,46 @@ function drawScene(T) {
   Object.assign(Y, { px, feet, ph, sc, sx: sx_, ox });
   // Your shadow, cast back down the beach toward us and a little to the left.
   out.push(`<defs><filter id="shad" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.2"/></filter></defs>`);
-  out.push(`<g transform="translate(${px.toFixed(1)} ${feet.toFixed(1)}) matrix(1 0 0.45 -0.32 0 0)" fill="#9C7A45" opacity="0.45" filter="url(#shad)" id="youShadow"></g>`);
+  if (!EYES) out.push(`<g transform="translate(${px.toFixed(1)} ${feet.toFixed(1)}) matrix(1 0 0.45 -0.32 0 0)" fill="#9C7A45" opacity="0.45" filter="url(#shad)" id="youShadow"></g>`);
+  // Where the compass sits: at your feet, or in eye view on the open sand between the waterline and the Tide strip, in the middle.
+  const tStripH = topH || stripH, cY = EYES ? Math.round((yAt(w / 2) + 10 + (h - M - tStripH - 6)) / 2) : feet, cX = EYES ? Math.round(w / 2) : px,
+    cR = EYES ? Math.min(w * 0.19, (((h - M - tStripH - 6) - (yAt(w / 2) + 10)) / 2 - 17) / 0.28) : cr;
+  // Eye view (William, 21 Dec): a flat compass strip across the bottom, like a heading tape, centred on the way you face
+  // (out to sea) and running 90° each side to the left and right, with N NE E SE S SW W NW where they fall.
+  if (EYES) { const th = tStripH, tH = Math.round(Math.max(30, th * 0.78)), y0 = h - M - th - 6 - tH, x0 = M, x1 = w - M, span = 90, ink = C.ink, f1 = v => v.toFixed(1);
+    const xb = b => w / 2 + (((b - BEACH.faces + 540) % 360) - 180) / span * ((x1 - x0) / 2 - 16), NAMES8 = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"], ticks = [], labs = [];
+    out.push(`<defs><clipPath id="tapeClip"><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${tH}" rx="10"/></clipPath></defs><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${tH}" rx="10" fill="#FFFFFF" fill-opacity="0.35"/>`);
+    for (let d = -span; d <= span; d += 5) { const b = ((BEACH.faces + d) % 360 + 360) % 360, x = xb(b), big = Math.round(b) % 45 === 0, mid = Math.round(b) % 15 === 0;
+      ticks.push(`M${f1(x)} ${y0}v${big ? 9 : mid ? 6 : 3.5}`);
+      if (big) { const n = NAMES8[Math.round(b / 45) % 8]; labs.push(`<text x="${f1(x)}" y="${f1(y0 + tH - 7)}" font-weight="${n.length === 1 ? 700 : 500}" font-size="${n.length === 1 ? 15 : 12}">${n}</text>`); } }
+    out.push(`<g clip-path="url(#tapeClip)"><path d="${ticks.join("")}" stroke="${ink}" stroke-width="1.4" stroke-linecap="round" opacity="0.85"/><g fill="${ink}" text-anchor="middle">${labs.join("")}</g></g>`);
+    // The way you face: a small navy pointer at the middle of the strip.
+    out.push(`<path d="M${w / 2 - 6} ${y0 - 1}L${w / 2 + 6} ${y0 - 1}L${w / 2} ${y0 + 7}Z" fill="${ink}"/>`); }
   // The compass on the sand, seen from behind you looking east: N to the left, S to the right, E out to sea, W behind you.
-  if (ROT === 0) { const ry = cr * 0.28, ink = C.ink;
-    out.push(`<ellipse cx="${px}" cy="${feet}" rx="${cr}" ry="${ry}" fill="none" stroke="${ink}" stroke-width="1.6" opacity="0.75"/>`);
-    out.push(`<path d="M${px - cr} ${feet}L${px + cr} ${feet}M${px} ${feet - ry}L${px} ${feet + ry}" stroke="${ink}" stroke-width="1.1" opacity="0.55"/>`);
-    out.push(`<path d="M${px - cr - 14} ${feet}L${px - cr + 1} ${feet - 6.5}L${px - cr + 1} ${feet + 6.5}Z" fill="${ink}"/>`);
-    out.push(`<text x="${px - cr - 31}" y="${feet + 6.5}" font-size="18" font-weight="700" fill="${ink}">N</text>`);
-    out.push(`<g font-size="11" font-weight="600" fill="${ink}" text-anchor="middle"><text x="${px + cr + 9}" y="${feet + 4}">S</text><text x="${px}" y="${feet - ry - 3}">E</text><text x="${px}" y="${feet + ry + 12}">W</text></g>`); }
+  else if (ROT === 0) { const ry = cR * 0.28, ink = C.ink;
+    out.push(`<ellipse cx="${cX}" cy="${cY}" rx="${cR}" ry="${ry}" fill="none" stroke="${ink}" stroke-width="1.6" opacity="0.75"/>`);
+    out.push(`<path d="M${cX - cR} ${cY}L${cX + cR} ${cY}M${cX} ${cY - ry}L${cX} ${cY + ry}" stroke="${ink}" stroke-width="1.1" opacity="0.55"/>`);
+    out.push(`<path d="M${cX - cR - 14} ${cY}L${cX - cR + 1} ${cY - 6.5}L${cX - cR + 1} ${cY + 6.5}Z" fill="${ink}"/>`);
+    out.push(`<text x="${cX - cR - 31}" y="${cY + 6.5}" font-size="18" font-weight="700" fill="${ink}">N</text>`);
+    out.push(`<g font-size="11" font-weight="600" fill="${ink}" text-anchor="middle"><text x="${cX + cR + 9}" y="${cY + 4}">S</text><text x="${cX}" y="${cY - ry - 3}">E</text><text x="${cX}" y="${cY + ry + 12}">W</text></g>`); }
   else { // Any other beach: the same ring, turned so each letter points its true way (straight out to sea = the way the beach faces).
-    const ry = cr * 0.28, ink = C.ink, at = (b, k = 1) => { const d = rad(b - BEACH.faces); return [px + cr * k * Math.sin(d), feet - ry * k * Math.cos(d)]; };
+    const ry = cR * 0.28, ink = C.ink, at = (b, k = 1) => { const d = rad(b - BEACH.faces); return [cX + cR * k * Math.sin(d), cY - ry * k * Math.cos(d)]; };
     const [nx, ny] = at(0), [sx2, sy2] = at(180), [ex, ey] = at(90), [wx2, wy2] = at(270), f1 = v => v.toFixed(1);
-    out.push(`<ellipse cx="${px}" cy="${feet}" rx="${cr}" ry="${ry}" fill="none" stroke="${ink}" stroke-width="1.6" opacity="0.75"/>`);
+    out.push(`<ellipse cx="${cX}" cy="${cY}" rx="${cR}" ry="${ry}" fill="none" stroke="${ink}" stroke-width="1.6" opacity="0.75"/>`);
     out.push(`<path d="M${f1(nx)} ${f1(ny)}L${f1(sx2)} ${f1(sy2)}M${f1(ex)} ${f1(ey)}L${f1(wx2)} ${f1(wy2)}" stroke="${ink}" stroke-width="1.1" opacity="0.55"/>`);
     // The N pointer: a small arrowhead just outside the ring, pointing north.
-    const ux = nx - px, uy = ny - feet, ul = Math.hypot(ux, uy) || 1, tx0 = nx + ux / ul * 15, ty0 = ny + uy / ul * 15, nxv = -uy / ul, nyv = ux / ul, bx = nx, by = ny;
+    const ux = nx - cX, uy = ny - cY, ul = Math.hypot(ux, uy) || 1, tx0 = nx + ux / ul * 15, ty0 = ny + uy / ul * 15, nxv = -uy / ul, nyv = ux / ul, bx = nx, by = ny;
     out.push(`<path d="M${f1(tx0)} ${f1(ty0)}L${f1(bx + nxv * 6.5)} ${f1(by + nyv * 6.5)}L${f1(bx - nxv * 6.5)} ${f1(by - nyv * 6.5)}Z" fill="${ink}"/>`);
-    const lx = nx + ux / ul * 27, ly = ny + uy / ul * 27 + (uy > 0 ? 2 : 0);
+    // Eye view has less sand: when N points mostly towards or away from you, its letter sits beside the arrowhead instead of beyond it.
+    const side = EYES && Math.abs(uy) / ul > 0.5, lx = side ? tx0 + 15 : nx + ux / ul * 27, ly = side ? (ty0 + ny) / 2 : ny + uy / ul * 27 + (uy > 0 ? 2 : 0);
     out.push(`<text x="${f1(lx)}" y="${f1(ly + 6.5)}" font-size="18" font-weight="700" fill="${ink}" text-anchor="middle">N</text>`);
     // A letter that would sit under the share button (bottom right corner) goes just inside the ring instead.
-    const lab = (b, t) => { let [x, y] = at(b, 1 + 9 / cr); if (x > w - 58 && y > h - 60) [x, y] = at(b, 1 - 13 / cr); return `<text x="${f1(x)}" y="${f1(y + 4)}">${t}</text>`; };
+    const lab = (b, t) => { let [x, y] = at(b, 1 + 9 / cR); if (x > w - 58 && y > h - 60) [x, y] = at(b, 1 - 13 / cR); return `<text x="${f1(x)}" y="${f1(y + 4)}">${t}</text>`; };
     out.push(`<g font-size="11" font-weight="600" fill="${ink}" text-anchor="middle">${lab(90, "E")}${lab(180, "S")}${lab(270, "W")}</g>`); }
   // You: plain navy with smooth edges, stretching before going in (animated below).
-  out.push(`<g transform="translate(${px.toFixed(1)} ${feet.toFixed(1)})" fill="${C.ink}" id="you"></g>`);
+  if (!EYES) out.push(`<g transform="translate(${px.toFixed(1)} ${feet.toFixed(1)})" fill="${C.ink}" id="you"></g>`);
   // "Don't forget to stretch!" speech bubble by your head; tap it for the stretches (William, 20 Dec; preview with ?stretch=1).
-  if (STRETCH_TIP && BEACH.pose !== "watch") {
+  if (STRETCH_TIP && BEACH.pose !== "watch" && !EYES) {
     // Quiet on purpose (William): white text and a thin white outline, no fill, small, to the right of your head.
     const hx = px + 25 * sc * 1.1 + 3, hy = feet - ph + 64 * sc, bw = 70, bh = 32, x0 = Math.min(hx + 6, w - M - 3 - bw), y0 = hy - bh / 2, r = 9;
     out.push(`<g id="stretchTip" role="button" aria-label="Don't forget to stretch: show the stretches" style="cursor:pointer"><rect x="${f1_(x0 - 4)}" y="${f1_(y0 - 4)}" width="${f1_(bw + 8)}" height="${bh + 8}" fill="transparent"/>` +
@@ -580,7 +595,7 @@ function drawScene(T) {
   if (G.sw) { G.sw.el = svg.querySelector("#swellBands"); G.sw.surf = svg.querySelector("#surf"); G.sw.lace = svg.querySelector("#wwLaceP"); G.sw.edgeEl = svg.querySelector("#wwEdgeP"); }
   if (G.ww) { G.ww.el = svg.querySelector("#wwFieldR"); G.ww.bands = [...svg.querySelectorAll("#wwShore .wwb")]; }
   Object.assign(G, { layer: svg.querySelector("#gulls"), w, h, top, shore, band: [top + 6, Math.max(top + 20, midY - R - 6)], k: hr?.k ?? 6, ang: ang ?? Math.PI, gs: ph * 0.34 / 14.5 * 0.8,   // gull size in scale with you: about 0.6m long to your 1.8m
-    spot: [w / 2 + 12, yAt(w / 2 + 12) + 14] });
+    spot: EYES ? [w * 0.8, yAt(w * 0.8) + 14] : [w / 2 + 12, yAt(w / 2 + 12) + 14] });   // eye view: the beach gull stands off to the right, clear of the compass
   if (SEAL) { const xa = Math.max(M + 24, cx - R * 0.6), xb = Math.max(xa + 40, Math.min(w * 0.5, cx + R * 1.4)), gapS = shore - (midY + R), ya = midY + R + Math.max(26, gapS * 0.45), yb = Math.max(ya + 2, shore - Math.max(18, gapS * 0.25));   // clear of the Wind badge (William), short of the surf
     G.seal = { el: svg.querySelector("#seal"), xa, xb, ya, yb, s: ph * 0.0106, t: G.seal?.t ?? 0, x: G.seal?.x, y: G.seal?.y, dir: -1 }; sealStep(0); }
   Y.el = svg.querySelector("#you"); Y.sh = svg.querySelector("#youShadow"); youDraw(G.tt ?? 0);
@@ -598,9 +613,16 @@ function drawScene(T) {
     rcs.innerHTML = `<b>${esc(BEACH.race)}</b> <span>${RACE_WORDS[race.lv]} · ${why}</span>`;
     Object.assign(rcs.style, { left: M + "px", right: M + "px", top: ripTop + "px", height: ripH + "px", fontSize: FS + "px", background: RACE_BG[race.lv], color: race.lv >= 2 ? "#FFFFFF" : C.ink }); }
   const tb = $("tideStrip"), tTop = Math.round(Math.max(...curve.filter(([x]) => x < w / 2).map(p => p[1])) + 12);
-  tb.innerHTML = tideHTML(td, T);
+  tb.innerHTML = tideHTML(td, T); tb.classList.toggle("wide", EYES);
+  if (EYES) {   // eye view: one line across the bottom, the same height and margins as the Streams strip, so the two mirror each other
+    const th = topH || stripH; let f = FS;
+    Object.assign(tb.style, { left: M + "px", width: (w - 2 * M) + "px", height: th + "px", top: (h - M - th) + "px", fontSize: f + "px" });
+    while (tb.scrollWidth > tb.clientWidth + 1 && f > 11) { f -= 0.5; tb.style.fontSize = f + "px"; }
+    $("shareBtn").style.bottom = (M + th + 6 + Math.round(Math.max(30, th * 0.78)) + 8) + "px";   // above the compass strip
+  } else {
   Object.assign(tb.style, { left: M + "px", width: Math.round(w / 2 - M - 6) + "px", height: "auto", fontSize: FS + "px" });
   tb.style.top = Math.round(Math.max(tTop, h - M - tb.offsetHeight)) + "px";   // fits its lines; as far from the bottom as the Streams box is from the top
+  $("shareBtn").style.bottom = ""; }
   Object.assign($("windHit").style, { left: cx - R - 6 + "px", top: midY - R - 6 + "px", width: 2 * R + 12 + "px", height: 2 * R + 12 + "px" });
   Object.assign($("swellHit").style, { left: sx0 + "px", top: sy + "px", width: sw + "px", height: sh + "px" });
 }
@@ -801,6 +823,10 @@ function upper3(R, L, eR, eL) {
   const r = half(R, eR, 1), l = half(L, eL, -1);
   return smoothPath([...r, [50, 121], ...l.reverse()].filter((p, i, a) => !(p[0] === 50 && i === a.length - 1))); }
 const lift = a => { const u = Math.max(0, Math.min(1, (a - 50) / 100)); return u * u * (3 - 2 * u); };   // how far a shoulder rises, by how high the hand is
+// Eye view (William, 21 Dec): no person, the scene is what you see from your own eyes standing on the beach. The Tide box runs
+// along the bottom like the Streams strip at the top, and the compass sits on the sand in the middle. PREVIEW: ?view=eyes (remembered; ?view=person turns it off).
+const EYES = (() => { const q = new URLSearchParams(location.search).get("view");
+  try { if (q === "eyes") localStorage.setItem("tc-eyes", "1"); if (q === "person") localStorage.removeItem("tc-eyes"); return !!localStorage.getItem("tc-eyes"); } catch { return q === "eyes"; } })();
 const STRETCH_TIP = new URLSearchParams(location.search).get("stretch") !== "0";   // live for all (William, 20 Dec); ?stretch=0 hides it
 function youFig3(t) {
   const watch = BEACH.pose === "watch", sweep16 = Math.sin(2 * Math.PI * t / 16);
@@ -1684,11 +1710,11 @@ async function shareCard() {
   g.save(); rrect(g, P, headH, sw, sh, 16); g.clip(); g.fillStyle = C.sand; g.fillRect(P, headH, sw, sh); g.drawImage(img, P, headH, sw, sh);
   const strip = (el, bg, fg, rad) => { if (!el || el.hidden) return; const fs = parseFloat(el.style.fontSize) || 14, x0 = P + el.offsetLeft, y0 = headH + el.offsetTop, w0 = el.offsetWidth, h0 = el.offsetHeight;
     g.fillStyle = bg; rrect(g, x0, y0, w0, h0, rad); g.fill();
-    const rows = el.classList.contains("tide-strip") ? [...el.children].map(c => c.textContent) : [el.textContent.replace(/\s+/g, " ").trim()];
+    const multi = el.classList.contains("tide-strip") && !el.classList.contains("wide"), rows = multi ? [...el.children].map(c => c.textContent) : el.classList.contains("wide") ? [[...el.children].map(c => c.textContent).join(" · ")] : [el.textContent.replace(/\s+/g, " ").trim()];
     const lh = fs * 1.25, top = y0 + h0 / 2 - lh * rows.length / 2 + fs * 0.92;
     rows.forEach((r, i) => { const bold = i === 0 ? r.split(" ")[0] : "", rest = bold ? r.slice(bold.length) : r, y = top + i * lh;
       g.font = `700 ${fs}px ${FONT}`; const bw = bold ? g.measureText(bold).width : 0; g.font = `400 ${fs}px ${FONT}`; const all = bw + g.measureText(rest).width;
-      let xx = el.classList.contains("tide-strip") ? x0 + 12 : x0 + w0 / 2 - all / 2;
+      let xx = multi ? x0 + 12 : x0 + w0 / 2 - all / 2;
       if (bold) xx += txt(bold, xx, y, fs, 700, fg); txt(rest, xx, y, fs, 400, fg); }); };
   strip($("streamStrip"), C.stream, C.ink, 12); strip($("ripStrip"), "#C0392B", "#FFFFFF", 12); strip($("tideStrip"), C.tide, C.ink, 14);
   g.restore();
