@@ -835,8 +835,8 @@ const lift = a => { const u = Math.max(0, Math.min(1, (a - 50) / 100)); return u
 // Eye view (William, 21 Dec): no person anywhere. The scene is what you see from your own eyes standing on the beach:
 // the Tide strip runs along the bottom like the Streams strip at the top, with a flat compass strip above it.
 // (The old person code is kept but never drawn.)
-// Round Swell badge with a direction arrow (William, 21 Dec): PREVIEW behind ?swell2=1 (remembered per phone; ?swell2=0 back to the box).
-const SW2 = (() => { const q = new URLSearchParams(location.search).get("swell2"); try { if (q === "1") localStorage.setItem("tc-swell2", "1"); if (q === "0") localStorage.removeItem("tc-swell2"); return localStorage.getItem("tc-swell2") === "1"; } catch { return q === "1"; } })();
+// Round Swell badge with a direction arrow (William, 21 Dec): LIVE since v=151; ?swell2=0 shows the old box (remembered per phone), ?swell2=1 returns.
+const SW2 = (() => { const q = new URLSearchParams(location.search).get("swell2"); try { if (q === "0") localStorage.setItem("tc-swell2", "0"); if (q === "1") localStorage.removeItem("tc-swell2"); return localStorage.getItem("tc-swell2") !== "0"; } catch { return q !== "0"; } })();
 // Sound (wind + sea) is OFF for now (William, 21 Dec: the speaker button distracts from Share); ?sound=1 brings the button back for testing.
 const SOUND = new URLSearchParams(location.search).get("sound") === "1";
 const EYES = true;
@@ -1352,7 +1352,7 @@ const LESSONS = {
     ["How it combines", "Wind against the tidal stream makes short, steep, choppy seas. Wind with the stream smooths them."]]],
   swell: ["Swell", [
     ["What it is", "Swell is waves made by wind far away, arriving as long, regular lines."],
-    ["How it shows here", `The navy box gives the largest waves you're likely to meet (the ${BEACH.streams ? "Met Office" : "Copernicus"} wave model's maximum wave height) and the period in seconds. Navy shadows on the sea show the swell lines: closer together for short periods, darker as they grow.`],
+    ["How it shows here", `The round navy badge gives the largest waves you're likely to meet (the ${BEACH.streams ? "Met Office" : "Copernicus"} wave model's maximum wave height) and the period in seconds. Its arrowhead points the way the swell is travelling. Navy shadows on the sea show the swell lines: closer together for short periods, darker as they grow.`],
     ["What to look out for", "Waves arrive in sets, so the biggest are well above the average. A longer period carries more power and surge at the shore."],
     ["How it combines", "Swell running against the tidal stream stands up into steep, dangerous waves."]]],
   tide: ["Tide", [
@@ -2298,7 +2298,7 @@ $("menu").querySelectorAll("[data-menu]").forEach(b => b.addEventListener("click
   if (k === "fbhub") return showFbHub();
   if (k === "survey") return showSurvey();
   if (k === "learn") { $("sheetTitle").textContent = "Learn to read the sea";
-    $("sheetBody").innerHTML = `<div class="lessons">${[["streams", "Tidal streams", "Light blue arrows"], ["wind", "Wind", "Yellow badge"], ["swell", "Swell", "Navy box"], ["tide", "Tide", "White box"]].map(([k2, t, d]) => `<button type="button" data-l="${k2}" class="l-${k2}"><b>${t}</b><span>${d}</span></button>`).join("")}</div>`;
+    $("sheetBody").innerHTML = `<div class="lessons">${[["streams", "Tidal streams", "Light blue arrows"], ["wind", "Wind", "Yellow badge"], ["swell", "Swell", "Navy badge"], ["tide", "Tide", "White box"]].map(([k2, t, d]) => `<button type="button" data-l="${k2}" class="l-${k2}"><b>${t}</b><span>${d}</span></button>`).join("")}</div>`;
     $("sheetBody").querySelectorAll("[data-l]").forEach(x => x.addEventListener("click", () => openLesson(x.dataset.l)));
     $("sheet").hidden = false; $("sheetClose").focus(); return; }
   $("sheetTitle").textContent = INFO[k][0]; $("sheetBody").innerHTML = INFO[k][1];
