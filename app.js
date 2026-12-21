@@ -1399,7 +1399,8 @@ const isWindOverTide = (hr, st) => hr?.k != null && hr.from != null && st && (()
 // stream tests) stays an amber flag. Directions here are where each one is heading.
 // Warnings-only Planning Assistant (William, 21 Dec: "quick and easy to use... only warnings of potential risks", a darker
 // yellow triangle with a navy "!"). PREVIEW ?pa=warn (remembered per phone; ?pa=flags returns). It uses the collision rule too.
-const PA_WARN = (() => { const q = new URLSearchParams(location.search).get("pa"); try { if (q === "warn") localStorage.setItem("tc-pa", "warn"); if (q === "flags") localStorage.removeItem("tc-pa"); return localStorage.getItem("tc-pa") === "warn"; } catch { return q === "warn"; } })();
+// LIVE for all since v=158 (William, 21 Dec: "yes make it go live"); ?pa=flags shows the old flags view (remembered per phone), ?pa=warn returns.
+const PA_WARN = (() => { const q = new URLSearchParams(location.search).get("pa"); try { if (q === "flags") localStorage.setItem("tc-pa", "flags"); if (q === "warn") localStorage.removeItem("tc-pa"); return localStorage.getItem("tc-pa") !== "flags"; } catch { return q !== "flags"; } })();
 const COLLIDE = PA_WARN || (() => { const q = new URLSearchParams(location.search).get("collide"); try { if (q === "1") localStorage.setItem("tc-collide", "1"); if (q === "0") localStorage.removeItem("tc-collide"); return !!localStorage.getItem("tc-collide"); } catch { return q === "1"; } })();
 const apart = (a, b) => Math.abs(((((a - b) % 360) + 540) % 360) - 180);
 const collisions = (hr, st) => { if (!hr || hr.k == null || hr.from == null) return [];
@@ -1698,7 +1699,7 @@ function fewestWarn(a, T) { const now = Date.now(), hs = (D?.hours ?? []).filter
     if (!best || run.n < best.n || (run.n === best.n && run.end - run.start > best.end - best.start)) best = { ...run }; }
   return best; }
 function renderWarn(T, card) {
-  $("planTitle").textContent = "Risk Awareness";   // William's "maybe" (21 Dec): preview only
+  $("planTitle").textContent = "Risk Awareness";
   const w = warnsAt(act, T), pw = powerAt(act, T), name = ACTS[act].toLowerCase();
   if (!w) { card.innerHTML = `<p>No forecast for this time yet.</p>`; return; }
   const b = fewestWarn(act, T), d0 = dayWord(T).replace(/'s$/, ""), dw = /^(Today|Tomorrow)$/.test(d0) ? d0.toLowerCase() : d0, n = w.length;
@@ -1711,13 +1712,14 @@ function renderWarn(T, card) {
     // compared with the rest of that day's daylight, so on a rough day it can still carry warnings.
     + `<p class="best"><b>Optimum window ${dw === "today" || dw === "tomorrow" ? dw : "on " + dw}:</b> ${b ? `the lowest risk ${dw === "today" ? "of the day" : "that day"} is <b>${clock(b.start)}${b.end > b.start ? " to " + clock(b.end + HOUR) : ""}</b>, with ${b.n ? `${b.n} warning${b.n > 1 ? "s" : ""}` : "no warnings"}` : "no daylight hours left"}</p>`
     + (BEACH.actsNote ? `<p class="disc">${esc(BEACH.actsNote)}</p>` : "")
-    + `<p class="disc">We never recommend doing something or not doing it. Conditions that are easy for one person can be challenging for someone else, depending on your <b>experience and skill</b>, <b>risk tolerance</b>, <b>fitness</b> and the <b>quality of your equipment</b>. Always look at the sea yourself.</p><p class="draft">Preview: Risk Awareness, warnings only.</p>`;
+    + `<p class="disc">We never recommend doing something or not doing it. Conditions that are easy for one person can be challenging for someone else, depending on your <b>experience and skill</b>, <b>risk tolerance</b>, <b>fitness</b> and the <b>quality of your equipment</b>. Always look at the sea yourself.</p><p class="draft">Draft warnings for the beta.</p>`;
 }
 function renderPlan(T) {
   $("actChips").innerHTML = Object.entries(ACTS).map(([k, n]) => `<button type="button" class="chip${k === act ? " on" : ""}" data-act="${k}" aria-pressed="${k === act}">${n}</button>`).join("");
   const card = $("planCard");
   if (act === "surf" && !SURF_BEACH) { card.innerHTML = `<p class="nosurf">${NOT_SURF}</p>`; return; }
   if (PA_WARN) return renderWarn(T, card);
+  $("planTitle").textContent = "Planning Assistant";
   const r = planAt(act, T);
   if (!r) { card.innerHTML = `<p>No forecast for this time yet.</p>`; return; }
   const b = bestTime(act, T), dw = dayWord(T).replace(/'s$/, "").toLowerCase();
