@@ -50,7 +50,7 @@ struct NowWidgetView: View {
                 }
                 if let h = f.conditions(at: entry.date) {
                     if let k = h.windKmh, let d = h.windFromDeg { line("Wind", "\(Units.compass(d)) \(Units.kmh(k))") }
-                    if let x = h.waveMaxM { line("Swell", "up to \(Units.metres(x))") }
+                    if let x = h.waveMaxM { line("Swell", Units.metres(x) + (h.wavePeriodS.map { " @" + Units.seconds($0) } ?? "")) }   // same as the Swell badge: "1.5m @6s"
                 }
             }
             .font(.caption)

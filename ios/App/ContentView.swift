@@ -11,6 +11,7 @@ struct ContentView: View {
     @Environment(\.scenePhase) private var phase
     @State private var shown = Date()
     @State private var paywall = false
+    @State private var explain: Explain?
     @State private var showSafety = !UserDefaults.standard.bool(forKey: "seenSafety")
 
     var body: some View {
@@ -38,6 +39,9 @@ struct ContentView: View {
         .task { await store.refresh() }
         .onChange(of: phase) { _, p in if p == .active { shown = Date(); Task { await store.refresh() } } }
         .sheet(isPresented: $paywall) { PaywallView() }
+        .sheet(item: $explain) { e in
+            if let f = store.forecast { ExplainView(text: e == .wind ? windText(f) : swellText(f)).presentationDetents([.medium]) }
+        }
         .alert("Before you go", isPresented: $showSafety) {
             Button("OK") { UserDefaults.standard.set(true, forKey: "seenSafety") }
         } message: {
@@ -113,12 +117,21 @@ struct ContentView: View {
                 box(Theme.stream, Theme.navy, "Streams",
                     "flowing \(f.streamDirection(s)) \(Units.kmh(s.speedKmh)) · slack in \(Units.duration(s.slackAt.timeIntervalSince(shown)))")
             }
-            if let k = h?.windKmh, let d = h?.windFromDeg {
-                box(Theme.wind, Theme.navy, "Wind", "\(Units.compass(d)) \(Units.kmh(k))" + (h?.gustKmh.map { ", gusts \(Units.kmh($0))" } ?? ""))
+            // Wind and Swell: two round badges the same size and text style, each with an arrowhead the way it travels
+            // (William, 21 Dec 2026). Tap to explain the numbers.
+            HStack(spacing: 56) {
+                Button { explain = .wind } label: {
+                    ElementBadge(name: "Wind", lines: windLines(h), fill: Theme.wind, rim: Theme.navy, ink: Theme.navy,
+                                 travelling: h?.windKmh != nil ? h?.windFromDeg : nil, facing: f.facesDeg)
+                }
+                Button { explain = .swell } label: {
+                    ElementBadge(name: "Swell", lines: swellLines(h), fill: Theme.swell, rim: .white, ink: .white,
+                                 travelling: h?.waveMaxM != nil ? h?.waveFromDeg : nil, facing: f.facesDeg)
+                }
             }
-            if let x = h?.waveMaxM {
-                box(Theme.swell, .white, "Swell", "up to \(Units.metres(x))" + (h?.wavePeriodS.map { " · \(Units.seconds($0))" } ?? ""))
-            }
+            .buttonStyle(.plain)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 30)
             CompassStrip(facing: f.facesDeg)
             if let t = f.tide(at: shown) {
                 box(Theme.tide, Theme.navy, "Tide",
@@ -126,6 +139,39 @@ struct ContentView: View {
                     + (t.toGoM.map { " · sea will \(t.rising ? "rise" : "fall") \(Units.metres($0))" } ?? ""))
             }
         }
+    }
+
+    // "23-35" over "km/h" (gusts after the dash when stronger), as on the web app's badge.
+    private func windLines(_ h: HourlyConditions?) -> [String] {
+        guard let k = h?.windKmh else { return ["–"] }
+        let a = Int(k.rounded()), g = h?.gustKmh.map { Int($0.rounded()) }
+        return [g.map { $0 > a ? "\(a)-\($0)" : "\(a)" } ?? "\(a)", "km/h"]
+    }
+
+    // Just the numbers, "1.5m" then "@6s" (William, 21 Dec 2026); the explanation says what they mean.
+    private func swellLines(_ h: HourlyConditions?) -> [String] {
+        guard let x = h?.waveMaxM else { return ["–"] }
+        return [Units.metres(x)] + (h?.wavePeriodS.map { ["@" + Units.seconds($0)] } ?? [])
+    }
+
+    private func windText(_ f: Forecast) -> String {
+        guard let h = f.conditions(at: shown), let k = h.windKmh else { return "No wind forecast for this time." }
+        var t = "The Wind badge reads \(windLines(h).joined(separator: " ")): an average wind of \(Units.kmh(k))"
+        if let g = h.gustKmh, g > k { t += ", gusting to \(Units.kmh(g))" }
+        t += ". The arrowhead points the way the wind is blowing"
+        if let d = h.windFromDeg { t += " (from the \(Units.compass(d)))" }
+        return t + "."
+    }
+
+    private func swellText(_ f: Forecast) -> String {
+        guard let h = f.conditions(at: shown), let x = h.waveMaxM else { return "No wave forecast for this time." }
+        var t = "The Swell badge reads \(swellLines(h).joined(separator: " ")): the largest waves you're likely to meet are up to \(Units.metres(x)) high"
+        if let p = h.wavePeriodS { t += ", and a wave arrives every \(Int(p.rounded())) seconds (the period)" }
+        t += "."
+        if let typ = h.waveSigM { t += " Most waves are around \(Units.metres(typ)), but every so often a bigger one comes through. Plan for the biggest, not the average." }
+        t += " The arrowhead points the way the swell is travelling"
+        if let d = h.waveFromDeg { t += " (coming from the \(Units.compass(d)))" }
+        return t + "."
     }
 
     private func box(_ fill: Color, _ ink: Color, _ name: String, _ text: String) -> some View {
@@ -162,5 +208,76 @@ struct CompassStrip: View {
         .frame(height: 22)
         .foregroundStyle(Theme.navy)
         .accessibilityLabel("Looking out to sea towards \(Units.compass(facing))")
+    }
+}
+
+enum Explain: Identifiable { case wind, swell; var id: Self { self } }
+
+struct ExplainView: View {
+    let text: String
+    var body: some View {
+        Text(text).padding().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .foregroundStyle(Theme.navy).background(Theme.tideSchoolYellow.ignoresSafeArea())
+    }
+}
+
+/// Round badge with an arrowhead running smoothly out of the circle the way the element travels (Wind and Swell).
+/// Same angle maths as the web app: seen from the beach, sea at the top, the direction towards you foreshortened by 0.75.
+/// `travelling` is the compass direction it comes FROM (as the data gives it); in this view that bearing, turned by the
+/// beach's facing, is the way the arrow points.
+struct ElementBadge: View {
+    let name: String
+    let lines: [String]
+    let fill: Color
+    let rim: Color
+    let ink: Color
+    let travelling: Double?
+    let facing: Double
+    var radius: CGFloat = 44
+
+    var body: some View {
+        let reach = radius * 1.75
+        ZStack {
+            BadgeShape(radius: radius, reach: reach, angle: angle).fill(fill)
+            BadgeShape(radius: radius, reach: reach, angle: angle).stroke(rim, style: StrokeStyle(lineWidth: 2.5, lineJoin: .round))
+            VStack(spacing: 1) {
+                Text(name).bold().underline(pattern: .dot)
+                ForEach(lines, id: \.self) { Text($0) }
+            }
+            .font(.system(size: 15))
+            .foregroundStyle(ink)
+        }
+        .frame(width: reach * 2, height: reach * 2)
+        .frame(width: radius * 2 + 12, height: radius * 2 + 12)   // the arrow may reach past the layout box
+        .accessibilityElement(children: .combine)
+    }
+
+    private var angle: Double? {
+        guard let d = travelling else { return nil }
+        let r = (d - (facing - 90)) * .pi / 180
+        return atan2(sin(r) * 0.75, cos(r))
+    }
+}
+
+struct BadgeShape: Shape {
+    let radius: CGFloat
+    let reach: CGFloat
+    let angle: Double?
+
+    func path(in rect: CGRect) -> Path {
+        let c = CGPoint(x: rect.midX, y: rect.midY)
+        var p = Path()
+        guard let a = angle else {
+            p.addEllipse(in: CGRect(x: c.x - radius, y: c.y - radius, width: radius * 2, height: radius * 2))
+            return p
+        }
+        // Sides of the point are tangent to the circle.
+        let a0 = acos(Double(radius / reach))
+        let tip = CGPoint(x: c.x + reach * cos(a), y: c.y + reach * sin(a))
+        p.move(to: tip)
+        p.addLine(to: CGPoint(x: c.x + radius * cos(a + a0), y: c.y + radius * sin(a + a0)))
+        p.addArc(center: c, radius: radius, startAngle: .radians(a + a0), endAngle: .radians(a - a0 + 2 * .pi), clockwise: false)
+        p.closeSubpath()
+        return p
     }
 }
