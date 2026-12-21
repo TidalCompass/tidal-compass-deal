@@ -295,3 +295,4 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .sv-yes { background: var(--ground); color: var(--ink); border: 0; }
 .sv-later { background: transparent; color: #fff; border: 1.5px solid #FFFFFF99; }
 .survey-banner button:focus-visible { outline: 3px solid var(--stream); outline-offset: 2px; }
+.about-photo { display: block; width: 62%; max-width: 260px; height: auto; margin: 4px auto 14px; border-radius: 16px; box-shadow: 0 2px 10px #20243F33; }
