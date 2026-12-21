@@ -840,6 +840,8 @@ const lift = a => { const u = Math.max(0, Math.min(1, (a - 50) / 100)); return u
 const SW2 = (() => { const q = new URLSearchParams(location.search).get("swell2"); try { if (q === "0") localStorage.setItem("tc-swell2", "0"); if (q === "1") localStorage.removeItem("tc-swell2"); return localStorage.getItem("tc-swell2") !== "0"; } catch { return q !== "0"; } })();
 // Sound (wind + sea) is OFF for now (William, 21 Dec: the speaker button distracts from Share); ?sound=1 brings the button back for testing.
 const SOUND = new URLSearchParams(location.search).get("sound") === "1";
+// Swell icon on the map (William, 21 Dec): PREVIEW behind ?mapswell=1 (remembered per phone; ?mapswell=0 hides).
+const MAP_SW = (() => { const q = new URLSearchParams(location.search).get("mapswell"); try { if (q === "1") localStorage.setItem("tc-mapsw", "1"); if (q === "0") localStorage.removeItem("tc-mapsw"); return localStorage.getItem("tc-mapsw") === "1"; } catch { return q === "1"; } })();
 const EYES = true;
 try { localStorage.removeItem("tc-person"); localStorage.removeItem("tc-eyes"); } catch {}
 const STRETCH_TIP = new URLSearchParams(location.search).get("stretch") !== "0";   // live for all (William, 20 Dec); ?stretch=0 hides it
@@ -1335,6 +1337,11 @@ function mapIcons(T, px, ax, ay) {
     const P = t => `${(cx + r * Math.cos(t)).toFixed(1)} ${(cy + r * Math.sin(t)).toFixed(1)}`;
     out.push(`<path d="M${(cx + L * ux).toFixed(1)} ${(cy + L * uy).toFixed(1)}L${P(a + a0)}A${r} ${r} 0 1 1 ${P(a - a0)}Z" fill="${C.wind}" stroke="${C.ink}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>` +
       `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${C.wind}" stroke="${C.ink}" stroke-width="2" vector-effect="non-scaling-stroke"/>`); }
+  if (MAP_SW && hr?.d != null && hr.x != null) {   // Swell (William, 21 Dec): same size and shape as Wind, navy with a white rim, pointing the way the swell travels; mirrored on the right
+    const r = 9 * px, L = r * 2.3, [ux, uy] = dir(hr.d + 180), a = Math.atan2(uy, ux), a0 = Math.acos(r / L), cx = ax * 0.42, cy = ay * 0.6;
+    const P = t => `${(cx + r * Math.cos(t)).toFixed(1)} ${(cy + r * Math.sin(t)).toFixed(1)}`;
+    out.push(`<path d="M${(cx + L * ux).toFixed(1)} ${(cy + L * uy).toFixed(1)}L${P(a + a0)}A${r} ${r} 0 1 1 ${P(a - a0)}Z" fill="${C.swell}" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>` +
+      `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${C.swell}" stroke="#FFFFFF" stroke-width="2" vector-effect="non-scaling-stroke"/>`); }
   return out.join("");
 }
 
