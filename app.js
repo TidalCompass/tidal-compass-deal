@@ -1635,6 +1635,14 @@ function bestTime(a, T) {
     if (!best || run.score < best.score || (run.score === best.score && run.end - run.start > best.end - best.start)) best = { ...run }; }
   return best;
 }
+// Icon preview (tester's idea via William, 21 Dec): ?icons=flag = green ticks + amber/red flags; ?icons=tri = green tick dots + amber/red warning triangles. Remembered per phone; ?icons=off returns to the plain marks.
+const ICONS = (() => { const q = new URLSearchParams(location.search).get("icons"); try { if (q === "off") localStorage.removeItem("tc-icons"); else if (q === "flag" || q === "tri") localStorage.setItem("tc-icons", q); return localStorage.getItem("tc-icons"); } catch { return q === "flag" || q === "tri" ? q : null; } })();
+const SV = b => `<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">${b}</svg>`,
+  I_TICK = SV('<circle cx="10" cy="10" r="9" fill="#2E8B57"/><path d="M5.6 10.3l3 3 5.8-6.4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'),
+  I_INFO = SV('<circle cx="10" cy="10" r="9" fill="#3F7FBF"/><circle cx="10" cy="6" r="1.4" fill="#fff"/><path d="M10 9v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>'),
+  flag = c => SV(`<path d="M5 2.5v16" stroke="#20243F" stroke-width="2" stroke-linecap="round"/><path d="M6 3h10.5l-2.6 3.8 2.6 3.8H6z" fill="${c}"/>`),
+  tri = c => SV(`<path d="M10 2L18.6 17.5H1.4z" fill="${c}" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 7.4v5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="10" cy="14.8" r="1.25" fill="#fff"/>`);
+const ICON_SVG = { flag: [I_TICK, flag("#E07B00"), flag("#C0392B"), I_INFO], tri: [I_TICK, tri("#E07B00"), tri("#C0392B"), I_INFO] };
 function renderPlan(T) {
   $("actChips").innerHTML = Object.entries(ACTS).map(([k, n]) => `<button type="button" class="chip${k === act ? " on" : ""}" data-act="${k}" aria-pressed="${k === act}">${n}</button>`).join("");
   const card = $("planCard");
@@ -1642,7 +1650,8 @@ function renderPlan(T) {
   const r = planAt(act, T);
   if (!r) { card.innerHTML = `<p>No forecast for this time yet.</p>`; return; }
   const b = bestTime(act, T), dw = dayWord(T).replace(/'s$/, "").toLowerCase();
-  const icon = l => l < 0 ? "i" : ["✓", "!", "✕"][l];
+  const icon = l => ICONS ? ICON_SVG[ICONS][l < 0 ? 3 : l] : l < 0 ? "i" : ["✓", "!", "✕"][l];
+  card.classList.toggle("icons", !!ICONS);
   card.innerHTML = `<p class="verdict v${r.lv}"><span class="dot"></span><span><b>${VERDICT[r.lv]}</b> conditions for ${ACTS[act].toLowerCase()} at ${clock(T)}</span></p>`
     + `<ul class="why">${r.P.map(p => `<li class="l${p[0]}"><span>${icon(p[0])}</span>${esc(p[1])}</li>`).join("")}</ul>`
     // The day's best stretch, with its rating first, so a challenging day never reads as a go-ahead.
