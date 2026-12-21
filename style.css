@@ -75,6 +75,7 @@ button { font: inherit; color: inherit; }
 .rip-strip { background: #C0392B; color: #fff; display: flex; align-items: center; justify-content: center; gap: 5px; max-width: none; border-radius: 12px; }
 .rip-strip[hidden], .stream-strip[hidden], .gauge[hidden] { display: none; }
 .race-strip { border: 2px solid #20243F; }
+.race-strip b { flex: none; }
 .race-strip span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tide-strip { background: var(--tide); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; border-radius: 14px; padding: 10px 12px; white-space: nowrap; }
 .tide-strip.wide { flex-direction: row; align-items: center; justify-content: center; gap: 0; padding: 0 10px; border-radius: 12px; overflow: hidden; }

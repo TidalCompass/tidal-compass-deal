@@ -824,9 +824,10 @@ function upper3(R, L, eR, eL) {
   return smoothPath([...r, [50, 121], ...l.reverse()].filter((p, i, a) => !(p[0] === 50 && i === a.length - 1))); }
 const lift = a => { const u = Math.max(0, Math.min(1, (a - 50) / 100)); return u * u * (3 - 2 * u); };   // how far a shoulder rises, by how high the hand is
 // Eye view (William, 21 Dec): no person, the scene is what you see from your own eyes standing on the beach. The Tide box runs
-// along the bottom like the Streams strip at the top, and the compass sits on the sand in the middle. PREVIEW: ?view=eyes (remembered; ?view=person turns it off).
+// along the bottom like the Streams strip at the top, and a flat compass strip sits above it. LIVE for all (William, 21 Dec);
+// ?view=person brings back the old view with the person on this phone (remembered), ?view=eyes returns to the eye view.
 const EYES = (() => { const q = new URLSearchParams(location.search).get("view");
-  try { if (q === "eyes") localStorage.setItem("tc-eyes", "1"); if (q === "person") localStorage.removeItem("tc-eyes"); return !!localStorage.getItem("tc-eyes"); } catch { return q === "eyes"; } })();
+  try { if (q === "person") localStorage.setItem("tc-person", "1"); if (q === "eyes") localStorage.removeItem("tc-person"); localStorage.removeItem("tc-eyes"); return !localStorage.getItem("tc-person"); } catch { return q !== "person"; } })();
 const STRETCH_TIP = new URLSearchParams(location.search).get("stretch") !== "0";   // live for all (William, 20 Dec); ?stretch=0 hides it
 function youFig3(t) {
   const watch = BEACH.pose === "watch", sweep16 = Math.sin(2 * Math.PI * t / 16);
