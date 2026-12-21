@@ -2149,7 +2149,8 @@ const INFO = {
 };
 // ---------- Beta feedback: a quick note from the ☰ menu, and a 2-minute survey offered by a banner ----------
 // Both post to one Google Form; its answers go to a Google Sheet. The ids come from the form's pre-filled link.
-const FEEDBACK = { form: "", activities: "", ease: "", safer: "", price: "", improve: "", note: "", details: "", email: "" };
+const FEEDBACK = { form: "1FAIpQLSerffoY57QpUoRokMoUpVAtwOt1QxKtvex5UkDHV2o06RC7BA", activities: "entry.1735601245", ease: "entry.635823511", safer: "entry.735013416",
+  price: "entry.1734935761", improve: "entry.856286144", note: "entry.1606271427", details: "entry.2122561674", email: "entry.1236423541" };
 // These must match the form's choices word for word, or Google drops the answer.
 const SV_ACTS = ["Swimming", "Paddleboarding", "Kayaking", "Surfing", "Dinghy sailing", "Diving", "Boating", "Walking", "Fishing", "Other"];
 const SV_SAFER = ["Yes", "No"], SV_PRICE = ["Free", "£3.99 a month", "£29.99 a year"];
