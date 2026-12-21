@@ -2,7 +2,9 @@ import SwiftUI
 import ForecastKit
 
 /// Foundation screen: the 3D Forecast tab with real data in the house style, but no 3D scene yet.
-/// The scene (sea, stream arrows, wind badge, swell box, person, gulls, seal) is ported next, from the web app.
+/// The scene is ported next from the web app's "eye view": as if standing on the beach looking out to sea, with no person
+/// (William, 21 Dec 2026): Streams strip at the top, Wind badge and Swell box in the middle, gulls and seal,
+/// then a flat compass strip (N, NE, E, SE, S, SW, W, NW) above the Tide strip along the bottom.
 struct ContentView: View {
     @Environment(ForecastStore.self) private var store
     @Environment(SubscriptionStore.self) private var subscription
@@ -102,7 +104,8 @@ struct ContentView: View {
         if Access.canView(next, subscribed: subscription.isSubscribed) { shown = next } else { paywall = true }
     }
 
-    // The four elements, in their own colours, as the scene boxes will show them.
+    // The four elements in their own colours, laid out like the eye-view scene: Streams strip at the top,
+    // Wind and Swell in the middle, the flat compass strip, then the Tide strip along the bottom.
     private func elements(_ f: Forecast) -> some View {
         let h = f.conditions(at: shown)
         return VStack(spacing: 10) {
@@ -116,6 +119,7 @@ struct ContentView: View {
             if let x = h?.waveMaxM {
                 box(Theme.swell, .white, "Swell", "up to \(Units.metres(x))" + (h?.wavePeriodS.map { " · \(Units.seconds($0))" } ?? ""))
             }
+            CompassStrip(facing: f.facesDeg)
             if let t = f.tide(at: shown) {
                 box(Theme.tide, Theme.navy, "Tide",
                     "\(t.rising ? "rising" : "falling") · \(t.rising ? "High" : "Low") in \(Units.duration(t.next.t.timeIntervalSince(shown)))"
@@ -131,5 +135,32 @@ struct ContentView: View {
             .background(fill, in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.navy, lineWidth: 1))
             .foregroundStyle(ink)
+    }
+}
+
+/// Flat compass strip: the bearings you see from the beach, from 90° to your left to 90° to your right
+/// (looking out to sea, `facing` in the middle), with N, NE, E, SE, S, SW, W, NW and small ticks between.
+struct CompassStrip: View {
+    let facing: Double
+    private let points = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+
+    var body: some View {
+        GeometryReader { g in
+            ForEach(0..<16, id: \.self) { i in
+                let bearing = Double(i) * 22.5
+                let off = (bearing - facing + 540).truncatingRemainder(dividingBy: 360) - 180   // -180...180, 0 = straight out
+                if abs(off) <= 90 {
+                    let x = g.size.width * (off + 90) / 180
+                    if i % 2 == 0 {
+                        Text(points[i / 2]).font(.caption.bold()).position(x: x, y: g.size.height / 2)
+                    } else {
+                        Rectangle().frame(width: 1, height: 6).position(x: x, y: g.size.height / 2)
+                    }
+                }
+            }
+        }
+        .frame(height: 22)
+        .foregroundStyle(Theme.navy)
+        .accessibilityLabel("Looking out to sea towards \(Units.compass(facing))")
     }
 }

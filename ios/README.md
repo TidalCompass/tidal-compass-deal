@@ -39,7 +39,8 @@ App Group `group.com.tidalcompass.beachforecast`. Subscriptions: `com.tidalcompa
 4. TestFlight: Product › Archive › Distribute App › App Store Connect. Then add testers in App Store Connect › TestFlight.
 
 ## Next to build (in order)
-1. Port the 3D scene from the web app (`app.js` drawScene) to SwiftUI Canvas.
+1. Port the 3D scene from the web app (`app.js` drawScene) to SwiftUI Canvas: the "eye view" from the beach,
+   with no person anywhere (app or widget; William, 21 Dec 2026), flat compass strip above the Tide strip.
 2. Beach picker (Deal, Portland Bill, Llançà).
 3. Port the step-2 analysis (sea state, pop-ups, Planning Assistant) so it follows the analysis rulebook,
    ideally into the data server so web, app and widgets all say exactly the same thing.

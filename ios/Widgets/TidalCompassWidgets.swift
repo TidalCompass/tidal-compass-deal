@@ -3,7 +3,8 @@ import SwiftUI
 import ForecastKit
 
 /// Home Screen widgets. Free users see live "now" conditions, so every timeline entry is simply that hour's "now".
-/// Design reference: "Tidal Compass widget designs" mockups (project memory /widget-design.md).
+/// Design reference: "Tidal Compass widget designs" mockups (project memory /widget-design.md), but with NO person
+/// anywhere (William, 21 Dec 2026): the scene, when added, uses the eye view with the flat compass strip.
 @main
 struct TidalCompassWidgets: WidgetBundle {
     var body: some Widget { NowWidget() }
