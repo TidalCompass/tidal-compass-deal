@@ -2135,7 +2135,7 @@ $("nowBtn").addEventListener("click", () => { sel = null; render(); if (!D || Da
 document.querySelectorAll("[data-lesson]").forEach(b => b.addEventListener("click", () => openReading(b.dataset.lesson)));
 $("sheetClose").addEventListener("click", () => { $("sheet").hidden = true; });
 $("sheet").addEventListener("click", e => { if (e.target.id === "sheet") $("sheet").hidden = true; });
-const showDisc = () => { $("disclaimer").hidden = false; $("discOk").focus(); };
+const showDisc = () => { if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) $("installTip").hidden = true; $("disclaimer").hidden = false; $("discOk").focus(); };
 $("discOk").addEventListener("click", () => { $("disclaimer").hidden = true; try { localStorage.setItem("tc-disclaimer", "1"); } catch {} });
 // The menu (top left): the less-used pages.
 const INFO = {
@@ -2256,13 +2256,14 @@ const ABOUT_PAGE2 = `<img class="about-photo" src="img/william.jpg" width="640" 
 <h3>Help us improve it</h3>
 <p>Tell us what works, what doesn't, and what you'd like to see next.</p>
 <button type="button" class="learn-more" id="aboutFeedback">Send feedback</button>`;
-// Slim menu (William, 21 Dec): About, Data & safety, Feedback only. PREVIEW behind ?menu=v2 (remembered per phone; ?menu=v1 back).
+// Slim menu (William, 21 Dec): About, Data & safety, Feedback only. LIVE since v=149 (William: "perfect"); ?menu=v1 shows the old menu (remembered per phone), ?menu=v2 returns.
+// Install steps moved into the first-open notice (hidden once running from the Home Screen).
 // Removed from the menu: Add to Home Screen, Learn to read the sea (lessons still open from "Learn more" in each scene pop-up).
-const MENU2 = (() => { const q = new URLSearchParams(location.search).get("menu"); try { if (q === "v2") localStorage.setItem("tc-menu", "2"); if (q === "v1") localStorage.removeItem("tc-menu"); return localStorage.getItem("tc-menu") === "2"; } catch { return q === "v2"; } })();
+const MENU2 = (() => { const q = new URLSearchParams(location.search).get("menu"); try { if (q === "v1") localStorage.setItem("tc-menu", "1"); if (q === "v2") localStorage.removeItem("tc-menu"); return localStorage.getItem("tc-menu") !== "1"; } catch { return q !== "v1"; } })();
 if (MENU2) $("menu").querySelectorAll("[data-menu]").forEach(b => { b.hidden = !["founder", "datasafety", "fbhub"].includes(b.dataset.menu); });
 function showDataSafety() {
   $("sheetTitle").textContent = "Data & safety";
-  const disc = [...$("disclaimer").querySelectorAll(".sheet-card > p")].map(p => p.outerHTML).join("");
+  const disc = [...$("disclaimer").querySelectorAll(".sheet-card > p:not(.install-tip)")].map(p => p.outerHTML).join("");
   $("sheetBody").innerHTML = `<h3>Safety</h3>${disc}<h3>Data sources</h3>${INFO.data[1]}`;
   $("infoUpdated").textContent = $("updated").textContent;
   $("sheet").hidden = false; $("sheetClose").focus({ preventScroll: true }); for (let e = $("sheetBody"); e && e !== document.body; e = e.parentElement) e.scrollTop = 0;
