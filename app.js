@@ -1405,8 +1405,8 @@ const COLLIDE = PA_WARN || (() => { const q = new URLSearchParams(location.searc
 const apart = (a, b) => Math.abs(((((a - b) % 360) + 540) % 360) - 180);
 const collisions = (hr, st) => { if (!hr || hr.k == null || hr.from == null) return [];
   const w = kmh(hr.k), wTo = (hr.from + 180) % 360, sTo = st ? (BEACH.faces - 90 + (st.north ? 0 : 180) + 360) % 360 : null, swTo = hr.d != null ? (hr.d + 180) % 360 : null, x = hr.x ?? 0, out = [];
-  if (st && st.v >= 0.5 && w >= 20 && apart(wTo, sTo) >= 135) out.push(["wind", "stream", `Wind against tide: ${w}km/h wind blowing into the stream running ${sDir(st.north)} piles up a short, steep, breaking sea`]);
-  if (st && st.v >= 0.5 && swTo != null && x >= 1 && apart(swTo, sTo) >= 135) out.push(["swell", "stream", `Swell against tide: waves up to ${metres(x)} running into the stream make them stand up steep and break`]);
+  if (st && st.v >= 0.5 && w >= 20 && apart(wTo, sTo) >= 135) out.push(["wind", "stream", `Wind against tide: ${w}km/h wind blowing into the ${sKmh(st).toFixed(1)}km/h stream running ${sDir(st.north)} piles up a short, steep, breaking sea`]);
+  if (st && st.v >= 0.5 && swTo != null && x >= 1 && apart(swTo, sTo) >= 135) out.push(["swell", "stream", `Swell against tide: waves up to ${metres(x)} running into the ${sKmh(st).toFixed(1)}km/h stream stand up steep and break`]);
   if (swTo != null && w >= 29 && x >= 1 && apart(wTo, swTo) >= 135) out.push(["wind", "swell", `Wind against swell: a ${w}km/h wind blowing into waves up to ${metres(x)} makes them steep and dumping`]);
   return out; };
 const windOverTide = T => { const hr = hourAt(T), st = streamAt(T); if (hr?.k == null || hr.from == null || !st) return "";
@@ -1583,7 +1583,7 @@ function planAt(a, T) {
   const ENTRY = { swim: [0.5, 1.0], sup: [0.3, 0.6], kayak: [0.4, 0.8], sail: [0.4, 0.8], dive: [0.3, 0.6], surf: [1.2, 2.0] };
   if (x != null && ENTRY[a]) { const p = hr.p ?? 6, shore = /rock/.test(BEACH.shore) ? 1.3 : /steep/.test(BEACH.shore) ? 1.15 : 1;
     const e = x * (p >= 10 ? 1.3 : p >= 8 ? 1.15 : 1) * shore, l = band(e, ...ENTRY[a]), how = a === "swim" || a === "dive" ? "getting in and out" : "launching and landing";
-    add(l, l === 0 ? `Entry and exit: small waves at the shore (up to ${metres(x)})` : `Entry and exit: ${l === 1 ? "harder" : "difficult"} ${how}, waves up to ${metres(x)}${hr.p != null && p >= 8 ? ` with ${[8, 11, 18].includes(Math.round(p)) ? "an" : "a"} ${Math.round(p)}s period` : ""}${shore > 1.2 ? " onto rocky ledges" : shore > 1 ? " dumping on a steep beach" : ""}`); }
+    add(l, l === 0 ? `Entry and exit: small waves at the shore (up to ${metres(x)})` : `Waves up to ${metres(x)}${hr.p != null && p >= 8 ? ` with ${[8, 11, 18].includes(Math.round(p)) ? "an" : "a"} ${Math.round(p)}s period` : ""}: ${l === 1 ? "harder" : "difficult"} ${how}${shore > 1.2 ? " onto rocky ledges" : shore > 1 ? ", dumping on a steep beach" : ""}`); }
   if (a === "swim") {
     // In the water the wind barely moves you (the stream does); it changes the sea state.
     // Offshore wind keeps the water by the beach flat (William): easier for swimming; only a very strong one is a note of caution.
@@ -1595,27 +1595,27 @@ function planAt(a, T) {
   } else if (a === "sup") {
     if (rel === "offshore") { const l = band(k, 8, 15); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: it blows you out to sea and is hard to paddle back against` : `Light offshore wind ${k}km/h`); }
     else if (rel === "onshore") { const l = band(k, 12, 22); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: choppy and hard work` : `Light ${W}`); }
-    else { const l = band(k, 10, 18); add(inf(l), l ? `${W[0].toUpperCase() + W.slice(1)} will push you along the beach` : `Light ${W}`); }
+    else { const l = band(k, 10, 18); add(inf(l), l ? `${W[0].toUpperCase() + W.slice(1)}: it pushes you along the beach` : `Light ${W}`); }
     if (g - k >= 12 || g >= 25) add(band(g, 25, 32) || 1, `Gusts to ${g}km/h can knock you off balance`);
     if (x != null) { const l = band(x, 0.4, 0.8); add(l, l ? `Waves up to ${metres(x)}: hard to stay on` : `Small waves, up to ${metres(x)}`); }
-    if (S) { const l = band(sk, 1.5, 2.5); add(st.v < 0.15 ? l : inf(l), l ? `${S[0].toUpperCase() + S.slice(1)}: paddle against it first` : S[0].toUpperCase() + S.slice(1), true); }
+    if (S) { const l = band(sk, 1.5, 2.5); add(st.v < 0.15 ? l : inf(l), l ? `${S[0].toUpperCase() + S.slice(1)}: hard to paddle back against` : S[0].toUpperCase() + S.slice(1), true); }
   } else if (a === "kayak") {
     if (rel === "offshore") { const l = band(k, 12, 22); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: it blows you out to sea and gets stronger further out` : `Light offshore wind ${k}km/h`); }
     else { const l = band(k, 18, 30); add(cross ? inf(l) : l, l ? `${W[0].toUpperCase() + W.slice(1)}: rough and tiring` : `Light ${W}`); }
     if (g >= 40) add(2, `Gusts to ${g}km/h`);
     if (x != null) { const l = band(x, 0.8, 1.5); add(l, l ? `Waves up to ${metres(x)}: a rough, tiring sea to paddle` : `Small waves, up to ${metres(x)}`); }
-    if (S) { const l = band(sk, 2, 99); add(st.v < 0.15 ? l : inf(l), l ? `${S[0].toUpperCase() + S.slice(1)}: plan to come back with it` : S[0].toUpperCase() + S.slice(1), true); }
+    if (S) { const l = band(sk, 2, 99); add(st.v < 0.15 ? l : inf(l), l ? `${S[0].toUpperCase() + S.slice(1)}: hard to paddle back against` : S[0].toUpperCase() + S.slice(1), true); }
   } else if (a === "surf") {
     // Bigger waves are the point here, so the rating is how demanding the surf is, not whether there is any.
-    if (x != null) { const l = x < 1 ? 0 : x < 1.8 ? 1 : 2; add(l, x < 0.3 ? `Flat: little or no surf (up to ${metres(x)})` : x < 1 ? `Small waves, up to ${metres(x)}` : x < 1.8 ? `Waves up to ${metres(x)}: a solid size` : `Big waves, up to ${metres(x)}: heavy surf`); }
+    if (x != null) { const l = x < 1 ? 0 : x < 1.8 ? 1 : 2; add(l, x < 0.3 ? `Flat: little or no surf (up to ${metres(x)})` : x < 1 ? `Small waves, up to ${metres(x)}` : x < 1.8 ? `Waves up to ${metres(x)}: a solid size` : `Waves up to ${metres(x)}: big, heavy surf`); }
     if (hr.p != null) { const p = Math.round(hr.p); add(p >= 12 ? 1 : -1, p < 7 ? `${p}s period: short, weak wind swell` : p < 12 ? `${p}s period: medium swell` : `${p}s period: powerful groundswell, bigger sets`, p >= 12); }
     if (rel === "offshore") { const l = band(k, 20, 32); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: hard to paddle into waves, and it blows you out` : `Offshore wind ${k}km/h: clean, smooth waves`); }
     else if (rel === "onshore") { const l = band(k, 12, 26); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: messy, choppy waves` : `Light ${W}`); }
     else { const l = band(k, 15, 28); add(inf(l), l ? `${W[0].toUpperCase() + W.slice(1)}: bumpy, uneven waves` : `Light ${W}`); }
     if (S && sk >= 2) add(1, `${S[0].toUpperCase() + S.slice(1)}: you'll drift along the beach`, true);
   } else if (a === "sail") {
-    add(k < 6 ? 1 : k < 25 ? 0 : k < 37 ? 1 : 2, k < 6 ? `Very light wind, ${k}km/h` : k < 25 ? `Good sailing breeze, ${k}km/h` : k < 37 ? `Fresh to strong wind, ${k}km/h: powerful and tiring, and reefing helps` : `Strong wind, ${k}km/h`);
-    if (g >= 45) add(2, `Gusts to ${g}km/h`); else if (g - k >= 15) add(1, `Gusty: up to ${g}km/h`);
+    add(k < 6 ? 1 : k < 25 ? 0 : k < 37 ? 1 : 2, k < 6 ? `Very light wind, ${k}km/h` : k < 25 ? `Good sailing breeze, ${k}km/h` : k < 37 ? `Fresh to strong wind, ${k}km/h: powerful and tiring` : `Strong wind, ${k}km/h`);
+    if (g >= 45) add(2, `Gusts to ${g}km/h`); else if (g - k >= 15) add(1, `Gusts to ${g}km/h`);
     if (rel === "offshore" && k >= 12) add(1, `Offshore wind: shifty near the beach and stronger further out, and a capsized boat drifts out to sea`);
     // Swell and waves: out on the water, and at the shore when launching and landing (not with an offshore wind).
     if (x != null) { const p = hr.p != null ? Math.round(hr.p) : null, l = band(x, 0.8, 1.6);
@@ -1635,7 +1635,7 @@ function planAt(a, T) {
   } else if (a === "dive") {
     if (x != null) { const l = band(x, 0.4, 0.8); add(l, l ? `Waves up to ${metres(x)}: surge underwater, and it stirs up the bottom` : `Small waves, up to ${metres(x)}`); }
     if (rel === "onshore") { const l = band(k, 20, 30); add(l, l ? `Choppy: ${W}` : `Light ${W}`); } else add(cross ? inf(k >= 35 ? 1 : 0) : k >= 35 ? 1 : 0, `${W[0].toUpperCase() + W.slice(1)}`);
-    if (st) add(st.v < 0.3 ? 0 : sk < 1.5 ? 1 : 2, st.v < 0.3 ? `Near slack water: the best time to dive` : `${S[0].toUpperCase() + S.slice(1)}: ${sk < 1.5 ? "dive close to slack" : "strong for diving"}`);
+    if (st) add(st.v < 0.3 ? 0 : sk < 1.5 ? 1 : 2, st.v < 0.3 ? `Near slack water: the stream is at its weakest` : `${S[0].toUpperCase() + S.slice(1)}: ${sk < 1.5 ? "you drift with it" : "strong for diving"}`);
     if (BEACH.race) add(-1, `Strong streams off the Bill: around slack water they ease for only a short time`);
     add(-1, "Underwater visibility isn't forecast");
   }
@@ -1664,8 +1664,8 @@ function planAt(a, T) {
   if (hr.vis != null) { const km = hr.vis / 1000; if (km < 4) add(km < 1 ? 2 : 1, km < 1 ? "Fog: you can't see or be seen" : `Poor visibility, ${km.toFixed(1)}km`); }
   { const rr = ripRisk(hr); if (rr && a !== "sail" && a !== "boat" && a !== "walk" && a !== "fish") add(rr === "likely" && a === "swim" ? 2 : 1, `Rip currents ${rr} with this swell`); }
   if (hr.day === 0) add(a === "swim" || a === "boat" || a === "walk" || a === "fish" ? 1 : 2, "It's dark");
-  if (PA_WARN && hr.sea != null && hr.sea < 15 && a !== "walk") add(1, `Cold water, ${Math.round(hr.sea)}°C: cold water shock if you go in, so dress for being in it`);
-  else if (hr.sea != null && hr.sea < 12 && a !== "sail" && a !== "boat" && a !== "walk" && a !== "fish") add(-1, `Water ${Math.round(hr.sea)}°C: dress for being in it`);
+  if (PA_WARN && hr.sea != null && hr.sea < 15 && a !== "walk") add(1, `Cold water, ${Math.round(hr.sea)}°C: cold water shock if you go in`);
+  else if (hr.sea != null && hr.sea < 12 && a !== "sail" && a !== "boat" && a !== "walk" && a !== "fish") add(-1, `Water ${Math.round(hr.sea)}°C: cold water shock if you go in`);
   const lv = Math.max(0, ...P.map(p => p[0]));
   return { lv, P, score: lv * 100 + P.reduce((n, p) => n + Math.max(0, p[0]), 0) };
 }
@@ -1688,9 +1688,38 @@ const SV = b => `<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="tr
 const ICON_SVG = { flag: [flag("#2E8B57"), flag("#E07B00"), flag("#C0392B"), I_INFO], tri: [I_TICK, tri("#E07B00"), tri("#C0392B"), I_INFO] };
 const I_WARN = SV('<path d="M10 1.8L19 17.6H1z" fill="#E8B10C" stroke="#E8B10C" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 6.9v5.4" stroke="#20243F" stroke-width="2.3" stroke-linecap="round"/><circle cx="10" cy="14.9" r="1.3" fill="#20243F"/>');
 // Warnings at an hour: every reason rated moderate or challenging, the most serious first (collisions are among them).
-const warnsAt = (a, T) => { const r = planAt(a, T); return r ? r.P.filter(p => p[0] >= 1 && !p[2]).sort((x, y) => y[0] - x[0]) : null; };
+// One warning per element (William, 21 Dec: "never have more than one warning per element"; rulebook "Risk Awareness").
+// Each reason belongs to one element, or to two when they collide (wind against tide, swell against tide, wind against swell).
+// Elements linked by a collision share one line, led by the collision; otherwise one line per element, led by its main fact,
+// with the other reasons' details joined on. Strong-but-not-dangerous lines (i) only show for elements with no warning.
+const elOf = t => /^(Wind against tide|Wind over tide)/.test(t) ? ["wind", "stream"] : /^(Swell against tide|Waves running against)/.test(t) ? ["waves", "stream"]
+  : /^Wind against swell/.test(t) ? ["wind", "waves"] : / Race /.test(t) ? ["stream"] : /^(Waves|Small waves|Big waves|Flat|Entry and exit|Sneaker|\d+s period)/.test(t) ? ["waves"]
+  : /^(Stream|Slack|Near slack)/.test(t) ? ["stream"] : /^(Fog|Poor visibility)/.test(t) ? ["vis"] : /^It's dark/.test(t) ? ["dark"] : /^(Cold water|Water )/.test(t) ? ["water"]
+  : /^Rip/.test(t) ? ["rip"] : /^Tide /.test(t) ? ["tide"] : /^(Hot|Very hot)/.test(t) ? ["heat"] : /^UV/.test(t) ? ["uv"] : /^Thunder/.test(t) ? ["thunder"] : ["wind"];
+const lc = t => t[0].toLowerCase() + t.slice(1), headOf = t => { const i = t.indexOf(": "); return i < 0 ? [t, null] : [t.slice(0, i), t.slice(i + 2)]; };
+const joinAnd = a => a.join("; ");   // details often hold commas, so a semicolon keeps them apart
+function mergeWarn(P) {
+  const W = P.map((p, i) => ({ lv: p[0], t: p[1], pw: !!p[2], i, el: elOf(p[1]) })), ws = W.filter(w => w.lv >= 1 && !w.pw), up = {};
+  const find = e => (up[e] ??= e) === e ? e : (up[e] = find(up[e]));
+  for (const w of ws) for (const e of w.el.slice(1)) up[find(e)] = find(w.el[0]);
+  const groups = new Map();
+  for (const w of ws) { const g = find(w.el[0]); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(w); }
+  const out = [...groups.values()].map(g => {
+    const lead = g.filter(w => w.el.length > 1).sort((a, b) => b.lv - a.lv)[0]
+      ?? g.filter(w => /^Waves up to/.test(w.t)).sort((a, b) => headOf(b.t)[0].length - headOf(a.t)[0].length || b.lv - a.lv)[0]
+      ?? g.find(w => /wind,? \d/i.test(headOf(w.t)[0]))   // the main wind line leads its group (gusts join it)
+      ?? [...g].sort((a, b) => b.lv - a.lv || a.i - b.i)[0];
+    const [head, d0] = headOf(lead.t), wave = /^Waves up to/.test(head), ds = d0 ? [d0] : [];
+    // Other reasons add their details (a collision already names the elements, so only details there).
+    for (const w of g) { if (w === lead) continue; const [h, d] = headOf(w.t); const x = d && (h === head || lead.el.length > 1 || (wave && /^Waves up to/.test(h))) ? d : lc(w.t); if (!ds.includes(x)) ds.push(x); }
+    return [Math.max(...g.map(w => w.lv)), ds.length ? `${head}: ${joinAnd(ds)}` : head, Math.min(...g.map(w => w.i)), new Set(g.flatMap(w => w.el))];
+  }).sort((a, b) => b[0] - a[0] || a[2] - b[2]);
+  const used = new Set(out.flatMap(o => [...o[3]]));
+  return { warn: out.map(o => [o[0], o[1]]), info: W.filter(w => w.lv >= 1 && w.pw && !w.el.some(e => used.has(e))).map(w => [w.lv, w.t, 1]) };
+}
+const warnsAt = (a, T) => { const r = planAt(a, T); return r ? mergeWarn(r.P).warn : null; };
 // Strong or powerful, not dangerous in itself: shown with an i under the warnings, never counted as a warning.
-const powerAt = (a, T) => { const r = planAt(a, T); return r ? r.P.filter(p => p[0] >= 1 && p[2]) : []; };
+const powerAt = (a, T) => { const r = planAt(a, T); return r ? mergeWarn(r.P).info : []; };
 // The daylight stretch with the fewest warnings, the longest run first.
 function fewestWarn(a, T) { const now = Date.now(), hs = (D?.hours ?? []).filter(h => dayKey(h.t) === dayKey(T) && h.day === 1 && h.t >= now - HOUR);
   let best = null, run = null;
