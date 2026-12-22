@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Location checks · Tidal Compass</title>
+<link rel="icon" href="../icon-192.png">
+<style>
+:root { --ink: #20243F; --yellow: #FFD700; --navy: #0C285A; --line: #20243F26; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #FFFBEA; color: var(--ink); font: 16px/1.45 -apple-system, system-ui, sans-serif; }
+header { background: var(--yellow); padding: calc(18px + env(safe-area-inset-top)) 16px 16px; }
+main, .in { max-width: 680px; margin: 0 auto; }
+h1 { font-size: 22px; margin: 0 0 2px; }
+header p { margin: 0; }
+main { padding: 16px 16px 48px; }
+.bar { height: 10px; border-radius: 5px; background: #20243F22; overflow: hidden; margin: 12px 0 6px; }
+.bar i { display: block; height: 100%; background: var(--navy); }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+button { font: inherit; color: inherit; }
+.tabs button { border: 1.5px solid var(--navy); background: none; border-radius: 20px; padding: 8px 14px; min-height: 44px; }
+.tabs [aria-pressed=true] { background: var(--navy); color: #fff; }
+details { border-bottom: 1px solid var(--line); }
+summary { padding: 12px 0; cursor: pointer; list-style: none; display: flex; gap: 12px; justify-content: space-between; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+summary b { display: block; }
+small { color: #20243FB8; font-size: 14px; }
+.st { flex: none; font-weight: 600; font-size: 14px; }
+.body { padding: 0 0 16px; }
+ul { list-style: none; margin: 0 0 12px; padding: 0; }
+li { padding: 6px 0 6px 26px; position: relative; }
+li::before { position: absolute; left: 0; font-weight: 700; }
+li.pass::before { content: "✓"; } li.look::before { content: "?"; } li.fail::before { content: "✕"; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 6px 8px 6px 0; border-top: 1px solid var(--line); vertical-align: top; }
+h2 { font-size: 16px; margin: 12px 0 4px; }
+a { color: var(--navy); }
+</style>
+</head>
+<body>
+<header><div class="in"><h1>Location checks</h1><p id="top" aria-live="polite">Loading…</p><div class="bar"><i id="bar" style="width:0"></i></div></div></header>
+<main>
+<div class="tabs" id="tabs"></div>
+<div id="list"></div>
+<p><small>Times are calm-weather slack water; wind can move them by up to an hour. Checked every hour in the cloud, each beach again every 30 days.
+Generated using E.U. Copernicus Marine Service Information. Tide gauges: Environment Agency (OGL v3.0). Beaches © OpenStreetMap contributors.
+<a href="https://github.com/tidalcompass/tidal-compass-deal/blob/main/locations/README.md">How the checks work</a></small></p>
+</main>
+<script>
+const BASE = "https://raw.githubusercontent.com/tidalcompass/tidal-compass-deal/location-checks/results/";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const NAMES = { checked: "Double-checked", waiting: "Needs evidence", stopped: "Stopped", nostreams: "No streams", queued: "In the queue", error: "Trying again" };
+const get = async f => { const r = await fetch(BASE + f + "?t=" + Math.floor(Date.now() / 60000)); if (!r.ok) throw new Error(r.status); return r.json(); };
+const when = s => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(s));
+const gap = m => (m === 0 ? "same time" : Math.abs(m) + " min " + (m > 0 ? "earlier" : "later"));   // their turn compared with ours
+let rows = [], pick = null;
+function detail(r) {
+  const s = r.slack ? `<h2>Slack water, from ${esc(r.basis)}</h2><table>${r.slack.map(t => `<tr><td>Turns ${esc(t.to)}</td><td><b>${esc(t.text)}</b></td></tr>`).join("")}</table>` : "";
+  const c = r.cross?.length ? `<h2>Other sources, compared with the Met Office turns</h2><table>${r.cross.map(x => `<tr><td>${x.link ? `<a href="${esc(x.link)}">${esc(x.name)}</a>` : esc(x.name)}</td><td>${x.minutes ? Object.entries(x.minutes).map(([k, v]) => esc(k) + ": " + gap(v)).join("<br>") : "–"}</td><td>${esc(x.verdict)}</td></tr>`).join("")}</table>` : "";
+  return `<ul>${r.steps.map(x => `<li class="${esc(x.state)}"><b>${esc(x.name)}</b><br>${esc(x.text)}</li>`).join("")}</ul>${s}${c}<p><small>Checked ${when(r.at)}</small></p>`;
+}
+function draw() {
+  const count = {}; for (const r of rows) count[r.status] = (count[r.status] ?? 0) + 1;
+  $("tabs").innerHTML = Object.keys(NAMES).filter(k => count[k]).map(k => `<button data-k="${k}" aria-pressed="${k === pick}">${NAMES[k]} ${count[k]}</button>`).join("");
+  $("list").innerHTML = rows.filter(r => !pick || r.status === pick).map(r => `<details data-key="${esc(r.key)}"><summary><span><b>${esc(r.name)}</b><small>${esc(r.area)}${r.slack ? " · turns " + r.slack.map(t => esc(t.to) + " " + esc(t.text)).join(", ") : ""}</small></span><span class="st">${r.signed ? "Signed off" : NAMES[r.status]}</span></summary><div class="body">${r.status === "queued" ? "Not checked yet." : "Loading…"}</div></details>`).join("");
+}
+$("tabs").onclick = e => { const k = e.target.dataset.k; if (k) { pick = pick === k ? null : k; draw(); } };
+$("list").addEventListener("toggle", async e => { const d = e.target, r = rows.find(x => x.key === d.dataset.key); if (!d.open || !r || r.status === "queued" || d.dataset.got) return;
+  const b = d.querySelector(".body"); try { b.innerHTML = detail(await get(r.key + ".json")); d.dataset.got = 1; } catch { b.textContent = "Could not load this one. Close it and try again."; } }, true);
+get("index.json").then(j => { rows = j.rows; const done = rows.filter(r => r.status !== "queued").length;
+  $("top").textContent = `${done} of ${rows.length} beaches checked · updated ${when(j.at)}`; $("bar").style.width = 100 * done / rows.length + "%"; draw(); })
+  .catch(() => { $("top").textContent = "No results to show yet. The first ones appear within the hour."; });
+</script>
+</body>
+</html>
