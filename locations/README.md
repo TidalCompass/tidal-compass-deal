@@ -27,4 +27,4 @@ wind can move slack water by up to an hour. The model cell is offshore: close in
 
 ## Sources
 Generated using E.U. Copernicus Marine Service Information (Met Office North-West Shelf, Iberia-Biscay-Ireland and global tide currents).
-Environment Agency real-time tide gauge data (Open Government Licence v3.0). Beach positions © OpenStreetMap contributors (ODbL), via Overture Maps.
+Environment Agency real-time tide gauge data (Open Government Licence v3.0). Irish National Tide Gauge Network data, Marine Institute, Ireland (CC BY 4.0). Beach positions © OpenStreetMap contributors (ODbL), via Overture Maps.

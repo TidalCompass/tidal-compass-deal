@@ -1,19 +1,21 @@
 """Tidal data and tide maths for the location checker.
 
-Reads three separate tidal models from the public Copernicus Marine map service (no login) and the Environment Agency's
-measured tide gauges, fits the tide to each, and works out when the stream turns and when high water is.
+Reads three separate tidal models from the public Copernicus Marine map service (no login) and the measured tide gauges of
+the Environment Agency (Britain) and the Marine Institute (Ireland), fits the tide to each, and works out when the stream turns and when high water is.
 """
 import math
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+from urllib.parse import quote
 
 import numpy as np
 import requests
 
 WMTS = "https://wmts.marine.copernicus.eu/teroWmts"
 EA = "https://environment.data.gov.uk/flood-monitoring/id"
+MI = "https://erddap.marine.ie/erddap/tabledap/IrishNationalTideGaugeNetwork.json"
 NWS = "NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy-"
 IBI = "IBI_ANALYSISFORECAST_PHY_005_001/cmems_mod_ibi_phy_anfc_0.027deg-2D_PT15M-i_202411/"
 GLO = "GLOBAL_ANALYSISFORECAST_PHY_001_024/cmems_mod_glo_phy_anfc_merged-uv_PT1H-i_202211/"
@@ -175,8 +177,21 @@ def after_high(times, hw):
     return mid + (d - mid + M2_HOURS / 2) % M2_HOURS - M2_HOURS / 2
 
 
+def irish(columns, **limits):
+    """Rows from the Irish National Tide Gauge Network (Marine Institute, measured every 5 minutes, CC BY 4.0)."""
+    ask = "&".join([",".join(columns)] + [quote(v, safe="=") for v in limits.values()])
+    r = get(MI + "?" + ask)
+    return r.json()["table"]["rows"] if r else []
+
+
+def irish_gauges():
+    since = (datetime.now(timezone.utc) - timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    rows = irish(["station_id", "latitude", "longitude"], since=f"time>={since}", once="distinct()")
+    return [dict(name=n, lat=la, lon=lo, measure="IE:" + n) for n, la, lo in rows]
+
+
 def gauges():
-    """Environment Agency tide gauges (measured every 15 minutes, open data): [{name, lat, lon, measure}]."""
+    """Tide gauges with open data, Environment Agency first: [{name, lat, lon, measure}]."""
     out = []
     for s in get(EA + "/stations", {"type": "TideGauge", "_limit": 300}).json()["items"]:
         ms = s.get("measures") or []
@@ -184,15 +199,22 @@ def gauges():
             if "tidal_level" in m["@id"] and isinstance(s.get("lat"), float):
                 out.append(dict(name=s["label"], lat=s["lat"], lon=s["long"], measure=m["@id"].rsplit("/", 1)[1]))
                 break
+    try:
+        out += irish_gauges()
+    except (IOError, ValueError, KeyError):
+        pass  # the British gauges still work when the Irish service is down
     return out
 
 
 def gauge_readings(measure, days=28):
-    """Measured levels as (hours, metres) for the last 28 days (all the service keeps)."""
+    """Measured levels as (hours, metres) for the last 28 days (all the Environment Agency keeps)."""
     since = (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    r = get(f"{EA}/measures/{measure}/readings", {"since": since, "_sorted": "", "_limit": 10000})
-    rows = [(datetime.fromisoformat(i["dateTime"].replace("Z", "+00:00")).timestamp() / 3600, i["value"])
-            for i in r.json()["items"] if isinstance(i.get("value"), (int, float))]
+    if measure.startswith("IE:"):
+        got = irish(["time", "Water_Level_LAT"], station=f'station_id="{measure[3:]}"', since=f"time>={since}")[::3]
+    else:
+        r = get(f"{EA}/measures/{measure}/readings", {"since": since, "_sorted": "", "_limit": 10000})
+        got = [(i["dateTime"], i.get("value")) for i in r.json()["items"]]
+    rows = [(datetime.fromisoformat(t.replace("Z", "+00:00")).timestamp() / 3600, v) for t, v in got if isinstance(v, (int, float))]
     a = np.array(sorted(rows)).reshape(-1, 2)
     if len(a):  # drop spikes
         a = a[abs(a[:, 1] - np.median(a[:, 1])) < 12]
