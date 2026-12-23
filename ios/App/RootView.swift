@@ -14,7 +14,7 @@ struct RootView: View {
             TabView(selection: $tab) {
                 ComingSoon(title: "Kit Store").tabItem { Label("Kit Store", systemImage: "bag") }.tag(Tab.kit)
                 ContentView().tabItem { Label("3D Forecast", systemImage: "water.waves") }.tag(Tab.forecast)
-                ComingSoon(title: "Coach Finder").tabItem { Label("Coach Finder", systemImage: "person.2") }.tag(Tab.coach)
+                ComingSoon(title: "Coach Finder").tabItem { Label("Coach Finder", systemImage: "graduationcap") }.tag(Tab.coach)
             }
             .tint(Theme.stream)
             .toolbarBackground(Theme.navy, for: .tabBar)
