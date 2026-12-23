@@ -272,12 +272,16 @@ const streamAt = T => { if (!BEACH.streams) return null; const f = D?.flow, r = 
   return { v: Math.max(0, Math.min(1, Math.abs(v) / VMAX)), north: v > 0, turn: turn ?? T + 6 * HOUR }; };
 // William (23 Dec): never show a stream speed. Say where the stream is in its cycle between its two slack waters instead:
 // slack water (slowest), speeding up, at max speed, slowing down, then slack water again as it turns. The run between two slacks
-// isn't always 6 hours, so each stage is a share of this run: 30 min either side of a turn is slack water, then thirds.
+// isn't always 6 hours, so each stage is a share of this run: slack water around each turn, then thirds.
+// William (23 Dec): slack is short on strong springs (sometimes just 5 min) and longer on weak neaps (around 45 min), so the
+// slack window follows the tidal coefficient: 5 min in all at 120, 45 min at 20 (half of it either side of the turn); 30 min if unknown.
 // Speeds are still used behind the scenes (arrow size, warning levels).
 const STAGE = ["slack water", "speeding up", "at max speed", "slowing down"];
 const streamStart = (st, T) => { for (let n = 1; n <= 60; n++) { const t = T - n * HOUR / 6, p = streamAt(t); if (!p || p.north !== st.north) return p ? Math.min(p.turn, T) : t; } return st.turn - 6.2 * HOUR; };
-const streamStage = (st, T) => { if (!st) return null; const a = streamStart(st, T), f = (T - a) / ((st.turn - a) || 1);
-  return T - a < HOUR / 2 || st.turn - T < HOUR / 2 ? 0 : f < 1 / 3 ? 1 : f > 2 / 3 ? 3 : 2; };
+const SLACK_HALF = new Map(), slackHalf = T => { const k = Math.floor(T / DAY); if (SLACK_HALF.has(k)) return SLACK_HALF.get(k); const c = BEACH.bigTide ? coefOf(T) : null;
+  const h = (c == null ? 15 : Math.max(2.5, Math.min(22.5, 22.5 - (c - 20) * 0.2))) * HOUR / 60; if (c != null) SLACK_HALF.set(k, h); return h; };
+const streamStage = (st, T) => { if (!st) return null; const a = streamStart(st, T), f = (T - a) / ((st.turn - a) || 1), h = slackHalf(T);
+  return T - a < h || st.turn - T < h ? 0 : f < 1 / 3 ? 1 : f > 2 / 3 ? 3 : 2; };
 const stageWord = (st, T) => STAGE[streamStage(st, T)];
 const tideAt = T => { const all = tidesOf(), i = all.findIndex(p => p.t > T); if (i < 1) return null; const a = all[i - 1], b = all[i];
   const f = (1 - Math.cos(Math.PI * (T - a.t) / (b.t - a.t))) / 2; return { rising: b.k > 0, full: b.k > 0 ? f : 1 - f, next: b }; };
@@ -1474,7 +1478,7 @@ const READ = {
     `<p>Lifeguards mark the areas they watch with red and yellow flags. In an emergency call <b>999</b> and ask for the <b>Coastguard</b>.</p>`]; },
   streams(T) { const st = streamAt(T); if (!st) return ["<p>There's no stream forecast for this time.</p>"];
     const dir = sDir(st.north), other = sDir(!st.north), side = st.north ? "left" : "right", soon = st.turn - T, stg = streamStage(st, T);
-    const phase = [soon < HOUR / 2 ? `It's <b>slack water</b>, the slowest part of the cycle: the stream is turning, and in about ${until(soon)} it will start running ${other}.`
+    const phase = [soon < slackHalf(T) ? `It's <b>slack water</b>, the slowest part of the cycle: the stream is turning, and in about ${until(soon)} it will start running ${other}.`
         : `It's <b>slack water</b>, the slowest part of the cycle: the stream has just turned and is starting to run ${dir}. It turns again in about ${until(soon)}.`,
       `It's <b>speeding up</b>: it turned at slack water not long ago and is getting stronger. It turns to run ${other} in about ${until(soon)}.`,
       `It's <b>at max speed</b>, in the middle of its run between two slack waters. It turns to run ${other} in about ${until(soon)}.`,
@@ -1483,7 +1487,8 @@ const READ = {
       `<p>${phase}${tideWord(T)}</p>`,
       windOverTide(T),
       slackNote(st, T),
-      `<p>Every tide the stream goes through the same cycle: <b>slack water</b> (slowest), <b>speeding up</b>, <b>max speed</b>, <b>slowing down</b>, then slack water again as it turns and runs the other way.</p>`,
+      `<p>Every tide the stream goes through the same cycle: <b>slack water</b> (slowest), <b>speeding up</b>, <b>max speed</b>, <b>slowing down</b>, then slack water again as it turns and runs the other way. Slack water is short on strong springs, sometimes just 5 minutes, and lasts longer on weak neaps, sometimes around 45 minutes.</p>`,
+      `<p><b>Tip:</b> the stream is usually weaker in the shallow water close to the shore, and stronger further out in deeper water.</p>`,
       `<p>Anything floating, including you, drifts ${dir} with it. ${st.v >= 0.5 ? "When it runs this hard it's hard to make headway against, whether you're swimming or paddling, so start up-stream of where you want to finish, and stay close to the shore." : "Right now most people can make headway against it, but you'll still drift if you stop."}</p>`]; },
   wind(T) { const hr = hourAt(T); if (hr?.k == null) return ["<p>There's no wind forecast for this time.</p>"];
     const k = kmh(hr.k), g = hr.g != null ? kmh(hr.g) : null, word = k < 12 ? "light" : k < 29 ? "moderate" : k < 39 ? "fresh" : k < 50 ? "strong" : "gale force";
