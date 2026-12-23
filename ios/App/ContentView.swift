@@ -52,7 +52,7 @@ struct ContentView: View {
             if let f = store.forecast { ExplainView(text: text(e, f), caveat: caveat(e, f)).presentationDetents([.medium]) }
         }
         .sheet(isPresented: $showSafety, onDismiss: { UserDefaults.standard.set(true, forKey: "seenSafety") }) {
-            SafetyView(emergency: store.forecast?.emergencyLine).presentationDetents([.medium])
+            SafetyView(emergency: store.forecast?.emergencyLine, streamsLine: store.forecast.flatMap(SafetyView.streamsLine)).presentationDetents([.medium, .large])
         }
     }
 
@@ -299,18 +299,29 @@ struct ExplainView: View {
 struct SafetyView: View {
     @Environment(\.dismiss) private var dismiss
     var emergency: String? = nil
+    /// The beach's tidal stream accuracy note (or why none are shown), as in the web app's Data & safety page.
+    var streamsLine: String? = nil
+
+    static func streamsLine(_ f: Forecast) -> String? {
+        if f.streams == nil { return f.noStreams.map { "Tidal streams: \($0)" } }
+        return f.streams?.note.map { "Accuracy: \($0)" }
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("Before you go").font(.title2.bold())
-            Text("Tidal Compass shows forecast conditions. It never tells you to go or not to go. Check conditions on the beach and decide for yourself.")
-            if let e = emergency { Text(e).bold() }   // by country (web app SOS)
-            Button { dismiss() } label: {
-                Text("OK").bold().frame(maxWidth: .infinity).padding(.vertical, 12)
-                    .background(Theme.navy, in: RoundedRectangle(cornerRadius: 12)).foregroundStyle(.white)
+        // Scrolls (longer text on some beaches) and always opens at the top (web v=184).
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("Before you go").font(.title2.bold())
+                Text("Tidal Compass shows forecast conditions. It never tells you to go or not to go. Check conditions on the beach and decide for yourself.")
+                if let s = streamsLine { Text(s).font(.subheadline) }
+                if let e = emergency { Text(e).bold() }   // by country (web app SOS)
+                Button { dismiss() } label: {
+                    Text("OK").bold().frame(maxWidth: .infinity).padding(.vertical, 12)
+                        .background(Theme.navy, in: RoundedRectangle(cornerRadius: 12)).foregroundStyle(.white)
+                }
             }
-            Spacer()
+            .padding().padding(.top, 40)
         }
-        .padding().padding(.top, 40)
         .foregroundStyle(Theme.navy).background(Theme.tideSchoolYellow.ignoresSafeArea())
         .closeBox { dismiss() }
     }

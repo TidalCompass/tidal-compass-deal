@@ -15,7 +15,7 @@ src = (Path(sys.argv[1]) if len(sys.argv) > 1 else root / "app.js").read_text()
 start = src.index("const BEACHES = {")
 dec = json.JSONDecoder()
 maps = {}
-for m in re.finditer(r'key: "(\w+)"', src[start:]):
+for m in re.finditer(r'key: "([\w-]+)"', src[start:]):
     key = m.group(1)
     at = start + m.end()
     nxt = src.find('key: "', at)

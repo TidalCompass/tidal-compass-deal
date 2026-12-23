@@ -29,6 +29,8 @@ public struct Forecast: Codable, Sendable, Equatable {
     /// Emergency wording for the beach's country: "call 999 and ask for the Coastguard" (UK), "call 112" (Spain),
     /// "call 911 and ask for the Coast Guard" (USA). Optional: older files lack it.
     public let emergency: String?
+    /// Why no tidal streams are shown at a beach without them (Dunnet Bay, Lerwick; web app noStreams). Optional.
+    public let noStreams: String?
     public let tides: [TideTurn]
     public let tidalCoefficient: [DailyCoefficient]
     public let hours: [HourlyConditions]
@@ -52,6 +54,8 @@ public struct StreamSides: Codable, Sendable, Equatable {
     public let fullMs: Double
     /// The beach's local stream rule, which wins over the model's direction ("deal"), or nil.
     public let rule: String?
+    /// How well the slack water times have been checked here (web app slackNote), shown in Data & safety. Optional.
+    public let note: String?
 }
 
 public struct TideTurn: Codable, Sendable, Equatable {

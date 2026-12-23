@@ -276,7 +276,9 @@ def build(key: str, pool: ThreadPoolExecutor) -> dict:
         om_turns = turns([(t, num(h)) for t, h in zip(m["time"], m["sea_level_height_msl"]) if num(h) is not None])
 
     level_at = dict(level)
-    stream_at = dict(stream)
+    # + = flowing to your LEFT as you look out to sea (curSign in app.js: -1 where left is west or south).
+    sign = b.get("cur_sign", 1)
+    stream_at = {t: v * sign for t, v in stream}
     cd = b["cd"]
     rows = []
     for t in range(start, end + 1, HOUR):
@@ -314,7 +316,10 @@ def build(key: str, pool: ThreadPoolExecutor) -> dict:
         "lon": b["lon"],
         # Stream along the shore: + = towards `left` (as you look out to sea); fullMs = top speed at strong springs;
         # rule = the beach's local stream rule (direction and turn times), which wins over the model's direction.
-        "streams": {"left": b["left"], "right": b["right"], "fullMs": b["full_ms"], "rule": b["rule"]} if b["streams"] else None,
+        "streams": {"left": b["left"], "right": b["right"], "fullMs": b["full_ms"], "rule": b["rule"],
+                    "note": b.get("slack_note")} if b["streams"] else None,
+        # Why no streams are shown (Dunnet Bay, Lerwick); the app shows it in Data & safety.
+        "noStreams": None if b["streams"] else b.get("no_streams"),
         # Heights above chart datum only when they really are (a US beach whose NOAA tides failed falls back to Open-Meteo levels).
         "levelDatum": "chart datum" if cd is not None and (noaa or not b.get("noaa")) else "model mean sea level",
         "generatedAt": iso(now),
