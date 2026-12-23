@@ -1694,8 +1694,7 @@ function planAt(a, T) {
     : c < 20 ? "divers usually wear a 5 to 7mm wetsuit with a hood" : c < 25 ? "divers usually wear a 3 to 5mm wetsuit" : "divers usually wear a 3mm wetsuit or a shorty";
   // William (23 Dec): for swimming too, going in is the point: say how cold water affects an unprotected swimmer over time
   // (the RNLI / RYA 1-10-1 guidance: cold water shock in the first minute, arms and legs can weaken within about 10 minutes, hypothermia from about an hour).
-  const SWIM_COLD = c => c < 10 ? "without a wetsuit, cold water shock hits in the first minute, and arms and legs can weaken within about 10 minutes"
-    : "without a wetsuit, cold water shock hits in the first minute, and arms and legs can weaken within 10 to 30 minutes";
+  const SWIM_COLD = () => "without a wetsuit, cold water shock hits in the first minute, and arms and legs can weaken within 10 minutes (depending on the individual)";
   if (PA_WARN && hr.sea != null && hr.sea < 15 && a !== "walk") add(1, `Cold water, ${Math.round(hr.sea)}°C: ${a === "dive" ? DIVE_WEAR(hr.sea) : a === "swim" ? SWIM_COLD(hr.sea) : "cold water shock if you go in"}`, hr.sea >= 10);
   else if (a === "dive" && hr.sea != null) add(-1, `Water ${Math.round(hr.sea)}°C: ${DIVE_WEAR(hr.sea)}`);
   else if (hr.sea != null && hr.sea < 12 && a !== "dive" && a !== "sail" && a !== "boat" && a !== "walk" && a !== "fish") add(-1, `Water ${Math.round(hr.sea)}°C: cold water shock if you go in`);
