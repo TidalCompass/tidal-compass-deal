@@ -1,0 +1,123 @@
+{
+ "key": "hornsea",
+ "name": "Hornsea",
+ "area": "East Riding of Yorkshire",
+ "version": 1,
+ "place": {
+  "lat": 53.9145,
+  "lon": -0.1607,
+  "beach": "Hornsea Sands",
+  "faces": 75,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1316&TILECOL=2046&I=70&J=183",
+  "lat": 53.91892,
+  "lon": -0.15152,
+  "faces": 75,
+  "left": "N",
+  "right": "S",
+  "vmax": 0.34,
+  "axis": 351,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.6,
+  "right": 0.7
+ },
+ "gauge": {
+  "name": "Immingham",
+  "km": 32,
+  "model_minus_measured": -43
+ },
+ "slack": [
+  {
+   "to": "N",
+   "after_hw": 0.99,
+   "earliest": 0.87,
+   "latest": 1.17,
+   "text": "HW+0h59"
+  },
+  {
+   "to": "S",
+   "after_hw": -5.14,
+   "earliest": -5.55,
+   "latest": -4.87,
+   "text": "HW-5h09"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "N": -13,
+    "S": -10
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "N": 25,
+    "S": 26
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Picked Hornsea Sands. The coastline looks ENE (75°) close in and ENE (72°) over 2km."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.8km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs N and S, 6° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 99% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "fail",
+   "text": "At the Immingham tide gauge (32km away) the model's high water is 43 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 3 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 2 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "stopped",
+ "at": "2026-12-23T17:48:16Z",
+ "stamp": "15c6829a0f64"
+}
