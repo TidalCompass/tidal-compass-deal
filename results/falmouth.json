@@ -1,0 +1,49 @@
+{
+ "key": "falmouth",
+ "name": "Falmouth",
+ "area": "Cornwall",
+ "version": 1,
+ "place": {
+  "lat": 50.1443,
+  "lon": -5.068,
+  "beach": "Gyllyngvase Beach",
+  "faces": 140,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1386&TILECOL=1990&I=107&J=189",
+  "lat": 50.13513,
+  "lon": -5.06061,
+  "faces": 140,
+  "left": "ENE",
+  "right": "WSW",
+  "vmax": 0.1,
+  "axis": 57,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.2,
+  "right": 0.2
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Picked Gyllyngvase Beach. The coastline looks SE (140°) close in and ESE (114°) over 2km."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.1km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "look",
+   "text": "Strongest tidal stream is only 0.20kn (0.32kn in a second model), but the second model is stronger."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-23T11:48:45Z",
+ "stamp": "8a07f18e84cd"
+}

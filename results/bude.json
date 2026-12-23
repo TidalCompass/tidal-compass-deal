@@ -1,0 +1,123 @@
+{
+ "key": "bude",
+ "name": "Bude",
+ "area": "Cornwall",
+ "version": 1,
+ "place": {
+  "lat": 50.8312,
+  "lon": -4.552,
+  "beach": "Summerleaze Beach",
+  "faces": 278,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1374&TILECOL=1995&I=240&J=44",
+  "lat": 50.83784,
+  "lon": -4.57576,
+  "faces": 278,
+  "left": "SSW",
+  "right": "NNE",
+  "vmax": 0.38,
+  "axis": 193,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.7,
+  "right": 0.7
+ },
+ "gauge": {
+  "name": "Ilfracombe",
+  "km": 52,
+  "model_minus_measured": -7
+ },
+ "slack": [
+  {
+   "to": "SSW",
+   "after_hw": 1.3,
+   "earliest": 1.17,
+   "latest": 1.45,
+   "text": "HW+1h18"
+  },
+  {
+   "to": "NNE",
+   "after_hw": -4.93,
+   "earliest": -5.2,
+   "latest": -4.73,
+   "text": "HW-4h56"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "SSW": -12,
+    "NNE": -17
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "SSW": 20,
+    "NNE": 11
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Picked Summerleaze Beach. The coastline looks W (278°) close in and W (272°) over 2km."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.8km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs SSW and NNE, 5° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 97% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "At the Ilfracombe tide gauge (52km away) the model's high water is 7 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 7 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 4 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-23T11:44:02Z",
+ "stamp": "1f37a405e6b4"
+}
