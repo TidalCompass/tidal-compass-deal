@@ -8,6 +8,53 @@
   ],
   "portland": [
    {"kind": "guide", "port": "Dover", "source": "eOceanic, rounding Portland Bill", "link": "https://eoceanic.com/sailing/routes/51/", "turns": [{"to": "W", "after_hw": -1}, {"to": "E", "after_hw": 5}]}
+  ],
+  "dun-laoghaire": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, Dalkey Sound and the south of Dublin Bay", "link": "https://eoceanic.com/sailing/routes/11/dublin_to_kiliney_bay_via_dalkey_sound", "turns": [{"to": "NW", "after_hw": -6}, {"to": "SE", "after_hw": 0}]}
+  ],
+  "dublin": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, Dalkey Sound and the south of Dublin Bay", "link": "https://eoceanic.com/sailing/routes/11/dublin_to_kiliney_bay_via_dalkey_sound", "turns": [{"to": "NW", "after_hw": -6}, {"to": "SE", "after_hw": 0}]}
+  ],
+  "bray": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, Dalkey Island to Wicklow Head", "link": "https://api.eoceanic.com/sailing/harbours/50/resources", "turns": [{"to": "NNE", "after_hw": 5.75}, {"to": "SSW", "after_hw": -0.25}]},
+   {"kind": "guide", "port": "Dublin Port", "source": "Visit My Harbour, off Bray", "link": "https://visitmyharbour.com/harbours/east-and-south-of-ireland/bray/expanded.asp", "turns": [{"to": "NNE", "after_hw": 5}, {"to": "SSW", "after_hw": -0.75}]}
+  ],
+  "greystones": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, Dalkey Island to Wicklow Head", "link": "https://api.eoceanic.com/sailing/harbours/50/resources", "turns": [{"to": "NNE", "after_hw": 5.75}, {"to": "SSW", "after_hw": -0.25}]}
+  ],
+  "wicklow": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, Dalkey Island to Wicklow Head", "link": "https://api.eoceanic.com/sailing/harbours/50/resources", "turns": [{"to": "NNE", "after_hw": 5.75}, {"to": "SSW", "after_hw": -0.25}]},
+   {"kind": "guide", "port": "Dublin Port", "source": "eOceanic, Wicklow Head to the Arklow Bank", "link": "https://api.eoceanic.com/sailing/harbours/48/resources", "turns": [{"to": "NNE", "after_hw": -6.2}, {"to": "SSW", "after_hw": 0}]}
+  ],
+  "arklow": [
+   {"kind": "guide", "port": "Dublin Port", "source": "eOceanic, Wicklow Head to the Arklow Bank", "link": "https://api.eoceanic.com/sailing/harbours/48/resources", "turns": [{"to": "NNE", "after_hw": -6.2}, {"to": "SSW", "after_hw": 0}]}
+  ],
+  "howth": [
+   {"kind": "guide", "port": "Dublin Port", "source": "eOceanic, Howth Sound", "link": "https://eoceanic.com/sailing/harbours/72/resources/", "turns": [{"to": "NW", "after_hw": 4.5}, {"to": "SE", "after_hw": -1.5}]}
+  ],
+  "skerries": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, Skerries, close inshore", "link": "https://eoceanic.com/sailing/harbours/79/resources/", "turns": [{"to": "SSE", "after_hw": -0.5}, {"to": "NNW", "after_hw": 6.5}]},
+   {"kind": "guide", "port": "Dublin Port", "source": "Oileáin island guide, among the Skerries islands", "link": "https://oileain.online/viewdownload-oileain/", "turns": [{"to": "NNW", "after_hw": 4.5}, {"to": "SSE", "after_hw": -1.5}]}
+  ],
+  "donaghadee": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, Donaghadee Sound", "link": "https://www.eoceanic.com/sailing/routes/65/donaghadee_sound", "turns": [{"to": "SE", "after_hw": 4.75}, {"to": "NW", "after_hw": -1.25}]},
+   {"kind": "guide", "port": "Bangor", "source": "Oileáin island guide, Donaghadee Sound", "link": "https://oileain.online/viewdownload-oileain/", "turns": [{"to": "SE", "after_hw": 5}, {"to": "NW", "after_hw": -1}]}
+  ],
+  "bangor": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, off Bangor", "link": "https://eoceanic.com/sailing/harbours/118/resources/", "turns": [{"to": "SE", "after_hw": 4.917}, {"to": "NW", "after_hw": -1.25}]}
+  ],
+  "portrush": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, the Skerries off Portrush", "link": "https://eoceanic.com/sailing/harbours/153/resources/", "turns": [{"to": "E", "after_hw": -3.75}, {"to": "W", "after_hw": 0}]},
+   {"kind": "guide", "port": "Bangor", "source": "Oileáin island guide, Skerries Sound", "link": "https://oileain.online/viewdownload-oileain/", "turns": [{"to": "E", "after_hw": -6}, {"to": "W", "after_hw": 1}]}
+  ],
+  "portstewart": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, off Portstewart Point", "link": "https://eoceanic.com/sailing/harbours/153/resources/", "turns": [{"to": "E", "after_hw": -4}, {"to": "W", "after_hw": 1}]}
+  ],
+  "ballycastle": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, inshore at Ballycastle", "link": "https://eoceanic.com/sailing/harbours/152/resources/", "turns": [{"to": "W", "after_hw": -3}, {"to": "E", "after_hw": 2}]}
+  ],
+  "kilkee": [
+   {"kind": "guide", "port": "Galway Port", "source": "eOceanic, Loop Head to Galway Bay", "link": "https://eoceanic.com/sailing/harbours/218/resources/", "turns": [{"to": "NE", "after_hw": -3.333}, {"to": "SW", "after_hw": 3.083}]}
   ]
  },
  "signed_off": {}

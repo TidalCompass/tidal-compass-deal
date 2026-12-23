@@ -90,7 +90,7 @@ def compare(ours, theirs):
 
 
 class Gauge:
-    """High water measured at an Environment Agency tide gauge over the test window."""
+    """High water measured at a tide gauge over the test window."""
     _list, _seen = None, {}
 
     @classmethod
