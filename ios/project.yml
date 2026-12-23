@@ -39,10 +39,14 @@ targets:
           UIColorName: LaunchBackground
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false   # only standard HTTPS, so no export compliance paperwork
+        # Flood Tide alerts (rulebook T5): Apple shows these words when asking for location.
+        NSLocationWhenInUseUsageDescription: "To warn you with a Flood Tide alert when you're in a bay or by cliffs and the tide is rising. Your location stays on your phone."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "To warn you of a rising tide in bays and by cliffs even when the app is closed. Your location stays on your phone."
     entitlements:
       path: App/TidalCompass.entitlements
       properties:
         com.apple.security.application-groups: [group.com.tidalcompass.beachforecast]
+        com.apple.developer.usernotifications.time-sensitive: true   # Flood Tide alerts can break through Focus
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.tidalcompass.beachforecast

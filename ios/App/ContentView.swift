@@ -12,6 +12,9 @@ struct ContentView: View {
     @State private var shown = Date()
     @State private var paywall = false
     @State private var explain: Explain?
+    @State private var flood = false
+    @State private var floodAlerts = UserDefaults.standard.bool(forKey: FloodMonitor.enabledKey)
+    @State private var floodShownFor: String?   // the beach whose rising tide already warned this session
     @State private var showSafety = !UserDefaults.standard.bool(forKey: "seenSafety")
 
     var body: some View {
@@ -22,6 +25,7 @@ struct ContentView: View {
                     intensity(f)
                     timeRow(f)
                     elements(f)
+                    floodToggle
                     Text("Conditions advice only. What's easy for one person is hard for another: experience and skill, risk tolerance, fitness and equipment all matter.")
                         .font(.footnote)
                     ForEach(f.credits, id: \.self) { Text($0).font(.caption2) }
@@ -39,6 +43,9 @@ struct ContentView: View {
         .task { await store.refresh() }
         .onChange(of: phase) { _, p in if p == .active { shown = Date(); Task { await store.refresh() } } }
         .sheet(isPresented: $paywall) { PaywallView() }
+        .fullScreenCover(isPresented: $flood) { FloodWarningView() }
+        .onAppear { FloodMonitor.shared.onWarning = { flood = true } }
+        .onChange(of: store.forecast?.generatedAt) { _, _ in Task { await checkSelectedBeach() } }
         .sheet(item: $explain) { e in
             if let f = store.forecast { ExplainView(text: text(e, f), caveat: caveat(e, f)).presentationDetents([.medium]) }
         }
@@ -47,6 +54,30 @@ struct ContentView: View {
         } message: {
             Text("Tidal Compass shows forecast conditions. It never tells you to go or not to go. Check conditions on the beach and decide for yourself.")
         }
+    }
+
+    // A cut-off beach selected while its tide is rising: the same warning (William, 23 Dec 2026).
+    private func checkSelectedBeach() async {
+        guard let f = store.forecast, let lat = f.lat, let lon = f.lon, floodShownFor != f.beach,
+              f.levelDatum == "chart datum", f.tide(at: Date())?.rising == true else { return }
+        var tiles: [FloodTile] = []
+        for k in FloodTile.keys(around: lat, lon) {
+            if let (d, r) = try? await URLSession.shared.data(from: FloodMonitor.tilesURL.appendingPathComponent(k + ".json")),
+               (r as? HTTPURLResponse)?.statusCode == 200, let t = try? FloodTile(json: d) { tiles.append(t) }
+        }
+        if FloodPlaces.contains(lat: lat, lon: lon, in: tiles) { floodShownFor = f.beach; flood = true }
+    }
+
+    private var floodToggle: some View {
+        Toggle(isOn: $floodAlerts) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Flood Tide alerts").bold()
+                Text("Warns you in bays and by cliffs while the tide is rising, even with the app closed. Needs your location set to Always. Your location stays on your phone.")
+                    .font(.footnote)
+            }
+        }
+        .tint(Theme.navy)
+        .onChange(of: floodAlerts) { _, on in on ? FloodMonitor.shared.turnOn() : FloodMonitor.shared.turnOff() }
     }
 
     // Header: place, air temperature, water temperature (the day's coldest), today's tide times.

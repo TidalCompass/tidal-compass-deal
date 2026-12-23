@@ -12,6 +12,9 @@ public struct Forecast: Codable, Sendable, Equatable {
     public let timeZone: String
     /// Compass bearing you look along out to sea (Deal faces 90°, east).
     public let facesDeg: Double
+    /// Where the beach is (optional: files from before 23 Dec 2026 lack it).
+    public let lat: Double?
+    public let lon: Double?
     /// nil where there are no tidal streams worth showing (Llançà).
     public let streams: StreamSides?
     /// "chart datum" (heights as in tide tables) or "model mean sea level" (small-tide beaches).

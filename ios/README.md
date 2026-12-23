@@ -16,6 +16,17 @@ Bundle IDs: app `com.tidalcompass.beachforecast`, widget `com.tidalcompass.beach
 App Group `group.com.tidalcompass.beachforecast`. Subscriptions: `com.tidalcompass.beachforecast.monthly` and `.yearly`
 (prices £3.99 / £29.99 are the *proposed* ones from the sales plan, test values only).
 
+## Flood Tide alerts (rulebook T5, William 23 Dec 2026)
+- A gentle red full-screen "Warning Flood Tide" (X or OK closes it) when the phone is in a bay or by cliffs and the tide
+  there is rising (low water to high water), and when a cut-off beach is selected while its tide rises.
+- With the app closed: the 19 nearest place spots are watched as 700m circles (Apple allows 20 per app); the 20th circle
+  around the phone re-picks them when left. On entry, a notification if the tide is rising, else one timed for low water
+  (cancelled on leaving). Needs location "Always"; with "While Using" it only works with the app open.
+- Places come from the web app's `flood/` tiles (PR 18), so they must be merged and live before this works.
+- Off until the person turns on "Flood Tide alerts" in the app. Only a spot rounded to about 1.5km is sent (to Copernicus,
+  for the tide). Check the App Store privacy answers for this before submission.
+- Untested on a phone: test by walking (or Xcode › Debug › Simulate Location) into St Margaret's Bay.
+
 ## First run on your Mac (copy and paste into Terminal)
 1. Install Xcode 26 from the Mac App Store (free, about 15 GB). Open it once and accept the licence.
 2. Install Homebrew (skip if `brew -v` already works):

@@ -269,6 +269,8 @@ def build(key: str, pool: ThreadPoolExecutor) -> dict:
         "area": b["area"],
         "timeZone": b["zone"],
         "facesDeg": b["faces"],
+        "lat": b["lat"],
+        "lon": b["lon"],
         # Stream along the shore: + = towards `left` (as you look out to sea); fullMs = top speed at strong springs;
         # rule = the beach's local stream rule (direction and turn times), which wins over the model's direction.
         "streams": {"left": b["left"], "right": b["right"], "fullMs": b["full_ms"], "rule": b["rule"]} if b["streams"] else None,
