@@ -18,6 +18,8 @@ public struct StreamState: Sendable, Equatable {
     public let towardsLeft: Bool
     /// Share of the top speed, 0 to 1 (draw arrow size from this).
     public let strength: Double
+    /// For arrow sizes and warning levels only. NEVER show a stream speed to people (William, 23 Dec 2026; rulebook P15):
+    /// show `Forecast.streamStage(at:)` instead.
     public let speedKmh: Double
     /// Next slack water (the turn).
     public let slackAt: Date
@@ -161,4 +163,33 @@ public extension Forecast {
 
     /// Tide note only where the tide is big enough to show times (not Llançà).
     var tideCaveat: String? { levelDatum == "chart datum" ? Caveat.tide : nil }
+}
+
+/// Where the stream is in its run between two slack waters (rulebook P15). Shown instead of any speed.
+public enum StreamStage: Int, Sendable {
+    case slack, speedingUp, maxSpeed, slowingDown
+
+    public var words: String { ["slack water", "speeding up", "at max speed", "slowing down"][rawValue] }
+}
+
+public extension Forecast {
+    /// When the current run began: the slack water before it (searched back in 10-minute steps, as the web app's streamStart).
+    func streamStart(at date: Date) -> Date? {
+        guard let s = stream(at: date) else { return nil }
+        for n in 1...60 {
+            let t = date.addingTimeInterval(-Double(n) * 600)
+            guard let p = stream(at: t) else { return t }
+            if p.towardsLeft != s.towardsLeft { return min(p.slackAt, date) }
+        }
+        return s.slackAt.addingTimeInterval(-6.2 * 3600)
+    }
+
+    /// Slack water within 30 minutes either side of a turn; the rest of the run in thirds.
+    /// Each run is measured between its own two slacks, which aren't always 6 hours apart.
+    func streamStage(at date: Date) -> StreamStage? {
+        guard let s = stream(at: date), let a = streamStart(at: date) else { return nil }
+        let run = s.slackAt.timeIntervalSince(a), f = date.timeIntervalSince(a) / (run == 0 ? 1 : run)
+        if date.timeIntervalSince(a) < 1800 || s.slackAt.timeIntervalSince(date) < 1800 { return .slack }
+        return f < 1.0 / 3 ? .speedingUp : f > 2.0 / 3 ? .slowingDown : .maxSpeed
+    }
 }

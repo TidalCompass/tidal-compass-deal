@@ -83,6 +83,18 @@ final class ForecastKitTests: XCTestCase {
         XCTAssertEqual(f.tideCaveat, Caveat.tide)
     }
 
+    func testStreamStagesThroughADealRun() throws {
+        let f = try deal()
+        let hw = try XCTUnwrap(f.tides.dropFirst(2).first { $0.type == .high })
+        // North run: HW-2h to HW+4h (6h). Slack within 30 min of each end, then thirds.
+        XCTAssertEqual(f.streamStage(at: hw.t.addingTimeInterval(-1.75 * 3600)), .slack)
+        XCTAssertEqual(f.streamStage(at: hw.t.addingTimeInterval(-1 * 3600)), .speedingUp)
+        XCTAssertEqual(f.streamStage(at: hw.t.addingTimeInterval(1 * 3600)), .maxSpeed)
+        XCTAssertEqual(f.streamStage(at: hw.t.addingTimeInterval(3 * 3600)), .slowingDown)
+        XCTAssertEqual(f.streamStage(at: hw.t.addingTimeInterval(3.75 * 3600)), .slack)
+        XCTAssertEqual(StreamStage.maxSpeed.words, "at max speed")
+    }
+
     func testIntensityWording() {
         XCTAssertEqual(TidalIntensity.phrase(30), "weak neaps")
         XCTAssertEqual(TidalIntensity.phrase(100), "strong springs")

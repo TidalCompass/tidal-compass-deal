@@ -115,7 +115,7 @@ struct ContentView: View {
         return VStack(spacing: 10) {
             if let s = f.stream(at: shown) {
                 box(Theme.stream, Theme.navy, "Streams", explain: .streams,
-                    "flowing \(f.streamDirection(s)) \(Units.kmh(s.speedKmh)) · slack in \(Units.duration(s.slackAt.timeIntervalSince(shown)))")
+                    "flowing \(f.streamDirection(s))" + (f.streamStage(at: shown).map { $0 == .slack ? " · slack water" : ", \($0.words)" } ?? "") + " · slack in \(Units.duration(s.slackAt.timeIntervalSince(shown)))")   // never a speed (rulebook P15)
             }
             // Wind and Swell: two round badges the same size and text style, each with an arrowhead the way it travels
             // (William, 21 Dec 2026). Tap to explain the numbers.
@@ -169,7 +169,12 @@ struct ContentView: View {
         if let p = h.wavePeriodS { t += ", and a wave arrives every \(Int(p.rounded())) seconds (the period)" }
         t += "."
         if let typ = h.waveSigM { t += " Most waves are around \(Units.metres(typ)), but every so often a bigger one comes through. Plan for the biggest, not the average." }
-        t += " The arrowhead points the way the swell is travelling"
+        if let pd = h.wavePeriodS {
+            // Same physics as the web app (v=163): deep-water spacing 1.56 T², crest speed 1.56 T m/s, swell (group) speed half that.
+            let p = pd.rounded()
+            t += "\n\nOut in deep water, waves with a \(Int(p))s period are about \(Int((1.56 * p * p).rounded()))m apart. Each crest moves at about \(Units.kmh(1.56 * p * 3.6)), but the swell as a whole travels at about half that, around \(Units.kmh(0.78 * p * 3.6)). As the water gets shallower towards the beach the waves slow right down: in 1 to 3m of water they move at only about 11 to 20km/h, whatever the period.\n\n"
+        } else { t += " " }
+        t += "The arrowhead points the way the swell is travelling"
         if let d = h.waveFromDeg { t += " (coming from the \(Units.compass(d)))" }
         return t + "."
     }
@@ -180,7 +185,9 @@ struct ContentView: View {
         case .swell: return swellText(f)
         case .streams:
             guard let s = f.stream(at: shown) else { return "No stream forecast for this time." }
-            return "The stream is flowing \(f.streamDirection(s)) at about \(Units.kmh(s.speedKmh)). Slack water is at \(Units.clock(s.slackAt, in: f.zone)), in \(Units.duration(s.slackAt.timeIntervalSince(shown))), then it turns \(s.towardsLeft ? f.streams?.right ?? "" : f.streams?.left ?? "")."
+            let stage = f.streamStage(at: shown)
+            let now = stage == .slack ? "It's slack water: the stream is at its slowest as it turns." : "The stream is flowing \(f.streamDirection(s))" + (stage.map { ", \($0.words)" } ?? "") + "."
+            return now + " Through each run it goes slack water, speeding up, at max speed, slowing down, then slack water again as it turns. The next slack water is at \(Units.clock(s.slackAt, in: f.zone)), in \(Units.duration(s.slackAt.timeIntervalSince(shown))), then it turns \(s.towardsLeft ? f.streams?.right ?? "" : f.streams?.left ?? "")."
         case .tide:
             guard let t = f.tide(at: shown) else { return "No tide forecast for this time." }
             return "The tide is \(t.rising ? "rising" : "falling"). \(t.rising ? "High" : "Low") water is at \(Units.clock(t.next.t, in: f.zone)) (\(Units.metres(t.next.heightM)) above chart datum)" + (t.toGoM.map { ", so the sea will \(t.rising ? "rise" : "fall") about \(Units.metres($0)) from now." } ?? ".")
