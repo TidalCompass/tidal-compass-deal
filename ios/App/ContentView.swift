@@ -26,6 +26,7 @@ struct ContentView: View {
                     intensity(f)
                     timeRow(f)
                     elements(f)
+                    MapStrip(beach: f.beach, facing: f.facesDeg)   // every 3D forecast has its map (William)
                     floodToggle
                     Text("Conditions advice only. What's easy for one person is hard for another: experience and skill, risk tolerance, fitness and equipment all matter.")
                         .font(.footnote)

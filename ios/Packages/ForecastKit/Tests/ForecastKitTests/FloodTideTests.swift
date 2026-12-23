@@ -44,3 +44,28 @@ final class FloodTideTests: XCTestCase {
         XCTAssertEqual(low!.timeIntervalSince1970, 3 * 900 - 0.2 * 900, accuracy: 120)
     }
 }
+
+final class BeachMapTests: XCTestCase {
+    func testPathRings() {
+        let r = BeachMap.rings("M0 0L10 0L10 10ZM-5 -5L-1 -1Z")
+        XCTAssertEqual(r.count, 2)
+        XCTAssertEqual(r[0].count, 3)
+        XCTAssertEqual(r[1][1].x, -1)
+    }
+
+    func testDecodesRealMaps() throws {
+        let url = try XCTUnwrap(Bundle.module.url(forResource: "maps", withExtension: "json", subdirectory: "Fixtures"))
+        let m = try BeachMap.all(from: Data(contentsOf: url))
+        XCTAssertEqual(Set(m.keys), ["deal", "portland", "llanca"])
+        XCTAssertGreaterThan(BeachMap.rings(m["deal"]!.d).first?.count ?? 0, 20)
+        XCTAssertEqual(m["deal"]?.lm?.first?.name, "Deal Pier")
+    }
+
+    func testDecodesExportedMaps() throws {
+        let json = #"{"deal":{"w":5600,"up":0.66,"d":"M0 0L1 1Z","b":"M0 0L1 1Z","pier":"M0 0L1 1","lm":[[-210,-270,"Deal Pier","pier"],[0,121,"Lighthouse","building","l"]]}}"#
+        let m = try BeachMap.all(from: Data(json.utf8))
+        XCTAssertEqual(m["deal"]?.lm?.count, 2)
+        XCTAssertEqual(m["deal"]?.lm?[1].side, "l")
+        XCTAssertNil(m["deal"]?.lm?[0].side)
+    }
+}
