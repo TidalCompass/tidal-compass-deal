@@ -1577,7 +1577,7 @@ const FACT_READ = {
 // Places: flood/ (see its README). The location is compared with them on the phone; only in one of them is a spot rounded to about
 // 1.5km used to ask the Met Office model for the tide there. A web app can only do any of this while it's open on the screen.
 const FLOOD = (() => { const q = new URLSearchParams(location.search).get("flood"); try { if (q === "1") localStorage.setItem("tc-flood", "1"); if (q === "0") localStorage.removeItem("tc-flood"); return localStorage.getItem("tc-flood") === "1"; } catch { return q === "1"; } })();
-const floodTiles = {}, floodTile = k => (floodTiles[k] ??= fetch(`flood/${k}.json?v=1`).then(r => (r.ok ? r.json() : r.status === 404 ? [] : Promise.reject(r.status))).catch(e => { delete floodTiles[k]; throw e; }));
+const floodTiles = {}, floodTile = k => (floodTiles[k] ??= fetch(`flood/${k}.json?v=2`).then(r => (r.ok ? r.json() : r.status === 404 ? [] : Promise.reject(r.status))).catch(e => { delete floodTiles[k]; throw e; }));
 // In a place = up to 600m out from its high water line (the sands bared at low tide) or 100m inland, plus up to 100m if the phone is unsure.
 async function inFloodPlace(lat, lon, acc) {
   const keys = new Set([-0.01, 0.01].flatMap(a => [-0.015, 0.015].map(o => Math.floor((lat + a) * 2) + "_" + Math.floor((lon + o) * 2))));

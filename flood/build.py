@@ -11,6 +11,10 @@ from pyproj import Transformer
 
 RELEASE = "2026-12-16.0"
 BAY_MAX, CLIFF_NEAR = 5000, 150  # metres
+# Places the map has no bay or cliff for, added from local knowledge: all the shoreline in a box (south, west, north, east).
+LOCAL = {
+    "Sandwich Bay, Kent": (51.255, 1.36, 51.312, 1.40),  # William, 23 Dec 2026
+}
 TO_M = Transformer.from_crs(4326, 27700, always_xy=True)
 TO_DEG = Transformer.from_crs(27700, 4326, always_xy=True)
 OUT = Path(__file__).parent
@@ -72,6 +76,9 @@ def main():
             d = shapely.distance(p, mid[shore.nearest(p)])
             if d <= 1500:
                 keep[shore.query(p, predicate="dwithin", distance=max(250, 1.6 * d))] = True
+    lon, lat = TO_DEG.transform(*((a + b) / 2).T)
+    for s, w, n, e in LOCAL.values():
+        keep |= (lat > s) & (lat < n) & (lon > w) & (lon < e)
     pieces = shapely.linestrings(np.stack([a[keep], b[keep]], 1).reshape(-1, 2), indices=np.repeat(np.arange(keep.sum()), 2))
     lines = shapely.get_parts(shapely.simplify(shapely.line_merge(shapely.multilinestrings(pieces), directed=True), 15))
     tiles = {}
