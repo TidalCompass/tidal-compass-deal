@@ -270,6 +270,15 @@ const streamAt = T => { if (!BEACH.streams) return null; const f = D?.flow, r = 
   const [i, v] = vAt(); let turn = null, pv = v, pt = T;
   for (let k = i; k < f.length && turn == null; k++) { const q = f[k]; if (pv * q.v < 0) turn = pt + (q.t - pt) * pv / (pv - q.v); pv = q.v; pt = q.t; }
   return { v: Math.max(0, Math.min(1, Math.abs(v) / VMAX)), north: v > 0, turn: turn ?? T + 6 * HOUR }; };
+// William (23 Dec): never show a stream speed. Say where the stream is in its cycle between its two slack waters instead:
+// slack water (slowest), speeding up, at max speed, slowing down, then slack water again as it turns. The run between two slacks
+// isn't always 6 hours, so each stage is a share of this run: 30 min either side of a turn is slack water, then thirds.
+// Speeds are still used behind the scenes (arrow size, warning levels).
+const STAGE = ["slack water", "speeding up", "at max speed", "slowing down"];
+const streamStart = (st, T) => { for (let n = 1; n <= 60; n++) { const t = T - n * HOUR / 6, p = streamAt(t); if (!p || p.north !== st.north) return p ? Math.min(p.turn, T) : t; } return st.turn - 6.2 * HOUR; };
+const streamStage = (st, T) => { if (!st) return null; const a = streamStart(st, T), f = (T - a) / ((st.turn - a) || 1);
+  return T - a < HOUR / 2 || st.turn - T < HOUR / 2 ? 0 : f < 1 / 3 ? 1 : f > 2 / 3 ? 3 : 2; };
+const stageWord = (st, T) => STAGE[streamStage(st, T)];
 const tideAt = T => { const all = tidesOf(), i = all.findIndex(p => p.t > T); if (i < 1) return null; const a = all[i - 1], b = all[i];
   const f = (1 - Math.cos(Math.PI * (T - a.t) / (b.t - a.t))) / 2; return { rising: b.k > 0, full: b.k > 0 ? f : 1 - f, next: b }; };
 
@@ -627,7 +636,7 @@ function drawScene(T) {
   if (rip) { rs.innerHTML = `<b>Rip currents</b> <span>${rip} with this swell</span>`; Object.assign(rs.style, { left: M + "px", right: M + "px", top: ripTop + "px", height: ripH + "px", fontSize: FS + "px" }); }
   // Portland Race (tide race beaches): its state under the Streams strip, coloured from pale (likely calmest) to dark red (very rough).
   const rcs = $("raceStrip"); rcs.hidden = !race;
-  if (race) { const why = race.lv === 0 ? "near slack" : race.wind && race.swell ? "wind and swell against stream" : race.wind ? "wind over tide" : race.swell ? "swell against stream" : race.big ? "big sea" : `stream ${Math.round(race.kmh)}km/h`;
+  if (race) { const why = race.lv === 0 ? "near slack" : race.wind && race.swell ? "wind and swell against stream" : race.wind ? "wind over tide" : race.swell ? "swell against stream" : race.big ? "big sea" : `stream ${stageWord(race.st, T)}`;
     rcs.innerHTML = `<b>${esc(BEACH.race)}</b> <span>${RACE_WORDS[race.lv]} · ${why}</span>`;
     Object.assign(rcs.style, { left: M + "px", right: M + "px", top: ripTop + "px", height: ripH + "px", fontSize: FS + "px", background: RACE_BG[race.lv], color: race.lv >= 2 ? "#FFFFFF" : C.ink }); }
   const tb = $("tideStrip"), tTop = Math.round(Math.max(...curve.filter(([x]) => x < w / 2).map(p => p[1])) + 12);
@@ -1361,7 +1370,7 @@ const LESSONS = {
     ["What it is", BEACH.rule ? "The tide doesn't only rise and fall: it also moves water along the coast. At Deal the stream runs north for about six hours, from 2 hours before high water to 4 hours after, then south until 2 hours before the next high water."
       : `The tide doesn't only rise and fall: it also moves water along the coast. At ${BEACH.name} the stream runs ${LEFT}, then ${RIGHT}, turning about every six hours.${BEACH.race ? ` Off the end of the Bill it speeds up and forms ${BEACH.race}.` : ""}`],
     ["How it shows here", `Light blue arrows lie flat on the sea: left for ${LEFT}, right for ${RIGHT}. The longer and bolder they are, the faster the stream. The strip at the top says which way it flows and when it next turns."`],
-    ["What to look out for", `It's strongest in the middle of each run and around strong spring tides${BEACH.rule ? ", up to about 3.3km/h going north at Deal" : ""}. That's faster than most people can swim or paddle for long. Head out against the stream first, so it brings you home. Slack water times are for calm weather: wind can move them by up to an hour, later when it blows with the stream and sooner when it blows against it.`],
+    ["What to look out for", `It's strongest in the middle of each run and around strong spring tides${BEACH.rule ? ", especially going north at Deal" : ""}. That's faster than most people can swim or paddle for long. Head out against the stream first, so it brings you home. Slack water times are for calm weather: wind can move them by up to an hour, later when it blows with the stream and sooner when it blows against it.`],
     ["How it combines", "Stream against the wind, or against the swell, makes the sea short, steep and choppy."]]],
   wind: ["Wind", [
     ["What it is", "Wind pushes the surface of the sea and builds small, short waves on top of any swell."],
@@ -1415,8 +1424,8 @@ const COLLIDE = PA_WARN || (() => { const q = new URLSearchParams(location.searc
 const apart = (a, b) => Math.abs(((((a - b) % 360) + 540) % 360) - 180);
 const collisions = (hr, st) => { if (!hr || hr.k == null || hr.from == null) return [];
   const w = kmh(hr.k), wTo = (hr.from + 180) % 360, sTo = st ? (BEACH.faces - 90 + (st.north ? 0 : 180) + 360) % 360 : null, swTo = hr.d != null ? (hr.d + 180) % 360 : null, x = hr.x ?? 0, out = [];
-  if (st && st.v >= 0.5 && w >= 20 && apart(wTo, sTo) >= 135) out.push(["wind", "stream", `Wind against tide: ${w}km/h wind blowing into the ${sKmh(st).toFixed(1)}km/h stream running ${sDir(st.north)} piles up a short, steep, breaking sea`]);
-  if (st && st.v >= 0.5 && swTo != null && x >= 1 && apart(swTo, sTo) >= 135) out.push(["swell", "stream", `Swell against tide: waves up to ${metres(x)} running into the ${sKmh(st).toFixed(1)}km/h stream stand up steep and break`]);
+  if (st && st.v >= 0.5 && w >= 20 && apart(wTo, sTo) >= 135) out.push(["wind", "stream", `Wind against tide: ${w}km/h wind blowing into the stream running ${sDir(st.north)} piles up a short, steep, breaking sea`]);
+  if (st && st.v >= 0.5 && swTo != null && x >= 1 && apart(swTo, sTo) >= 135) out.push(["swell", "stream", `Swell against tide: waves up to ${metres(x)} running into the stream stand up steep and break`]);
   if (swTo != null && w >= 29 && x >= 1 && apart(wTo, swTo) >= 135) out.push(["wind", "swell", `Wind against swell: a ${w}km/h wind blowing into waves up to ${metres(x)} makes them steep and dumping`]);
   return out; };
 const windOverTide = T => { const hr = hourAt(T), st = streamAt(T); if (hr?.k == null || hr.from == null || !st) return "";
@@ -1445,15 +1454,15 @@ const READ = {
     const list = s => s.map(([a, b]) => `<b>${clock(a)}</b> to <b>${clock(b + Q)}</b>`).join(", ");
     const out = [`<p>${esc(BEACH.race)} is <b>${RACE_WORDS[r.lv]}</b> at ${clock(T)}. ` + (r.ms < 0.5
       ? `The stream at the race is near <b>slack water</b>: it turns to run <b>${sDir(!st.north)}</b> in about ${until(Math.max(0, st.turn - T))}.`
-      : `The stream at the race is running <b>${sDir(st.north)}</b> at about <b>${r.kmh.toFixed(1)}km/h</b> in the forecast model, and turns in about ${until(st.turn - T)}.`) + `</p>`,
+      : `The stream at the race is running <b>${sDir(st.north)}</b> and is <b>${stageWord(st, T)}</b> in the forecast model. It turns in about ${until(st.turn - T)}.`) + `</p>`,
       `<p>Where the tidal stream sweeps round the end of the Bill it runs over a shallow, uneven ridge on the seabed (Portland Ledge), and the water piles up into steep, breaking, confused waves. The race is roughest when the stream runs hard, and much worse when it runs <b>against the wind</b> or <b>against the swell</b>. It's likely calmest around <b>slack water</b>, when the stream turns.</p>`];
     if (r.wind) out.push(`<p class="warn"><b>Wind over tide:</b> the ${kmh(hr.k)}km/h wind is blowing against the stream, which makes the race much steeper and more broken.</p>`);
     if (r.swell) out.push(`<p class="warn"><b>Swell against the stream:</b> waves up to ${metres(hr.x)} are running into the stream, so they stand up and break in the race.</p>`);
     if (r.big && !r.wind && !r.swell) out.push(`<p class="warn"><b>A big sea:</b> strong wind or big waves make the race rougher at any state of the stream.</p>`);
     out.push(`<h3>${dayWord(T)} race</h3><p>Likely calmest (slack water at the race): ${calm.length ? list(calm) : "no slack spell in the forecast"}.${calm.length && day.some(p => p[2] < 0.5 && p[1] > 0) ? " With today's wind and waves, even slack water is likely to be lively." : ""}<br>Likely roughest: ${rough.length ? list(rough) : "no spell rated rough"}.</p>`,
-      `<p>These are spells when the model's stream at the race is under about 2km/h. Slack water off the Bill is short, because the stream turns quickly, and the weather can move it by an hour or more.</p>`,
+      `<p>These are spells when the model's stream at the race is at its slowest. Slack water off the Bill is short, because the stream turns quickly, and the weather can move it by an hour or more.</p>`,
       `<h3>How this compares with passage guides</h3><p>Passage guides time the race from high water at Dover. They give the stream off the Bill turning <b>east about 4½ to 5 hours after high water Dover</b> and <b>west from about 1 hour before high water Dover</b>. When we checked this forecast model at the race against them (19 to 21 Dec 2026), its turns agreed to within about <b>30 minutes</b>.</p>`,
-      `<p class="warn"><b>The speeds don't agree.</b> On the days we checked, the model's stream peaked at about 7km/h. Guides report up to about 13km/h at strong springs, and more in and near the race itself. The model's 1.5km grid smooths the race out, so its speeds here are too low: the times are a guide, the speeds are not.</p>`,
+      `<p class="warn"><b>The strength doesn't agree.</b> On the days we checked, the model's stream at the race was much weaker than guides report at strong springs, and the race itself runs harder still. The model's 1.5km grid smooths the race out, so the times are a guide, its strength is not.</p>`,
       `<h3>It varies</h3><p>Slack times are for calm weather. Guides say they shift by about 15 to 30 minutes in settled weather, and by an hour or more in strong winds. The race moves with the stream, east of the Bill on the east-going stream and west of it on the west-going stream, and can reach several kilometres out to sea. The inshore passage between the race and the Bill is narrow and its streams are hard to predict; guides warn against it at strong springs and in strong wind or swell.</p>`,
       `<p>This is a rule of thumb from a forecast model, not a passage plan. Compare it with the Admiralty tidal stream atlas or a pilot book, and look at the sea yourself. In an emergency call <b>999</b> or <b>VHF channel 16</b> and ask for the <b>Coastguard</b>.</p>`,
       `<p class="draft">Guidance checked against <a href="https://www.eoceanic.com/sailing/routes/51/rounding_portland_bill_by_the_'inner_passage'/" rel="noopener">eOceanic</a>, <a href="https://montymariner.co.uk/tide-stream-charts/inshore-of-portland-race/" rel="noopener">Monty Mariner</a> and <a href="https://www.pbo.co.uk/seamanship/off-track-trouble-off-portland-bill-61378" rel="noopener">PBO</a>. Draft wording for the beta.</p>`);
@@ -1464,19 +1473,18 @@ const READ = {
     `<h3>If you're caught in one</h3><p>Don't fight it by heading straight back to the beach. If you're on a board, stay with it. <b>Float to live</b>: lean back, keep calm and get your breath back. Then move parallel to the beach until you're out of it, and head back in. Raise your hand and shout for help.</p>`,
     `<p>Lifeguards mark the areas they watch with red and yellow flags. In an emergency call <b>999</b> and ask for the <b>Coastguard</b>.</p>`]; },
   streams(T) { const st = streamAt(T); if (!st) return ["<p>There's no stream forecast for this time.</p>"];
-    const kph = sKmh(st), dir = sDir(st.north), other = sDir(!st.north), side = st.north ? "left" : "right", soon = st.turn - T;
-    const a = streamAt(T + HOUR), b = streamAt(T - HOUR);
-    let phase;
-    if (st.v < 0.15) phase = `It's <b>slack water</b>: the stream has almost stopped, and it will turn to run ${other} soon. This is the gentlest time to be in the water.`;
-    else if (soon < 1.25 * HOUR) phase = `It's <b>easing off and about to turn</b>: in about ${until(soon)} it will stop and start running ${other}.`;
-    else if (a && a.north === st.north && a.v > st.v + 0.05) phase = `It's <b>speeding up</b> and will get stronger over the next hour or so.`;
-    else if (b && b.north === st.north && b.v > st.v + 0.05) phase = `It's <b>slowing down</b>. It turns to run ${other} in about ${until(soon)}.`;
-    else phase = `It's <b>close to its strongest</b> right now. It turns to run ${other} in about ${until(soon)}.`;
-    return [`<p>The tidal stream is flowing <b>${dir}</b>, to your ${side} as you look out to sea, at about <b>${kph.toFixed(1)}km/h</b>.</p>`,
+    const dir = sDir(st.north), other = sDir(!st.north), side = st.north ? "left" : "right", soon = st.turn - T, stg = streamStage(st, T);
+    const phase = [soon < HOUR / 2 ? `It's <b>slack water</b>, the slowest part of the cycle: the stream is turning, and in about ${until(soon)} it will start running ${other}.`
+        : `It's <b>slack water</b>, the slowest part of the cycle: the stream has just turned and is starting to run ${dir}. It turns again in about ${until(soon)}.`,
+      `It's <b>speeding up</b>: it turned at slack water not long ago and is getting stronger. It turns to run ${other} in about ${until(soon)}.`,
+      `It's <b>at max speed</b>, in the middle of its run between two slack waters. It turns to run ${other} in about ${until(soon)}.`,
+      `It's <b>slowing down</b> towards slack water. It turns to run ${other} in about ${until(soon)}.`][stg];
+    return [`<p>The tidal stream is flowing <b>${dir}</b>, to your ${side} as you look out to sea.</p>`,
       `<p>${phase}${tideWord(T)}</p>`,
       windOverTide(T),
       slackNote(st, T),
-      `<p>Anything floating, including you, drifts ${dir} with it. ${st.v >= 0.5 ? "At this speed it's hard to make headway against, whether you're swimming or paddling, so start up-stream of where you want to finish, and stay close to the shore." : "At this speed most people can make headway against it, but you'll still drift if you stop."}</p>`]; },
+      `<p>Every tide the stream goes through the same cycle: <b>slack water</b> (slowest), <b>speeding up</b>, <b>max speed</b>, <b>slowing down</b>, then slack water again as it turns and runs the other way.</p>`,
+      `<p>Anything floating, including you, drifts ${dir} with it. ${st.v >= 0.5 ? "When it runs this hard it's hard to make headway against, whether you're swimming or paddling, so start up-stream of where you want to finish, and stay close to the shore." : "Right now most people can make headway against it, but you'll still drift if you stop."}</p>`]; },
   wind(T) { const hr = hourAt(T); if (hr?.k == null) return ["<p>There's no wind forecast for this time.</p>"];
     const k = kmh(hr.k), g = hr.g != null ? kmh(hr.g) : null, word = k < 12 ? "light" : k < 29 ? "moderate" : k < 39 ? "fresh" : k < 50 ? "strong" : "gale force";
     const from = hr.from ?? 0, off = Math.abs(((from - BEACH_FACES + 540) % 360) - 180);   // 0 = straight onshore, 180 = straight offshore
@@ -1586,7 +1594,7 @@ function planAt(a, T) {
   // when gentle they're an i (information), not a green flag. Strong ones keep their amber or red flag.
   const inf = l => (COLLIDE && l === 0 ? -1 : l), cross = rel === "cross-shore";
   const hits = COLLIDE && a !== "walk" && a !== "fish" ? collisions(hr, st).filter(h => !(a === "boat" && BEACH.race && h[1] === "stream")) : [];   // at a race the race line already names them
-  const S = sk == null ? null : st.v < 0.15 ? "slack water" : `stream ${sk.toFixed(1)}km/h ${sdir}`;
+  const stg = st ? streamStage(st, T) : null, S = sk == null ? null : stg === 0 ? "slack water" : `stream ${sdir}, ${STAGE[stg]}`;
   // Entry and exit (William, 20 Dec): a key part of the rating, and mostly down to the swell. Waves break harder at the shore
   // the longer their period, and harder on a steep shingle beach (they dump) or rocky ledges. ENTRY = [easier below, challenging from]
   // for each activity, in metres of the largest waves after those effects.
@@ -1638,7 +1646,7 @@ function planAt(a, T) {
     // Boats at a tide race: the race sets the rating (likely calmest near slack, roughest with a hard stream against wind or swell).
     const rc = raceAt(T);
     if (rc) { const why = [rc.wind && "wind against the stream", rc.swell && "swell against the stream", rc.big && "a big sea"].filter(Boolean).join(", ");
-      add(Math.min(2, rc.lv), rc.lv === 0 ? `${BEACH.race} likely calmest: near slack water` : `${BEACH.race} ${RACE_WORDS[rc.lv]}: stream ${rc.kmh.toFixed(1)}km/h ${sDir(rc.st.north)}${why ? ", " + why : ""}`); }
+      add(Math.min(2, rc.lv), rc.lv === 0 ? `${BEACH.race} likely calmest: near slack water` : `${BEACH.race} ${RACE_WORDS[rc.lv]}: stream ${sDir(rc.st.north)}, ${stageWord(rc.st, T)}${why ? ", " + why : ""}`); }
     add(k < 30 ? 0 : k < 45 ? 1 : 2, `${k < 30 ? "Wind" : "Strong wind"} ${k}${g > k ? "-" + g : ""}km/h`);
     if (g >= 55) add(2, `Gusts to ${g}km/h`);
     if (x != null) add(band(x, 1.5, 2.5), `Waves up to ${metres(x)}${hr.p != null ? `, ${Math.round(hr.p)}s period` : ""}`);
@@ -1811,7 +1819,7 @@ function intensityRead(T) {
     `<h3>Weak neaps</h3><p>At the <b>first quarter</b> and <b>last quarter</b> (the half moons), the sun pulls at right angles to the moon and partly cancels it out. The tide waves are smaller: lower highs, higher lows, and gentler streams.</p>`,
     `<h3>The fortnightly rhythm</h3><p>So the tides swing from strong springs to weak neaps and back about every two weeks, taking about a week each way. Around the UK the biggest tides come a day or two after the new or full moon, because the sea takes time to respond. The very biggest strong springs of the year come around the equinoxes in March and September.</p>`,
     `<h3>What's coming</h3><p>${[[quart, `The next ${nextHalf} is around <b>${F_DATE.format(new Date(quart))}</b>, so expect weak neaps a day or two after.`], [syz, `The next ${nextBig} is around <b>${F_DATE.format(new Date(syz))}</b>, so expect strong springs a day or two after.`]].sort((x, y) => x[0] - y[0]).map(x => x[1]).join(" ")}</p>`,
-    `<h3>What it means for you</h3><p>On strong springs the streams ${BEACH.key === "deal" ? "at Deal run hardest (up to about 3.3km/h going north)" : `at ${BEACH.name} run hardest`}, the sea comes further up the beach at high water and goes further out at low water, so the beach changes fast in the middle of the tide. On weak neaps the streams are gentler and the sea moves less, which makes them a better time for beginners, families and longer trips.</p>`];
+    `<h3>What it means for you</h3><p>On strong springs the streams ${BEACH.key === "deal" ? "at Deal run hardest, especially going north" : `at ${BEACH.name} run hardest`}, the sea comes further up the beach at high water and goes further out at low water, so the beach changes fast in the middle of the tide. On weak neaps the streams are gentler and the sea moves less, which makes them a better time for beginners, families and longer trips.</p>`];
   return out;
 }
 function openIntensity() {
@@ -1971,7 +1979,7 @@ function seaNow(T) {
   if (hr?.k != null) { const off = Math.abs(((hr.from - BEACH.faces + 540) % 360) - 180);
     out.push(`Wind: from the ${compassName(hr.from)}, average ${kmh(hr.k)}km/h${hr.g != null ? `, gusts ${kmh(hr.g)}km/h` : ""}, ${off <= 50 ? "onshore" : off >= 112 ? "offshore" : "cross-shore"}.`); }
   if (hr?.x != null) out.push(`Waves: most around ${metres(hr.hs ?? hr.x / 1.8)}, largest up to ${metres(hr.x)}${hr.p != null ? `, period ${Math.round(hr.p)}s` : ""}${hr.d != null ? `, coming from the ${compassName(hr.d)}` : ""}.`);
-  if (st) out.push(`Tidal stream: ${st.v < 0.15 ? "slack water" : `flowing ${sDir(st.north)} (to the ${st.north ? "left" : "right"} looking out to sea) at about ${sKmh(st).toFixed(1)}km/h`}, turns in ${until(st.turn - T)}.`);
+  if (st) out.push(`Tidal stream: ${streamStage(st, T) === 0 ? "slack water" : `flowing ${sDir(st.north)} (to the ${st.north ? "left" : "right"} looking out to sea), ${stageWord(st, T)}`}, turns in ${until(st.turn - T)}.`);
   else out.push(BEACH.streams ? "Tidal stream: no forecast." : "Tidal stream: almost none at this beach.");
   if (td) out.push(`Tide: ${td.rising ? "rising" : "falling"}, ${td.rising ? "high" : "low"} at ${clock(td.next.t)}${lv != null && td.next.h != null ? `, ${Math.abs(td.next.h - lv).toFixed(1)}m still to ${td.rising ? "rise" : "fall"}` : ""}.${tideWord(T)}`);
   if (sea) out.push(`Forecast sea state: ${sea[1]}.`);
@@ -2280,7 +2288,7 @@ const INFO = {
     <p><b>Wind, weather, UV, pressure and visibility:</b> Met Office UKV (2 km) and global models, contains Met Office data licensed under CC BY-SA 4.0, via <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). <b>Water temperature</b>, and waves when the Met Office wave model can't be reached: Open-Meteo.</p>
     <p><b>Sun and moon times:</b> worked out on your phone, using formulas from SunCalc by Vladimir Agafonkin (BSD licence).</p>
     <p><b>Map:</b> coastline, beaches and landmarks © OpenStreetMap contributors (ODbL), via Overture Maps.</p>
-    <p><b>Accuracy:</b> the model's stream turns at the race agreed with published passage guides to within about 30 minutes (checked 19 to 21 Dec 2026), but its speeds are much lower than the 7 to 10 knots pilots report at strong springs, because its 1.5km grid smooths the race out. The race rating is a rule of thumb from the model, not a passage plan. Heights are above chart datum, set from the Admiralty Portland tide table (checked 20 Dec 2026): the model's high and low waters come about 30 minutes early, and its tide range is about 0.5m bigger than the table's, because the forecast point is out at the race, not in Portland Harbour. Portland Bill is new in the beta and hasn't been checked against local knowledge yet.</p>
+    <p><b>Accuracy:</b> the model's stream turns at the race agreed with published passage guides to within about 30 minutes (checked 19 to 21 Dec 2026), but its stream is much weaker than pilots report at strong springs, because its 1.5km grid smooths the race out. The race rating is a rule of thumb from the model, not a passage plan. Heights are above chart datum, set from the Admiralty Portland tide table (checked 20 Dec 2026): the model's high and low waters come about 30 minutes early, and its tide range is about 0.5m bigger than the table's, because the forecast point is out at the race, not in Portland Harbour. Portland Bill is new in the beta and hasn't been checked against local knowledge yet.</p>
     <p id="infoUpdated"></p>` : !BEACH.streams ? `<p><b>Sea level and waves:</b> Copernicus Mediterranean Sea physics and wave models (4.2 km), for the sea about 5km off Grifeu beach, Llançà. Generated using E.U. Copernicus Marine Service Information. There are no tidal streams worth showing here.</p>
     <p><b>Wind, weather, UV and pressure:</b> Open-Meteo.com best-match weather models (CC BY 4.0). <b>Visibility:</b> NOAA GFS via Open-Meteo, because the local model's visibility reads far too low on clear mornings here. <b>Water temperature</b>, and waves when the wave model can't be reached: Open-Meteo.</p>
     <p><b>Sun and moon times:</b> worked out on your phone, using formulas from SunCalc by Vladimir Agafonkin (BSD licence).</p>
