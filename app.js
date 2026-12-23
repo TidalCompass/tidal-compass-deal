@@ -8,7 +8,7 @@
 // Each beach: where it is, the way it faces (the compass bearing you look along out to sea), its time zone and its model cells.
 // Llançà (Grifeu) has no tidal streams worth showing: the Mediterranean tide there is only about 20cm, so no stream arrows or strip.
 const BEACHES = {
-  deal: { key: "deal", name: "Deal", place: "Deal", area: "Kent", zone: "Europe/London", lat: 51.22, lon: 1.42, faces: 90, streams: true, rule: true, vmax: 0.9, left: "north", right: "south", bigTide: true, cd: 3.85,
+  deal: { key: "deal", name: "Deal", place: "Deal", area: "Kent", label: "Deal, Kent, UK", zone: "Europe/London", lat: 51.22, lon: 1.42, faces: 90, streams: true, rule: true, vmax: 0.9, left: "north", right: "south", bigTide: true, cd: 3.85,
     model: "Met Office", models: "ukmo_seamless,best_match", cache: "tc-deal-v7", cell: "TILEROW=1367&TILECOL=2064&I=69&J=67",
     phy: "NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy-", lvl: "ssh_anfc_1.5km-2D_PT1H-i_202511/zos", lvl15: "ssh_anfc_1.5km-2D_PT15M-i_202511/zos", cur: "cur_anfc_1.5km-2D_PT1H-i_202511/vo",
     wav: "NWSHELF_ANALYSISFORECAST_WAV_004_014/cmems_mod_nws_wav_anfc_1.5km_PT1H-i_202511/",
@@ -16,7 +16,7 @@ const BEACHES = {
     shore: "a steep shingle beach", shoreK: 1.15, shoreWarn: ", dumping on the steep shingle",
     notSurf: "Deal is not a recognised surf beach. The nearest official surf beach is Joss Bay, Broadstairs, about 17km north, lifeguarded in summer.",
     map: {"w":5600,"up":0.66,"d":"M3000 100L2875 94L2647 101L2391 101L1936 82L1702 100L1579 105L1519 103L1296 112L989 105L410 19L155 11L0 0L-326 8L-746 -17L-897 -14L-1128 1L-1421 34L-1671 72L-2152 172L-2556 267L-2575 277L-2784 320L-2844 337L-3000 391L-3000 900L3000 900Z","b":"M-2897 389L-2749 341L-2296 249L-2019 180L-1900 155L-1880 125L-1777 104L-1529 64L-1310 34L-935 6L-795 2L-517 18L-247 26L-239 14L-211 10L-203 15L-200 24L-133 21L-13 26L325 61L558 99L568 93L590 92L595 66L614 68L613 92L638 95L638 116L898 142L899 127L904 128L903 135L908 136L908 143L1005 162L1013 119L1079 121L1076 170L1228 172L1258 168L1261 149L1278 155L1292 175L1492 173L1605 165L1723 162L1735 201L1944 201L2026 196L2173 194L2180 200L2197 199L2200 192L2335 191L2538 204L2545 159L2795 151L2940 163L3000 173L3000 104L1634 71L256 -43L-517 -42L-1406 -10L-2595 253L-3000 359L-3000 418ZM2197 206L2075 207L2075 251L2094 220L2129 223L2134 249L2159 243L2171 227L2198 228Z","pier":"M-219 11L-214 -266L-197 -265L-185 -253L-175 -263L-196 -285L-239 -286L-260 -265L-250 -254L-238 -266L-221 -266L-226 12Z","lm":[[-210,-270,"Deal Pier","pier"],[253,117,"Deal Castle","castle"],[2347,350,"Walmer Castle","castle"]]} },
-  llanca: { key: "llanca", name: "Llançà", place: "Grifeu, Llançà", area: "Grifeu beach, Catalonia, Spain", zone: "Europe/Madrid", lat: 42.3812, lon: 3.1557, faces: 110, streams: false, bigTide: false,
+  llanca: { key: "llanca", name: "Llançà", place: "Grifeu, Llançà", area: "Grifeu beach, Catalonia, Spain", label: "Llançà, Girona, ES", zone: "Europe/Madrid", lat: 42.3812, lon: 3.1557, faces: 110, streams: false, bigTide: false,
     model: "Copernicus", models: "best_match,gfs_seamless", cache: "tc-llanca-v3",
     // Visibility from NOAA GFS: best match here is Météo-France AROME, whose visibility dropped to 0.4-0.8km on clear mornings (20 Dec 2026, William: "completely wrong").
     visModel: "gfs_seamless", cell: "TILEROW=1514&TILECOL=2084&I=104&J=250",
@@ -30,7 +30,7 @@ const BEACHES = {
   // across the end of the Bill (Met Office current uo, eastward), so here "left" (looking out) is east. No local rule: turns and
   // strength come from the model alone, at the race itself (50.497N 2.455W). Checked 19-21 Dec 2026 against published guidance
   // (turn times within about 30 min; model speeds well below the 7-10 knots pilots report at strong springs).
-  portland: { key: "portland", name: "Portland Bill", place: "Portland Bill", area: "Dorset", zone: "Europe/London", lat: 50.5132, lon: -2.4566, faces: 180,
+  portland: { key: "portland", name: "Portland Bill", place: "Portland Bill", area: "Dorset", label: "Portland Bill, Dorset, UK", zone: "Europe/London", lat: 50.5132, lon: -2.4566, faces: 180,
     streams: true, rule: false, vmax: 2.5, left: "east", right: "west", bigTide: true, cd: 1.5, race: "Portland Race",   // cd: checked v Admiralty EasyTide Portland 20 Dec 2026 (model mean ~0.5m low)
     // Activities (William, 19 Dec): only the ones this spot is used for, plus a factual note about the place (never "you shouldn't").
     acts: ["boat", "dive"], pose: "watch",   // William: a place for watching birds and boats, so a telescope on a tripod instead of stretching
@@ -41,6 +41,18 @@ const BEACHES = {
     shore: "rocky ledges", shoreK: 1.3, shoreWarn: " onto rocky ledges",
     notSurf: "Portland Bill is not a recognised surf beach.",
     map: {"w":8000,"up":0.66,"d":"M-386 343L-382 353L-383 342ZM-29 1298L52 1155L95 1123L127 1084L123 1064L139 1034L192 968L197 908L221 824L216 799L241 759L250 713L235 703L241 690L252 694L257 669L261 368L225 327L221 366L215 364L217 296L204 289L214 272L211 120L189 110L183 90L165 92L162 80L108 46L93 16L40 -7L21 -25L5 -20L-5 4L-17 -13L-24 24L-41 25L-63 44L-58 59L-89 103L-91 120L-144 173L-138 191L-157 194L-178 176L-206 205L-199 246L-236 217L-272 238L-271 268L-286 299L-273 334L-281 343L-297 329L-293 363L-319 376L-325 397L-333 383L-400 374L-403 344L-415 346L-417 404L-439 409L-461 435L-471 425L-475 450L-480 453L-487 418L-528 431L-526 460L-547 490L-535 511L-562 536L-573 519L-587 530L-590 563L-580 576L-613 603L-635 592L-648 660L-679 668L-694 631L-708 640L-694 662L-706 663L-722 639L-727 658L-750 638L-754 673L-777 721L-818 729L-835 716L-841 730L-863 739L-872 728L-883 753L-906 759L-957 816L-965 811L-992 853L-973 897L-976 951L-986 953L-996 1002L-1059 1090L-1055 1136L-1079 1149L-1121 1197L-1124 1214L-1234 1320L-32 1320Z","b":"M150 221L151 257L169 268L163 278L174 284L164 303L176 313L178 343L204 363L192 330L202 281L192 234L196 204L170 178L146 199L178 213Z","pier":"","lm":[[-2,121,"Portland Bill Lighthouse","building","l"],[209,118,"Pulpit Rock","point","r"],[-383,716,"Old Lower Lighthouse","building","r"]],"race":[-101,-1788]} },
+  // Wrightsville Beach, North Carolina (William, 23 Dec 2026): our first beach outside Europe. You stand on the beach by
+  // Johnnie Mercer's Pier looking out ESE over the Atlantic. Tide: NOAA tide predictions for station 8658163 (Wrightsville Beach,
+  // at the pier), heights above Mean Lower Low Water, the US chart datum; Open-Meteo sea level if NOAA can't be reached.
+  // No tidal streams: there's no reliable stream forecast along this open beach (the strong tidal currents are in Masonboro
+  // and Mason Inlets at each end of the island), so none is shown rather than estimated. Rip currents are this beach's main hazard.
+  wrightsville: { key: "wrightsville", name: "Wrightsville Beach", place: "Wrightsville Beach", area: "North Carolina, USA", label: "Wrightsville Beach, North Carolina, USA", zone: "America/New_York", lat: 34.2128, lon: -77.7862, faces: 120,
+    streams: false, bigTide: true, cd: 0, noaa: "8658163", rip: true,
+    model: "Copernicus", models: "best_match,gfs_seamless", cache: "tc-wrightsville-v1", cell: "TILEROW=1633&TILECOL=1163&I=38&J=156",
+    phy: null, lvl: null, lvl15: null, cur: null,
+    wav: "GLOBAL_ANALYSISFORECAST_WAV_001_027/cmems_mod_glo_wav_anfc_0.083deg_PT3H-i_202411/", wavStep: 3,
+    shore: null, shoreK: 1, shoreWarn: "",
+    notSurf: "Wrightsville Beach is a well-known surf beach, but surf reports aren't in the beta yet." },
 };
 // map: the coast around the beach for the map strip, in metres from where you stand (x to your right, y towards the land,
 // so the sea is at the top), drawn from OpenStreetMap data (ODbL) via Overture Maps. d = land, b = beaches.
@@ -51,6 +63,8 @@ const BEACH = (() => { const q = new URLSearchParams(location.search).get("beach
   return BEACHES[k] ?? BEACHES.deal; })();
 const ZONE = BEACH.zone, LANG = "en-GB", HOUR = 3600000, DAY = 86400000, AHEAD = 24, SPAN = 5 * DAY;   // William (23 Dec): the forecast covers the next 5 days
 const SPOT = { lat: BEACH.lat, lon: BEACH.lon };
+// Emergency number by country: 999 and the Coastguard in the UK, 112 in Spain, 911 and the Coast Guard in the USA.
+const SOS = BEACH.zone.startsWith("America/") ? "call <b>911</b> and ask for the <b>Coast Guard</b>" : BEACH.zone === "Europe/Madrid" ? "call <b>112</b>" : "${SOS}";
 // Bearings are drawn as if the beach faced east (as at Deal); ROT turns them for a beach facing another way.
 const ROT = BEACH.faces - 90;
 // Tidal streams run along the shore: st.north = flowing to your LEFT as you look out to sea (north at Deal, east at Portland).
@@ -156,11 +170,21 @@ const CACHE = BEACH.cache; // bump when the stored data changes shape
 const save = d => { try { localStorage.setItem(CACHE, JSON.stringify(d)); } catch {} };
 const restore = () => { try { const d = JSON.parse(localStorage.getItem(CACHE)); return d && d.at ? d : null; } catch { return null; } };
 
+// NOAA tide predictions (US beaches): hourly heights and the exact high and low waters, above MLLW, in one request each.
+const NOAA = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?application=TidalCompass&datum=MLLW&time_zone=gmt&units=metric&format=json&station=";
+const ymd = t => new Date(t).toISOString().slice(0, 10).replace(/-/g, "");
+const noaaT = x => Date.parse(x.replace(" ", "T") + ":00Z");
+const noaaTides = async (from, to) => { const q = `${NOAA}${BEACH.noaa}&begin_date=${ymd(from)}&end_date=${ymd(to + DAY)}&product=predictions&interval=`;
+  const [h, hl] = await Promise.all([getJson(q + "h"), getJson(q + "hilo")]);
+  const zs = (h.predictions ?? []).map(p => ({ t: noaaT(p.t), h: p.v === "" ? null : num(+p.v) })).filter(p => p.h != null && p.t >= from);
+  const tt = (hl.predictions ?? []).map(p => ({ t: noaaT(p.t), h: p.v === "" ? null : num(+p.v), k: p.type === "H" ? 1 : -1, q: 1 })).filter(p => p.h != null);
+  return [zs, [], tt]; };
 async function load() {
   const now = Date.now(), h0 = Math.floor(now / HOUR) * HOUR, old = D;
   const [om, mo] = await Promise.all([
     Promise.all([getJson(MARINE), getJson(SKY)]).catch(e => { console.warn("Open-Meteo", e); return null; }),
     // Sea level from 3 hours before today's midnight, so today's early tides are in the High and Low lines.
+    BEACH.noaa ? noaaTides(h0 - DAY, h0 + SPAN).catch(e => { console.warn("NOAA", e); return null; }) :
     Promise.all([moSeries("zos", h0 - Math.max(10, +fmt({ hour: "numeric", hourCycle: "h23" }).format(new Date(h0)) + 3) * HOUR, h0 + 40 * HOUR), (BEACH.streams ? moSeries("vo", h0 - 3 * HOUR, h0 + 40 * HOUR) : [])])
       .then(async ([zs, vs]) => { const tt = zs.length > 20 ? turns(zs) : []; return [zs, vs, tt.length >= 3 ? await sharpen(tt).catch(() => tt) : tt]; })
       .catch(e => { console.warn("Met Office", e); return null; }),
@@ -178,7 +202,7 @@ async function load() {
   }
   if (mo) {
     const [zs, vs, tt] = mo;
-    if (tt.length >= 3 && (vs.length > 20 || !BEACH.streams)) { d.moTides = tt; d.level = zs; d.flow = BEACH.streams ? vs.map(p => ({ t: p.t, v: p.h })) : null; d.src.mo = now; d.moEnd = null; }
+    if (tt.length >= 3 && (vs.length > 20 || !BEACH.streams)) { d.moTides = tt; d.level = zs; d.flow = BEACH.streams ? vs.map(p => ({ t: p.t, v: p.h })) : null; d.src.mo = now; d.moEnd = null; if (BEACH.noaa) d.src.noaa = now; }
   }
   if (!d.level && d.omLevel) d.level = d.omLevel;
   // Waves from the last load stay until today's arrive (loadWaves, straight after the first picture).
@@ -189,7 +213,7 @@ async function load() {
 }
 // The Met Office waves for the next 40 hours, every 2 hours; loaded after the tides so the page appears sooner.
 async function loadWaves() {
-  const h0 = Math.floor(Date.now() / HOUR) * HOUR, wv = await moWaves(h0 - 2 * HOUR, h0 + 40 * HOUR, 2).catch(e => { console.warn("Met Office waves", e); return []; });
+  const st = BEACH.wavStep ?? 2, h0 = Math.floor((Date.now() - 2 * HOUR) / (st * HOUR)) * st * HOUR, wv = await moWaves(h0, h0 + 42 * HOUR, st).catch(e => { console.warn("Met Office waves", e); return []; });
   wavesPending = false;
   if (wv.length >= 6) { D.waves = wv; D.src.wav = Date.now(); } else if (D.src.wav && Date.now() - D.src.wav > 6 * HOUR) D.waves = [];
   // No Open-Meteo at all: still show the Met Office waves, hour by hour.
@@ -198,6 +222,9 @@ async function loadWaves() {
 }
 // Then the rest of the Met Office forecast, to 5 days ahead, every 2 hours, in the background.
 async function extend() {
+  // NOAA beaches: the tide already reaches 5 days; only the rest of the waves (global model, every 3 hours) is left.
+  if (BEACH.noaa) { if (!D) return; const end = Math.floor(Date.now() / HOUR) * HOUR + SPAN + 3 * HOUR, wFrom = D.waves?.length ? D.waves[D.waves.length - 1].t + 3 * HOUR : Math.floor((Date.now() - 2 * HOUR) / (3 * HOUR)) * 3 * HOUR;
+    if (wFrom >= end) return; const wv = await moWaves(wFrom, end, 3).catch(() => []); wavesPending = false; if (wv.length) { D.waves = [...D.waves, ...wv]; D.src.wav ??= Date.now(); applyWaves(D); save(D); } return; }
   if (!D?.level?.length || (BEACH.streams && !D.flow?.length) || !D.src.mo) return;
   const from = Math.max(D.level[D.level.length - 1].t, D.flow?.length ? D.flow[D.flow.length - 1].t : 0) + 2 * HOUR, to = Math.floor(Date.now() / HOUR) * HOUR + SPAN + 2 * HOUR;
   if (from >= to) return;
@@ -1261,7 +1288,7 @@ function render() {
     return `<div><span class="t">${clock(at)}</span><svg viewBox="0 0 24 24" role="img" aria-label="${lab}" fill="none" stroke="${C.accent}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${ARROW[a]}</svg><span class="v">${ss ? ss[0] : "–"}</span></div>`; }).join("");
 
   const parts = [];
-  if (D.src.mo) parts.push(BEACH.model + " " + clock(D.src.mo)); else parts.push(BEACH.streams ? (BEACH.rule ? "Met Office model not reached: tide and stream from Open-Meteo and the Deal rule" : "Met Office model not reached: tide from Open-Meteo, no stream forecast") : "Copernicus model not reached: sea level from Open-Meteo");
+  if (D.src.mo) parts.push((BEACH.noaa ? "NOAA tides" : BEACH.model) + " " + clock(D.src.mo)); else parts.push(BEACH.noaa ? "NOAA tides not reached: tide from Open-Meteo" : BEACH.streams ? (BEACH.rule ? "Met Office model not reached: tide and stream from Open-Meteo and the Deal rule" : "Met Office model not reached: tide from Open-Meteo, no stream forecast") : "Copernicus model not reached: sea level from Open-Meteo");
   if (!D.src.wav && !wavesPending) parts.push(BEACH.model + " waves not reached: waves from Open-Meteo");
   if (D.src.om) parts.push("Open-Meteo " + clock(D.src.om)); else parts.push("Open-Meteo not reached");
   $("updated").textContent = "Updated: " + parts.join(" · ") + ".";
@@ -1278,7 +1305,7 @@ function drawCurve(now) {
 
 // ---------- Map strip: the beach from above, sea at the top, with where you stand and the sea you're looking at ----------
 function drawMap(T = viewAt()) {
-  const m = BEACH.map, svg = $("mapSvg"); if (!m || !svg) return;
+  const m = BEACH.map, svg = $("mapSvg"); if (svg) svg.closest(".map-strip").hidden = !m; if (!m || !svg) return;   // no map yet for this beach: hide the strip
   const w = svg.clientWidth || 340, h = svg.clientHeight || 120, Wm = m.w ?? 3000, s = w / Wm, Hm = h / s, y0 = -Hm * (m.up ?? 0.66), px = 1 / s;
   const R = -y0 * 0.9, half = 42 * Math.PI / 180, ax = R * Math.sin(half), ay = -R * Math.cos(half);
   // North: the beach faces BEACH.faces, which is straight up here.
@@ -1405,10 +1432,10 @@ const BEACH_FACES = BEACH.faces;
 // The nearest established surf beach, for beaches that aren't (information only, never a recommendation).
 const SURF_BEACH = false;   // only official surf beaches get surf reports (William's list, to come)
 const NOT_SURF = BEACH.notSurf;
-const RIP_BEACH = new URLSearchParams(location.search).has("rip");
+const RIP_BEACH = new URLSearchParams(location.search).has("rip") || !!BEACH.rip;   // Wrightsville Beach: on (rip currents are its main hazard)
 // Draft thresholds for William to check: rips run when waves push water onto a surf beach and it flows back out.
 const ripRisk = hr => !RIP_BEACH || hr?.x == null ? null : hr.x >= 1 ? "likely" : hr.x >= 0.6 && (hr.p ?? 0) >= 8 ? "possible" : null;
-const tideWord = T => { if (!BEACH.bigTide) return ""; const c = coefOf(T); return c == null ? "" : c < 45 ? " These are weak neap tides, so the streams are gentler than usual." : c > 85 ? " These are strong spring tides, so the streams run harder than usual." : ""; };
+const tideWord = T => { if (!BEACH.bigTide) return ""; const c = coefOf(T); return c == null ? "" : c < 45 ? (BEACH.streams ? " These are weak neap tides, so the streams are gentler than usual." : " These are weak neap tides, so the tide rises and falls less than usual.") : c > 85 ? (BEACH.streams ? " These are strong spring tides, so the streams run harder than usual." : " These are strong spring tides, so the tide rises and falls more than usual.") : ""; };
 // Slack water times are for calm weather. Wind blowing the same way as the stream keeps the surface water moving and
 // delays the turn; wind blowing against it brings the turn sooner. Up to about an hour either side (William).
 const slackNote = (st, T) => { const hr = hourAt(T), k = hr?.k != null ? kmh(hr.k) : 0, c = hr?.from != null ? Math.cos((hr.from - ROT) * Math.PI / 180) : 0;
@@ -1480,7 +1507,7 @@ const READ = {
     `<p>Rip currents are ${r ? `<b>${r}</b>` : "possible"} with waves of up to <b>${hr?.x != null ? metres(hr.x) : "–"}</b>${hr?.p != null ? ` and a <b>${Math.round(hr.p)}s</b> period` : ""}. Waves push water up the beach, and it flows back out to sea in narrow, fast channels: rips. They can carry people and boards out beyond the breaking waves in seconds, even in shallow water.</p>`,
     `<h3>How to spot one</h3><p>Look for a darker, calmer-looking channel between the breaking waves, where fewer waves break. Sometimes there's foam, seaweed or sandy water drifting out to sea. Rips are often strongest around low tide, and next to groynes, piers and rocks.</p>`,
     `<h3>If you're caught in one</h3><p>Don't fight it by heading straight back to the beach. If you're on a board, stay with it. <b>Float to live</b>: lean back, keep calm and get your breath back. Then move parallel to the beach until you're out of it, and head back in. Raise your hand and shout for help.</p>`,
-    `<p>Lifeguards mark the areas they watch with red and yellow flags. In an emergency call <b>999</b> and ask for the <b>Coastguard</b>.</p>`]; },
+    `<p>${BEACH.zone.startsWith("America/") ? "Lifeguards fly warning flags at their stands." : "Lifeguards mark the areas they watch with red and yellow flags."} In an emergency ${SOS}.</p>`]; },
   streams(T) { const st = streamAt(T); if (!st) return ["<p>There's no stream forecast for this time.</p>"];
     const dir = sDir(st.north), other = sDir(!st.north), side = st.north ? "left" : "right", soon = st.turn - T, stg = streamStage(st, T);
     const phase = [soon < slackHalf(T) ? `It's <b>slack water</b>, the slowest part of the cycle: the stream is turning, and in about ${until(soon)} it will start running ${other}.`
@@ -1895,7 +1922,7 @@ function intensityRead(T) {
     `<h3>Weak neaps</h3><p>At the <b>first quarter</b> and <b>last quarter</b> (the half moons), the sun pulls at right angles to the moon and partly cancels it out. The tide waves are smaller: lower highs, higher lows, and gentler streams.</p>`,
     `<h3>The fortnightly rhythm</h3><p>So the tides swing from strong springs to weak neaps and back about every two weeks, taking about a week each way. Around the UK the biggest tides come a day or two after the new or full moon, because the sea takes time to respond. The very biggest strong springs of the year come around the equinoxes in March and September.</p>`,
     `<h3>What's coming</h3><p>${[[quart, `The next ${nextHalf} is around <b>${F_DATE.format(new Date(quart))}</b>, so expect weak neaps a day or two after.`], [syz, `The next ${nextBig} is around <b>${F_DATE.format(new Date(syz))}</b>, so expect strong springs a day or two after.`]].sort((x, y) => x[0] - y[0]).map(x => x[1]).join(" ")}</p>`,
-    `<h3>What it means for you</h3><p>On strong springs the streams ${BEACH.key === "deal" ? "at Deal run hardest, especially going north" : `at ${BEACH.name} run hardest`}, the sea comes further up the beach at high water and goes further out at low water, so the beach changes fast in the middle of the tide. On weak neaps the streams are gentler and the sea moves less, which makes them a better time for beginners, families and longer trips.</p>`];
+    `<h3>What it means for you</h3><p>On strong springs ${!BEACH.streams ? "" : `the streams ${BEACH.key === "deal" ? "at Deal run hardest, especially going north" : `at ${BEACH.name} run hardest`}, `}the sea comes further up the beach at high water and goes further out at low water, so the beach changes fast in the middle of the tide. On weak neaps ${BEACH.streams ? "the streams are gentler and " : ""}the sea moves less, which makes them a better time for beginners, families and longer trips.</p>`];
   return out;
 }
 function openIntensity() {
@@ -2081,7 +2108,7 @@ async function shrinkPhoto(file) {
   cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height); bmp.close?.();
   return cv.toDataURL("image/jpeg", 0.82);
 }
-const SEASCAN_NOTE = `<p class="draft">SeaScan describes conditions; it doesn't tell you what to do. A photo shows only part of the picture, and what's easy for one person is hard for another: it depends on your experience and skill, how much risk you accept, your fitness and your equipment. In an emergency call <b>999</b> and ask for the <b>Coastguard</b>.</p>`;
+const SEASCAN_NOTE = `<p class="draft">SeaScan describes conditions; it doesn't tell you what to do. A photo shows only part of the picture, and what's easy for one person is hard for another: it depends on your experience and skill, how much risk you accept, your fitness and your equipment. In an emergency ${SOS}.</p>`;
 function openSeaScan() {
   $("sheetTitle").textContent = "SeaScan";
   $("sheetBody").innerHTML = `<p>Point your camera at the sea, with the waterline and some horizon in the picture, and take a photo. ${SEASCAN_URL ? "Tidal Compass reads it and compares it with the forecast for right now." : "You'll see what the forecast says you should be seeing, so you can compare it with the sea in front of you."}</p>` +
@@ -2277,8 +2304,8 @@ if (SEASCAN) $("tabCamera").hidden = false;
 // Picking another beach reloads the page for it (?beach=), and it's remembered for next time.
 function listBeaches() {
   const q = $("finderInput").value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const hits = Object.values(BEACHES).filter(b => !q || (b.name + " " + b.place + " " + b.area + " " + b.key).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(q));
-  $("finderList").innerHTML = hits.map(b => `<li><button type="button" data-beach="${b.key}"><span><b>${esc(b.name)}</b> <small>${esc(b.area)}</small></span><small>${b === BEACH ? "Selected" : ""}</small></button></li>`).join("");
+  const hits = Object.values(BEACHES).filter(b => !q || (b.label + " " + b.place + " " + b.area + " " + b.key).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(q));
+  $("finderList").innerHTML = hits.map(b => `<li><button type="button" data-beach="${b.key}"><span>${esc(b.label)}</span><small>${b === BEACH ? "Selected" : ""}</small></button></li>`).join("");
   $("finderNote").textContent = hits.length ? "More beaches are coming. Each one is checked against local knowledge before it's added."
     : "That beach isn't in the beta yet. More beaches are coming once they're checked.";
   $("finderList").querySelectorAll("[data-beach]").forEach(b => b.addEventListener("click", () => { $("finder").hidden = true; const k = b.dataset.beach;
@@ -2360,7 +2387,13 @@ const showDisc = () => { if (matchMedia("(display-mode: standalone)").matches ||
 $("discOk").addEventListener("click", () => { $("disclaimer").hidden = true; try { localStorage.setItem("tc-disclaimer", "1"); } catch {} floodStart(); });
 // The menu (top left): the less-used pages.
 const INFO = {
-  data: ["Data sources", BEACH.race ? `<p><b>Tide, tidal streams and waves:</b> Met Office North-West Shelf ocean and wave models (1.5 km), for the sea in Portland Race, about 1.8km south of the Bill. Generated using E.U. Copernicus Marine Service Information. The stream is the model's east-west current there; there is no local rule.</p>
+  data: ["Data sources", BEACH.noaa ? `<p><b>Tide:</b> NOAA tide predictions for station 8658163, Wrightsville Beach (Johnnie Mercer's Pier), from the NOAA Center for Operational Oceanographic Products and Services. Heights are above Mean Lower Low Water (MLLW), the chart datum used on US charts. If NOAA can't be reached, sea level comes from Open-Meteo.</p>
+    <p><b>Tidal streams:</b> not shown. There's no reliable forecast of the stream along this open beach, so we show none rather than estimate it. The strong tidal currents here run through Masonboro Inlet and Mason Inlet, at each end of the island.</p>
+    <p><b>Waves:</b> Copernicus global wave model (about 9 km), for the sea off the beach. Generated using E.U. Copernicus Marine Service Information.</p>
+    <p><b>Wind, weather, UV, pressure and visibility:</b> Open-Meteo.com best-match weather models, mostly NOAA's (CC BY 4.0). <b>Water temperature</b>, and waves when the wave model can't be reached: Open-Meteo.</p>
+    <p><b>Sun and moon times:</b> worked out on your phone, using formulas from SunCalc by Vladimir Agafonkin (BSD licence).</p>
+    <p><b>Accuracy:</b> NOAA's predictions are for calm weather: wind and air pressure can make the tide earlier or later, and higher or lower. The global wave model is coarse (about 9km), so waves at the beach can differ, especially close in. Wrightsville Beach is new in the beta and hasn't been checked against local knowledge yet.</p>
+    <p id="infoUpdated"></p>` : BEACH.race ? `<p><b>Tide, tidal streams and waves:</b> Met Office North-West Shelf ocean and wave models (1.5 km), for the sea in Portland Race, about 1.8km south of the Bill. Generated using E.U. Copernicus Marine Service Information. The stream is the model's east-west current there; there is no local rule.</p>
     <p><b>Wind, weather, UV, pressure and visibility:</b> Met Office UKV (2 km) and global models, contains Met Office data licensed under CC BY-SA 4.0, via <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). <b>Water temperature</b>, and waves when the Met Office wave model can't be reached: Open-Meteo.</p>
     <p><b>Sun and moon times:</b> worked out on your phone, using formulas from SunCalc by Vladimir Agafonkin (BSD licence).</p>
     <p><b>Map:</b> coastline, beaches and landmarks © OpenStreetMap contributors (ODbL), via Overture Maps.${FLOOD ? " Flood Tide places also contain OS data © Crown copyright and database right 2026." : ""}</p>
@@ -2521,6 +2554,15 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && (!
 setInterval(() => { if (!document.hidden) render(); }, 60000);
 
 let seen = null; try { seen = localStorage.getItem("tc-disclaimer"); } catch {}
+// William (23 Dec 2026): every pop-up has an X at the top right, so you can always leave it quickly. It stays in reach
+// (sticky) when a long pop-up is scrolled. On the first-open notice it does the same as "I understand".
+{ const X_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
+  const addX = (el, close) => { const b = document.createElement("button"); b.type = "button"; b.className = "x-close"; b.setAttribute("aria-label", "Close"); b.innerHTML = X_SVG;
+    b.addEventListener("click", e => { e.stopPropagation(); close(); }); el.prepend(b); };
+  document.querySelectorAll(".sheet > .sheet-card").forEach(card => { const sh = card.parentElement;
+    addX(card, () => { if (sh.id === "disclaimer") $("discOk").click(); else if (sh.id === "finder") $("finderClose").click(); else if (sh.id === "sheet") $("sheetClose").click(); else sh.hidden = true; }); });
+  addX($("survey"), () => $("svLater").click()); }
+$("discSos").innerHTML = `In an emergency ${SOS}.`;
 if (!seen) showDisc(); else floodStart();
 D = restore();
 if (D) { render(); if (Date.now() - D.at <= 30 * 60000) extend().then(render).catch(() => {}); }
