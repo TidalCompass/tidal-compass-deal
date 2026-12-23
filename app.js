@@ -60,9 +60,17 @@ const BEACHES = {
 // so the sea is at the top), drawn from OpenStreetMap data (ODbL) via Overture Maps. d = land, b = beaches.
 // Grifeu: Platja de Grifeu, north of Llançà harbour (OpenStreetMap); facing 110° (ESE) worked out from the coastline there.
 // The beach shown: ?beach=llanca in the address, else the last one picked, else Deal.
-const BEACH = (() => { const q = new URLSearchParams(location.search).get("beach"); let k = q && BEACHES[q] ? q : null;
-  try { if (k) localStorage.setItem("tc-beach", k); else k = localStorage.getItem("tc-beach"); } catch {}
-  return BEACHES[k] ?? BEACHES.deal; })();
+// Each beach has its own address (William, 23 Dec 2026): tidalcompass.github.io/tidal-compass-<beach>, e.g. tidal-compass-wrightsville.
+// Those pages live in the tidalcompass.github.io repository: each is a tiny page that loads this app with window.TC_BEACH set.
+// Deal keeps /tidal-compass-deal/ (and always shows Deal there). Old ?beach= links are sent to that beach's own page.
+const LIVE_SITE = location.hostname === "tidalcompass.github.io", PAGE = k => (k === "deal" ? "/tidal-compass-deal/" : `/tidal-compass-${k}/`);
+const BEACH = (() => { const q = new URLSearchParams(location.search).get("beach"), fixed = BEACHES[window.TC_BEACH] ? window.TC_BEACH : null;
+  let k = fixed ?? (q && BEACHES[q] ? q : null);
+  // On the live site the address decides the beach (the Deal address shows Deal); elsewhere (tests) the last one picked.
+  try { if (k) localStorage.setItem("tc-beach", k); else if (!LIVE_SITE) k = localStorage.getItem("tc-beach"); } catch {}
+  k = BEACHES[k] ? k : "deal";
+  if (LIVE_SITE && !fixed && k !== "deal") { const u = new URLSearchParams(location.search); u.delete("beach"); location.replace(PAGE(k) + (u.toString() ? "?" + u : "")); }
+  return BEACHES[k]; })();
 const ZONE = BEACH.zone, LANG = "en-GB", HOUR = 3600000, DAY = 86400000, AHEAD = 24, SPAN = 5 * DAY;   // William (23 Dec): the forecast covers the next 5 days
 const SPOT = { lat: BEACH.lat, lon: BEACH.lon };
 // Emergency number by country: 999 and the Coastguard in the UK, 112 in Spain, 911 and the Coast Guard in the USA.
@@ -2312,6 +2320,7 @@ function listBeaches() {
     : "That beach isn't in the beta yet. More beaches are coming once they're checked.";
   $("finderList").querySelectorAll("[data-beach]").forEach(b => b.addEventListener("click", () => { $("finder").hidden = true; const k = b.dataset.beach;
     if (k === BEACH.key) return; try { localStorage.setItem("tc-beach", k); } catch {}
+    if (LIVE_SITE) { location.href = PAGE(k); return; }
     const u = new URLSearchParams(location.search); u.set("beach", k); location.href = location.pathname + "?" + u; }));
 }
 // The page shows the chosen beach's name.
