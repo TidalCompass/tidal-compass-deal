@@ -1,0 +1,123 @@
+{
+ "key": "lee-on-the-solent",
+ "name": "Lee-on-the-Solent",
+ "area": "Hampshire",
+ "version": 1,
+ "place": {
+  "lat": 50.7869,
+  "lon": -1.1792,
+  "beach": "Browndown Point",
+  "faces": 193,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1375&TILECOL=2034&I=141&J=38",
+  "lat": 50.78378,
+  "lon": -1.18182,
+  "faces": 193,
+  "left": "ESE",
+  "right": "WNW",
+  "vmax": 0.77,
+  "axis": 121,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.0,
+  "right": 1.5
+ },
+ "gauge": {
+  "name": "Portsmouth",
+  "km": 5,
+  "model_minus_measured": 5
+ },
+ "slack": [
+  {
+   "to": "ESE",
+   "after_hw": 2.53,
+   "earliest": 1.93,
+   "latest": 3.3,
+   "text": "HW+2h32"
+  },
+  {
+   "to": "WNW",
+   "after_hw": -2.98,
+   "earliest": -3.42,
+   "latest": -2.38,
+   "text": "HW-2h59"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "disagrees",
+   "minutes": {
+    "ESE": -86,
+    "WNW": -57
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "ESE": -24,
+    "WNW": 16
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Picked Browndown Point. The coastline looks SSW (193°) close in and SSW (205°) over 2km."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.4km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs ESE and WNW, 18° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 97% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Portsmouth tide gauge (5km away) the model's high water is 5 min later than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 19 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-23T21:51:44Z",
+ "stamp": "6c5cfee6cfcb"
+}
