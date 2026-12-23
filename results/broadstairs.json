@@ -1,0 +1,123 @@
+{
+ "key": "broadstairs",
+ "name": "Broadstairs",
+ "area": "Kent",
+ "version": 1,
+ "place": {
+  "lat": 51.3364,
+  "lon": 1.4302,
+  "beach": "Ramsgate Sands",
+  "faces": 131,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1365&TILECOL=2064&I=52&J=93",
+  "lat": 51.32432,
+  "lon": 1.42424,
+  "faces": 131,
+  "left": "NNE",
+  "right": "SSW",
+  "vmax": 1.26,
+  "axis": 31,
+  "streams": true
+ },
+ "speed": {
+  "left": 2.4,
+  "right": 2.4
+ },
+ "gauge": {
+  "name": "Dover",
+  "km": 26,
+  "model_minus_measured": -1
+ },
+ "slack": [
+  {
+   "to": "NNE",
+   "after_hw": -1.79,
+   "earliest": -2.37,
+   "latest": -1.35,
+   "text": "HW-1h48"
+  },
+  {
+   "to": "SSW",
+   "after_hw": 4.48,
+   "earliest": 3.77,
+   "latest": 5.35,
+   "text": "HW+4h29"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "disagrees",
+   "minutes": {
+    "NNE": 29,
+    "SSW": 76
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "disagrees",
+   "minutes": {
+    "NNE": 62,
+    "SSW": 86
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Picked Ramsgate Sands. The coastline looks SE (131°) close in and SE (127°) over 2km."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.4km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs NNE and SSW, 10° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 94% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Dover tide gauge (26km away) the model's high water is 1 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 8 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 4 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-23T23:54:29Z",
+ "stamp": "bedc37bbd6d0"
+}

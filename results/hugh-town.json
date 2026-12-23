@@ -1,0 +1,123 @@
+{
+ "key": "hugh-town",
+ "name": "Hugh Town",
+ "area": "Isles of Scilly",
+ "version": 1,
+ "place": {
+  "lat": 49.9151,
+  "lon": -6.3147,
+  "beach": "Town Beach",
+  "faces": 347,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1390&TILECOL=1975&I=240&J=146",
+  "lat": 49.91892,
+  "lon": -6.33333,
+  "faces": 347,
+  "left": "WSW",
+  "right": "ENE",
+  "vmax": 0.57,
+  "axis": 245,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.1,
+  "right": 1.0
+ },
+ "gauge": {
+  "name": "St Marys",
+  "km": 0,
+  "model_minus_measured": -2
+ },
+ "slack": [
+  {
+   "to": "WSW",
+   "after_hw": 1.23,
+   "earliest": 1.08,
+   "latest": 1.32,
+   "text": "HW+1h14"
+  },
+  {
+   "to": "ENE",
+   "after_hw": -5.31,
+   "earliest": -5.48,
+   "latest": -5.17,
+   "text": "HW-5h18"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "WSW": -21,
+    "ENE": -43
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "disagrees",
+   "minutes": {
+    "WSW": 66,
+    "ENE": 42
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "look",
+   "text": "Picked Town Beach. The coastline looks NNW (347°) close in and WSW (247°) over 2km. The beach is tucked in, so the position needs a person to look."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.4km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs WSW and ENE, 12° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "look",
+   "text": "The regular tide explains 96% of the stream; the rest is weather. The stream swings round instead of stopping, so there is no clean slack water."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the St Marys tide gauge (0km away) the model's high water is 2 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 5 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "look",
+   "text": "Slack water at the 2 nearest cells is within 179 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-23T23:28:04Z",
+ "stamp": "f14e5fcdaed7"
+}

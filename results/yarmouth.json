@@ -1,0 +1,113 @@
+{
+ "key": "yarmouth",
+ "name": "Yarmouth",
+ "area": "Isle of Wight",
+ "version": 1,
+ "place": {
+  "lat": 50.7068,
+  "lon": -1.4991,
+  "beach": null,
+  "faces": 360,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1376&TILECOL=2031&I=27&J=93",
+  "lat": 50.71622,
+  "lon": -1.48485,
+  "faces": 360,
+  "left": "WSW",
+  "right": "ENE",
+  "vmax": 1.62,
+  "axis": 246,
+  "streams": true
+ },
+ "speed": {
+  "left": 3.1,
+  "right": 3.1
+ },
+ "gauge": {
+  "name": "Bournemouth",
+  "km": 26,
+  "model_minus_measured": -14
+ },
+ "slack": [
+  {
+   "to": "WSW",
+   "after_hw": -2.43,
+   "earliest": -2.95,
+   "latest": -0.97,
+   "text": "HW-2h26"
+  },
+  {
+   "to": "ENE",
+   "after_hw": 3.75,
+   "earliest": 3.15,
+   "latest": 5.18,
+   "text": "HW+3h45"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "WSW": 10,
+    "ENE": 8
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Picked the town beach (no name on the map). The coastline looks N (360°) close in and N (356°) over 2km."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.5km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs WSW and ENE, 24° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 99% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Bournemouth tide gauge (26km away) the model's high water is 14 min earlier than measured, over 41 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 3 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "1 of 1 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-23T23:15:12Z",
+ "stamp": "34c3b03054cc"
+}
