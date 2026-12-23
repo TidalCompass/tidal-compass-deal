@@ -250,6 +250,8 @@ const coefOf = T => { const tt = D?.omTides ?? []; if (tt.length < 8 || (tt[tt.l
 // Deal's tidal stream rule (William): north from HW-2h to HW+4h, then south until the next HW-2h.
 // The turn south was HW+4h30 until 23 Dec 2026, when William settled on HW+4h (published sources average about HW+3h55).
 const DEAL_S = 4;
+// William (23 Dec): every stream time comes with this caveat (rulebook P14).
+const STREAM_DISC = "Tidal stream times are approximate and can vary by an hour or so either side, especially in strong wind.";
 // It builds for about 3 h after slack, then eases for about 3 h to the next slack. v is its share of the top speed, 0 to 1.
 const ruleStream = T => { const hw = tidesOf().filter(p => p.k > 0), i = hw.findLastIndex(p => p.t - 2 * HOUR <= T); if (i < 0) return null;
   const x = (T - hw[i].t) / HOUR, cycle = hw[i + 1] ? (hw[i + 1].t - hw[i].t) / HOUR : 12.42, end = cycle - 2; if (x >= end) return null;
@@ -1470,6 +1472,7 @@ const READ = {
       `<p>${phase}${tideWord(T)}</p>`,
       windOverTide(T),
       slackNote(st, T),
+      `<p class="when">${STREAM_DISC}</p>`,
       `<p>Anything floating, including you, drifts ${dir} with it. ${st.v >= 0.5 ? "At this speed it's hard to make headway against, whether you're swimming or paddling, so start up-stream of where you want to finish, and stay close to the shore." : "At this speed most people can make headway against it, but you'll still drift if you stop."}</p>`]; },
   wind(T) { const hr = hourAt(T); if (hr?.k == null) return ["<p>There's no wind forecast for this time.</p>"];
     const k = kmh(hr.k), g = hr.g != null ? kmh(hr.g) : null, word = k < 12 ? "light" : k < 29 ? "moderate" : k < 39 ? "fresh" : k < 50 ? "strong" : "gale force";
