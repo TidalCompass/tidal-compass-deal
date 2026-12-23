@@ -252,6 +252,7 @@ const coefOf = T => { const tt = D?.omTides ?? []; if (tt.length < 8 || (tt[tt.l
 const DEAL_S = 4;
 // William (23 Dec): every stream time comes with this caveat (rulebook P14).
 const STREAM_DISC = "Tidal stream times are approximate and can vary by an hour or so either side, especially in strong wind.";
+const WIND_DISC = "The wind you feel may differ from the forecast. Cliffs, buildings and the shape of the land can block it, funnel it or make it swirl.";
 const SLACK_DISC = "Around slack water, the stream may turn earlier or later than shown.";
 const TIDE_DISC = "High and low water times are predictions. Air pressure and wind can make them earlier or later, and the water higher or lower.";
 // It builds for about 3 h after slack, then eases for about 3 h to the next slack. v is its share of the top speed, 0 to 1.
@@ -1488,6 +1489,7 @@ const READ = {
       out.push(`<p>It's <b>cross-shore</b>: blowing along the beach, so it pushes boards, kayaks, boats and inflatables sideways ${toSouth ? `to the ${side(BEACH.faces + 90)} (your right)` : `to the ${side(BEACH.faces - 90)} (your left)`}, and makes the sea choppier.${BEACH.streams ? " In the water, the tidal stream moves you far more than the wind." : " There's almost no tidal stream here, but a strong wind that keeps blowing can set up a current along the shore."}` +
         (against ? "" : st && st.v >= 0.3 ? " Right now it's blowing the same way as the tidal stream, so anything on the surface is carried along faster." : "") + `</p>`); }
     const wt = windOverTide(T); if (wt) out.push(wt);
+    out.push(`<p class="when">${WIND_DISC}</p>`);
     return out; },
   swell(T) { const hr = hourAt(T); if (hr?.x == null) return ["<p>There's no wave forecast for this time.</p>"];
     const typ = hr.hs ?? hr.x / 1.8, p = hr.p != null ? Math.round(hr.p) : null;
