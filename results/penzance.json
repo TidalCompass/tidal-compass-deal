@@ -1,0 +1,49 @@
+{
+ "key": "penzance",
+ "name": "Penzance",
+ "area": "Cornwall",
+ "version": 1,
+ "place": {
+  "lat": 50.1214,
+  "lon": -5.5309,
+  "beach": null,
+  "faces": 111,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1386&TILECOL=1985&I=63&J=251",
+  "lat": 50.12162,
+  "lon": -5.51515,
+  "faces": 111,
+  "left": "NW",
+  "right": "SE",
+  "vmax": 0.05,
+  "axis": 324,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.1,
+  "right": 0.1
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Picked the town beach (no name on the map). The coastline looks ESE (111°) close in and SE (139°) over 2km."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.1km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.10kn (0.07kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "nostreams",
+ "at": "2026-12-23T12:25:35Z",
+ "stamp": "cea8788b2641"
+}

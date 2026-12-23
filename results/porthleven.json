@@ -1,0 +1,49 @@
+{
+ "key": "porthleven",
+ "name": "Porthleven",
+ "area": "Cornwall",
+ "version": 1,
+ "place": {
+  "lat": 50.0756,
+  "lon": -5.3053,
+  "beach": "Porthleven Sands",
+  "faces": 225,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1387&TILECOL=1987&I=169&J=240",
+  "lat": 50.06757,
+  "lon": -5.30303,
+  "faces": 225,
+  "left": "SE",
+  "right": "NW",
+  "vmax": 0.13,
+  "axis": 127,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.3,
+  "right": 0.3
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Picked Porthleven Sands. The coastline looks SW (225°) close in and SW (223°) over 2km."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.9km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "look",
+   "text": "Strongest tidal stream is only 0.26kn (0.40kn in a second model), but the second model is stronger."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-23T12:30:30Z",
+ "stamp": "3d29897f1a86"
+}
