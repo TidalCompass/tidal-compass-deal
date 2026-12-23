@@ -21,7 +21,7 @@
   "faces": 90,
   "left": "N",
   "right": "S",
-  "vmax": 1.08,
+  "vmax": 1.06,
   "axis": 4,
   "streams": true
  },
@@ -32,22 +32,22 @@
  "gauge": {
   "name": "Dover",
   "km": 14,
-  "model_minus_measured": 0
+  "model_minus_measured": -1
  },
  "slack": [
   {
    "to": "N",
-   "after_hw": -2.13,
+   "after_hw": -2.14,
    "earliest": -2.95,
    "latest": -1.63,
    "text": "HW-2h08"
   },
   {
    "to": "S",
-   "after_hw": 3.86,
-   "earliest": 3.13,
+   "after_hw": 3.85,
+   "earliest": 3.1,
    "latest": 4.65,
-   "text": "HW+3h52"
+   "text": "HW+3h51"
   }
  ],
  "basis": "published high water here (Dover +9 min)",
@@ -58,8 +58,8 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "N": 46,
-    "S": 48
+    "N": 47,
+    "S": 49
    }
   },
   {
@@ -74,22 +74,22 @@
   },
   {
    "kind": "local",
-   "name": "William's Deal rule",
+   "name": "William's Deal rule (settled 23 Dec 2026)",
    "link": null,
-   "verdict": "roughly",
+   "verdict": "agrees",
    "minutes": {
-    "N": -6,
-    "S": -38
+    "N": -5,
+    "S": -11
    }
   },
   {
    "kind": "guide",
    "name": "Tower Hamlets Canoe Club, North Foreland to Dover",
    "link": "https://towerhamletscanoeclub.co.uk/wiki/East_Kent_Coast:_North_Foreland_to_Dover",
-   "verdict": "agrees",
+   "verdict": "roughly",
    "minutes": {
-    "N": -27,
-    "S": -29
+    "N": -26,
+    "S": -32
    }
   }
  ],
@@ -112,22 +112,22 @@
   {
    "name": "Regular tide",
    "state": "pass",
-   "text": "The regular tide explains 94% of the stream; the rest is weather."
+   "text": "The regular tide explains 95% of the stream; the rest is weather."
   },
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Dover tide gauge (14km away) the model's high water is 0 min later than measured, over 54 tides."
+   "text": "At the Dover tide gauge (14km away) the model's high water is 1 min earlier than measured, over 53 tides."
   },
   {
    "name": "High water v tide table",
    "state": "pass",
-   "text": "The model's high water here is 3 min later than published high water here (Dover +9 min). tidetimes.org.uk, average of two weeks."
+   "text": "The model's high water here is 1 min later than published high water here (Dover +9 min). tidetimes.org.uk, average of two weeks."
   },
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 4 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 6 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -136,11 +136,11 @@
   },
   {
    "name": "Slack water double-checked",
-   "state": "look",
-   "text": "2 of 4 other sources agree with the model within 30 minutes on both turns. Local knowledge differs by more than that. Local knowledge wins, so this needs settling with the person who gave it."
+   "state": "pass",
+   "text": "2 of 4 other sources agree with the model within 30 minutes on both turns."
   }
  ],
- "status": "waiting",
- "at": "2026-12-23T09:33:07Z",
- "stamp": "6c76194474a9"
+ "status": "checked",
+ "at": "2026-12-23T15:27:01Z",
+ "stamp": "226456c87818"
 }

@@ -1,0 +1,123 @@
+{
+ "key": "salcombe",
+ "name": "Salcombe",
+ "area": "Devon",
+ "version": 1,
+ "place": {
+  "lat": 50.2319,
+  "lon": -3.7662,
+  "beach": null,
+  "faces": 259,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1385&TILECOL=2005&I=63&J=138",
+  "lat": 50.2027,
+  "lon": -3.75758,
+  "faces": 259,
+  "left": "E",
+  "right": "W",
+  "vmax": 0.66,
+  "axis": 99,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.3,
+  "right": 1.1
+ },
+ "gauge": {
+  "name": "Plymouth",
+  "km": 33,
+  "model_minus_measured": -14
+ },
+ "slack": [
+  {
+   "to": "E",
+   "after_hw": -2.89,
+   "earliest": -3.37,
+   "latest": -2.13,
+   "text": "HW-2h53"
+  },
+  {
+   "to": "W",
+   "after_hw": 3.19,
+   "earliest": 2.45,
+   "latest": 4.2,
+   "text": "HW+3h11"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "E": -25,
+    "W": -36
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "E": -10,
+    "W": -20
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "look",
+   "text": "Picked the town beach (no name on the map). The coastline looks W (259°) close in and SSW (194°) over 2km. The beach is tucked in, so the position needs a person to look."
+  },
+  {
+   "name": "Model reach",
+   "state": "look",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 3.3km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "fail",
+   "text": "The stream runs E and W, 70° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 98% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Plymouth tide gauge (33km away) the model's high water is 14 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 4 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 4 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "stopped",
+ "at": "2026-12-23T15:53:52Z",
+ "stamp": "f99163dc4267"
+}

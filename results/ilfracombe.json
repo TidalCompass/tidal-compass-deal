@@ -1,0 +1,123 @@
+{
+ "key": "ilfracombe",
+ "name": "Ilfracombe",
+ "area": "Devon",
+ "version": 1,
+ "place": {
+  "lat": 51.2109,
+  "lon": -4.1217,
+  "beach": "Wildersmouth Beach",
+  "faces": 353,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1367&TILECOL=2001&I=28&J=84",
+  "lat": 51.21622,
+  "lon": -4.12121,
+  "faces": 353,
+  "left": "WSW",
+  "right": "ENE",
+  "vmax": 0.99,
+  "axis": 251,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.9,
+  "right": 1.7
+ },
+ "gauge": {
+  "name": "Ilfracombe",
+  "km": 1,
+  "model_minus_measured": -7
+ },
+ "slack": [
+  {
+   "to": "WSW",
+   "after_hw": 0.24,
+   "earliest": 0.05,
+   "latest": 0.33,
+   "text": "HW+0h14"
+  },
+  {
+   "to": "ENE",
+   "after_hw": 6.21,
+   "earliest": 6.07,
+   "latest": 6.37,
+   "text": "HW+6h12"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "WSW": -11,
+    "ENE": -9
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "WSW": 9,
+    "ENE": -2
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Picked Wildersmouth Beach. The coastline looks N (353°) close in and NNW (348°) over 2km."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.6km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs WSW and ENE, 12° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 99% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Ilfracombe tide gauge (1km away) the model's high water is 7 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 19 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-23T15:39:51Z",
+ "stamp": "89edc8683808"
+}
