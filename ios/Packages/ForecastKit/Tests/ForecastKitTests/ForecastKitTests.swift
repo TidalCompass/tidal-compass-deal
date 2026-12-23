@@ -73,6 +73,8 @@ final class ForecastKitTests: XCTestCase {
         XCTAssertTrue(Access.canView(now, now: now, subscribed: false))
         XCTAssertFalse(Access.canView(now.addingTimeInterval(3600), now: now, subscribed: false))
         XCTAssertTrue(Access.canView(now.addingTimeInterval(3 * 86400), now: now, subscribed: true))
+        XCTAssertTrue(Access.inRange(now.addingTimeInterval(5 * 86400), now: now))
+        XCTAssertFalse(Access.inRange(now.addingTimeInterval(5 * 86400 + 3600), now: now), "range is now + 5 days")
     }
 
     func testCaveatsEndPopups() throws {

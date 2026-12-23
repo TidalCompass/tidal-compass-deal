@@ -104,7 +104,7 @@ struct ContentView: View {
 
     private func step(_ hours: Int) {
         let next = shown.addingTimeInterval(Double(hours) * 3600)
-        guard next >= Date().addingTimeInterval(-3600) else { return }
+        guard next >= Date().addingTimeInterval(-3600), Access.inRange(next) else { return }
         if Access.canView(next, subscribed: subscription.isSubscribed) { shown = next } else { paywall = true }
     }
 

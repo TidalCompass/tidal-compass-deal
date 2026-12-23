@@ -38,7 +38,7 @@ from beaches import BEACHES  # noqa: E402
 SCHEMA = 1
 HOUR = 3600
 DAY = 86400
-AHEAD_DAYS = 7
+AHEAD_DAYS = 5   # forecast range: now + 5 days (William, 23 Dec 2026; same as the web app)
 UA = "TidalCompassDataServer/1 (+https://tidalcompass.github.io/tidal-compass-deal/)"
 WMTS = "https://wmts.marine.copernicus.eu/teroWmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetFeatureInfo&LAYER="
 WAVE_VARS = ["VHM0", "VCMX", "VTPK", "VMDR", "VHM0_SW1"]
@@ -151,7 +151,7 @@ def open_meteo(beach: dict):
     key = os.environ.get("OPEN_METEO_API_KEY")
     host = "customer-" if key else ""
     where = (f"latitude={beach['lat']}&longitude={beach['lon']}&timeformat=unixtime&timezone=GMT"
-             f"&forecast_days={AHEAD_DAYS}" + (f"&apikey={urllib.parse.quote(key)}" if key else ""))
+             f"&forecast_days={AHEAD_DAYS + 1}" + (f"&apikey={urllib.parse.quote(key)}" if key else ""))
     marine = get_json(f"https://{host}marine-api.open-meteo.com/v1/marine?{where}&past_days=15&cell_selection=sea"
                       "&hourly=sea_level_height_msl,swell_wave_height,wave_period,wave_height,wave_direction,sea_surface_temperature")
     sky = get_json(f"https://{host}api.open-meteo.com/v1/forecast?{where}&past_days=1&wind_speed_unit=kmh"

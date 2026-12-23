@@ -36,6 +36,12 @@ public enum Units {
 /// Freemium rule (William, 19 Dec 2026): free = live "now" conditions only; any future time, even +1h, needs a subscription.
 /// No free trial. The ‹ › time buttons always show; for a non-subscriber they open the subscribe prompt.
 public enum Access {
+    /// How far ahead the app shows: now + 5 days (William, 23 Dec 2026). The ‹ › buttons and picker stop there.
+    public static let rangeDays = 5.0
+    public static func inRange(_ date: Date, now: Date = Date()) -> Bool {
+        date <= now.addingTimeInterval(rangeDays * 86400)
+    }
+
     public static func canView(_ date: Date, now: Date = Date(), subscribed: Bool) -> Bool {
         if subscribed { return true }
         let hourStart = floor(now.timeIntervalSince1970 / 3600) * 3600
