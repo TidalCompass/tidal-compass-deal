@@ -49,7 +49,7 @@ const BEACHES = {
 const BEACH = (() => { const q = new URLSearchParams(location.search).get("beach"); let k = q && BEACHES[q] ? q : null;
   try { if (k) localStorage.setItem("tc-beach", k); else k = localStorage.getItem("tc-beach"); } catch {}
   return BEACHES[k] ?? BEACHES.deal; })();
-const ZONE = BEACH.zone, LANG = "en-GB", HOUR = 3600000, DAY = 86400000, AHEAD = 24;
+const ZONE = BEACH.zone, LANG = "en-GB", HOUR = 3600000, DAY = 86400000, AHEAD = 24, SPAN = 5 * DAY;   // William (23 Dec): the forecast covers the next 5 days
 const SPOT = { lat: BEACH.lat, lon: BEACH.lon };
 // Bearings are drawn as if the beach faced east (as at Deal); ROT turns them for a beach facing another way.
 const ROT = BEACH.faces - 90;
@@ -191,10 +191,10 @@ async function loadWaves() {
   if (!D.hours.length && D.waves.length) for (let t = D.waves[0].t; t <= D.waves[D.waves.length - 1].t; t += HOUR) D.hours.push({ t });
   applyWaves(D); save(D);
 }
-// Then the rest of the Met Office forecast (about 6 days more), every 2 hours, in the background.
+// Then the rest of the Met Office forecast, to 5 days ahead, every 2 hours, in the background.
 async function extend() {
   if (!D?.level?.length || (BEACH.streams && !D.flow?.length) || !D.src.mo) return;
-  const from = Math.max(D.level[D.level.length - 1].t, D.flow?.length ? D.flow[D.flow.length - 1].t : 0) + 2 * HOUR, to = Math.floor(Date.now() / HOUR) * HOUR + 7 * DAY;
+  const from = Math.max(D.level[D.level.length - 1].t, D.flow?.length ? D.flow[D.flow.length - 1].t : 0) + 2 * HOUR, to = Math.floor(Date.now() / HOUR) * HOUR + SPAN + 2 * HOUR;
   if (from >= to) return;
   const wFrom = (D.waves?.length ? D.waves[D.waves.length - 1].t : from) + 3 * HOUR;
   const [zs, vs, wv] = await Promise.all([moSeries("zos", from, to, 2), BEACH.streams ? moSeries("vo", from, to, 2) : [], wFrom < to ? moWaves(wFrom, to, 3).catch(() => []) : []]);
@@ -1203,7 +1203,7 @@ const ARROW = { left: '<path d="M20 12H5M11 6l-6 6 6 6"/>', right: '<path d="M4 
 let sel = null; // the hour chosen in the picker, or null for now
 const viewAt = () => (sel != null && sel > Date.now() - HOUR ? sel : (sel = null, Date.now()));
 // The last hour every source covers: Open-Meteo hours, Met Office levels and currents.
-const lastT = () => { const ends = [D?.hours, D?.level, D?.flow].filter(x => x?.length).map(x => x[x.length - 1].t); return ends.length ? Math.min(...ends) : Date.now() + 24 * HOUR; };
+const lastT = () => { const ends = [D?.hours, D?.level, D?.flow].filter(x => x?.length).map(x => x[x.length - 1].t); return Math.min(Math.floor(Date.now() / HOUR) * HOUR + SPAN, ends.length ? Math.min(...ends) : Date.now() + 24 * HOUR); };
 
 function render() {
   if (!D) return;
