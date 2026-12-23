@@ -49,6 +49,22 @@ const BEACHES = {
 const BEACH = (() => { const q = new URLSearchParams(location.search).get("beach"); let k = q && BEACHES[q] ? q : null;
   try { if (k) localStorage.setItem("tc-beach", k); else k = localStorage.getItem("tc-beach"); } catch {}
   return BEACHES[k] ?? BEACHES.deal; })();
+// ---------- Places that get cut off by the tide (William, 23 Dec 2026; rulebook T5) ----------
+// Only places with a published record of people being cut off, never a guess: line = the foot of the cliffs [lat, lon]
+// (cliffs from OpenStreetMap, ODbL, via Overture Maps), src = where the record comes from. Nothing like this was found at
+// Portland Bill, and the tide at Llançà is too small. PREVIEW: ?cutoff=1 shows it (remembered per phone), ?cutoff=0 hides it;
+// ?at=51.165,1.401 (preview only) pretends the phone is there, to test the pop-up without going.
+const CUTOFF = (() => { const q = new URLSearchParams(location.search).get("cutoff"); try { if (q === "1") localStorage.setItem("tc-cutoff", "1"); if (q === "0") localStorage.removeItem("tc-cutoff"); return localStorage.getItem("tc-cutoff") === "1"; } catch { return q === "1"; } })();
+const CUT_PLACES = [
+  { id: "kingsdown-stmargarets", beach: "deal", name: "The beach under the cliffs between Kingsdown and St Margaret's Bay",
+    line: [[51.1535, 1.3905], [51.1558, 1.3935], [51.1647, 1.4008], [51.1727, 1.404], [51.1798, 1.4037]],
+    fact: "People have been cut off here with the tide only about halfway up, more than 2 hours before high water.",   // KentOnline, 12 Jun 2014: stuck about 19:30 on 10 June 2014; high water about 21:50 (worked out from the Dover gauge)
+    src: ["https://www.kentonline.co.uk/deal/news/gentlemen-of-few-rescued-by-18524/", "https://coastalwalker.co.uk/2011/04/24/stage-43-sandwich-to-deal-to-st-margarets-at-cliffe"] },
+  { id: "stmargarets-langdon", beach: "deal", name: "The beach under the cliffs between St Margaret's Bay and Langdon Bay, including Ness Point",
+    line: [[51.1342, 1.3513], [51.136, 1.3639], [51.1409, 1.3766], [51.1431, 1.3796], [51.1461, 1.3831], [51.148, 1.3837]],
+    fact: "People have been cut off here about 2 hours before high water.",   // KentOnline, 28 Apr 2015: just after 15:00 on 25 April 2015; high water about 17:10 (worked out from the Dover gauge)
+    src: ["https://www.kentonline.co.uk/deal/news/crew-say-check-tide-times-35927/", "https://www.kentonline.co.uk/dover/news/keep-safe-on-the-coast-246485/", "https://hmcoastguard.uk/news/four-people-rescued", "https://rnli.org/news-and-media/2025/january/04/early-new-year-call-for-walmer-rnli"] },
+];
 const ZONE = BEACH.zone, LANG = "en-GB", HOUR = 3600000, DAY = 86400000, AHEAD = 24, SPAN = 5 * DAY;   // William (23 Dec): the forecast covers the next 5 days
 const SPOT = { lat: BEACH.lat, lon: BEACH.lon };
 // Bearings are drawn as if the beach faced east (as at Deal); ROT turns them for a beach facing another way.
@@ -1239,6 +1255,7 @@ function render() {
 
   drawScene(T);
   drawMap(T);
+  renderCut(T); cutCheck();
   $("status").hidden = true;
 
   // Today's Tidal Intensity: a calm red gauge from the tidal coefficient; no number shown.
@@ -1571,6 +1588,64 @@ const FACT_READ = {
     return [`<p>Visibility is about <b>${shown}km</b> right now, which is ${band[0]}. ${band[1]}</p>`,
       `<p>From a boat, a head in the water or a low kayak is hard to spot even on a clear day. Bright colours, a bright hat or a tow float make you much easier to see, and tell someone on the shore where you're going.</p>`]; },
 };
+// ---------- Tide cut-off warning (William, 23 Dec 2026; rulebook T5) ----------
+// When: "soon" from 30 minutes before low water (tide times are approximate), "rising" from low to high water, "high" from high
+// water until the tide has fallen halfway. null = the falling half of the tide around low water. The strip shows only while rising.
+const cutState = T => { const td = tideAt(T); if (!td || !BEACH.bigTide) return null;
+  if (td.rising) return { s: "rising", high: td.next, low: null };
+  if (td.next.t - T <= HOUR / 2) return { s: "soon", low: td.next, high: tidesOf().find(p => p.t > td.next.t) ?? null };
+  return td.full >= 0.5 ? { s: "high", low: td.next, high: null } : null; };
+const CUT_TITLE = { soon: "The tide is about to rise", rising: "Tide is rising", high: "The tide is still high" };
+const cutHere = () => (CUTOFF && BEACH.bigTide ? CUT_PLACES.filter(p => p.beach === BEACH.key) : []);
+// What the tide is doing, in words. Times come first; the metres still to come are the model's.
+function cutTide(T, c) {
+  const lv = levelAt(T), up = c.high && lv != null && c.high.h != null ? c.high.h - lv : null;
+  if (c.s === "rising") return `The tide is <b>rising</b>. High water is at <b>${clock(c.high.t)}</b>${up != null && up >= 0.1 ? `, and the sea has about <b>${up.toFixed(1)}m</b> still to rise` : ""}.`;
+  if (c.s === "soon") return `Low water is at <b>${clock(c.low.t)}</b>. After that the tide <b>rises</b>${c.high ? ` until high water at <b>${clock(c.high.t)}</b>` : ""}.`;
+  return `High water has passed and the tide is falling, but it is still in the top half. Low water is at <b>${clock(c.low.t)}</b>.`; }
+// How far a phone is from a place, in metres (flat-earth maths is fine over a few km).
+const metresTo = (line, lat, lon) => { const kx = 111320 * Math.cos(lat * Math.PI / 180), P = line.map(([a, o]) => [(o - lon) * kx, (a - lat) * 111320]);
+  return Math.min(...P.slice(1).map((b, i) => { const a = P[i], dx = b[0] - a[0], dy = b[1] - a[1], f = Math.max(0, Math.min(1, -(a[0] * dx + a[1] * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(a[0] + f * dx, a[1] + f * dy); })); };
+// In a place = within 150m of the foot of its cliffs, allowing for how sure the phone is (up to 100m more).
+const cutPlaceAt = (lat, lon, acc = 0) => CUT_PLACES.map(p => [metresTo(p.line, lat, lon), p]).filter(([m]) => m <= 150 + Math.min(100, acc)).sort((a, b) => a[0] - b[0])[0]?.[1] ?? null;
+const CUT_NOTE = "Places can be cut off well before high water. Tide times are predictions: air pressure and wind can make the water arrive earlier, and higher, than shown.";
+const CUT_999 = `<p class="warn">In an emergency call <b>999</b> and ask for the <b>Coastguard</b>.</p>`;
+const cutSheet = (title, html, warn = true) => { $("sheetTitle").innerHTML = `<span class="cut-title">${warn ? I_WARN : ""}${esc(title)}</span>`; $("sheetBody").innerHTML = html; $("sheet").hidden = false; $("sheetClose").focus(); };
+// The strip under the scene, for the time being shown.
+function renderCut(T) { const b = $("cutStrip"), c = cutHere().length ? cutState(T) : null; b.hidden = c?.s !== "rising" && (cutId == null || !cutHere().length);
+  // While the phone is checking your location the strip always shows, so it can be turned off again.
+  if (!b.hidden) b.innerHTML = c?.s === "rising" ? `${I_WARN}<span><b>Tide is rising:</b> places near ${esc(BEACH.name)} get cut off</span>` : `<span><b>Tide cut-off warning is on:</b> checking your location</span>`; }
+// Tapping it: which places, and the choice to have the phone check whether you're in one.
+function openCut() { const T = viewAt(), c = cutState(T), td = tideAt(T);
+  cutSheet(c ? CUT_TITLE[c.s] : "Tide cut-off warning", `<p class="when">${F_DAY.format(new Date(T))}, ${clock(T)} near ${esc(BEACH.place)}</p><p>${c ? cutTide(T, c) : td ? `The tide is <b>falling</b>. Low water is at <b>${clock(td.next.t)}</b>.` : "There's no tide forecast for this time yet."}</p><h3>Places that get cut off</h3><ul class="cut-list">${cutHere().map(p => `<li><b>${esc(p.name)}.</b> ${esc(p.fact)}</li>`).join("")}</ul>` + CUT_999
+    + `<h3>Are you in one of these places?</h3><p id="cutMsg"></p><button type="button" class="learn-more" id="cutLoc"></button><p class="when disc-note">${CUT_NOTE} Other places nearby may get cut off too: this list only has places with a published record of it.</p>`, !!c);
+  cutLocUI(); $("cutLoc").addEventListener("click", () => cutWatch(cutId == null, true)); }
+// Watching the phone's location, only after someone turns it on. The location is compared with the list on the phone itself and is
+// never stored or sent anywhere. A web app can only do this while it's open on the screen.
+let cutId = null, cutPos = null, cutErr = "", cutTold = "";
+const cutLocUI = () => { const m = $("cutMsg"), b = $("cutLoc"); if (!m || !b) return;
+  const at = cutPos && cutPlaceAt(...cutPos);
+  b.textContent = cutId == null ? "Check my location" : "Stop checking";
+  m.textContent = cutErr || (cutId == null ? "The app can check your location and warn you, but only while it's open on your screen. Your location stays on your phone."
+    : !cutPos ? "Finding where you are…" : at ? `Yes, it looks like you're here: ${lc(at.name)}.` : "Your location isn't in one of the places on this list. The app keeps checking while it's open on your screen."); };
+function cutWatch(on, byTap) {
+  if (cutId != null) { navigator.geolocation.clearWatch(cutId); cutId = null; }
+  cutPos = null; cutErr = "";
+  try { if (on) localStorage.setItem("tc-cutloc", "1"); else localStorage.removeItem("tc-cutloc"); } catch {}
+  if (on) { if (!navigator.geolocation) cutErr = "This phone can't share its location with the app.";
+    else { if (byTap) cutTold = "";
+      cutId = navigator.geolocation.watchPosition(p => { cutErr = ""; cutPos = [p.coords.latitude, p.coords.longitude, p.coords.accuracy]; cutCheck(); cutLocUI(); },
+        e => { cutPos = null; cutErr = e.code === 1 ? "Location is turned off for this app, so it can't check where you are." : "Your phone can't find its location right now, so the app can't check where you are."; if (e.code === 1 && cutId != null) { navigator.geolocation.clearWatch(cutId); cutId = null; try { localStorage.removeItem("tc-cutloc"); } catch {} } cutLocUI(); if (D) renderCut(viewAt()); }, { enableHighAccuracy: true, maximumAge: 30000, timeout: 30000 }); } }
+  cutLocUI(); if (D) renderCut(viewAt()); }
+// The warning itself: you're in one of the places and the tide is about to rise, rising or still high. Always the real time now, never
+// the time being shown. Once per place and tide stage, so it doesn't keep popping up.
+function cutCheck() { if (!CUTOFF || !cutPos || !D || !$("disclaimer").hidden) return; const p = cutPlaceAt(...cutPos); if (!p) return;
+  const now = Date.now(), here = p.beach === BEACH.key, c = here ? cutState(now) : null; if (here && !c) return;
+  const key = here ? [p.id, c.s, Math.round((c.high ?? c.low).t / (6 * HOUR))].join() : p.id; if (key === cutTold) return; cutTold = key;
+  const you = `<p>It looks like you're at a place that gets cut off by the tide: <b>${esc(lc(p.name))}</b>.</p>`;
+  if (!here) return cutSheet("This place gets cut off by the tide", you + `<p>${esc(p.fact)}</p>` + CUT_999 + `<p><a href="?beach=${p.beach}">Show the tide here</a></p><p class="when disc-note">Your phone can't tell the beach from the cliff top above it.</p>`);
+  cutSheet(CUT_TITLE[c.s], `<p class="when">Now, ${clock(now)}</p><p class="cut-now">${cutTide(now, c)}</p>` + you + `<p>${esc(p.fact)}</p>` + CUT_999 + `<p class="when disc-note">${CUT_NOTE} Your phone can't tell the beach from the cliff top above it.</p>`);
+  try { navigator.vibrate?.([200, 100, 200]); } catch {} }
 // ---------- Planning Assistant (draft rules for William to check: safety-critical) ----------
 // Pick an activity; each hour is rated from the wind (and which way it blows against the beach), waves, tidal stream,
 // visibility and daylight. Level 0 = easier, 1 = moderate, 2 = challenging conditions; -1 = a note that doesn't change the rating.
@@ -2293,7 +2368,7 @@ document.querySelectorAll("[data-lesson]").forEach(b => b.addEventListener("clic
 $("sheetClose").addEventListener("click", () => { $("sheet").hidden = true; });
 $("sheet").addEventListener("click", e => { if (e.target.id === "sheet") $("sheet").hidden = true; });
 const showDisc = () => { if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) $("installTip").hidden = true; $("disclaimer").hidden = false; $("discOk").focus(); };
-$("discOk").addEventListener("click", () => { $("disclaimer").hidden = true; try { localStorage.setItem("tc-disclaimer", "1"); } catch {} });
+$("discOk").addEventListener("click", () => { $("disclaimer").hidden = true; try { localStorage.setItem("tc-disclaimer", "1"); } catch {} cutCheck(); });
 // The menu (top left): the less-used pages.
 const INFO = {
   data: ["Data sources", BEACH.race ? `<p><b>Tide, tidal streams and waves:</b> Met Office North-West Shelf ocean and wave models (1.5 km), for the sea in Portland Race, about 1.8km south of the Bill. Generated using E.U. Copernicus Marine Service Information. The stream is the model's east-west current there; there is no local rule.</p>
@@ -2455,6 +2530,11 @@ new ResizeObserver(() => render()).observe($("scene"));
 // Refresh when the app comes back to the front and the data is over 30 minutes old; redraw each minute.
 document.addEventListener("visibilitychange", () => { if (!document.hidden && (!D || Date.now() - D.at > 30 * 60000)) refresh(); });
 setInterval(() => { if (!document.hidden) render(); }, 60000);
+
+$("cutStrip").addEventListener("click", openCut);
+if (CUTOFF) { const at = new URLSearchParams(location.search).get("at")?.split(",").map(Number);
+  if (at?.length === 2 && at.every(isFinite)) cutPos = [...at, 10];
+  else { let on = null; try { on = localStorage.getItem("tc-cutloc"); } catch {} if (on) cutWatch(true); } }
 
 let seen = null; try { seen = localStorage.getItem("tc-disclaimer"); } catch {}
 if (!seen) showDisc();
