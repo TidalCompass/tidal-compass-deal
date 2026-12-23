@@ -305,11 +305,13 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .plan-card .nowarn { color: var(--ink2); margin: 0 0 8px; line-height: 1.4; }
 .disc-note { border-top: 1px solid #20243F1F; padding-top: 8px; margin-top: 4px; }
 
-/* Flood Tide warning (?flood=1): fills the screen, X closes it */
-.flood { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 24px; background: #B9534A; color: #fff; }
+/* Flood Tide warning (?flood=1): fills the screen, X or OK closes it */
+.flood { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; overflow-y: auto; padding: calc(env(safe-area-inset-top) + 84px) 24px calc(env(safe-area-inset-bottom) + 24px); background: #B9534A; color: #fff; text-align: center; }
 .flood:focus { outline: none; }
 .flood[hidden] { display: none; }
-.flood p { margin: 0; font-size: clamp(36px, 11vw, 60px); line-height: 1.2; font-weight: 700; text-align: center; text-wrap: balance; }
-.flood button { position: absolute; top: calc(env(safe-area-inset-top) + 14px); right: 14px; width: 60px; height: 60px; border: 0; border-radius: 50%; background: #FFFFFF2E; padding: 15px; cursor: pointer; }
+.flood h2 { margin: auto 0 16px; font-size: clamp(36px, 11vw, 60px); line-height: 1.2; font-weight: 700; text-wrap: balance; }
+.flood p { margin: 0 0 28px; max-width: 420px; font-size: 19px; line-height: 1.45; text-wrap: pretty; }
+#floodOk { flex: none; width: 100%; max-width: 420px; min-height: 56px; margin-bottom: auto; border: 0; border-radius: 14px; background: var(--ground); color: var(--ink); font: inherit; font-size: 20px; font-weight: 700; cursor: pointer; }
+#floodX { position: absolute; top: calc(env(safe-area-inset-top) + 14px); right: 14px; width: 60px; height: 60px; border: 0; border-radius: 50%; background: #FFFFFF2E; padding: 15px; cursor: pointer; }
 .flood svg { display: block; width: 30px; height: 30px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; }
 .flood button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }

@@ -1572,7 +1572,7 @@ const FACT_READ = {
       `<p>From a boat, a head in the water or a low kayak is hard to spot even on a clear day. Bright colours, a bright hat or a tow float make you much easier to see, and tell someone on the shore where you're going.</p>`]; },
 };
 // ---------- Flood Tide warning (William, 23 Dec 2026; rulebook T5) ----------
-// When the phone is in a bay or by cliffs and the tide there is rising, a gentle red screen says "Warning - Flood Tide"; X closes it.
+// When the phone is in a bay or by cliffs and the tide there is rising, a gentle red screen says "Warning - Flood Tide"; X or OK closes it.
 // PREVIEW: ?flood=1 turns it on (remembered per phone), ?flood=0 off; ?at=51.165,1.4015 (preview only) pretends the phone is there.
 // Places: flood/ (see its README). The location is compared with them on the phone; only in one of them is a spot rounded to about
 // 1.5km used to ask the Met Office model for the tide there. A web app can only do any of this while it's open on the screen.
@@ -1590,7 +1590,7 @@ async function inFloodPlace(lat, lon, acc) {
       if (d < best - 0.5 || (d < best + 0.5 && Math.abs(side) > off)) { best = Math.min(best, d); off = Math.abs(side); sea = side > 0; }
       ax = bx; ay = by; } }
   return best <= (sea ? 600 : 100) + Math.min(100, acc || 0); }
-// The tide there: Met Office sea level every 15 minutes at the nearest sea cell. Rising now, or about to within the next half hour.
+// The tide there: Met Office sea level every 15 minutes at the nearest sea cell. The warning starts at low water, not before (William).
 const floodLevel = async (lat, lon, t) => { const n = 4096 * 256, X = (lon + 180) / 360 * n, Y = (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * n;
   const r = await fetch("https://wmts.marine.copernicus.eu/teroWmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetFeatureInfo&LAYER=NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy-ssh_anfc_1.5km-2D_PT15M-i_202511/zos&STYLE=&TILEMATRIXSET=EPSG:3857&TILEMATRIX=12"
     + `&TILEROW=${Math.floor(Y / 256)}&TILECOL=${Math.floor(X / 256)}&I=${Math.floor(X % 256)}&J=${Math.floor(Y % 256)}&INFOFORMAT=application/json&TIME=${new Date(t).toISOString().slice(0, 19)}Z`);
@@ -1599,10 +1599,11 @@ async function floodRising(lat, lon) {
   const DY = 0.0135, DX = 0.0303, la = Math.round(lat / DY) * DY, lo = Math.round(lon / DX) * DX, Q = HOUR / 4, now = Math.round(Date.now() / Q) * Q;
   for (let ring = 0; ring <= 3; ring++) { const c = [];
     for (let i = -ring; i <= ring; i++) for (let j = -ring; j <= ring; j++) if (Math.max(Math.abs(i), Math.abs(j)) === ring) c.push([la + i * DY, lo + j * DX, i * i + j * j]);
-    const got = await Promise.all(c.map(p => floodLevel(p[0], p[1], now - Q))), k = c.map((p, i) => i).filter(i => got[i] != null).sort((a, b) => c[a][2] - c[b][2])[0];
+    const got = await Promise.all(c.map(p => floodLevel(p[0], p[1], now))), k = c.map((p, i) => i).filter(i => got[i] != null).sort((a, b) => c[a][2] - c[b][2])[0];
     if (k == null) continue;
-    const [b, d] = await Promise.all([now + Q, now + 3 * Q].map(t => floodLevel(c[k][0], c[k][1], t)));
-    return b != null && (b > got[k] || (d != null && d > b)); }
+    const [a, d] = await Promise.all([now - Q, now + Q].map(t => floodLevel(c[k][0], c[k][1], t))), b = got[k];
+    // Which way the sea level is going this minute, from a curve through the three readings around it (so low water isn't rounded to 15 minutes).
+    return a != null && d != null && (d - a) / 2 + (Date.now() - now) / Q * (a - 2 * b + d) > 0; }
   return false; }
 let floodPos = null, floodBusy = false, floodAt = 0, floodShut = null;   // floodShut: where and when X was tapped, so the same tide doesn't warn twice in one place
 async function floodCheck() {
@@ -1619,7 +1620,7 @@ function floodStart() { if (!FLOOD || floodWatch != null || !$("disclaimer").hid
   const at = new URLSearchParams(location.search).get("at")?.split(",").map(Number);
   if (at?.length === 2 && at.every(isFinite)) { floodPos = [...at, 10]; floodWatch = -1; return floodCheck(); }
   floodWatch = navigator.geolocation?.watchPosition(p => { floodPos = [p.coords.latitude, p.coords.longitude, p.coords.accuracy]; floodCheck(); }, () => { floodPos = null; }, { enableHighAccuracy: true, maximumAge: 30000 }) ?? null; }
-$("floodX").addEventListener("click", () => { $("flood").hidden = true; if (floodShut) floodShut.t = Date.now(); });
+for (const id of ["floodX", "floodOk"]) $(id).addEventListener("click", () => { $("flood").hidden = true; if (floodShut) floodShut.t = Date.now(); });
 if (FLOOD) { $("floodNote").hidden = false; setInterval(floodCheck, 60000); document.addEventListener("visibilitychange", floodCheck); }
 // ---------- Planning Assistant (draft rules for William to check: safety-critical) ----------
 // Pick an activity; each hour is rated from the wind (and which way it blows against the beach), waves, tidal stream,
