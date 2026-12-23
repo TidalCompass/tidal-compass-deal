@@ -1780,7 +1780,7 @@ function renderWarn(T, card) {
   card.innerHTML = (n
     ? `<p class="verdict wv"><b>${n} warning${n > 1 ? "s" : ""}</b>&nbsp;for ${name} at ${clock(T)}</p><ul class="why">${w.map(p => `<li><span>${I_WARN}</span>${esc(p[1])}</li>`).join("")}${pw.map(p => `<li class="pw"><span>${I_INFO}</span>${esc(p[1])}</li>`).join("")}${tk}</ul>`
     // Nothing flagged must never read as "safe" (William's rule: describe, never recommend).
-    : `<p class="verdict wv"><b>No warnings</b>&nbsp;for ${name} at ${clock(T)}</p>${pw.length || tk ? `<ul class="why">${pw.map(p => `<li class="pw"><span>${I_INFO}</span>${esc(p[1])}</li>`).join("")}${tk}</ul>` : ""}<p class="nowarn">The forecast shows none of the conditions we warn about. That doesn't mean it's safe: the sea can change quickly, and the forecast can't see everything.</p>`)
+    : `<p class="verdict wv"><b>No warnings</b>&nbsp;for ${name} at ${clock(T)}</p>${pw.length || tk ? `<ul class="why">${pw.map(p => `<li class="pw"><span>${I_INFO}</span>${esc(p[1])}</li>`).join("")}${tk}</ul>` : ""}`)
     // Optimum window (William, 21 Dec: "the lowest risk is ..:.."): worked out from these same warnings, and only ever the lowest
     // compared with the rest of that day's daylight, so on a rough day it can still carry warnings.
     + `<p class="best"><b>Optimum window ${dw === "today" || dw === "tomorrow" ? dw : "on " + dw}:</b> ${b ? `the lowest risk ${dw === "today" ? "of the day" : "that day"} is <b>${clock(b.start)}${b.end > b.start ? " to " + clock(b.end + HOUR) : ""}</b>, with ${b.n ? `${b.n} warning${b.n > 1 ? "s" : ""}` : "no warnings"}` : "no daylight hours left"}</p>`
