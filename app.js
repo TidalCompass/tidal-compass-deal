@@ -252,6 +252,8 @@ const coefOf = T => { const tt = D?.omTides ?? []; if (tt.length < 8 || (tt[tt.l
 const DEAL_S = 4;
 // William (23 Dec): every stream time comes with this caveat (rulebook P14).
 const STREAM_DISC = "Tidal stream times are approximate and can vary by an hour or so either side, especially in strong wind.";
+const SLACK_DISC = "Around slack water, the stream may turn earlier or later than shown.";
+const TIDE_DISC = "High and low water times are predictions. Air pressure and wind can make them earlier or later, and the water higher or lower.";
 // It builds for about 3 h after slack, then eases for about 3 h to the next slack. v is its share of the top speed, 0 to 1.
 const ruleStream = T => { const hw = tidesOf().filter(p => p.k > 0), i = hw.findLastIndex(p => p.t - 2 * HOUR <= T); if (i < 0) return null;
   const x = (T - hw[i].t) / HOUR, cycle = hw[i + 1] ? (hw[i + 1].t - hw[i].t) / HOUR : 12.42, end = cycle - 2; if (x >= end) return null;
@@ -1472,7 +1474,7 @@ const READ = {
       `<p>${phase}${tideWord(T)}</p>`,
       windOverTide(T),
       slackNote(st, T),
-      `<p class="when">${STREAM_DISC}</p>`,
+      `<p class="when">${(st.turn - T < 1.5 * HOUR || !streamAt(T - HOUR) || streamAt(T - HOUR).north !== st.north) ? `<b>${SLACK_DISC}</b> ` : ""}${STREAM_DISC}</p>`,
       `<p>Anything floating, including you, drifts ${dir} with it. ${st.v >= 0.5 ? "At this speed it's hard to make headway against, whether you're swimming or paddling, so start up-stream of where you want to finish, and stay close to the shore." : "At this speed most people can make headway against it, but you'll still drift if you stop."}</p>`]; },
   wind(T) { const hr = hourAt(T); if (hr?.k == null) return ["<p>There's no wind forecast for this time.</p>"];
     const k = kmh(hr.k), g = hr.g != null ? kmh(hr.g) : null, word = k < 12 ? "light" : k < 29 ? "moderate" : k < 39 ? "fresh" : k < 50 ? "strong" : "gale force";
@@ -1508,7 +1510,7 @@ const READ = {
       `<p>The weather often moves the sea more than the tide. Low air pressure lets the sea rise (about 1cm for every 1mb), and a strong onshore wind piles water against the coast. The sea levels in this app, from the Copernicus Mediterranean model, already include both.</p>`].filter(Boolean);
     return [`<p>The tide is <b>${hi ? "rising" : "falling"}</b>. ${hi ? "High" : "Low"} tide is at <b>${clock(td.next.t)}</b>, in ${until(td.next.t - T)}${dh != null ? `, and the sea will ${hi ? "rise" : "fall"} another <b>${dh.toFixed(1)}m</b> by then` : ""}.</p>`,
       now != null ? `<p>The water is <b>${aboveCD(now)}</b> above chart datum (the level of the lowest tides). ${hi ? `As it rises, the beach gets narrower and the waves break closer to the top of the ${BEACH.shore ? (BEACH.shoreK > 1.2 ? "rocks" : "shingle") : "beach"}, so keep an eye on your things and your way out.` : "As it falls, more beach and any sandbanks appear, and the waves break further out."}</p>` : "",
-      `<p>${tideWord(T).trim() || "The tides are about average size today."}</p>`].filter(Boolean); }
+      `<p>${tideWord(T).trim() || "The tides are about average size today."}</p>`, `<p class="when">${TIDE_DISC}</p>`].filter(Boolean); }
 };
 const NAMES = { race: BEACH.race ?? "Tide race", rip: "Rip currents", streams: "Tidal streams", wind: "Wind", swell: "Swell", tide: "Tide" };
 // The four header facts (top right) get the same kind of reading, for today and now.
