@@ -170,9 +170,9 @@ struct ContentView: View {
         t += "."
         if let typ = h.waveSigM { t += " Most waves are around \(Units.metres(typ)), but every so often a bigger one comes through. Plan for the biggest, not the average." }
         if let pd = h.wavePeriodS {
-            // Same physics as the web app (v=163): deep-water spacing 1.56 T², crest speed 1.56 T m/s, swell (group) speed half that.
+            // Same as the web app (v=166): deep-water spacing 1.56 T²; swell (group) speed 0.78 T m/s.
             let p = pd.rounded()
-            t += "\n\nOut in deep water, waves with a \(Int(p))s period are about \(Int((1.56 * p * p).rounded()))m apart. Each crest moves at about \(Units.kmh(1.56 * p * 3.6)), but the swell as a whole travels at about half that, around \(Units.kmh(0.78 * p * 3.6)). As the water gets shallower towards the beach the waves slow right down: in 1 to 3m of water they move at only about 11 to 20km/h, whatever the period.\n\n"
+            t += "\n\nOut in deep water, waves with a \(Int(p))s period are about \(Int((1.56 * p * p).rounded()))m apart. The swell travels at about \(Units.kmh(0.78 * p * 3.6)), and slows down as the water gets shallower closer to the shore.\n\n"
         } else { t += " " }
         t += "The arrowhead points the way the swell is travelling"
         if let d = h.waveFromDeg { t += " (coming from the \(Units.compass(d)))" }
