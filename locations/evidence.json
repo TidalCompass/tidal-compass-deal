@@ -3,7 +3,7 @@
  "beaches": {
   "deal": [
    {"kind": "high_water", "port": "Dover", "minutes": 9, "source": "tidetimes.org.uk, average of two weeks"},
-   {"kind": "local", "port": "here", "source": "William's Deal rule", "turns": [{"to": "N", "after_hw": -2}, {"to": "S", "after_hw": 4.5}]},
+   {"kind": "local", "port": "here", "source": "William's Deal rule (settled 23 Dec 2026)", "turns": [{"to": "N", "after_hw": -2}, {"to": "S", "after_hw": 4}]},
    {"kind": "guide", "port": "Dover", "source": "Tower Hamlets Canoe Club, North Foreland to Dover", "link": "https://towerhamletscanoeclub.co.uk/wiki/East_Kent_Coast:_North_Foreland_to_Dover", "turns": [{"to": "N", "after_hw": -1.5}, {"to": "S", "after_hw": 4.5}]}
   ],
   "portland": [
