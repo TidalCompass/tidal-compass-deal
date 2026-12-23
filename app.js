@@ -91,6 +91,9 @@ const F_YMD = fmt({ year: "numeric", month: "2-digit", day: "2-digit" });
 const clock = ms => F_CLOCK.format(new Date(ms));
 const dayKey = ms => F_YMD.format(new Date(ms));
 const kmh = kn => Math.round(kn * 1.852);
+// William (23 Dec): wind is SHOWN in knots (kn). Thresholds stay in km/h inside the code; kn(x) turns a km/h figure from kmh() back into
+// whole knots for display (kmh(hr.k) -> kn() gives the same as Math.round(hr.k) to within the rounding).
+const kn = kph => Math.round(kph / 1.852), KN = v => Math.round(v);
 const metres = m => m.toFixed(1) + "m";
 const signed = m => (m >= 0 ? "+" : "−") + Math.abs(m).toFixed(1) + "m";
 const ROSE = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
@@ -589,7 +592,7 @@ function drawScene(T) {
 
   // Wind (yellow, navy rim): one shape, a circle that runs smoothly out into a point the way the wind blows
   // (the two sides of the point are tangent to the circle).
-  const windLabel = hr?.k != null ? kmh(hr.k) + (hr.g != null && kmh(hr.g) > kmh(hr.k) ? "-" + kmh(hr.g) : "") : "–", fs = FS;
+  const windLabel = hr?.k != null ? KN(hr.k) + (hr.g != null && KN(hr.g) > KN(hr.k) ? "-" + KN(hr.g) : "") : "–", fs = FS;
   const ang = hr?.from != null && hr.k != null ? Math.atan2(Math.sin(rad(hr.from - ROT)) * 0.75, Math.cos(rad(hr.from - ROT))) : null; // seen from the beach: towards you is slightly foreshortened
   if (ang != null) {
     const a0 = Math.acos(R / L), p = t => [cx + R * Math.cos(t), midY + R * Math.sin(t)], A = p(ang + a0), B = p(ang - a0), tip = [cx + L * Math.cos(ang), midY + L * Math.sin(ang)];
@@ -597,7 +600,7 @@ function drawScene(T) {
     out.push(`<path d="M${tip[0].toFixed(1)} ${tip[1].toFixed(1)}L${A[0].toFixed(1)} ${A[1].toFixed(1)}A${R} ${R} 0 1 1 ${B[0].toFixed(1)} ${B[1].toFixed(1)}Z" fill="${C.wind}" stroke="${C.ink}" stroke-width="2.5" stroke-linejoin="round"/>`);
   }
   out.push(`<circle cx="${cx}" cy="${midY}" r="${R}" fill="${C.wind}" stroke="${C.ink}" stroke-width="2.5"/>`);
-  out.push(`<text x="${cx}" y="${midY - fs * 0.85}" text-anchor="middle" font-size="${fs}" fill="${C.ink}"><tspan font-weight="700" class="tapword">Wind</tspan><tspan x="${cx}" dy="${fs * 1.25}" font-size="${fs}">${esc(windLabel)}</tspan><tspan x="${cx}" dy="${fs * 1.25}">km/h</tspan></text>`);
+  out.push(`<text x="${cx}" y="${midY - fs * 0.85}" text-anchor="middle" font-size="${fs}" fill="${C.ink}"><tspan font-weight="700" class="tapword">Wind</tspan><tspan x="${cx}" dy="${fs * 1.25}" font-size="${fs}">${esc(windLabel)}</tspan><tspan x="${cx}" dy="${fs * 1.25}">kn</tspan></text>`);
   // Swell (round navy badge, or the old navy box with ?swell2=0, the same size as the wind badge): Swell, the largest waves, the period.
   // William (21 Dec): same text as Wind, just the numbers: "1.5m" then "@6s"; the pop-up explains them (largest waves, period).
   const swLines = hr?.x != null ? (SW2 ? [metres(hr.x), ...(hr.p != null ? ["@" + Math.round(hr.p) + "s"] : [])] : ["up to " + metres(hr.x), ...(hr.p != null ? [Math.round(hr.p) + "s period"] : [])]) : ["–"], bx = sx0 + sw / 2;
@@ -1378,7 +1381,7 @@ const LESSONS = {
     ["How it combines", "Stream against the wind, or against the swell, makes the sea short, steep and choppy."]]],
   wind: ["Wind", [
     ["What it is", "Wind pushes the surface of the sea and builds small, short waves on top of any swell."],
-    ["How it shows here", "The round yellow badge gives the wind speed and gusts in km/h. Its arrowhead points the way the wind is blowing."],
+    ["How it shows here", "The round yellow badge gives the wind speed and gusts in knots (kn). Its arrowhead points the way the wind is blowing."],
     ["What to look out for", "An offshore wind (blowing out to sea) makes the shore look calm but blows paddleboards, kayaks, small boats and inflatables away from the beach. Swimmers are moved mostly by the tidal stream, not the wind. Read the gusts, not just the average."],
     ["How it combines", "Wind against the tidal stream makes short, steep, choppy seas. Wind with the stream smooths them."]]],
   swell: ["Swell", [
@@ -1410,7 +1413,7 @@ const slackNote = (st, T) => { const hr = hourAt(T), k = hr?.k != null ? kmh(hr.
   const toN = c < -0.3, toS = c > 0.3, next = sDir(!st.north);   // toN: blowing to your left; toS: to your right
   let x = "";
   if (k >= 15 && (toN || toS)) { const along = (toN && st.north) || (toS && !st.north);
-    x = ` Right now the wind is blowing ${toN ? `from the ${RIGHT}, towards the ${LEFT}` : `from the ${LEFT}, towards the ${RIGHT}`} at ${k}km/h. That's ${along ? "<b>the same way as the stream</b>, so it keeps the surface water moving and slack water is likely to come <b>later</b> than shown" : `<b>against the stream</b>, so it pushes the surface water ${next} early and slack water is likely to come <b>sooner</b> than shown`}.`; }
+    x = ` Right now the wind is blowing ${toN ? `from the ${RIGHT}, towards the ${LEFT}` : `from the ${LEFT}, towards the ${RIGHT}`} at ${kn(k)}kn. That's ${along ? "<b>the same way as the stream</b>, so it keeps the surface water moving and slack water is likely to come <b>later</b> than shown" : `<b>against the stream</b>, so it pushes the surface water ${next} early and slack water is likely to come <b>sooner</b> than shown`}.`; }
   return `<p><b>Slack water times are a guide.</b> They're for calm weather, and wind can shift them by up to about an hour either way. Wind blowing the same way as the stream keeps it running longer and makes slack later. Wind blowing against it brings slack sooner.${x} If the water is behaving differently from the app, this is often why.</p>`; };
 // Wind over tide (William): wind blowing against the tidal stream piles the water into short, steep, choppy waves.
 // Shown in both the Streams and Wind pop-ups whenever the wind has a real push along the coast against a running stream.
@@ -1428,15 +1431,15 @@ const COLLIDE = PA_WARN || (() => { const q = new URLSearchParams(location.searc
 const apart = (a, b) => Math.abs(((((a - b) % 360) + 540) % 360) - 180);
 const collisions = (hr, st) => { if (!hr || hr.k == null || hr.from == null) return [];
   const w = kmh(hr.k), wTo = (hr.from + 180) % 360, sTo = st ? (BEACH.faces - 90 + (st.north ? 0 : 180) + 360) % 360 : null, swTo = hr.d != null ? (hr.d + 180) % 360 : null, x = hr.x ?? 0, out = [];
-  if (st && st.v >= 0.5 && w >= 20 && apart(wTo, sTo) >= 135) out.push(["wind", "stream", `Wind against tide: ${w}km/h wind blowing into the stream running ${sDir(st.north)} piles up a short, steep, breaking sea`]);
+  if (st && st.v >= 0.5 && w >= 20 && apart(wTo, sTo) >= 135) out.push(["wind", "stream", `Wind against tide: ${kn(w)}kn wind blowing into the stream running ${sDir(st.north)} piles up a short, steep, breaking sea`]);
   if (st && st.v >= 0.5 && swTo != null && x >= 1 && apart(swTo, sTo) >= 135) out.push(["swell", "stream", `Swell against tide: waves up to ${metres(x)} running into the stream stand up steep and break`]);
-  if (swTo != null && w >= 29 && x >= 1 && apart(wTo, swTo) >= 135) out.push(["wind", "swell", `Wind against swell: a ${w}km/h wind blowing into waves up to ${metres(x)} makes them steep and dumping`]);
+  if (swTo != null && w >= 29 && x >= 1 && apart(wTo, swTo) >= 135) out.push(["wind", "swell", `Wind against swell: a ${kn(w)}kn wind blowing into waves up to ${metres(x)} makes them steep and dumping`]);
   return out; };
 const windOverTide = T => { const hr = hourAt(T), st = streamAt(T); if (hr?.k == null || hr.from == null || !st) return "";
   // Same test as the sea state: along-shore wind of 8 knots or more against a stream at 40% or more of its top speed.
   const k = kmh(hr.k), wx = Math.cos((hr.from - ROT) * Math.PI / 180) * hr.k, sx = st.north ? -st.v : st.v, toS = wx > 0;   // wx > 0: from the north, blowing south
   if (!(wx * sx < 0 && Math.abs(wx) >= 8 && Math.abs(sx) >= 0.4)) return "";
-  return `<p class="warn"><b>Wind over tide:</b> the ${k}km/h wind from the ${["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"][Math.round(hr.from / 45) % 8]} is blowing against the tidal stream running ${sDir(st.north)}. This makes the sea <b>short, steep and choppy</b>, often much rougher than the wind or waves alone would suggest${k >= 25 ? ", and with this much wind it can get rough quickly" : ""}. It eases when the stream turns${st.turn ? `, in about ${until(st.turn - T)}` : ""}.</p>`; };
+  return `<p class="warn"><b>Wind over tide:</b> the ${kn(k)}kn wind from the ${["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"][Math.round(hr.from / 45) % 8]} is blowing against the tidal stream running ${sDir(st.north)}. This makes the sea <b>short, steep and choppy</b>, often much rougher than the wind or waves alone would suggest${k >= 25 ? ", and with this much wind it can get rough quickly" : ""}. It eases when the stream turns${st.turn ? `, in about ${until(st.turn - T)}` : ""}.</p>`; };
 // ---------- Tide race (Portland Bill) ----------
 // William: where the stream hits the end of the Bill the sea gets very rough, worst when it meets the incoming swell or runs
 // against the wind; slack water is the calmest time to pass. A rule of thumb from the Met Office stream at the race itself,
@@ -1460,7 +1463,7 @@ const READ = {
       ? `The stream at the race is near <b>slack water</b>: it turns to run <b>${sDir(!st.north)}</b> in about ${until(Math.max(0, st.turn - T))}.`
       : `The stream at the race is running <b>${sDir(st.north)}</b> and is <b>${stageWord(st, T)}</b> in the forecast model. It turns in about ${until(st.turn - T)}.`) + `</p>`,
       `<p>Where the tidal stream sweeps round the end of the Bill it runs over a shallow, uneven ridge on the seabed (Portland Ledge), and the water piles up into steep, breaking, confused waves. The race is roughest when the stream runs hard, and much worse when it runs <b>against the wind</b> or <b>against the swell</b>. It's likely calmest around <b>slack water</b>, when the stream turns.</p>`];
-    if (r.wind) out.push(`<p class="warn"><b>Wind over tide:</b> the ${kmh(hr.k)}km/h wind is blowing against the stream, which makes the race much steeper and more broken.</p>`);
+    if (r.wind) out.push(`<p class="warn"><b>Wind over tide:</b> the ${KN(hr.k)}kn wind is blowing against the stream, which makes the race much steeper and more broken.</p>`);
     if (r.swell) out.push(`<p class="warn"><b>Swell against the stream:</b> waves up to ${metres(hr.x)} are running into the stream, so they stand up and break in the race.</p>`);
     if (r.big && !r.wind && !r.swell) out.push(`<p class="warn"><b>A big sea:</b> strong wind or big waves make the race rougher at any state of the stream.</p>`);
     out.push(`<h3>${dayWord(T)} race</h3><p>Likely calmest (slack water at the race): ${calm.length ? list(calm) : "no slack spell in the forecast"}.${calm.length && day.some(p => p[2] < 0.5 && p[1] > 0) ? " With today's wind and waves, even slack water is likely to be lively." : ""}<br>Likely roughest: ${rough.length ? list(rough) : "no spell rated rough"}.</p>`,
@@ -1494,7 +1497,7 @@ const READ = {
     const k = kmh(hr.k), g = hr.g != null ? kmh(hr.g) : null, word = k < 12 ? "light" : k < 29 ? "moderate" : k < 39 ? "fresh" : k < 50 ? "strong" : "gale force";
     const from = hr.from ?? 0, off = Math.abs(((from - BEACH_FACES + 540) % 360) - 180);   // 0 = straight onshore, 180 = straight offshore
     const pts = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"], name = pts[Math.round(from / 45) % 8];
-    const out = [`<p>The wind is <b>${word}</b> from the <b>${name}</b>, averaging <b>${k}km/h</b>${g != null && g > k ? ` with gusts up to <b>${g}km/h</b>` : ""}.${g != null && g - k >= 15 ? " Gusts that much stronger than the average can catch you out, especially on a paddleboard or in a kayak." : ""}</p>`];
+    const out = [`<p>The wind is <b>${word}</b> from the <b>${name}</b>, averaging <b>${kn(k)}kn</b>${g != null && g > k ? ` with gusts up to <b>${kn(g)}kn</b>` : ""}.${g != null && g - k >= 15 ? " Gusts that much stronger than the average can catch you out, especially on a paddleboard or in a kayak." : ""}</p>`];
     if (off <= 50) out.push(`<p>It's <b>onshore</b>: blowing from the sea onto the beach. It builds short, choppy waves and makes the sea messier, but it pushes anything floating back towards the shore. Getting in and out through the waves can be harder.</p>`);
     else if (off >= 112) out.push(`<p>It's <b>${off < 150 ? "cross-offshore" : "offshore"}</b>: blowing from the land out to sea${off < 150 ? " at an angle" : ""}. The water near the beach is flatter, and it gets choppier and windier further out. For anything that catches the wind, such as paddleboards, kayaks, small boats and inflatables, this is the wind to be most careful of: it pushes them away from the shore. Inflatables are especially easy to lose this way. A swimmer in the water is moved far more by the tidal stream than by the wind.</p>`);
     else { const st = streamAt(T), toSouth = Math.cos((from - ROT) * Math.PI / 180) > 0, against = st && st.v >= 0.3 && st.north === toSouth;   // toSouth: towards your right
@@ -1648,7 +1651,7 @@ function planAt(a, T) {
   const hr = hourAt(T); if (!hr || hr.k == null) return null;
   const k = kmh(hr.k), g = hr.g != null ? kmh(hr.g) : k, from = hr.from ?? 0, off = Math.abs(((from - BEACH_FACES + 540) % 360) - 180);
   // From the land side, even at an angle (cross-offshore), the beach is sheltered and the water close in stays flat.
-  const rel = off <= 50 ? "onshore" : off >= 112 ? "offshore" : "cross-shore", W = `${off >= 112 && off < 150 ? "cross-offshore" : rel} wind ${k}${g > k ? "-" + g : ""}km/h`;
+  const rel = off <= 50 ? "onshore" : off >= 112 ? "offshore" : "cross-shore", W = `${off >= 112 && off < 150 ? "cross-offshore" : rel} wind ${kn(k)}${kn(g) > kn(k) ? "-" + kn(g) : ""}kn`;
   const st = streamAt(T), sk = st ? sKmh(st) : null, sdir = st ? sDir(st.north) : "";
   // pw: strong or powerful but not dangerous in itself (William, 21 Dec): Risk Awareness lists it with an i, not a warning.
   const x = hr.x, P = [], add = (lv, txt, pw) => P.push(pw ? [lv, txt, 1] : [lv, txt]);
@@ -1676,29 +1679,29 @@ function planAt(a, T) {
     if (x != null && x >= 1.2) add(band(x, 1.5, 2.2) || 1, `Waves up to ${metres(x)}: a rough sea to swim in`);   // out in the water; getting in and out is rated above
     if (S) { const l = band(sk, 1.5, 2.8); add(st.v < 0.15 ? l : inf(l), l ? `${S[0].toUpperCase() + S.slice(1)}: it carries you along the beach` : S[0].toUpperCase() + S.slice(1), true); }
   } else if (a === "sup") {
-    if (rel === "offshore") { const l = band(k, 10, 18); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: it blows you out to sea and is hard to paddle back against` : `Light offshore wind ${k}km/h`); }
+    if (rel === "offshore") { const l = band(k, 10, 18); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: it blows you out to sea and is hard to paddle back against` : `Light offshore wind ${kn(k)}kn`); }
     else if (rel === "onshore") { const l = band(k, 15, 25); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: choppy and hard work` : `Light ${W}`); }
     else { const l = band(k, 15, 25); add(inf(l), l ? `${W[0].toUpperCase() + W.slice(1)}: it pushes you along the beach` : `Light ${W}`); }
-    if (g >= 30 || (g - k >= 15 && g >= 20)) add(band(g, 30, 40) || 1, `Gusts to ${g}km/h can knock you off balance`);
+    if (g >= 30 || (g - k >= 15 && g >= 20)) add(band(g, 30, 40) || 1, `Gusts to ${kn(g)}kn can knock you off balance`);
     if (x != null) { const l = band(x, 0.8, 1.2); add(l, l ? `Waves up to ${metres(x)}: hard to stay on` : `Small waves, up to ${metres(x)}`); }
     if (S) { const l = band(sk, 1.5, 2.5); add(st.v < 0.15 ? l : inf(l), l ? `${S[0].toUpperCase() + S.slice(1)}: hard to paddle back against` : S[0].toUpperCase() + S.slice(1), true); }
   } else if (a === "kayak") {
-    if (rel === "offshore") { const l = band(k, 15, 25); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: it blows you out to sea and gets stronger further out` : `Light offshore wind ${k}km/h`); }
+    if (rel === "offshore") { const l = band(k, 15, 25); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: it blows you out to sea and gets stronger further out` : `Light offshore wind ${kn(k)}kn`); }
     else { const l = band(k, 20, 32); add(cross ? inf(l) : l, l ? `${W[0].toUpperCase() + W.slice(1)}: rough and tiring` : `Light ${W}`); }
-    if (g >= 40) add(g >= 55 ? 2 : 1, `Gusts to ${g}km/h`);
+    if (g >= 40) add(g >= 55 ? 2 : 1, `Gusts to ${kn(g)}kn`);
     if (x != null) { const l = band(x, 1.0, 1.8); add(l, l ? `Waves up to ${metres(x)}: a rough, tiring sea to paddle` : `Small waves, up to ${metres(x)}`); }
     if (S) { const l = band(sk, 2, 99); add(st.v < 0.15 ? l : inf(l), l ? `${S[0].toUpperCase() + S.slice(1)}: hard to paddle back against` : S[0].toUpperCase() + S.slice(1), true); }
   } else if (a === "surf") {
     // Bigger waves are the point here, so the rating is how demanding the surf is, not whether there is any.
     if (x != null) { const l = x < 1 ? 0 : x < 1.8 ? 1 : 2; add(l, x < 0.3 ? `Flat: little or no surf (up to ${metres(x)})` : x < 1 ? `Small waves, up to ${metres(x)}` : x < 1.8 ? `Waves up to ${metres(x)}: a solid size` : `Waves up to ${metres(x)}: big, heavy surf`); }
     if (hr.p != null) { const p = Math.round(hr.p); add(p >= 12 ? 1 : -1, p < 7 ? `${p}s period: short, weak wind swell` : p < 12 ? `${p}s period: medium swell` : `${p}s period: powerful groundswell, bigger sets`, p >= 12); }
-    if (rel === "offshore") { const l = band(k, 20, 32); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: hard to paddle into waves, and it blows you out` : `Offshore wind ${k}km/h: clean, smooth waves`); }
+    if (rel === "offshore") { const l = band(k, 20, 32); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: hard to paddle into waves, and it blows you out` : `Offshore wind ${kn(k)}kn: clean, smooth waves`); }
     else if (rel === "onshore") { const l = band(k, 12, 26); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: messy, choppy waves` : `Light ${W}`); }
     else { const l = band(k, 15, 28); add(inf(l), l ? `${W[0].toUpperCase() + W.slice(1)}: bumpy, uneven waves` : `Light ${W}`); }
     if (S && sk >= 2) add(1, `${S[0].toUpperCase() + S.slice(1)}: you'll drift along the beach`, true);
   } else if (a === "sail") {
-    add(k < 6 ? -1 : k < 25 ? 0 : k < 37 ? 1 : 2, k < 6 ? `Very light wind, ${k}km/h` : k < 25 ? `Good sailing breeze, ${k}km/h` : k < 37 ? `Fresh to strong wind, ${k}km/h: powerful and tiring` : `Strong wind, ${k}km/h`);
-    if (g >= 45) add(2, `Gusts to ${g}km/h`); else if (g - k >= 15 && g >= 30) add(1, `Gusts to ${g}km/h`);
+    add(k < 6 ? -1 : k < 25 ? 0 : k < 37 ? 1 : 2, k < 6 ? `Very light wind, ${kn(k)}kn` : k < 25 ? `Good sailing breeze, ${kn(k)}kn` : k < 37 ? `Fresh to strong wind, ${kn(k)}kn: powerful and tiring` : `Strong wind, ${kn(k)}kn`);
+    if (g >= 45) add(2, `Gusts to ${kn(g)}kn`); else if (g - k >= 15 && g >= 30) add(1, `Gusts to ${kn(g)}kn`);
     if (rel === "offshore" && k >= 12) add(1, `Offshore wind: shifty near the beach and stronger further out, and a capsized boat drifts out to sea`);
     // Swell and waves: out on the water, and at the shore when launching and landing (not with an offshore wind).
     if (x != null) { const p = hr.p != null ? Math.round(hr.p) : null, l = band(x, 1.0, 1.8);
@@ -1711,8 +1714,8 @@ function planAt(a, T) {
     const rc = raceAt(T);
     if (rc) { const why = [rc.wind && "wind against the stream", rc.swell && "swell against the stream", rc.big && "a big sea"].filter(Boolean).join(", ");
       add(Math.min(2, rc.lv), rc.lv === 0 ? `${BEACH.race} likely calmest: near slack water` : `${BEACH.race} ${RACE_WORDS[rc.lv]}: stream ${sDir(rc.st.north)}, ${stageWord(rc.st, T)}${why ? ", " + why : ""}`); }
-    add(k < 30 ? 0 : k < 45 ? 1 : 2, `${k < 30 ? "Wind" : "Strong wind"} ${k}${g > k ? "-" + g : ""}km/h`);
-    if (g >= 55) add(2, `Gusts to ${g}km/h`);
+    add(k < 30 ? 0 : k < 45 ? 1 : 2, `${k < 30 ? "Wind" : "Strong wind"} ${kn(k)}${kn(g) > kn(k) ? "-" + kn(g) : ""}kn`);
+    if (g >= 55) add(2, `Gusts to ${kn(g)}kn`);
     if (x != null) add(band(x, 1.5, 2.5), `Waves up to ${metres(x)}${hr.p != null ? `, ${Math.round(hr.p)}s period` : ""}`);
     add(-1, "Model stream speeds at the race are lower than pilots report; slack times shift with the weather");
   } else if (a === "dive") {
@@ -1725,7 +1728,7 @@ function planAt(a, T) {
   if (a === "walk" || a === "fish") {
     // On the beach, rocks, pier or coast path, not in the water. Draft rules, rulebook "Walking" and "Fishing".
     const [g1, g2] = a === "walk" ? [50, 70] : [45, 65];
-    add(g < g1 ? 0 : g < g2 ? 1 : 2, g < g1 ? `Wind ${k}${g > k ? "-" + g : ""}km/h` : g < g2 ? `Blustery, gusts to ${g}km/h: ${a === "walk" ? "hard going into the wind, and sand and spray blow about" : "hard to cast and to hold your footing"}` : `Gale-force gusts to ${g}km/h can knock you off your feet`);
+    add(g < g1 ? 0 : g < g2 ? 1 : 2, g < g1 ? `Wind ${kn(k)}${kn(g) > kn(k) ? "-" + kn(g) : ""}kn` : g < g2 ? `Blustery, gusts to ${kn(g)}kn: ${a === "walk" ? "hard going into the wind, and sand and spray blow about" : "hard to cast and to hold your footing"}` : `Gale-force gusts to ${kn(g)}kn can knock you off your feet`);
     // Fishing: waves at the shore (V3 shore impact), for anyone on the beach, rocks or a ledge by the water.
     if (a === "fish" && x != null) { const p = hr.p ?? 6, shore = BEACH.shoreK ?? 1, e = x * (p >= 10 ? 1.3 : p >= 8 ? 1.15 : 1) * shore, l = band(e, 1.2, 2.2);
       add(l, l === 0 ? `Small waves at the shore, up to ${metres(x)}` : `Waves up to ${metres(x)}${hr.p != null && p >= 8 ? ` with ${[8, 11, 18].includes(Math.round(p)) ? "an" : "a"} ${Math.round(p)}s period` : ""} ${shore > 1.2 ? "washing over low rocks and ledges" : "surging up the beach"}`); }
@@ -2048,7 +2051,7 @@ function seaNow(T) {
   const hr = hourAt(T), st = streamAt(T), td = tideAt(T), lv = levelAt(T), sea = seaState(hr, st), out = [];
   out.push(`Beach: ${BEACH.name} (${BEACH.place})${BEACH.shore ? ", " + BEACH.shore : ""}, facing ${compassName(BEACH.faces)} (${BEACH.faces}°). Time: ${F_DAY.format(new Date(T))} ${clock(T)}.`);
   if (hr?.k != null) { const off = Math.abs(((hr.from - BEACH.faces + 540) % 360) - 180);
-    out.push(`Wind: from the ${compassName(hr.from)}, average ${kmh(hr.k)}km/h${hr.g != null ? `, gusts ${kmh(hr.g)}km/h` : ""}, ${off <= 50 ? "onshore" : off >= 112 ? "offshore" : "cross-shore"}.`); }
+    out.push(`Wind: from the ${compassName(hr.from)}, average ${KN(hr.k)}kn${hr.g != null ? `, gusts ${KN(hr.g)}kn` : ""}, ${off <= 50 ? "onshore" : off >= 112 ? "offshore" : "cross-shore"}.`); }
   if (hr?.x != null) out.push(`Waves: most around ${metres(hr.hs ?? hr.x / 1.8)}, largest up to ${metres(hr.x)}${hr.p != null ? `, period ${Math.round(hr.p)}s` : ""}${hr.d != null ? `, coming from the ${compassName(hr.d)}` : ""}.`);
   if (st) out.push(`Tidal stream: ${streamStage(st, T) === 0 ? "slack water" : `flowing ${sDir(st.north)} (to the ${st.north ? "left" : "right"} looking out to sea), ${stageWord(st, T)}`}, turns in ${until(st.turn - T)}.`);
   else out.push(BEACH.streams ? "Tidal stream: no forecast." : "Tidal stream: almost none at this beach.");
@@ -2063,7 +2066,7 @@ function lookFor(T) {
   const hr = hourAt(T), st = streamAt(T), td = tideAt(T), k = hr?.k != null ? kmh(hr.k) : null, out = [];
   if (k != null) { const s = k < 6 ? "a glassy, mirror-like sea" : k < 12 ? "small ripples, with no foam" : k < 20 ? "small wavelets with glassy crests, and maybe the odd white horse further out"
       : k < 29 ? "small waves with some white horses (whitecaps)" : k < 39 ? "lots of white horses and some spray" : k < 50 ? "bigger waves with white foam crests everywhere and spray off the tops" : "foam blowing across the sea in streaks";
-    out.push(`<h3>Wind</h3><p>With ${k}km/h from the ${compassName(hr.from)} you'd expect <b>${s}</b>. More white horses than that means the wind is stronger than forecast; fewer means it's lighter.</p>`); }
+    out.push(`<h3>Wind</h3><p>With ${kn(k)}kn from the ${compassName(hr.from)} you'd expect <b>${s}</b>. More white horses than that means the wind is stronger than forecast; fewer means it's lighter.</p>`); }
   if (hr?.x != null) out.push(`<h3>Waves</h3><p>The biggest waves should be up to <b>${metres(hr.x)}</b>: ${hr.x < 0.3 ? "ankle-high at most" : hr.x < 0.6 ? "about knee-high" : hr.x < 1 ? "about waist-high" : hr.x < 1.5 ? "about chest-high" : "head-high or more"} on an adult. Watch a few minutes, as the big ones come in sets.${hr.p != null ? ` Count the seconds between waves breaking: about <b>${Math.round(hr.p)}s</b> is forecast.` : ""}</p>`);
   if (st) out.push(`<h3>Tidal stream</h3><p>You usually can't see the stream itself. ${st.v < 0.15 ? "It's near <b>slack water</b> now, so there should be little sign of it." : `It should be running <b>${sDir(st.north)}</b> (to your ${st.north ? "left" : "right"} as you look out to sea).`} Look for buoys and moored boats lying to it, water piling up on one side of ${BEACH.key === "deal" ? "the pier legs" : "groynes, posts or rocks"}, and seaweed or foam drifting along the shore.${st.v >= 0.4 && hr?.k != null && hr.k >= 8 ? " Where the wind blows against the stream, the waves get shorter and steeper: wind over tide." : ""}</p>`);
   if (td) out.push(`<h3>Tide</h3><p>The tide is <b>${td.rising ? "rising" : "falling"}</b>, ${td.rising ? "high" : "low"} at <b>${clock(td.next.t)}</b>. Pick a stone or mark at the water's edge and check it again in 10 minutes. ${td.rising ? "The dark wet strip above the waves will be covered as the water comes up." : "A wet strip will appear above the water as it drops."}</p>`);
