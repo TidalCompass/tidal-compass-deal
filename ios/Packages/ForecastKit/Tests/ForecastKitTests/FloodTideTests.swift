@@ -56,7 +56,7 @@ final class BeachMapTests: XCTestCase {
     func testDecodesRealMaps() throws {
         let url = try XCTUnwrap(Bundle.module.url(forResource: "maps", withExtension: "json", subdirectory: "Fixtures"))
         let m = try BeachMap.all(from: Data(contentsOf: url))
-        XCTAssertEqual(Set(m.keys), ["deal", "portland", "llanca"])
+        XCTAssertEqual(Set(m.keys), ["deal", "portland", "llanca", "wrightsville"])
         XCTAssertGreaterThan(BeachMap.rings(m["deal"]!.d).first?.count ?? 0, 20)
         XCTAssertEqual(m["deal"]?.lm?.first?.name, "Deal Pier")
     }

@@ -41,11 +41,11 @@ BEACHES = {
         "level15": "ssh_anfc_4.2km_PT15M-i_202611/zos", "current": None,
         "wav": MED_WAV,
     },
-    # Johnnie Mercer's Pier, looking out ESE over the Atlantic (web app v=178). Tide from NOAA CO-OPS predictions for station
+    # By Johnnie Mercer's Pier, looking out ESE over the Atlantic (web app v=178). Tide from NOAA CO-OPS predictions for station
     # 8658163, heights above MLLW (the US chart datum); Copernicus GLOBAL zos has no tide in it. No tidal streams. Waves every 3h.
     "wrightsville": {
         "name": "Wrightsville Beach", "area": "North Carolina, USA", "county": "North Carolina", "country": "USA",
-        "zone": "America/New_York", "lat": 34.2128, "lon": -77.7862, "faces": 120,
+        "zone": "America/New_York", "lat": 34.2128, "lon": -77.7893, "faces": 121,   # on the sand ~100m S of the pier (web v=180)
         "streams": False, "left": None, "right": None, "cd": 0, "noaa": "8658163",
         "weather_models": "best_match,gfs_seamless", "vis_model": None,
         "cell": "TILEROW=1633&TILECOL=1163&I=38&J=156",
