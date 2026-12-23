@@ -5,6 +5,8 @@ import ForecastKit
 /// "Warning" extra bold, "Flood Tide" slightly thinner below, a short description, a yellow OK; X closes it too.
 struct FloodWarningView: View {
     @Environment(\.dismiss) private var dismiss
+    /// nil = where the phone is ("on this beach"); a name = a place picked in the app ("at Portland Bill").
+    var place: String? = nil
     private let red = Color(red: 0.86, green: 0.36, blue: 0.33)
 
     var body: some View {
@@ -20,7 +22,7 @@ struct FloodWarningView: View {
                     Text(FloodWarning.title).font(.system(size: 44, weight: .heavy))
                     Text(FloodWarning.subtitle).font(.system(size: 34, weight: .semibold))
                 }
-                Text(FloodWarning.text).font(.title3).multilineTextAlignment(.center).padding(.horizontal, 28)
+                Text(FloodWarning.text(at: place)).font(.title3).multilineTextAlignment(.center).padding(.horizontal, 28)
                 Button { dismiss() } label: {
                     Text("OK").font(.title3.bold()).foregroundStyle(Theme.navy)
                         .frame(minWidth: 140).padding(.vertical, 12)

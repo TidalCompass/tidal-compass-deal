@@ -24,7 +24,7 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
     private let manager = CLLocationManager()
     private let tide = FloodTideClient()
     private var tiles: [String: FloodTile] = [:]
-    private var lastWarned: [String: Date] = [:]   // region id -> when, so one rising tide warns once per place
+    private var lastWarned: [(lat: Double, lon: Double, at: Date)] = []   // one rising tide warns once within 1km
     private let placeRadius: CLLocationDistance = 700
     private let refreshID = "flood-refresh"
 
@@ -132,14 +132,14 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
         let loaded = await loadTiles(lat: c.latitude, lon: c.longitude)
         guard FloodPlaces.contains(lat: c.latitude, lon: c.longitude, accuracy: loc.horizontalAccuracy, in: loaded) else { return }
         let id = String(format: "here-%.2f,%.2f", c.latitude, c.longitude)
-        if await tide.rising(lat: c.latitude, lon: c.longitude) == true { warn(id: id) }
+        if await tide.rising(lat: c.latitude, lon: c.longitude) == true { warn(id: id, lat: c.latitude, lon: c.longitude) }
     }
 
     private func entered(_ r: CLCircularRegion) async {
         let c = r.center
         switch await tide.rising(lat: c.latitude, lon: c.longitude) {
         case true?:
-            warn(id: r.identifier)
+            warn(id: r.identifier, lat: c.latitude, lon: c.longitude)
         case false?:
             // Falling: time the alert for low water, when the flood tide starts (cancelled if the phone leaves first).
             if let low = await tide.nextLowWater(lat: c.latitude, lon: c.longitude), low > Date() {
@@ -150,9 +150,11 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
         }
     }
 
-    private func warn(id: String) {
-        if let t = lastWarned[id], Date().timeIntervalSince(t) < FloodWarning.quiet { return }
-        lastWarned[id] = Date()
+    private func warn(id: String, lat: Double, lon: Double) {
+        let now = Date(), k = 111_320 * cos(lat * .pi / 180)
+        lastWarned.removeAll { now.timeIntervalSince($0.at) >= FloodWarning.quiet }
+        if lastWarned.contains(where: { hypot(($0.lon - lon) * k, ($0.lat - lat) * 111_320) < FloodWarning.quietMetres }) { return }
+        lastWarned.append((lat, lon, now))
         DispatchQueue.main.async {
             if UIApplication.shared.applicationState == .active { self.onWarning?() } else { self.schedule(id: id, at: nil) }
         }

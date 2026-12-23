@@ -27,6 +27,11 @@ final class FloodTideTests: XCTestCase {
         XCTAssertTrue(zip(near, near.dropFirst()).allSatisfy { $0.metres <= $1.metres })
     }
 
+    func testWording() {
+        XCTAssertEqual(FloodWarning.text, "The tide is rising. There is a risk that you can get cut off on this beach, with no way out. Stay safe: don't get cut off by the tide.")
+        XCTAssertTrue(FloodWarning.text(at: "Portland Bill").contains("cut off at Portland Bill, with no way out"))
+    }
+
     func testRisingMath() {
         XCTAssertTrue(FloodTideMath.rising(before: 1.0, now: 1.1, after: 1.2, fraction: 0))
         XCTAssertFalse(FloodTideMath.rising(before: 1.2, now: 1.1, after: 1.0, fraction: 0))

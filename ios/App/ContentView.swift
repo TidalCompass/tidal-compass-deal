@@ -13,6 +13,7 @@ struct ContentView: View {
     @State private var paywall = false
     @State private var explain: Explain?
     @State private var flood = false
+    @State private var floodPlace: String?   // nil = the phone's own location
     @State private var floodAlerts = UserDefaults.standard.bool(forKey: FloodMonitor.enabledKey)
     @State private var floodShownFor: String?   // the beach whose rising tide already warned this session
     @State private var showSafety = !UserDefaults.standard.bool(forKey: "seenSafety")
@@ -43,8 +44,8 @@ struct ContentView: View {
         .task { await store.refresh() }
         .onChange(of: phase) { _, p in if p == .active { shown = Date(); Task { await store.refresh() } } }
         .sheet(isPresented: $paywall) { PaywallView() }
-        .fullScreenCover(isPresented: $flood) { FloodWarningView() }
-        .onAppear { FloodMonitor.shared.onWarning = { flood = true } }
+        .fullScreenCover(isPresented: $flood) { FloodWarningView(place: floodPlace) }
+        .onAppear { FloodMonitor.shared.onWarning = { floodPlace = nil; flood = true } }
         .onChange(of: store.forecast?.generatedAt) { _, _ in Task { await checkSelectedBeach() } }
         .sheet(item: $explain) { e in
             if let f = store.forecast { ExplainView(text: text(e, f), caveat: caveat(e, f)).presentationDetents([.medium]) }
@@ -65,7 +66,7 @@ struct ContentView: View {
             if let (d, r) = try? await URLSession.shared.data(from: FloodMonitor.tilesURL.appendingPathComponent(k + ".json")),
                (r as? HTTPURLResponse)?.statusCode == 200, let t = try? FloodTile(json: d) { tiles.append(t) }
         }
-        if FloodPlaces.contains(lat: lat, lon: lon, in: tiles) { floodShownFor = f.beach; flood = true }
+        if FloodPlaces.contains(lat: lat, lon: lon, in: tiles) { floodShownFor = f.beach; floodPlace = f.name; flood = true }
     }
 
     private var floodToggle: some View {

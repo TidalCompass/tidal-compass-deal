@@ -10,8 +10,14 @@ import FoundationNetworking
 public enum FloodWarning {
     public static let title = "Warning"
     public static let subtitle = "Flood Tide"
-    public static let text = "The tide is rising. There is a risk that you can get cut off on this beach, with no way out. Stay safe: don't get cut off by the tide."
-    /// After X or OK, the same place doesn't warn again for this long (one rising tide), as in the web app.
+    public static let text = text(at: nil)
+    /// Where the phone is: "on this beach". For a place picked in the app: "at Portland Bill".
+    public static func text(at place: String?) -> String {
+        "The tide is rising. There is a risk that you can get cut off \(place.map { "at \($0)" } ?? "on this beach"), with no way out. Stay safe: don't get cut off by the tide."
+    }
+    /// ...and not within this distance of where it was closed.
+    public static let quietMetres: Double = 1000
+    /// After X or OK, it doesn't warn again for this long (one rising tide) within `quietMetres`, as in the web app.
     public static let quiet: TimeInterval = 6.5 * 3600
 }
 
