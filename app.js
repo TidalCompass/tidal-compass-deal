@@ -67,7 +67,9 @@ const LIVE_SITE = location.hostname === "tidalcompass.github.io", PAGE = k => (k
 const BEACH = (() => { const q = new URLSearchParams(location.search).get("beach"), fixed = BEACHES[window.TC_BEACH] ? window.TC_BEACH : null;
   let k = fixed ?? (q && BEACHES[q] ? q : null);
   // On the live site the address decides the beach (the Deal address shows Deal); elsewhere (tests) the last one picked.
-  try { if (k) localStorage.setItem("tc-beach", k); else if (!LIVE_SITE) k = localStorage.getItem("tc-beach"); } catch {}
+  // Home Screen icons made before 23 Dec open the Deal address: there the last beach picked still wins, so they keep their beach.
+  const homeIcon = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  try { if (k) localStorage.setItem("tc-beach", k); else if (!LIVE_SITE || homeIcon) k = localStorage.getItem("tc-beach"); } catch {}
   k = BEACHES[k] ? k : "deal";
   if (LIVE_SITE && !fixed && k !== "deal") { const u = new URLSearchParams(location.search); u.delete("beach"); location.replace(PAGE(k) + (u.toString() ? "?" + u : "")); }
   return BEACHES[k]; })();
