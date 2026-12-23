@@ -12,7 +12,7 @@ MED_WAV = "MEDSEA_ANALYSISFORECAST_WAV_006_017/cmems_mod_med_wav_anfc_4.2km_PT1H
 
 BEACHES = {
     "deal": {
-        "name": "Deal", "area": "Kent", "zone": "Europe/London", "lat": 51.22, "lon": 1.42, "faces": 90,
+        "name": "Deal", "area": "Kent", "county": "Kent", "country": "UK", "zone": "Europe/London", "lat": 51.22, "lon": 1.42, "faces": 90,
         "streams": True, "left": "north", "right": "south", "cd": 3.85,
         "full_ms": 0.9, "rule": "deal",  # William's Deal rule: north HW-2h to HW+4h, else south (HW+4h since 23 Dec 2026)
         "weather_models": "ukmo_seamless,best_match", "vis_model": None,
@@ -22,7 +22,7 @@ BEACHES = {
         "wav": NWS_WAV,
     },
     "portland": {
-        "name": "Portland Bill", "area": "Dorset", "zone": "Europe/London", "lat": 50.5132, "lon": -2.4566, "faces": 180,
+        "name": "Portland Bill", "area": "Dorset", "county": "Dorset", "country": "UK", "zone": "Europe/London", "lat": 50.5132, "lon": -2.4566, "faces": 180,
         "streams": True, "left": "east", "right": "west", "cd": 1.5,
         "full_ms": 2.5, "rule": None,
         "weather_models": "ukmo_seamless,best_match", "vis_model": None,
@@ -32,7 +32,7 @@ BEACHES = {
         "wav": NWS_WAV,
     },
     "llanca": {
-        "name": "Llançà", "area": "Grifeu beach, Catalonia, Spain", "zone": "Europe/Madrid", "lat": 42.3812, "lon": 3.1557, "faces": 110,
+        "name": "Llançà", "area": "Grifeu beach, Catalonia, Spain", "county": "Girona", "country": "ES", "zone": "Europe/Madrid", "lat": 42.3812, "lon": 3.1557, "faces": 110,
         "streams": False, "left": None, "right": None, "cd": None,
         "weather_models": "best_match,gfs_seamless", "vis_model": "gfs_seamless",
         "cell": "TILEROW=1514&TILECOL=2084&I=104&J=250",

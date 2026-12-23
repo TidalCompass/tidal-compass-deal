@@ -267,6 +267,8 @@ def build(key: str, pool: ThreadPoolExecutor) -> dict:
         "beach": key,
         "name": b["name"],
         "area": b["area"],
+        # Search and picker label: "name, county, country code" (William, 23 Dec 2026), e.g. "Deal, Kent, UK".
+        "label": f"{b['name']}, {b['county']}, {b['country']}",
         "timeZone": b["zone"],
         "facesDeg": b["faces"],
         "lat": b["lat"],

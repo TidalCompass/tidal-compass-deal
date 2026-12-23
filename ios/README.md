@@ -52,7 +52,7 @@ App Group `group.com.tidalcompass.beachforecast`. Subscriptions: `com.tidalcompa
 ## Next to build (in order)
 1. Port the 3D scene from the web app (`app.js` drawScene) to SwiftUI Canvas: the "eye view" from the beach,
    with no person anywhere (app or widget; William, 21 Dec 2026), flat compass strip above the Tide strip.
-2. Beach picker (Deal, Portland Bill, Llançà).
+2. Beach picker and search (Deal, Portland Bill, Llançà): list places by `label`, "name, county, country code", e.g. "Deal, Kent, UK" (William, 23 Dec 2026).
 3. Port the step-2 analysis (sea state, pop-ups, Planning Assistant) so it follows the analysis rulebook,
    ideally into the data server so web, app and widgets all say exactly the same thing.
 4. Lock Screen widgets, Learn lessons, real Terms and Privacy pages.

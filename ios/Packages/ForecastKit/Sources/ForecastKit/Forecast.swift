@@ -9,6 +9,9 @@ public struct Forecast: Codable, Sendable, Equatable {
     public let beach: String
     public let name: String
     public let area: String
+    /// "Deal, Kent, UK": name, county (or nearest equivalent, e.g. a US state), country code (William, 23 Dec 2026).
+    /// Use it wherever people search for or pick a place. Optional: files from before 23 Dec 2026 lack it.
+    public let label: String?
     public let timeZone: String
     /// Compass bearing you look along out to sea (Deal faces 90°, east).
     public let facesDeg: Double
