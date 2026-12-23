@@ -1,6 +1,6 @@
 import Foundation
 
-/// House style (project brief): metric only (km/h, m, °C, mb), 24-hour times ("06:18"), unit right beside the number ("1.2m", "6s").
+/// House style (project brief): metric (km/h, m, °C, mb), except wind, shown in knots (William, 23 Dec 2026), 24-hour times ("06:18"), unit right beside the number ("1.2m", "6s").
 public enum Units {
     public static func clock(_ date: Date, in zone: TimeZone) -> String {
         var cal = Calendar(identifier: .gregorian)
@@ -12,6 +12,19 @@ public enum Units {
     public static func metres(_ m: Double) -> String { String(format: "%.1fm", m) }
     public static func seconds(_ s: Double) -> String { "\(Int(s.rounded()))s" }
     public static func kmh(_ v: Double) -> String { "\(Int(v.rounded()))km/h" }
+
+    /// Wind is SHOWN in knots (William, 23 Dec 2026); the data and thresholds stay in km/h.
+    public static func knotsValue(fromKmh v: Double) -> Int { Int((v / 1.852).rounded()) }
+    public static func knots(fromKmh v: Double) -> String { "\(knotsValue(fromKmh: v))kn" }
+
+    /// Beaufort force from a km/h wind speed (same bands as the web app's bft, in knots).
+    public static func beaufort(fromKmh v: Double) -> Int {
+        let k = Int((v / 1.852).rounded())
+        return [1, 4, 7, 11, 17, 22, 28, 34, 41, 48, 56, 64].firstIndex { k < $0 } ?? 12
+    }
+
+    /// Wind pop-up style: "12kn (22km/h, Force 4)".
+    public static func windDetail(fromKmh v: Double) -> String { "\(knots(fromKmh: v)) (\(kmh(v)), Force \(beaufort(fromKmh: v)))" }
     public static func celsius(_ c: Double) -> String { "\(Int(c.rounded()))°C" }
     public static func millibars(_ mb: Double) -> String { "\(Int(mb.rounded()))mb" }
     public static func kilometres(_ km: Double) -> String { km < 10 ? String(format: "%.1fkm", km) : "\(Int(km.rounded()))km" }

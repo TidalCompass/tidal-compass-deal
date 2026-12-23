@@ -173,11 +173,11 @@ struct ContentView: View {
         }
     }
 
-    // "23-35" over "km/h" (gusts after the dash when stronger), as on the web app's badge.
+    // "12-18" over "kn" (gusts after the dash when stronger), as on the web app's badge. Knots (William, 23 Dec 2026).
     private func windLines(_ h: HourlyConditions?) -> [String] {
         guard let k = h?.windKmh else { return ["–"] }
-        let a = Int(k.rounded()), g = h?.gustKmh.map { Int($0.rounded()) }
-        return [g.map { $0 > a ? "\(a)-\($0)" : "\(a)" } ?? "\(a)", "km/h"]
+        let a = Units.knotsValue(fromKmh: k), g = h?.gustKmh.map { Units.knotsValue(fromKmh: $0) }
+        return [g.map { $0 > a ? "\(a)-\($0)" : "\(a)" } ?? "\(a)", "kn"]
     }
 
     // Just the numbers, "1.5m" then "@6s" (William, 21 Dec 2026); the explanation says what they mean.
@@ -188,8 +188,8 @@ struct ContentView: View {
 
     private func windText(_ f: Forecast) -> String {
         guard let h = f.conditions(at: shown), let k = h.windKmh else { return "No wind forecast for this time." }
-        var t = "The Wind badge reads \(windLines(h).joined(separator: " ")): an average wind of \(Units.kmh(k))"
-        if let g = h.gustKmh, g > k { t += ", gusting to \(Units.kmh(g))" }
+        var t = "The Wind badge reads \(windLines(h).joined(separator: " ")): the wind is averaging \(Units.windDetail(fromKmh: k))"
+        if let g = h.gustKmh, Units.knotsValue(fromKmh: g) > Units.knotsValue(fromKmh: k) { t += " with gusts up to \(Units.windDetail(fromKmh: g))" }
         t += ". The arrowhead points the way the wind is blowing"
         if let d = h.windFromDeg { t += " (from the \(Units.compass(d)))" }
         return t + "."
