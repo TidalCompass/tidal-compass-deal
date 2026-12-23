@@ -14,7 +14,7 @@ struct TidalCompassApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RootView()
                 .environment(forecasts)
                 .environment(subscription)
                 .task { await subscription.start() }
