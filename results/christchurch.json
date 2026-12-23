@@ -1,0 +1,123 @@
+{
+ "key": "christchurch",
+ "name": "Christchurch",
+ "area": "Bournemouth, Christchurch and Poole",
+ "version": 1,
+ "place": {
+  "lat": 50.7178,
+  "lon": -1.7819,
+  "beach": "White Pits",
+  "faces": 188,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1376&TILECOL=2027&I=168&J=93",
+  "lat": 50.71622,
+  "lon": -1.78788,
+  "faces": 188,
+  "left": "E",
+  "right": "W",
+  "vmax": 0.61,
+  "axis": 88,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.0,
+  "right": 1.2
+ },
+ "gauge": {
+  "name": "Bournemouth",
+  "km": 7,
+  "model_minus_measured": -16
+ },
+ "slack": [
+  {
+   "to": "E",
+   "after_hw": -6.01,
+   "earliest": -8.94,
+   "latest": -4.0,
+   "text": "HW-6h01"
+  },
+  {
+   "to": "W",
+   "after_hw": 0.63,
+   "earliest": -2.6,
+   "latest": 2.5,
+   "text": "HW+0h38"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "E": -10,
+    "W": -2
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "E": 14,
+    "W": 24
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Picked White Pits. The coastline looks S (188°) close in and S (180°) over 2km."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.5km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs E and W, 10° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 96% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "At the Bournemouth tide gauge (7km away) the model's high water is 16 min earlier than measured, over 42 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 10 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 12 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-23T10:39:01Z",
+ "stamp": "1de0bad27a4b"
+}
