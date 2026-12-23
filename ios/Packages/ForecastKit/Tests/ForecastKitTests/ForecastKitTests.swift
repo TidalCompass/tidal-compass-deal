@@ -23,15 +23,15 @@ final class ForecastKitTests: XCTestCase {
         XCTAssertThrowsError(try Forecast.decode(json))
     }
 
-    func testDealRuleNorthUntilHWPlus4h30() throws {
+    func testDealRuleNorthUntilHWPlus4h() throws {
         let f = try deal()
         let hw = try XCTUnwrap(f.tides.first { $0.type == .high })
         let atHW = try XCTUnwrap(f.dealRule(at: hw.t))
         XCTAssertTrue(atHW.left, "north (left) at high water")
-        XCTAssertEqual(atHW.turn, hw.t.addingTimeInterval(4.5 * 3600))
-        XCTAssertEqual(atHW.share, sin(.pi * 2 / 6.5), accuracy: 1e-9)
-        let later = try XCTUnwrap(f.dealRule(at: hw.t.addingTimeInterval(5 * 3600)))
-        XCTAssertFalse(later.left, "south (right) after HW+4.5h")
+        XCTAssertEqual(atHW.turn, hw.t.addingTimeInterval(4 * 3600))
+        XCTAssertEqual(atHW.share, sin(.pi * 2 / 6), accuracy: 1e-9)
+        let later = try XCTUnwrap(f.dealRule(at: hw.t.addingTimeInterval(4.25 * 3600)))
+        XCTAssertFalse(later.left, "south (right) after HW+4h")
         let before = try XCTUnwrap(f.dealRule(at: hw.t.addingTimeInterval(-1.5 * 3600)))
         XCTAssertTrue(before.left, "north from HW-2h")
     }
@@ -73,6 +73,14 @@ final class ForecastKitTests: XCTestCase {
         XCTAssertTrue(Access.canView(now, now: now, subscribed: false))
         XCTAssertFalse(Access.canView(now.addingTimeInterval(3600), now: now, subscribed: false))
         XCTAssertTrue(Access.canView(now.addingTimeInterval(3 * 86400), now: now, subscribed: true))
+    }
+
+    func testCaveatsEndPopups() throws {
+        let f = try deal()
+        XCTAssertTrue(f.streamCaveat(at: f.hours[40].t).hasSuffix(Caveat.stream))
+        let hw = try XCTUnwrap(f.tides.first { $0.type == .high })
+        XCTAssertTrue(f.streamCaveat(at: hw.t.addingTimeInterval(3.5 * 3600)).hasPrefix(Caveat.slack), "30 min before the turn south")
+        XCTAssertEqual(f.tideCaveat, Caveat.tide)
     }
 
     func testIntensityWording() {

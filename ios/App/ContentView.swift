@@ -40,7 +40,7 @@ struct ContentView: View {
         .onChange(of: phase) { _, p in if p == .active { shown = Date(); Task { await store.refresh() } } }
         .sheet(isPresented: $paywall) { PaywallView() }
         .sheet(item: $explain) { e in
-            if let f = store.forecast { ExplainView(text: e == .wind ? windText(f) : swellText(f)).presentationDetents([.medium]) }
+            if let f = store.forecast { ExplainView(text: text(e, f), caveat: caveat(e, f)).presentationDetents([.medium]) }
         }
         .alert("Before you go", isPresented: $showSafety) {
             Button("OK") { UserDefaults.standard.set(true, forKey: "seenSafety") }
@@ -114,7 +114,7 @@ struct ContentView: View {
         let h = f.conditions(at: shown)
         return VStack(spacing: 10) {
             if let s = f.stream(at: shown) {
-                box(Theme.stream, Theme.navy, "Streams",
+                box(Theme.stream, Theme.navy, "Streams", explain: .streams,
                     "flowing \(f.streamDirection(s)) \(Units.kmh(s.speedKmh)) · slack in \(Units.duration(s.slackAt.timeIntervalSince(shown)))")
             }
             // Wind and Swell: two round badges the same size and text style, each with an arrowhead the way it travels
@@ -134,7 +134,7 @@ struct ContentView: View {
             .padding(.vertical, 30)
             CompassStrip(facing: f.facesDeg)
             if let t = f.tide(at: shown) {
-                box(Theme.tide, Theme.navy, "Tide",
+                box(Theme.tide, Theme.navy, "Tide", explain: .tide,
                     "\(t.rising ? "rising" : "falling") · \(t.rising ? "High" : "Low") in \(Units.duration(t.next.t.timeIntervalSince(shown)))"
                     + (t.toGoM.map { " · sea will \(t.rising ? "rise" : "fall") \(Units.metres($0))" } ?? ""))
             }
@@ -174,8 +174,35 @@ struct ContentView: View {
         return t + "."
     }
 
-    private func box(_ fill: Color, _ ink: Color, _ name: String, _ text: String) -> some View {
-        (Text(name).bold() + Text(" " + text))
+    private func text(_ e: Explain, _ f: Forecast) -> String {
+        switch e {
+        case .wind: return windText(f)
+        case .swell: return swellText(f)
+        case .streams:
+            guard let s = f.stream(at: shown) else { return "No stream forecast for this time." }
+            return "The stream is flowing \(f.streamDirection(s)) at about \(Units.kmh(s.speedKmh)). Slack water is at \(Units.clock(s.slackAt, in: f.zone)), in \(Units.duration(s.slackAt.timeIntervalSince(shown))), then it turns \(s.towardsLeft ? f.streams?.right ?? "" : f.streams?.left ?? "")."
+        case .tide:
+            guard let t = f.tide(at: shown) else { return "No tide forecast for this time." }
+            return "The tide is \(t.rising ? "rising" : "falling"). \(t.rising ? "High" : "Low") water is at \(Units.clock(t.next.t, in: f.zone)) (\(Units.metres(t.next.heightM)) above chart datum)" + (t.toGoM.map { ", so the sea will \(t.rising ? "rise" : "fall") about \(Units.metres($0)) from now." } ?? ".")
+        }
+    }
+
+    // Why the sea may differ from the forecast, at the bottom of every pop-up (rulebook P14).
+    private func caveat(_ e: Explain, _ f: Forecast) -> String? {
+        switch e {
+        case .wind: return Caveat.wind
+        case .swell: return Caveat.swell
+        case .streams: return f.streamCaveat(at: shown)
+        case .tide: return f.tideCaveat
+        }
+    }
+
+    private func box(_ fill: Color, _ ink: Color, _ name: String, explain e: Explain, _ text: String) -> some View {
+        Button { explain = e } label: { boxLabel(fill, ink, name, text) }.buttonStyle(.plain)
+    }
+
+    private func boxLabel(_ fill: Color, _ ink: Color, _ name: String, _ text: String) -> some View {
+        (Text(name).bold().underline(pattern: .dot) + Text(" " + text))
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(12)
             .background(fill, in: RoundedRectangle(cornerRadius: 12))
@@ -211,13 +238,19 @@ struct CompassStrip: View {
     }
 }
 
-enum Explain: Identifiable { case wind, swell; var id: Self { self } }
+enum Explain: Identifiable { case streams, wind, swell, tide; var id: Self { self } }
 
 struct ExplainView: View {
     let text: String
+    let caveat: String?
     var body: some View {
-        Text(text).padding().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .foregroundStyle(Theme.navy).background(Theme.tideSchoolYellow.ignoresSafeArea())
+        VStack(alignment: .leading, spacing: 14) {
+            Text(text)
+            Spacer()
+            if let c = caveat { Text(c).font(.footnote) }   // P14 note, always last
+        }
+        .padding().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .foregroundStyle(Theme.navy).background(Theme.tideSchoolYellow.ignoresSafeArea())
     }
 }
 

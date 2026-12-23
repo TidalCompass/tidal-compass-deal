@@ -77,8 +77,12 @@ public extension Forecast {
         return state(v > 0, abs(v) / sides.fullMs, turn ?? date.addingTimeInterval(6 * hour))
     }
 
-    /// William's Deal rule: north from HW−2h to HW+4.5h, then south until the next HW−2h.
+    /// William's Deal rule: north from HW−2h to HW+4h, then south until the next HW−2h.
+    /// The turn south was HW+4h30 until 23 Dec 2026, when William settled on HW+4h (published sources average about HW+3h55).
     /// Builds for about 3h after slack, then eases for about 3h to the next slack.
+    /// Hours after high water when Deal's stream turns south (William, 23 Dec 2026).
+    static let dealTurnSouth = 4.0
+
     func dealRule(at date: Date) -> (left: Bool, share: Double, turn: Date)? {
         let hw = tides.filter { $0.type == .high }
         guard let i = hw.lastIndex(where: { $0.t.addingTimeInterval(-2 * hour) <= date }) else { return nil }
@@ -86,8 +90,9 @@ public extension Forecast {
         let cycle = i + 1 < hw.count ? hw[i + 1].t.timeIntervalSince(hw[i].t) / hour : 12.42
         let end = cycle - 2
         if x >= end { return nil }
-        let v = x < 4.5 ? sin(.pi * (x + 2) / 6.5) : sin(.pi * (x - 4.5) / (end - 4.5))
-        return (x < 4.5, min(1, max(0, v)), hw[i].t.addingTimeInterval((x < 4.5 ? 4.5 : end) * hour))
+        let south = Self.dealTurnSouth
+        let v = x < south ? sin(.pi * (x + 2) / (south + 2)) : sin(.pi * (x - south) / (end - south))
+        return (x < south, min(1, max(0, v)), hw[i].t.addingTimeInterval((x < south ? south : end) * hour))
     }
 
     /// Local calendar day key ("2026-12-21") for a moment, in the beach's time zone.
@@ -133,4 +138,27 @@ public enum TidalIntensity {
         guard let c = coefficient else { return 0 }
         return min(1, max(0, Double(c - 20) / 100))
     }
+}
+
+/// Why the sea may not match the forecast: one short note at the bottom of each element's pop-up
+/// (William, 23 Dec 2026; rulebook principle P14). Wording identical to the web app.
+public enum Caveat {
+    public static let stream = "Tidal stream times are approximate and can vary by an hour or so either side, especially in strong wind."
+    public static let wind = "The wind you feel may differ from the forecast. Cliffs, buildings and the shape of the land can block it, funnel it or make it swirl."
+    public static let swell = "Waves come in sets of different sizes. They also change with the seabed beneath them, which varies along the beach and with the tide: a steep shelf makes waves break harder than a gentle slope."
+    public static let slack = "Around slack water, the stream may turn earlier or later than shown."
+    public static let tide = "High and low water times are predictions. Air pressure and wind can make them earlier or later, and the water higher or lower."
+}
+
+public extension Forecast {
+    /// Streams note: the slack-water line first when slack is within 1.5h or the stream has turned in the last hour.
+    func streamCaveat(at date: Date) -> String {
+        guard let s = stream(at: date) else { return Caveat.stream }
+        let before = stream(at: date.addingTimeInterval(-3600))
+        let nearSlack = s.slackAt.timeIntervalSince(date) < 1.5 * 3600 || before == nil || before!.towardsLeft != s.towardsLeft
+        return (nearSlack ? Caveat.slack + " " : "") + Caveat.stream
+    }
+
+    /// Tide note only where the tide is big enough to show times (not Llançà).
+    var tideCaveat: String? { levelDatum == "chart datum" ? Caveat.tide : nil }
 }

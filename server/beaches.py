@@ -14,7 +14,7 @@ BEACHES = {
     "deal": {
         "name": "Deal", "area": "Kent", "zone": "Europe/London", "lat": 51.22, "lon": 1.42, "faces": 90,
         "streams": True, "left": "north", "right": "south", "cd": 3.85,
-        "full_ms": 0.9, "rule": "deal",  # William's Deal rule: north HW-2h to HW+4.5h, else south
+        "full_ms": 0.9, "rule": "deal",  # William's Deal rule: north HW-2h to HW+4h, else south (HW+4h since 23 Dec 2026)
         "weather_models": "ukmo_seamless,best_match", "vis_model": None,
         "cell": "TILEROW=1367&TILECOL=2064&I=69&J=67",
         "phy": NWS_PHY, "level": "ssh_anfc_1.5km-2D_PT1H-i_202511/zos",
