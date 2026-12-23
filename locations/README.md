@@ -13,7 +13,7 @@ people do 8 and 9. Progress: https://tidalcompass.github.io/tidal-compass-deal/l
 | 6 Next door | Slack water at the two nearest cells | 30 min | more | |
 | 7 Slack water cross-check | Met Office turns v two other models, published guides, measured currents and local knowledge | 2 agree within 30 min on both turns, and 1 is not a model | fewer, or local knowledge differs | a guide, measurement or local person is over 60 min out |
 | 8 Local knowledge | William or a local coach confirms facing, beach description and slack water | | | |
-| 9 Into the app | Added to `BEACHES` in `app.js`, tested on a phone screen, then live | | | |
+| 9 Into the app | Added to `BEACHES` in `app.js` WITH its map strip (coastline, beaches, piers and landmarks from Overture Maps; William, 23 Dec 2026: every 3D forecast must have its map), tested on a phone screen, then live. No beach goes live without a map | | | |
 
 Pass marks are a first draft for William to agree. All tide work uses the last 28 days with the weather taken out, so the times are calm-weather times;
 wind can move slack water by up to an hour. The model cell is offshore: close in, the stream can turn earlier.
