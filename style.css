@@ -305,14 +305,11 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .plan-card .nowarn { color: var(--ink2); margin: 0 0 8px; line-height: 1.4; }
 .disc-note { border-top: 1px solid #20243F1F; padding-top: 8px; margin-top: 4px; }
 
-/* Tide cut-off warning (?cutoff=1): a strip under the scene, and the pop-up */
-.cut-strip { margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; border: 2px solid #E8B10C; border-radius: 12px; background: #FFFFFF; color: var(--ink); font: inherit; font-size: 15px; line-height: 1.25; padding: 6px 10px; text-align: left; cursor: pointer; }
-.cut-strip[hidden] { display: none; }
-.cut-strip svg, .cut-title svg { flex: none; }
-.cut-strip b { text-decoration: underline dotted; text-underline-offset: 3px; }
-.cut-strip:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.cut-title { display: flex; align-items: center; gap: 8px; }
-.cut-title svg { width: 26px; height: 26px; }
-.cut-now { font-size: 18px; line-height: 1.35; }
-.cut-list { margin: 0 0 10px; padding-left: 18px; }
-.cut-list li { margin-bottom: 8px; line-height: 1.4; }
+/* Flood Tide warning (?flood=1): fills the screen, X closes it */
+.flood { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 24px; background: #B9534A; color: #fff; }
+.flood:focus { outline: none; }
+.flood[hidden] { display: none; }
+.flood p { margin: 0; font-size: clamp(36px, 11vw, 60px); line-height: 1.2; font-weight: 700; text-align: center; text-wrap: balance; }
+.flood button { position: absolute; top: calc(env(safe-area-inset-top) + 14px); right: 14px; width: 60px; height: 60px; border: 0; border-radius: 50%; background: #FFFFFF2E; padding: 15px; cursor: pointer; }
+.flood svg { display: block; width: 30px; height: 30px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; }
+.flood button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
