@@ -26,11 +26,17 @@ public struct Forecast: Codable, Sendable, Equatable {
     /// Sources the server could not reach on its last run ("weather", "marine", "tide", "streams", "waves").
     public let missing: [String]
     public let tidesSource: String
+    /// Emergency wording for the beach's country: "call 999 and ask for the Coastguard" (UK), "call 112" (Spain),
+    /// "call 911 and ask for the Coast Guard" (USA). Optional: older files lack it.
+    public let emergency: String?
     public let tides: [TideTurn]
     public let tidalCoefficient: [DailyCoefficient]
     public let hours: [HourlyConditions]
     /// Attribution lines the data licences require. Show them in the app.
     public let credits: [String]
+
+    /// "In an emergency call 999 and ask for the Coastguard."
+    public var emergencyLine: String { "In an emergency \(emergency ?? "call 999 and ask for the Coastguard")." }
 
     public var zone: TimeZone { TimeZone(identifier: timeZone) ?? TimeZone(identifier: "Europe/London")! }
 }

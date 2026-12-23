@@ -8,6 +8,7 @@ offset that turns model sea level into height above chart datum.
 NWS_PHY = "NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy-"
 NWS_WAV = "NWSHELF_ANALYSISFORECAST_WAV_004_014/cmems_mod_nws_wav_anfc_1.5km_PT1H-i_202511/"
 MED_PHY = "MEDSEA_ANALYSISFORECAST_PHY_006_013/cmems_mod_med_phy-"
+GLO_WAV = "GLOBAL_ANALYSISFORECAST_WAV_001_027/cmems_mod_glo_wav_anfc_0.083deg_PT3H-i_202411/"
 MED_WAV = "MEDSEA_ANALYSISFORECAST_WAV_006_017/cmems_mod_med_wav_anfc_4.2km_PT1H-i_202311/"
 
 BEACHES = {
@@ -39,5 +40,16 @@ BEACHES = {
         "phy": MED_PHY, "level": "ssh_anfc_4.2km_PT15M-i_202611/zos",
         "level15": "ssh_anfc_4.2km_PT15M-i_202611/zos", "current": None,
         "wav": MED_WAV,
+    },
+    # Johnnie Mercer's Pier, looking out ESE over the Atlantic (web app v=178). Tide from NOAA CO-OPS predictions for station
+    # 8658163, heights above MLLW (the US chart datum); Copernicus GLOBAL zos has no tide in it. No tidal streams. Waves every 3h.
+    "wrightsville": {
+        "name": "Wrightsville Beach", "area": "North Carolina, USA", "county": "North Carolina", "country": "USA",
+        "zone": "America/New_York", "lat": 34.2128, "lon": -77.7862, "faces": 120,
+        "streams": False, "left": None, "right": None, "cd": 0, "noaa": "8658163",
+        "weather_models": "best_match,gfs_seamless", "vis_model": None,
+        "cell": "TILEROW=1633&TILECOL=1163&I=38&J=156",
+        "phy": None, "level": None, "level15": None, "current": None,
+        "wav": GLO_WAV, "wave_step": 3,
     },
 }

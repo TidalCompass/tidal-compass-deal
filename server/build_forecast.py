@@ -49,6 +49,14 @@ CREDITS = [
 ]
 
 
+US_CREDITS = [
+    "Tide: NOAA tide predictions (NOAA CO-OPS), heights above Mean Lower Low Water; Open-Meteo sea level if NOAA can't be reached.",
+    "Waves: Copernicus global wave model. Generated using E.U. Copernicus Marine Service Information.",
+    "Weather, wind, water temperature: Open-Meteo.com (CC BY 4.0).",
+]
+EMERGENCY = {"UK": "call 999 and ask for the Coastguard", "ES": "call 112", "USA": "call 911 and ask for the Coast Guard"}
+
+
 # ---------- HTTP ----------
 def get_json(url: str, tries: int = 3):
     for k in range(tries):
@@ -146,6 +154,25 @@ def coefficients(om_turns: list[dict], zone: ZoneInfo, days: list[str]) -> dict[
     return out
 
 
+# ---------- NOAA CO-OPS tide predictions (US beaches) ----------
+NOAA = ("https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?application=TidalCompass&datum=MLLW"
+        "&time_zone=gmt&units=metric&format=json&product=predictions")
+
+
+def noaa_tides(station: str, start: int, end: int):
+    """Hourly heights and the exact highs and lows above MLLW. Returns (level [(t, h)], turns [{t, h, k}]) or None."""
+    ymd = lambda t: datetime.fromtimestamp(t, timezone.utc).strftime("%Y%m%d")
+    q = f"{NOAA}&station={station}&begin_date={ymd(start)}&end_date={ymd(end + DAY)}&interval="
+    hourly, hilo = get_json(q + "h"), get_json(q + "hilo")
+    if not hourly or not hilo or "predictions" not in hourly or "predictions" not in hilo:
+        return None
+    t_of = lambda x: int(datetime.strptime(x, "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc).timestamp())
+    level = [(t_of(p["t"]), float(p["v"])) for p in hourly["predictions"] if p.get("v") not in ("", None)]
+    tt = [{"t": t_of(p["t"]), "h": float(p["v"]), "k": 1 if p["type"] == "H" else -1}
+          for p in hilo["predictions"] if p.get("v") not in ("", None)]
+    return [(t, h) for t, h in level if start <= t <= end], tt
+
+
 # ---------- Open-Meteo ----------
 def open_meteo(beach: dict):
     key = os.environ.get("OPEN_METEO_API_KEY")
@@ -185,17 +212,29 @@ def build(key: str, pool: ThreadPoolExecutor) -> dict:
         sky = None if "weather" in missing else sky
         marine = None if "marine" in missing else marine
 
-    # Met Office sea level and stream, hourly; waves 2-hourly to +40h then 3-hourly (as the web app does).
-    level = series(pool, b, b["phy"] + b["level"], start, end)
+    # Tide: NOAA predictions for US beaches, else Met Office / Copernicus sea level hourly. Stream hourly.
+    # Waves 2-hourly to +40h then 3-hourly (as the web app does); the global wave model only every 3 hours.
+    noaa = noaa_tides(b["noaa"], start, end) if b.get("noaa") else None
+    if b.get("noaa"):
+        level = noaa[0] if noaa else []
+    else:
+        level = series(pool, b, b["phy"] + b["level"], start, end)
     stream = series(pool, b, b["phy"] + b["current"], start, end) if b["streams"] and b["current"] else []
-    wave_ts = list(range(h0 - 2 * HOUR, h0 + 40 * HOUR + 1, 2 * HOUR)) + list(range(h0 + 43 * HOUR, end + 1, 3 * HOUR))
+    if b.get("wave_step") == 3:
+        first = (h0 - 2 * HOUR) // (3 * HOUR) * (3 * HOUR)
+        wave_ts = list(range(first, end + 1, 3 * HOUR))
+    else:
+        wave_ts = list(range(h0 - 2 * HOUR, h0 + 40 * HOUR + 1, 2 * HOUR)) + list(range(h0 + 43 * HOUR, end + 1, 3 * HOUR))
     wave_cols = {v: wmts_values(pool, b, b["wav"] + v, wave_ts) for v in WAVE_VARS}
     waves = {t: {v: wave_cols[v][i] for v in WAVE_VARS} for i, t in enumerate(wave_ts)
              if wave_cols["VCMX"][i] is not None and wave_cols["VHM0"][i] is not None}
 
-    mo_turns = turns(level) if len(level) > 20 else []
-    if len(mo_turns) >= 3:
-        mo_turns = sharpen(pool, b, mo_turns)
+    if noaa:
+        mo_turns = noaa[1]                      # NOAA gives the exact highs and lows
+    else:
+        mo_turns = turns(level) if len(level) > 20 else []
+        if len(mo_turns) >= 3 and b["level15"]:
+            mo_turns = sharpen(pool, b, mo_turns)
     if not level:
         missing.append("tide")
     if b["streams"] and not stream:
@@ -244,7 +283,7 @@ def build(key: str, pool: ThreadPoolExecutor) -> dict:
         h = hours.get(t, {})
         w = waves.get(t) or interpolate_waves(waves, t)
         fb = h.pop("fallbackWaves", None) if h else None
-        src = "metoffice" if w else "openmeteo" if fb else None
+        src = ("copernicus" if b.get("wave_step") == 3 else "metoffice") if w else "openmeteo" if fb else None
         row = {
             "t": iso(t),
             "levelM": None if level_at.get(t) is None else round(level_at[t] + (cd or 0), 2),
@@ -276,15 +315,18 @@ def build(key: str, pool: ThreadPoolExecutor) -> dict:
         # Stream along the shore: + = towards `left` (as you look out to sea); fullMs = top speed at strong springs;
         # rule = the beach's local stream rule (direction and turn times), which wins over the model's direction.
         "streams": {"left": b["left"], "right": b["right"], "fullMs": b["full_ms"], "rule": b["rule"]} if b["streams"] else None,
-        "levelDatum": "chart datum" if cd is not None else "model mean sea level",
+        # Heights above chart datum only when they really are (a US beach whose NOAA tides failed falls back to Open-Meteo levels).
+        "levelDatum": "chart datum" if cd is not None and (noaa or not b.get("noaa")) else "model mean sea level",
         "generatedAt": iso(now),
         "missing": missing,   # sources that could not be reached this run; the app says so rather than guessing
-        "tidesSource": "metoffice" if len(mo_turns) >= 3 else "openmeteo",
+        "tidesSource": ("noaa" if noaa else "metoffice") if len(mo_turns) >= 3 else "openmeteo",
+        # Emergency wording by country (web app SOS): UK/Ireland 999 Coastguard, Spain 112, USA 911 Coast Guard.
+        "emergency": EMERGENCY.get(b["country"], EMERGENCY["UK"]),
         "tides": [{"t": iso(p["t"]), "heightM": round(p["h"] + (cd or 0) if len(mo_turns) >= 3 else p["h"], 2),
                    "type": "high" if p["k"] > 0 else "low"} for p in tides if p["t"] >= start],
         "tidalCoefficient": [{"date": d, "value": v} for d, v in coefficients(om_turns, zone, days).items()],
         "hours": rows,
-        "credits": CREDITS,
+        "credits": US_CREDITS if b.get("noaa") else CREDITS,
     }
 
 
@@ -295,7 +337,7 @@ def interpolate_waves(waves: dict, t: int):
     if not after or not before:
         return None
     a, b = max(before), min(after)
-    if b - a > 4 * HOUR:
+    if b - a > 6 * HOUR:   # 3-hourly global model: allow one missing step
         return None
     f = (t - a) / (b - a)
     out = {}
@@ -344,7 +386,7 @@ def main():
                 json.dump(data, f, separators=(",", ":"))
             index.append({"beach": key, "name": data["name"], "generatedAt": data["generatedAt"]})
             print(f"{key}: {len(data['hours'])} hours, {len(data['tides'])} tides, waves from "
-                  f"{sum(1 for h in data['hours'] if h['waveSource'] == 'metoffice')} MO hours, {time.time() - t0:.0f}s")
+                  f"{sum(1 for h in data['hours'] if h['waveSource'] in ('metoffice', 'copernicus'))} model hours, {time.time() - t0:.0f}s")
     with open(os.path.join(args.out, "index.json"), "w") as f:
         json.dump({"schema": SCHEMA, "beaches": index}, f, separators=(",", ":"))
     sys.exit(1 if failed == len(args.beaches) else 0)

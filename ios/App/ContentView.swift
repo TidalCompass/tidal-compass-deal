@@ -51,7 +51,7 @@ struct ContentView: View {
             if let f = store.forecast { ExplainView(text: text(e, f), caveat: caveat(e, f)).presentationDetents([.medium]) }
         }
         .sheet(isPresented: $showSafety, onDismiss: { UserDefaults.standard.set(true, forKey: "seenSafety") }) {
-            SafetyView().presentationDetents([.medium])
+            SafetyView(emergency: store.forecast?.emergencyLine).presentationDetents([.medium])
         }
     }
 
@@ -297,10 +297,12 @@ struct ExplainView: View {
 /// First-open safety notice (was a system alert, which can't have the X box).
 struct SafetyView: View {
     @Environment(\.dismiss) private var dismiss
+    var emergency: String? = nil
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Before you go").font(.title2.bold())
             Text("Tidal Compass shows forecast conditions. It never tells you to go or not to go. Check conditions on the beach and decide for yourself.")
+            if let e = emergency { Text(e).bold() }   // by country (web app SOS)
             Button { dismiss() } label: {
                 Text("OK").bold().frame(maxWidth: .infinity).padding(.vertical, 12)
                     .background(Theme.navy, in: RoundedRectangle(cornerRadius: 12)).foregroundStyle(.white)
