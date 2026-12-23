@@ -1689,8 +1689,12 @@ function planAt(a, T) {
   { const rr = ripRisk(hr); if (rr && a !== "sail" && a !== "boat" && a !== "walk" && a !== "fish") add(rr === "likely" && a === "swim" ? 2 : 1, `Rip currents ${rr} with this swell`); }
   if (hr.day === 0) add(a === "swim" || a === "boat" || a === "walk" || a === "fish" ? 1 : 2, "It's dark");
   // Cold water (21 Dec 2026): a warning below 10°C; 10-15°C is an i line (true all winter, so not counted as a warning). Was a warning below 15°C.
-  if (PA_WARN && hr.sea != null && hr.sea < 15 && a !== "walk") add(1, `Cold water, ${Math.round(hr.sea)}°C: cold water shock if you go in`, hr.sea >= 10);
-  else if (hr.sea != null && hr.sea < 12 && a !== "sail" && a !== "boat" && a !== "walk" && a !== "fish") add(-1, `Water ${Math.round(hr.sea)}°C: cold water shock if you go in`);
+  // William (23 Dec): for diving, going in is the point, so say what divers usually wear at that temperature instead (a fact, not advice).
+  const DIVE_WEAR = c => c < 10 ? "divers usually wear a drysuit with hood and gloves" : c < 15 ? "divers usually wear a drysuit, or a 7mm semi-dry with hood, gloves and boots"
+    : c < 20 ? "divers usually wear a 5 to 7mm wetsuit with a hood" : c < 25 ? "divers usually wear a 3 to 5mm wetsuit" : "divers usually wear a 3mm wetsuit or a shorty";
+  if (PA_WARN && hr.sea != null && hr.sea < 15 && a !== "walk") add(1, `Cold water, ${Math.round(hr.sea)}°C: ${a === "dive" ? DIVE_WEAR(hr.sea) : "cold water shock if you go in"}`, hr.sea >= 10);
+  else if (a === "dive" && hr.sea != null) add(-1, `Water ${Math.round(hr.sea)}°C: ${DIVE_WEAR(hr.sea)}`);
+  else if (hr.sea != null && hr.sea < 12 && a !== "dive" && a !== "sail" && a !== "boat" && a !== "walk" && a !== "fish") add(-1, `Water ${Math.round(hr.sea)}°C: cold water shock if you go in`);
   const lv = Math.max(0, ...P.map(p => p[0]));
   return { lv, P, score: lv * 100 + P.reduce((n, p) => n + Math.max(0, p[0]), 0) };
 }
