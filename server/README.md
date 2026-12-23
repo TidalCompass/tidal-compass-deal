@@ -34,6 +34,8 @@ Free while the repo is public. Good enough for TestFlight; not for the paid laun
 | `tidalCoefficient[]` | `date` (local), `value` 20 (weakest neaps) to 120 (strongest springs) |
 | `hours[]` | hourly: `levelM`, `streamMs` (along-shore, + = towards `streams.left`), `waveMaxM` (largest wave, Met Office VCMX), `waveSigM`, `wavePeriodS`, `waveFromDeg`, `swellM`, `waveSource`, `airC`, `weatherCode`, `isDay`, `windKmh`, `gustKmh`, `windFromDeg`, `uv`, `pressureMb`, `visibilityKm`, `waterC` |
 | `credits[]` | attribution lines the licences require; show them in the app |
+| `streams.note` | how well this beach's slack water times have been checked (web `slackNote`), or null |
+| `noStreams` | why no tidal streams are shown at a beach without them (Dunnet Bay, Lerwick), else null |
 
 Interpretation (stream rule, sea state, Planning Assistant) is step 2 and must follow the analysis rulebook.
 It still lives in the web app (`app.js`) and is the next thing to move into one shared place.
