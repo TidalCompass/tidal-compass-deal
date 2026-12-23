@@ -247,12 +247,14 @@ const coefOf = T => { const tt = D?.omTides ?? []; if (tt.length < 8 || (tt[tt.l
   const today = rs.filter(x => dayKey(x.t) === dayKey(T)).map(x => x.r); if (!today.length || hi - lo < 0.05) return null;
   return Math.round(20 + 100 * (Math.max(...today) - lo) / (hi - lo)); };
 
-// Deal's tidal stream rule (William): north from HW-2h to HW+4.5h, then south until the next HW-2h.
+// Deal's tidal stream rule (William): north from HW-2h to HW+4h, then south until the next HW-2h.
+// The turn south was HW+4h30 until 23 Dec 2026, when William settled on HW+4h (published sources average about HW+3h55).
+const DEAL_S = 4;
 // It builds for about 3 h after slack, then eases for about 3 h to the next slack. v is its share of the top speed, 0 to 1.
 const ruleStream = T => { const hw = tidesOf().filter(p => p.k > 0), i = hw.findLastIndex(p => p.t - 2 * HOUR <= T); if (i < 0) return null;
   const x = (T - hw[i].t) / HOUR, cycle = hw[i + 1] ? (hw[i + 1].t - hw[i].t) / HOUR : 12.42, end = cycle - 2; if (x >= end) return null;
-  const v = x < 4.5 ? Math.sin(Math.PI * (x + 2) / 6.5) : Math.sin(Math.PI * (x - 4.5) / (end - 4.5));
-  return { v: Math.max(0, Math.min(1, v)), north: x < 4.5, turn: hw[i].t + (x < 4.5 ? 4.5 : end) * HOUR }; };
+  const v = x < DEAL_S ? Math.sin(Math.PI * (x + 2) / (DEAL_S + 2)) : Math.sin(Math.PI * (x - DEAL_S) / (end - DEAL_S));
+  return { v: Math.max(0, Math.min(1, v)), north: x < DEAL_S, turn: hw[i].t + (x < DEAL_S ? DEAL_S : end) * HOUR }; };
 // The stream: direction and turn from the rule; strength from the Met Office current when it agrees on direction (full = 0.9 m/s, about 1.8 kn).
 // Without a rule, the Met Office current alone.
 const streamAt = T => { if (!BEACH.streams) return null; const f = D?.flow, r = BEACH.rule ? ruleStream(T) : null, inF = f && f.length >= 2 && T >= f[0].t && T <= f[f.length - 1].t;
@@ -1350,7 +1352,7 @@ function mapIcons(T, px, ax, ay) {
 // ---------- Lessons (first drafts from the brief, for William to rewrite) ----------
 const LESSONS = {
   streams: ["Tidal streams", [
-    ["What it is", BEACH.rule ? "The tide doesn't only rise and fall: it also moves water along the coast. At Deal the stream runs north for about six and a half hours, from 2 hours before high water, then south until 2 hours before the next high water."
+    ["What it is", BEACH.rule ? "The tide doesn't only rise and fall: it also moves water along the coast. At Deal the stream runs north for about six hours, from 2 hours before high water to 4 hours after, then south until 2 hours before the next high water."
       : `The tide doesn't only rise and fall: it also moves water along the coast. At ${BEACH.name} the stream runs ${LEFT}, then ${RIGHT}, turning about every six hours.${BEACH.race ? ` Off the end of the Bill it speeds up and forms ${BEACH.race}.` : ""}`],
     ["How it shows here", `Light blue arrows lie flat on the sea: left for ${LEFT}, right for ${RIGHT}. The longer and bolder they are, the faster the stream. The strip at the top says which way it flows and when it next turns."`],
     ["What to look out for", `It's strongest in the middle of each run and around strong spring tides${BEACH.rule ? ", up to about 3.3km/h going north at Deal" : ""}. That's faster than most people can swim or paddle for long. Head out against the stream first, so it brings you home. Slack water times are for calm weather: wind can move them by up to an hour, later when it blows with the stream and sooner when it blows against it.`],
@@ -2274,7 +2276,7 @@ const INFO = {
     <p><b>Sun and moon times:</b> worked out on your phone, using formulas from SunCalc by Vladimir Agafonkin (BSD licence).</p>
     <p><b>Map:</b> coastline and beaches © OpenStreetMap contributors (ODbL), via Overture Maps.</p>
     <p><b>Accuracy:</b> the tide here is only about 10 to 20cm, so sea level is shown in centimetres above or below its average over the forecast, and it includes the effect of the weather. Waves are the largest you're likely to meet (the model's maximum wave height); close in at the beach they're often smaller. Water temperature is the day's lowest reading. Llançà is new in the beta and hasn't been checked against local knowledge yet.</p>
-    <p id="infoUpdated"></p>` : `<p><b>Tide, tidal streams and waves:</b> Met Office North-West Shelf ocean and wave models (1.5 km), for the sea just off Deal beach. Generated using E.U. Copernicus Marine Service Information. Stream direction and turns follow the local rule for Deal (north from 2 hours before high water to 4½ hours after, then south); strength comes from the model.</p>
+    <p id="infoUpdated"></p>` : `<p><b>Tide, tidal streams and waves:</b> Met Office North-West Shelf ocean and wave models (1.5 km), for the sea just off Deal beach. Generated using E.U. Copernicus Marine Service Information. Stream direction and turns follow the local rule for Deal (north from 2 hours before high water to 4 hours after, then south); strength comes from the model.</p>
     <p><b>Wind, weather, UV, pressure and visibility:</b> Met Office UKV (2 km) and global models, contains Met Office data licensed under CC BY-SA 4.0, via <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). <b>Water temperature</b>, and waves when the Met Office wave model can't be reached: Open-Meteo.</p>
     <p><b>Sun and moon times:</b> worked out on your phone, using formulas from SunCalc by Vladimir Agafonkin (BSD licence).</p>
     <p><b>Map:</b> coastline and beaches © OpenStreetMap contributors (ODbL), via Overture Maps.</p>
