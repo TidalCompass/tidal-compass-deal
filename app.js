@@ -1572,7 +1572,7 @@ const FACT_READ = {
       `<p>From a boat, a head in the water or a low kayak is hard to spot even on a clear day. Bright colours, a bright hat or a tow float make you much easier to see, and tell someone on the shore where you're going.</p>`]; },
 };
 // ---------- Flood Tide warning (William, 23 Dec 2026; rulebook T5) ----------
-// When the phone is in a bay or by cliffs and the tide there is rising, a gentle red screen says "Warning - Flood Tide"; X or OK closes it.
+// When the phone is in a bay or by cliffs and the tide there is rising, a gentle red screen says "Warning Flood Tide"; X or OK closes it.
 // PREVIEW: ?flood=1 turns it on (remembered per phone), ?flood=0 off; ?at=51.165,1.4015 (preview only) pretends the phone is there.
 // Places: flood/ (see its README). The location is compared with them on the phone; only in one of them is a spot rounded to about
 // 1.5km used to ask the Met Office model for the tide there. A web app can only do any of this while it's open on the screen.
