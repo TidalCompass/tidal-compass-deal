@@ -11,3 +11,28 @@ enum Theme {
     static let sand = Color(red: 0xE9 / 255, green: 0xC6 / 255, blue: 0x86 / 255)
     static let intensity = Color(red: 0.80, green: 0.27, blue: 0.24)                      // calm red gauge
 }
+
+/// Every pop-up has an X box at the top right to exit quickly (William, 23 Dec 2026). It stays put while the content scrolls.
+struct CloseBox: View {
+    var ink: Color = Theme.navy
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "xmark").font(.system(size: 16, weight: .bold))
+                .frame(width: 34, height: 34)
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(ink, lineWidth: 1.5))
+                .contentShape(Rectangle())
+        }
+        .foregroundStyle(ink)
+        .padding(12)
+        .accessibilityLabel("Close")
+    }
+}
+
+extension View {
+    /// Adds the top-right X box over a pop-up.
+    func closeBox(ink: Color = Theme.navy, _ action: @escaping () -> Void) -> some View {
+        overlay(alignment: .topTrailing) { CloseBox(ink: ink, action: action) }
+    }
+}

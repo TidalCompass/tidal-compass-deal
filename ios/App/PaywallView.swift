@@ -11,7 +11,7 @@ struct PaywallView: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 16) {
-                Text("See what's coming").font(.title2.bold())
+                Text("See what's coming").padding(.top, 40).font(.title2.bold())
                 Text("Live conditions are free. Subscribe to step through the forecast hour by hour: tidal streams, wind, swell and tide for the days ahead.")
                 ForEach(store.products, id: \.id) { product in
                     Button {
@@ -44,7 +44,7 @@ struct PaywallView: View {
             .padding()
             .foregroundStyle(Theme.navy)
             .background(Theme.tideSchoolYellow.ignoresSafeArea())
-            .toolbar { Button("Close") { dismiss() } }
+            .closeBox { dismiss() }
         }
     }
 }

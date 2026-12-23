@@ -12,10 +12,6 @@ struct FloodWarningView: View {
     var body: some View {
         ZStack(alignment: .topTrailing) {
             red.ignoresSafeArea()
-            Button { dismiss() } label: {
-                Image(systemName: "xmark").font(.title2.weight(.semibold)).padding(20)
-            }
-            .accessibilityLabel("Close")
             VStack(spacing: 18) {
                 Spacer()
                 VStack(spacing: 2) {
@@ -34,6 +30,7 @@ struct FloodWarningView: View {
             .frame(maxWidth: .infinity)
         }
         .foregroundStyle(.white)
+        .closeBox(ink: .white) { dismiss() }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
     }
