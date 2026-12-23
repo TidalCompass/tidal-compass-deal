@@ -64,7 +64,7 @@ const BEACH = (() => { const q = new URLSearchParams(location.search).get("beach
 const ZONE = BEACH.zone, LANG = "en-GB", HOUR = 3600000, DAY = 86400000, AHEAD = 24, SPAN = 5 * DAY;   // William (23 Dec): the forecast covers the next 5 days
 const SPOT = { lat: BEACH.lat, lon: BEACH.lon };
 // Emergency number by country: 999 and the Coastguard in the UK, 112 in Spain, 911 and the Coast Guard in the USA.
-const SOS = BEACH.zone.startsWith("America/") ? "call <b>911</b> and ask for the <b>Coast Guard</b>" : BEACH.zone === "Europe/Madrid" ? "call <b>112</b>" : "${SOS}";
+const SOS = BEACH.zone.startsWith("America/") ? "call <b>911</b> and ask for the <b>Coast Guard</b>" : BEACH.zone === "Europe/Madrid" ? "call <b>112</b>" : "call <b>999</b> and ask for the <b>Coastguard</b>";
 // Bearings are drawn as if the beach faced east (as at Deal); ROT turns them for a beach facing another way.
 const ROT = BEACH.faces - 90;
 // Tidal streams run along the shore: st.north = flowing to your LEFT as you look out to sea (north at Deal, east at Portland).
