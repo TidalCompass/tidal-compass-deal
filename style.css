@@ -326,3 +326,4 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .survey-banner .x-close { position: absolute; top: 6px; right: 6px; float: none; margin: 0; width: 32px; height: 32px; padding: 7px; background: #20243F12; }
 .survey-banner .x-close svg { width: 18px; height: 18px; }
 .map-strip[hidden] { display: none; }
+.coach-map svg { display: block; width: 100%; height: auto; }

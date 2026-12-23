@@ -2180,6 +2180,29 @@ const coachKm = c => { const o = coachFrom ?? SPOT, lat = SPOT.lat + c.dy / 111.
 const kmText = km => km < 10 ? km.toFixed(1) + "km" : Math.round(km) + "km";
 // Placeholder pictures (drawn, not photos): a head-and-shoulders portrait, and simple sea scenes for the profile.
 const coachPhoto = (c, size) => `<svg class="coach-photo" width="${size}" height="${size}" viewBox="0 0 64 64" role="img" aria-label="Sample photo of ${esc(c.name)}"><defs><linearGradient id="cg${c.id}-${size}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${c.hue},70%,78%)"/><stop offset="1" stop-color="hsl(${c.hue},60%,48%)"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#cg${c.id}-${size})"/><circle cx="32" cy="25" r="11" fill="#0C285A"/><path d="M10 64c2-14 11-21 22-21s20 7 22 21z" fill="#0C285A"/></svg>`;
+// No photo yet (an unclaimed listing): the coach's activity icon over a little map of where they teach, in the
+// map strip's style (sea at the top, sand below, navy coastline). Only ever the beach or town they teach at, never
+// a home address (many coaches are sole traders). Their own photo replaces it once they claim the listing.
+const ACT_ICON = {
+  swim: '<circle cx="16" cy="9" r="2.6"/><path d="M5 14.5c3-3 6.5-3.6 10-1.6"/><path d="M3 19c2.2 0 2.2-1.4 4.5-1.4S9.8 19 12 19s2.3-1.4 4.5-1.4S18.8 19 21 19"/>',
+  sup: '<circle cx="12" cy="4.6" r="2.2"/><path d="M12 7v6.5M12 13.5l-2.2 4M12 13.5l2.2 4M12 9l3.4 1.6M17.5 3.5l-3 16"/><path d="M4 19.5h16"/>',
+  kayak: '<path d="M3 15c5 3 13 3 18 0-5-2-13-2-18 0z"/><path d="M5 7.5l14 9"/><path d="M4 6l2.5 1.6-1 1.5L3 7.5zM20 16.4l-2.5-1.6 1-1.5L21 15z"/><circle cx="12" cy="10.2" r="1.8"/>',
+  sail: '<path d="M12 3v13M12 3l7 12h-7M12 6l-6 9h6"/><path d="M4 17.5h16l-2 3H6z"/>',
+  dive: '<path d="M4 9.5h16v5a2 2 0 0 1-2 2h-3l-2-2.2h-2l-2 2.2H6a2 2 0 0 1-2-2z"/><circle cx="19" cy="4.5" r="1.3"/><circle cx="16" cy="3.2" r=".9"/>',
+  surf: '<path d="M3 17c2-6 7-10 13-10 3 0 5 2 5 4-2-1-4-.5-5 1 2 0 3 1 3 2"/><path d="M6 20.5l12-12"/>',
+  boat: '<path d="M3 15.5h18l-2.5 4h-13z"/><path d="M7 15.5V11h7l3 4.5M9.5 11V8h3"/>' };
+const mapTile = (c, w, h, actKey, round = 14) => {
+  const r = n => { const x = Math.sin(c.id * 9301 + n * 49297) * 233280; return x - Math.floor(x); };   // the same coast each time for each coach
+  const shore = h * 0.6, pts = Array.from({ length: 7 }, (_, i) => [w * i / 6, shore + (r(i) - 0.5) * h * 0.22]);
+  const coast = pts.map(([x, y], i) => (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1)).join("");
+  const pin = [w * (0.45 + r(9) * 0.25), shore + (r(4) - 0.5) * h * 0.08 + h * 0.06], ic = Math.min(w, h) * (w > 120 ? 0.32 : 0.46);
+  const icon = ACT_ICON[actKey] ?? ACT_ICON.swim, sea = WATER[1], g = `mt${c.id}-${w}`;
+  return `<svg class="coach-photo map-tile" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(ACTS_ALL[actKey] ?? "Activity")} coach at ${esc(c.town)}, on a map">` +
+    `<defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sea[0]}"/><stop offset=".65" stop-color="${sea[1]}"/><stop offset="1" stop-color="${sea[2]}"/></linearGradient><clipPath id="${g}c"><rect width="${w}" height="${h}" rx="${round}"/></clipPath></defs>` +
+    `<g clip-path="url(#${g}c)"><rect width="${w}" height="${h}" fill="url(#${g})"/><path d="${coast}L${w} ${h}L0 ${h}Z" fill="${C.sand}"/><path d="${coast}" fill="none" stroke="${C.ink}" stroke-width="1.2"/>` +
+    `<path d="M${pin[0]} ${pin[1]}c-4-5-6-7-6-10a6 6 0 0 1 12 0c0 3-2 5-6 10z" fill="${C.ink}" stroke="#fff" stroke-width="1.2"/><circle cx="${pin[0]}" cy="${pin[1] - 10}" r="2.2" fill="#fff"/></g>` +
+    `<g transform="translate(${(w > 120 ? 10 : 4)} ${(w > 120 ? 10 : 4)}) scale(${ic / 24})"><circle cx="12" cy="12" r="12" fill="${C.swell}"/><g transform="translate(3.6 3.6) scale(.7)" fill="none" stroke="${C.stream}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${icon}</g></g></svg>`; };
+const tileAct = c => c.acts.includes(coachAct) ? coachAct : c.acts[0];
 const initials = (c, size) => `<svg class="coach-photo" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#FFFFFF8C" stroke="#20243F33"/><text x="32" y="40" text-anchor="middle" font-size="22" font-weight="700" fill="#20243F" font-family="-apple-system, Helvetica, Arial, sans-serif">${esc(c.name.split(" ").map(w => w[0]).join(""))}</text></svg>`;
 const seaPic = (c, i) => `<svg class="coach-pic" viewBox="0 0 120 80" role="img" aria-label="Sample photo"><rect width="120" height="80" fill="hsl(${c.hue + i * 12},65%,${80 - i * 6}%)"/><rect y="34" width="120" height="46" fill="hsl(${c.hue + i * 8},60%,${42 + i * 4}%)"/><path d="M0 50q15-6 30 0t30 0 30 0 30 0" stroke="#fff" stroke-opacity=".6" stroke-width="2" fill="none"/><path d="M0 64q15-6 30 0t30 0 30 0 30 0" stroke="#fff" stroke-opacity=".4" stroke-width="2" fill="none"/>${i === 1 ? '<circle cx="86" cy="18" r="8" fill="#FFD700"/>' : ""}</svg>`;
 const stars = n => "★★★★★".slice(0, Math.round(n)) + "☆☆☆☆☆".slice(0, 5 - Math.round(n));
@@ -2204,9 +2227,10 @@ function renderCoach() {
   if (coachOpen) { const c = SAMPLE_COACHES.find(x => x.id === coachOpen), km = coachKm(c);
     const back = `<button type="button" class="coach-back" id="coachBack">‹ All ${esc(ACTS[coachAct].toLowerCase())} coaches</button>`;
     if (!c.claimed) { $("coachCard").innerHTML = banner + back +
-      `<div class="coach-head">${initials(c, 88)}<div><h2>${esc(c.name)}</h2><p>${esc(c.org)}</p><p class="coach-meta">${esc(c.town)} · ${kmText(km)} away</p></div></div>` +
+      `<div class="coach-head">${mapTile(c, 88, 88, tileAct(c))}<div><h2>${esc(c.name)}</h2><p>${esc(c.org)}</p><p class="coach-meta">${esc(c.town)} · ${kmText(km)} away</p></div></div>` +
+      `<h3>Where they teach</h3><div class="coach-map">${mapTile(c, 340, 130, tileAct(c), 12)}</div><p class="coach-meta">${esc(c.town)}, ${kmText(km)} away. The map shows the beach or town they teach at, not a home address.</p>` +
       `<p><b>Activities:</b> ${c.acts.map(a => ACTS_ALL[a]).filter(Boolean).join(", ")}</p><div class="coach-links"><span>Website</span></div>` +
-      `<h3>Is this you?</h3><p>This listing shows only information the coach publishes themselves. Claim it to add photos, a bio and reviews, or ask for it to be removed.</p>` +
+      `<h3>Is this you?</h3><p>This listing shows only information the coach publishes themselves. Claim it to add your own photo, a bio and reviews, or ask for it to be removed.</p>` +
       `<p class="draft">Sample listing. Tidal Compass lists coaches; it doesn't vouch for them, so check their qualifications and insurance.</p>`;
       $("coachBack").addEventListener("click", () => { coachOpen = null; renderCoach(); scrollTo(0, 0); }); return; }
     $("coachCard").innerHTML = banner + back +
@@ -2220,7 +2244,7 @@ function renderCoach() {
     $("coachBack").addEventListener("click", () => { coachOpen = null; renderCoach(); scrollTo(0, 0); }); return; }
   const list = coachList();
   $("coachCard").innerHTML = banner + (list.length ? list.map((c, i) => `<div class="coach-item${c.featured && i === 0 ? " feat" : ""}">${c.featured && i === 0 ? '<span class="coach-feat">Featured (paid)</span>' : ""}` +
-      `${c.claimed ? coachPhoto(c, 64) : initials(c, 64)}<div class="coach-txt"><b>${esc(c.name)}</b><span>${esc(c.org)}</span><span class="coach-meta">${esc(c.town)} · ${kmText(c.km)} away${c.claimed ? ` · <span class="coach-stars" aria-hidden="true">★</span> ${c.rating.toFixed(1)}` : ""}</span></div>` +
+      `${c.claimed ? coachPhoto(c, 64) : mapTile(c, 64, 64, tileAct(c))}<div class="coach-txt"><b>${esc(c.name)}</b><span>${esc(c.org)}</span><span class="coach-meta">${esc(c.town)} · ${kmText(c.km)} away${c.claimed ? ` · <span class="coach-stars" aria-hidden="true">★</span> ${c.rating.toFixed(1)}` : ""}</span></div>` +
       `<button type="button" class="coach-profile" data-coach="${c.id}">Profile</button></div>`).join("")
       : `<p>No ${esc(ACTS[coachAct].toLowerCase())} coaches listed near here yet.</p>`) +
     (coachFrom ? "" : `<button type="button" class="learn-more" id="coachNear">Sort by distance from me</button>`) +
