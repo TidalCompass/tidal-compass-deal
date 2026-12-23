@@ -38,6 +38,9 @@ public struct Forecast: Codable, Sendable, Equatable {
     /// "In an emergency call 999 and ask for the Coastguard."
     public var emergencyLine: String { "In an emergency \(emergency ?? "call 999 and ask for the Coastguard")." }
 
+    /// The beach's own web address (web app v=182): tidalcompass.github.io/tidal-compass-<beach>/. Use it for links and sharing.
+    public var webURL: URL { URL(string: "https://tidalcompass.github.io/tidal-compass-\(beach)/")! }
+
     public var zone: TimeZone { TimeZone(identifier: timeZone) ?? TimeZone(identifier: "Europe/London")! }
 }
 

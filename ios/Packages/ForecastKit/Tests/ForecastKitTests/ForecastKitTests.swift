@@ -14,6 +14,7 @@ final class ForecastKitTests: XCTestCase {
         XCTAssertGreaterThan(f.hours.count, 100)
         XCTAssertGreaterThan(f.tides.count, 10)
         XCTAssertEqual(f.levelDatum, "chart datum")
+        XCTAssertEqual(f.webURL.absoluteString, "https://tidalcompass.github.io/tidal-compass-deal/")
         XCTAssertEqual(f.emergencyLine, "In an emergency call 999 and ask for the Coastguard.")   // default for older files
         // Round trip, as the cache does.
         XCTAssertEqual(try Forecast.decode(f.encoded()), f)
