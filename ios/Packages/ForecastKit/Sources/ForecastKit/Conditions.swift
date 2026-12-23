@@ -184,12 +184,20 @@ public extension Forecast {
         return s.slackAt.addingTimeInterval(-6.2 * 3600)
     }
 
-    /// Slack water within 30 minutes either side of a turn; the rest of the run in thirds.
+    /// Half the slack-water window, seconds, from the day's tidal coefficient (rulebook P15, web app slackHalf):
+    /// 22.5 − (coef − 20) × 0.2 minutes, between 2.5 and 22.5 (5 min in all at strong springs, 45 at weak neaps); 15 if unknown.
+    func slackHalf(at date: Date) -> TimeInterval {
+        let c = levelDatum == "chart datum" ? coefficient(on: date) : nil
+        let minutes = c.map { min(22.5, max(2.5, 22.5 - Double($0 - 20) * 0.2)) } ?? 15
+        return minutes * 60
+    }
+
+    /// Slack water within `slackHalf` either side of a turn; the rest of the run in thirds.
     /// Each run is measured between its own two slacks, which aren't always 6 hours apart.
     func streamStage(at date: Date) -> StreamStage? {
         guard let s = stream(at: date), let a = streamStart(at: date) else { return nil }
-        let run = s.slackAt.timeIntervalSince(a), f = date.timeIntervalSince(a) / (run == 0 ? 1 : run)
-        if date.timeIntervalSince(a) < 1800 || s.slackAt.timeIntervalSince(date) < 1800 { return .slack }
+        let run = s.slackAt.timeIntervalSince(a), f = date.timeIntervalSince(a) / (run == 0 ? 1 : run), half = slackHalf(at: date)
+        if date.timeIntervalSince(a) < half || s.slackAt.timeIntervalSince(date) < half { return .slack }
         return f < 1.0 / 3 ? .speedingUp : f > 2.0 / 3 ? .slowingDown : .maxSpeed
     }
 }

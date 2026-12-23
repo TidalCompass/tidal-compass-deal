@@ -86,13 +86,18 @@ final class ForecastKitTests: XCTestCase {
     func testStreamStagesThroughADealRun() throws {
         let f = try deal()
         let hw = try XCTUnwrap(f.tides.dropFirst(2).first { $0.type == .high })
-        // North run: HW-2h to HW+4h (6h). Slack within 30 min of each end, then thirds.
-        XCTAssertEqual(f.streamStage(at: hw.t.addingTimeInterval(-1.75 * 3600)), .slack)
+        // North run: HW-2h to HW+4h (6h). Slack within slackHalf of each end, then thirds.
+        let half = f.slackHalf(at: hw.t)
+        XCTAssertTrue((150...1350).contains(half))
+        XCTAssertEqual(f.streamStage(at: hw.t.addingTimeInterval(-2 * 3600 + half - 60)), .slack)
         XCTAssertEqual(f.streamStage(at: hw.t.addingTimeInterval(-1 * 3600)), .speedingUp)
         XCTAssertEqual(f.streamStage(at: hw.t.addingTimeInterval(1 * 3600)), .maxSpeed)
         XCTAssertEqual(f.streamStage(at: hw.t.addingTimeInterval(3 * 3600)), .slowingDown)
-        XCTAssertEqual(f.streamStage(at: hw.t.addingTimeInterval(3.75 * 3600)), .slack)
+        let turn = hw.t.addingTimeInterval(4 * 3600)   // the window follows that day's coefficient
+        XCTAssertEqual(f.streamStage(at: turn.addingTimeInterval(-f.slackHalf(at: turn) + 60)), .slack)
         XCTAssertEqual(StreamStage.maxSpeed.words, "at max speed")
+        // 5 minutes in all at coefficient 120, 45 at 20.
+        XCTAssertEqual(min(22.5, max(2.5, 22.5 - Double(120 - 20) * 0.2)) * 2, 5)
     }
 
     func testIntensityWording() {

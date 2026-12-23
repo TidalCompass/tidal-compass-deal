@@ -187,7 +187,7 @@ struct ContentView: View {
             guard let s = f.stream(at: shown) else { return "No stream forecast for this time." }
             let stage = f.streamStage(at: shown)
             let now = stage == .slack ? "It's slack water: the stream is at its slowest as it turns." : "The stream is flowing \(f.streamDirection(s))" + (stage.map { ", \($0.words)" } ?? "") + "."
-            return now + " Through each run it goes slack water, speeding up, at max speed, slowing down, then slack water again as it turns. The next slack water is at \(Units.clock(s.slackAt, in: f.zone)), in \(Units.duration(s.slackAt.timeIntervalSince(shown))), then it turns \(s.towardsLeft ? f.streams?.right ?? "" : f.streams?.left ?? "")."
+            return now + " Through each run it goes slack water, speeding up, at max speed, slowing down, then slack water again as it turns. Slack water is short on strong springs, sometimes just 5 minutes, and lasts longer on weak neaps, sometimes around 45 minutes.\n\nTip: the stream is usually weaker in the shallow water close to the shore, and stronger further out in deeper water.\n\nThe next slack water is at \(Units.clock(s.slackAt, in: f.zone)), in \(Units.duration(s.slackAt.timeIntervalSince(shown))), then it turns \(s.towardsLeft ? f.streams?.right ?? "" : f.streams?.left ?? "")."
         case .tide:
             guard let t = f.tide(at: shown) else { return "No tide forecast for this time." }
             return "The tide is \(t.rising ? "rising" : "falling"). \(t.rising ? "High" : "Low") water is at \(Units.clock(t.next.t, in: f.zone)) (\(Units.metres(t.next.heightM)) above chart datum)" + (t.toGoM.map { ", so the sea will \(t.rising ? "rise" : "fall") about \(Units.metres($0)) from now." } ?? ".")
