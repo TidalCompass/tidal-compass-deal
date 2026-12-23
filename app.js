@@ -253,6 +253,7 @@ const DEAL_S = 4;
 // William (23 Dec): every stream time comes with this caveat (rulebook P14).
 const STREAM_DISC = "Tidal stream times are approximate and can vary by an hour or so either side, especially in strong wind.";
 const WIND_DISC = "The wind you feel may differ from the forecast. Cliffs, buildings and the shape of the land can block it, funnel it or make it swirl.";
+const SWELL_DISC = "Waves come in sets of different sizes. They also change with the seabed beneath them, which varies along the beach and with the tide: a steep shelf makes waves break harder than a gentle slope.";
 const SLACK_DISC = "Around slack water, the stream may turn earlier or later than shown.";
 const TIDE_DISC = "High and low water times are predictions. Air pressure and wind can make them earlier or later, and the water higher or lower.";
 // It builds for about 3 h after slack, then eases for about 3 h to the next slack. v is its share of the top speed, 0 to 1.
@@ -1475,7 +1476,6 @@ const READ = {
       `<p>${phase}${tideWord(T)}</p>`,
       windOverTide(T),
       slackNote(st, T),
-      `<p class="when">${(st.turn - T < 1.5 * HOUR || !streamAt(T - HOUR) || streamAt(T - HOUR).north !== st.north) ? `<b>${SLACK_DISC}</b> ` : ""}${STREAM_DISC}</p>`,
       `<p>Anything floating, including you, drifts ${dir} with it. ${st.v >= 0.5 ? "At this speed it's hard to make headway against, whether you're swimming or paddling, so start up-stream of where you want to finish, and stay close to the shore." : "At this speed most people can make headway against it, but you'll still drift if you stop."}</p>`]; },
   wind(T) { const hr = hourAt(T); if (hr?.k == null) return ["<p>There's no wind forecast for this time.</p>"];
     const k = kmh(hr.k), g = hr.g != null ? kmh(hr.g) : null, word = k < 12 ? "light" : k < 29 ? "moderate" : k < 39 ? "fresh" : k < 50 ? "strong" : "gale force";
@@ -1489,7 +1489,6 @@ const READ = {
       out.push(`<p>It's <b>cross-shore</b>: blowing along the beach, so it pushes boards, kayaks, boats and inflatables sideways ${toSouth ? `to the ${side(BEACH.faces + 90)} (your right)` : `to the ${side(BEACH.faces - 90)} (your left)`}, and makes the sea choppier.${BEACH.streams ? " In the water, the tidal stream moves you far more than the wind." : " There's almost no tidal stream here, but a strong wind that keeps blowing can set up a current along the shore."}` +
         (against ? "" : st && st.v >= 0.3 ? " Right now it's blowing the same way as the tidal stream, so anything on the surface is carried along faster." : "") + `</p>`); }
     const wt = windOverTide(T); if (wt) out.push(wt);
-    out.push(`<p class="when">${WIND_DISC}</p>`);
     return out; },
   swell(T) { const hr = hourAt(T); if (hr?.x == null) return ["<p>There's no wave forecast for this time.</p>"];
     const typ = hr.hs ?? hr.x / 1.8, p = hr.p != null ? Math.round(hr.p) : null;
@@ -1512,7 +1511,7 @@ const READ = {
       `<p>The weather often moves the sea more than the tide. Low air pressure lets the sea rise (about 1cm for every 1mb), and a strong onshore wind piles water against the coast. The sea levels in this app, from the Copernicus Mediterranean model, already include both.</p>`].filter(Boolean);
     return [`<p>The tide is <b>${hi ? "rising" : "falling"}</b>. ${hi ? "High" : "Low"} tide is at <b>${clock(td.next.t)}</b>, in ${until(td.next.t - T)}${dh != null ? `, and the sea will ${hi ? "rise" : "fall"} another <b>${dh.toFixed(1)}m</b> by then` : ""}.</p>`,
       now != null ? `<p>The water is <b>${aboveCD(now)}</b> above chart datum (the level of the lowest tides). ${hi ? `As it rises, the beach gets narrower and the waves break closer to the top of the ${BEACH.shore ? (BEACH.shoreK > 1.2 ? "rocks" : "shingle") : "beach"}, so keep an eye on your things and your way out.` : "As it falls, more beach and any sandbanks appear, and the waves break further out."}</p>` : "",
-      `<p>${tideWord(T).trim() || "The tides are about average size today."}</p>`, `<p class="when">${TIDE_DISC}</p>`].filter(Boolean); }
+      `<p>${tideWord(T).trim() || "The tides are about average size today."}</p>`].filter(Boolean); }
 };
 const NAMES = { race: BEACH.race ?? "Tide race", rip: "Rip currents", streams: "Tidal streams", wind: "Wind", swell: "Swell", tide: "Tide" };
 // The four header facts (top right) get the same kind of reading, for today and now.
@@ -1830,10 +1829,14 @@ function openFact(key) {
   $("sheet").hidden = false; $("sheetClose").focus();
 }
 $("facts").addEventListener("click", e => { const b = e.target.closest("[data-fact]"); if (b) openFact(b.dataset.fact); });
+// Why the sea may not match the forecast: one short note at the bottom of each element's pop-up (William, 23 Dec; rulebook P14).
+const DISC = { streams: T => { const st = streamAt(T), b = streamAt(T - HOUR); return (st && (st.turn - T < 1.5 * HOUR || !b || b.north !== st.north) ? `<b>${SLACK_DISC}</b> ` : "") + STREAM_DISC; },
+  wind: () => WIND_DISC, swell: () => SWELL_DISC, tide: () => BEACH.bigTide ? TIDE_DISC : "" };
 function openReading(key) {
   const T = viewAt();
   $("sheetTitle").textContent = NAMES[key];
   $("sheetBody").innerHTML = `<p class="when">${F_DAY.format(new Date(T))}, ${clock(T)} at ${BEACH.place}</p>` + READ[key](T).join("") +
+    (DISC[key]?.(T) ? `<p class="when disc-note">${DISC[key](T)}</p>` : "") +
     (LESSONS[key] ? `<button type="button" class="learn-more" id="learnMore">Learn more about ${NAMES[key].toLowerCase()}</button>` : "");
   $("learnMore")?.addEventListener("click", () => openLesson(key));
   $("sheet").hidden = false; $("sheetClose").focus();

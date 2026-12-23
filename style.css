@@ -303,3 +303,4 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .plan-card.warn-mode .why li { color: var(--ink); }
 .plan-card .verdict.wv { display: block; }
 .plan-card .nowarn { color: var(--ink2); margin: 0 0 8px; line-height: 1.4; }
+.disc-note { border-top: 1px solid #20243F1F; padding-top: 8px; margin-top: 4px; }
