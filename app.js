@@ -1573,10 +1573,10 @@ const FACT_READ = {
 };
 // ---------- Flood Tide warning (William, 23 Dec 2026; rulebook T5) ----------
 // When the phone is in a bay or by cliffs, or a location like that is selected, and the tide there is rising, a gentle red screen says "Warning Flood Tide"; X or OK closes it.
-// PREVIEW: ?flood=1 turns it on (remembered per phone), ?flood=0 off; ?at=51.165,1.4015 (preview only) pretends the phone is there.
+// LIVE for all since v=174 (William, 23 Dec); ?flood=0 turns it off (remembered per phone), ?flood=1 back on; ?at=51.165,1.4015 pretends the phone is there.
 // Places: flood/ (see its README). The location is compared with them on the phone; only in one of them is a spot rounded to about
 // 1.5km used to ask the Met Office model for the tide there. A web app can only do any of this while it's open on the screen.
-const FLOOD = (() => { const q = new URLSearchParams(location.search).get("flood"); try { if (q === "1") localStorage.setItem("tc-flood", "1"); if (q === "0") localStorage.removeItem("tc-flood"); return localStorage.getItem("tc-flood") === "1"; } catch { return q === "1"; } })();
+const FLOOD = (() => { const q = new URLSearchParams(location.search).get("flood"); try { if (q === "0") localStorage.setItem("tc-flood", "0"); if (q === "1") localStorage.removeItem("tc-flood"); return localStorage.getItem("tc-flood") !== "0"; } catch { return q !== "0"; } })();
 const floodTiles = {}, floodTile = k => (floodTiles[k] ??= fetch(`flood/${k}.json?v=3`).then(r => (r.ok ? r.json() : r.status === 404 ? [] : Promise.reject(r.status))).catch(e => { delete floodTiles[k]; throw e; }));
 // In a place = up to 600m out from its high water line (the sands bared at low tide) or 100m inland, plus up to 100m if the phone is unsure.
 async function inFloodPlace(lat, lon, acc) {
