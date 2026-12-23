@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=112">
+<link rel="stylesheet" href="style.css?v=113">
 </head>
 <body>
 <main id="app">
@@ -176,6 +176,7 @@
     <p>This is an early test version for Deal, Kent, shared with a small group of testers.</p>
     <p><b>It is a guide, not a guarantee.</b> The tide, tidal streams, wind and swell come from computer forecasts. They can be wrong, and they don't see local effects such as the pier, groynes or rip currents.</p>
     <p>Tidal stream times are approximate and can vary by an hour or so either side, especially in strong wind. Around slack water, the stream may turn earlier or later than shown. High and low water times are predictions too: air pressure and wind can make them earlier or later, and the water higher or lower. The wind you feel may differ from the forecast: cliffs, buildings and the shape of the land can block it, funnel it or make it swirl.</p>
+    <p id="floodNote" hidden>A Flood Tide warning appears when the location you select, or the place you're in if you share your location, is in a bay or by cliffs and the tide is rising. It only works while the app is open and online, and it can miss places.</p>
     <p>Always look at the sea yourself, check the official tide tables, and stay within your limits. You are responsible for your own safety and anyone in your care.</p>
     <p>Tidal Compass describes the conditions. It never recommends doing something or not doing it. Conditions that are easy for one person can be challenging for someone else, depending on your experience and skill, risk tolerance, fitness and the quality of your equipment.</p>
     <p>In an emergency call <b>999</b> and ask for the <b>Coastguard</b>.</p>
@@ -184,6 +185,13 @@
   </div>
 </div>
 
-<script src="app.js?v=171"></script>
+<div class="flood" id="flood" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="floodTitle" aria-describedby="floodText" hidden>
+  <button type="button" id="floodX" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <h2 id="floodTitle"><b>Warning</b> <span>Flood Tide</span></h2>
+  <p id="floodText">The tide is rising. There is a risk that you can get cut off on this beach, with no way out. Stay safe: don't get cut off by the tide.</p>
+  <button type="button" id="floodOk">OK</button>
+</div>
+
+<script src="app.js?v=174"></script>
 </body>
 </html>
