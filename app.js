@@ -94,6 +94,8 @@ const kmh = kn => Math.round(kn * 1.852);
 // William (23 Dec): wind is SHOWN in knots (kn). Thresholds stay in km/h inside the code; kn(x) turns a km/h figure from kmh() back into
 // whole knots for display (kmh(hr.k) -> kn() gives the same as Math.round(hr.k) to within the rounding).
 const kn = kph => Math.round(kph / 1.852), KN = v => Math.round(v);
+// Beaufort force from knots (William, 23 Dec: shown in brackets in the Wind pop-up with km/h).
+const bft = k => { const i = [1, 4, 7, 11, 17, 22, 28, 34, 41, 48, 56, 64].findIndex(x => Math.round(k) < x); return i < 0 ? 12 : i; };
 const metres = m => m.toFixed(1) + "m";
 const signed = m => (m >= 0 ? "+" : "−") + Math.abs(m).toFixed(1) + "m";
 const ROSE = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
@@ -1497,7 +1499,7 @@ const READ = {
     const k = kmh(hr.k), g = hr.g != null ? kmh(hr.g) : null, word = k < 12 ? "light" : k < 29 ? "moderate" : k < 39 ? "fresh" : k < 50 ? "strong" : "gale force";
     const from = hr.from ?? 0, off = Math.abs(((from - BEACH_FACES + 540) % 360) - 180);   // 0 = straight onshore, 180 = straight offshore
     const pts = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"], name = pts[Math.round(from / 45) % 8];
-    const out = [`<p>The wind is <b>${word}</b> from the <b>${name}</b>, averaging <b>${kn(k)}kn</b>${g != null && g > k ? ` with gusts up to <b>${kn(g)}kn</b>` : ""}.${g != null && g - k >= 15 ? " Gusts that much stronger than the average can catch you out, especially on a paddleboard or in a kayak." : ""}</p>`];
+    const out = [`<p>The wind is <b>${word}</b> from the <b>${name}</b>, averaging <b>${KN(hr.k)}kn</b> (${k}km/h, Force ${bft(hr.k)})${g != null && g > k ? ` with gusts up to <b>${KN(hr.g)}kn</b> (${g}km/h, Force ${bft(hr.g)})` : ""}.${g != null && g - k >= 15 ? " Gusts that much stronger than the average can catch you out, especially on a paddleboard or in a kayak." : ""}</p>`];
     if (off <= 50) out.push(`<p>It's <b>onshore</b>: blowing from the sea onto the beach. It builds short, choppy waves and makes the sea messier, but it pushes anything floating back towards the shore. Getting in and out through the waves can be harder.</p>`);
     else if (off >= 112) out.push(`<p>It's <b>${off < 150 ? "cross-offshore" : "offshore"}</b>: blowing from the land out to sea${off < 150 ? " at an angle" : ""}. The water near the beach is flatter, and it gets choppier and windier further out. For anything that catches the wind, such as paddleboards, kayaks, small boats and inflatables, this is the wind to be most careful of: it pushes them away from the shore. Inflatables are especially easy to lose this way. A swimmer in the water is moved far more by the tidal stream than by the wind.</p>`);
     else { const st = streamAt(T), toSouth = Math.cos((from - ROT) * Math.PI / 180) > 0, against = st && st.v >= 0.3 && st.north === toSouth;   // toSouth: towards your right
