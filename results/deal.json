@@ -1,0 +1,146 @@
+{
+ "key": "deal",
+ "name": "Deal",
+ "area": "Kent",
+ "version": 1,
+ "place": {
+  "lat": 51.22,
+  "lon": 1.42,
+  "beach": "Deal beach",
+  "faces": 90,
+  "stream_at": [
+   51.216,
+   1.424
+  ]
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1367&TILECOL=2064&I=52&J=84",
+  "lat": 51.21622,
+  "lon": 1.42424,
+  "faces": 90,
+  "left": "N",
+  "right": "S",
+  "vmax": 1.08,
+  "axis": 4,
+  "streams": true
+ },
+ "speed": {
+  "left": 2.1,
+  "right": 1.8
+ },
+ "gauge": {
+  "name": "Dover",
+  "km": 14,
+  "model_minus_measured": 0
+ },
+ "slack": [
+  {
+   "to": "N",
+   "after_hw": -2.13,
+   "earliest": -2.95,
+   "latest": -1.63,
+   "text": "HW-2h08"
+  },
+  {
+   "to": "S",
+   "after_hw": 3.86,
+   "earliest": 3.13,
+   "latest": 4.65,
+   "text": "HW+3h52"
+  }
+ ],
+ "basis": "published high water here (Dover +9 min)",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "N": 46,
+    "S": 48
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "N": 23,
+    "S": 10
+   }
+  },
+  {
+   "kind": "local",
+   "name": "William's Deal rule",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "N": -6,
+    "S": -38
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Tower Hamlets Canoe Club, North Foreland to Dover",
+   "link": "https://towerhamletscanoeclub.co.uk/wiki/East_Kent_Coast:_North_Foreland_to_Dover",
+   "verdict": "agrees",
+   "minutes": {
+    "N": -27,
+    "S": -29
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks E (90°). In the app already; William's home beach."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.0km from the stream point. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs N and S, 4° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 94% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Dover tide gauge (14km away) the model's high water is 0 min later than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "pass",
+   "text": "The model's high water here is 3 min later than published high water here (Dover +9 min). tidetimes.org.uk, average of two weeks."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 4 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 2 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "2 of 4 other sources agree with the model within 30 minutes on both turns. Local knowledge differs by more than that. Local knowledge wins, so this needs settling with the person who gave it."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-23T09:33:07Z",
+ "stamp": "6c76194474a9"
+}

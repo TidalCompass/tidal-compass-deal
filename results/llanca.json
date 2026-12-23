@@ -1,0 +1,49 @@
+{
+ "key": "llanca",
+ "name": "Llançà",
+ "area": "Catalonia",
+ "version": 1,
+ "place": {
+  "lat": 42.3812,
+  "lon": 3.1557,
+  "beach": "Platja de Grifeu",
+  "faces": 110,
+  "stream_at": null
+ },
+ "app": {
+  "model": "ibi",
+  "cell": "TILEROW=1514&TILECOL=2084&I=91&J=139",
+  "lat": 42.38808,
+  "lon": 3.19562,
+  "faces": 110,
+  "left": "NNW",
+  "right": "SSE",
+  "vmax": 0.02,
+  "axis": 338,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.0,
+  "right": 0.0
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks ESE (110°). In the app already; position corrected from the map on 19 December."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Iberia-Biscay-Ireland 2.5km: nearest sea cell is 3.4km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.04kn (0.01kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "nostreams",
+ "at": "2026-12-23T09:52:19Z",
+ "stamp": "5bbc8a105e6f"
+}

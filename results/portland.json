@@ -1,0 +1,136 @@
+{
+ "key": "portland",
+ "name": "Portland Bill",
+ "area": "Dorset",
+ "version": 1,
+ "place": {
+  "lat": 50.5132,
+  "lon": -2.4566,
+  "beach": "The tip of the Bill",
+  "faces": 180,
+  "stream_at": [
+   50.497,
+   -2.455
+  ]
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1380&TILECOL=2020&I=18&J=61",
+  "lat": 50.5,
+  "lon": -2.45455,
+  "faces": 180,
+  "left": "E",
+  "right": "W",
+  "vmax": 2.06,
+  "axis": 97,
+  "streams": true
+ },
+ "speed": {
+  "left": 3.6,
+  "right": 4.0
+ },
+ "gauge": {
+  "name": "Weymouth",
+  "km": 11,
+  "model_minus_measured": 0
+ },
+ "slack": [
+  {
+   "to": "E",
+   "after_hw": -2.77,
+   "earliest": -3.05,
+   "latest": -2.2,
+   "text": "HW-2h46"
+  },
+  {
+   "to": "W",
+   "after_hw": 3.6,
+   "earliest": 3.27,
+   "latest": 4.23,
+   "text": "HW+3h36"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "E": -47,
+    "W": -48
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "E": -53,
+    "W": -32
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, rounding Portland Bill",
+   "link": "https://eoceanic.com/sailing/routes/51/",
+   "verdict": "agrees",
+   "minutes": {
+    "W": -12,
+    "E": -11
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks S (180°). In the app already, picked by William. Streams are read at the race."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.3km from the stream point. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs E and W, 7° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 99% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Weymouth tide gauge (11km away) the model's high water is 0 min later than measured, over 53 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 25 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "1 of 3 other sources agree with the model within 30 minutes on both turns. Needs one more source that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-23T09:47:41Z",
+ "stamp": "2b51de63d2d9"
+}
