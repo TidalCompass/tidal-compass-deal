@@ -11,5 +11,7 @@
   "lerwick": {"tide": 0.53, "wave": 1.7, "areas": []},
   "bamburgh": {"tide": 1.83, "wave": 1.8, "areas": ["121FWC527"]},
   "south-shields": {"tide": 1.9, "wave": 1.7, "areas": ["121FWC540", "121FWT544", "121FWT549"]},
-  "margate": {"tide": 1.97, "wave": 1.0, "areas": ["064FWC1Margate", "064FWC1Reculver", "064FWC6G"]}
+  "margate": {"tide": 1.97, "wave": 1.0, "areas": ["064FWC1Margate", "064FWC1Reculver", "064FWC6G"]},
+  "st-margarets-bay": {"tide": 2.82, "wave": 1.4, "areas": ["064FWC6F", "064FWC7"]},
+  "sandwich-bay": {"tide": 2.2, "wave": 0.9, "areas": ["064FWC6B", "064FWC6C", "064FWC6D", "064FWC7"]}
 }
