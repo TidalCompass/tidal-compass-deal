@@ -18,7 +18,7 @@
   "faces": 219,
   "left": "ESE",
   "right": "WNW",
-  "vmax": 0.68,
+  "vmax": 0.67,
   "axis": 105,
   "streams": true
  },
@@ -34,16 +34,16 @@
  "slack": [
   {
    "to": "ESE",
-   "after_hw": 6.13,
+   "after_hw": 6.12,
    "earliest": 5.62,
    "latest": 6.39,
-   "text": "HW+6h08"
+   "text": "HW+6h07"
   },
   {
    "to": "WNW",
-   "after_hw": -0.57,
-   "earliest": -0.9,
-   "latest": -0.32,
+   "after_hw": -0.56,
+   "earliest": -0.85,
+   "latest": -0.22,
    "text": "HW-0h34"
   }
  ],
@@ -56,7 +56,7 @@
    "verdict": "agrees",
    "minutes": {
     "ESE": -27,
-    "WNW": -22
+    "WNW": -23
    }
   },
   {
@@ -66,7 +66,7 @@
    "verdict": "roughly",
    "minutes": {
     "ESE": 18,
-    "WNW": 34
+    "WNW": 35
    }
   }
  ],
@@ -74,7 +74,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked the town beach (no name on the map). The coastline looks SW (219°) close in and SW (217°) over 2km."
+   "text": "Looks SW (219°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -118,6 +118,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-23T18:53:13Z",
- "stamp": "c665d80ce439"
+ "at": "2026-12-24T21:21:51Z",
+ "stamp": "55de46a9cadc"
 }

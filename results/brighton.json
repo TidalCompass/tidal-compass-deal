@@ -18,7 +18,7 @@
   "faces": 192,
   "left": "E",
   "right": "W",
-  "vmax": 0.36,
+  "vmax": 0.35,
   "axis": 95,
   "streams": true
  },
@@ -29,21 +29,21 @@
  "gauge": {
   "name": "Newhaven",
   "km": 15,
-  "model_minus_measured": -2
+  "model_minus_measured": -1
  },
  "slack": [
   {
    "to": "E",
-   "after_hw": 5.17,
+   "after_hw": 5.16,
    "earliest": 4.72,
    "latest": 5.42,
-   "text": "HW+5h10"
+   "text": "HW+5h09"
   },
   {
    "to": "W",
-   "after_hw": -1.33,
-   "earliest": -1.63,
-   "latest": -1.12,
+   "after_hw": -1.34,
+   "earliest": -1.62,
+   "latest": -1.13,
    "text": "HW-1h20"
   }
  ],
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "E": -19,
-    "W": -17
+    "E": -21,
+    "W": -19
    }
   },
   {
@@ -65,8 +65,18 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "E": 46,
+    "E": 42,
     "W": 50
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, outside Brighton Marina",
+   "link": "https://api.eoceanic.com/sailing/harbours/509/resources",
+   "verdict": "roughly",
+   "minutes": {
+    "W": 10,
+    "E": 43
    }
   }
  ],
@@ -74,7 +84,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Brighton Beach. The coastline looks SSW (192°) close in and SSW (194°) over 2km."
+   "text": "Looks SSW (192°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -94,7 +104,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Newhaven tide gauge (15km away) the model's high water is 2 min earlier than measured, over 54 tides."
+   "text": "At the Newhaven tide gauge (15km away) the model's high water is 1 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,7 +114,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 3 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -114,10 +124,10 @@
   {
    "name": "Slack water double-checked",
    "state": "look",
-   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "text": "1 of 3 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
   }
  ],
  "status": "waiting",
- "at": "2026-12-23T11:21:04Z",
- "stamp": "25757672144f"
+ "at": "2026-12-24T21:34:25Z",
+ "stamp": "e6e2412c9356"
 }

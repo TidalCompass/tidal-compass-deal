@@ -18,7 +18,7 @@
   "faces": 122,
   "left": "NE",
   "right": "SW",
-  "vmax": 0.87,
+  "vmax": 0.86,
   "axis": 51,
   "streams": true
  },
@@ -34,17 +34,17 @@
  "slack": [
   {
    "to": "NE",
-   "after_hw": -6.07,
-   "earliest": -6.57,
-   "latest": -5.8,
-   "text": "HW-6h04"
+   "after_hw": -6.09,
+   "earliest": -6.64,
+   "latest": -5.82,
+   "text": "HW-6h05"
   },
   {
    "to": "SW",
-   "after_hw": -0.56,
-   "earliest": -0.8,
-   "latest": -0.32,
-   "text": "HW-0h33"
+   "after_hw": -0.54,
+   "earliest": -0.78,
+   "latest": -0.25,
+   "text": "HW-0h32"
   }
  ],
  "basis": "the model's high water here",
@@ -56,7 +56,7 @@
    "verdict": "agrees",
    "minutes": {
     "NE": -12,
-    "SW": -8
+    "SW": -9
    }
   },
   {
@@ -65,7 +65,7 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "NE": -8,
+    "NE": -9,
     "SW": 11
    }
   }
@@ -74,7 +74,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked the town beach (no name on the map). The coastline looks ESE (122°) close in and SE (131°) over 2km."
+   "text": "Looks ESE (122°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -104,7 +104,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 3 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -118,6 +118,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-23T18:27:58Z",
- "stamp": "742957563b53"
+ "at": "2026-12-24T21:08:30Z",
+ "stamp": "6be9a9b78f31"
 }
