@@ -18,7 +18,7 @@ window.SeaSense = (() => {
     <p class="ss-fig"><b>36,213</b> people needed help from <a href="https://rnli.org/support-us/how-your-support-helps/the-difference-you-make" target="_blank" rel="noopener" aria-label="RNLI lifeguards (source: RNLI website)">RNLI lifeguards</a> on our beaches in 2025.</p>
     <p class="ss-turn">Education can help prevent this.</p>
     <svg class="ss-sea" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#1C5A93" d="M0 24q50-24 100 0t100 0 100 0 100 0v66H0z"/><path fill="#3D93C4" d="M0 48q40-18 80 0t80 0 80 0 80 0 80 0v42H0z"/><path fill="#FFD700" d="M0 70q50-14 100 0t100 0 100 0 100 0v20H0z"/></svg></header>
-    <section class="ss-fix"><h2>That's why we teach Sea Sense in schools</h2>
+    <section class="ss-fix"><h2>That's why we teach Sea&nbsp;Sense in schools</h2>
     <p>Children learn to read the sea and stay safe. It's free for schools.</p>
     <button type="button" class="ss-go" id="ssGo">Sign up a school</button></section>`;
   // From the Sea Sense Feedback Form, 26 Apr to 14 Oct 2026: 21 answers, less William's own = 20 school staff, 19 "Excellent" (95%).
@@ -41,13 +41,12 @@ window.SeaSense = (() => {
   const PRIVACY = `<details class="ss-priv"><summary>How your details are used</summary>
     <p>Tide School CIC runs Sea Sense and holds what you send, in Google Forms and Sheets. We use the school contact email to book in the Sea Sense day, and your own email only to tell you what happens. We also show funders how many people want it at each school. They see school names and totals, never your name or email address.</p>
     <p>To see or delete your details, email <a href="mailto:enquiries@tidalcompass.com">enquiries@tidalcompass.com</a>.</p></details>`;
-  // The form is step 1 of getting booked in (William, 24 Dec 2026: the steps and the form are one thing, not two).
-  const book = (school, town) => `<section class="ss-form" id="ssBook"><h2>Get booked in</h2><p>It takes a minute, and it's free for schools.</p><ol class="ss-steps">
-    <li><h3>Sign up a school</h3>Anyone can, and every sign-up helps show funders the demand.${form(school, town)}</li>
-    <li><h3>We look for the funding</h3>Once it's in place, we agree a date with the school.</li>
-    <li><h3>A local coach comes in for the morning</h3>It starts with an all-school assembly, then workshops for three groups of 60 students. It's all on dry land.</li></ol>
-    <p class="ss-extra"><b>Every family also gets, free:</b> a digital Book of Tides and a year of the full 3D Beach Forecast iPhone app.</p></section>`;
-  const form = (school, town) => `<div class="ss-card" id="ssForm">
+  // One short paragraph, then the form (William, 24 Dec 2026: simpler than numbered steps).
+  const book = (school, town) => `<section class="ss-form" id="ssBook"><h2>Get booked in</h2>
+    <p>Anyone can sign up a school, and it's free. We look for the funding, then a local coach comes in for the morning: an all-school assembly, followed by workshops for three groups of 60 students.</p>
+    <p>Every family also gets a free digital Book of Tides and a year of the full 3D Beach Forecast iPhone app.</p>
+    ${form(school, town)}</section>`;
+  const form = (school, town) => `<div id="ssForm">
     <p class="fb-label" id="ssWhoL">I'm a</p><div class="fb-topics" role="group" aria-labelledby="ssWhoL" id="ssWho">${WHO.map(w => `<button type="button" aria-pressed="false">${w}</button>`).join("")}</div>
     <label class="fb-label" for="ssSchool">School</label><input id="ssSchool" type="text" maxlength="120" autocomplete="off" autocapitalize="words" value="${esc(school)}">
     <label class="fb-label" for="ssTown">Town or village</label><input id="ssTown" type="text" maxlength="80" autocomplete="off" autocapitalize="words" value="${esc(town)}">
@@ -68,7 +67,6 @@ window.SeaSense = (() => {
   const shareUrl = a => `${LINK}&school=${encodeURIComponent(a.school)}&town=${encodeURIComponent(a.town)}`;
   function thanks(root, a, sent) {
     const text = `I've signed up ${a.school} for a free Sea Sense Day, where a local coach teaches the children how the sea works. The more of us who sign up, the stronger the case for funding. It takes a minute:`;
-    root.querySelector("#ssBook").classList.add("ss-done");
     root.querySelector("#ssForm").innerHTML = `<h3 tabindex="-1" id="ssDone">Thank you</h3>
       <p>${sent ? "" : "<b>Sample: nothing was sent.</b> "}You've signed up <b>${esc(a.school)}</b>, ${esc(a.town)}.</p>
       <p><b>Every sign-up makes the case stronger.</b> Could you ask other parents and teachers to add their names?</p>
@@ -81,8 +79,8 @@ window.SeaSense = (() => {
       try { await navigator.clipboard.writeText(`${text} ${url}`); msg.textContent = "Message copied. Paste it into your school's group chat."; }
       catch { msg.textContent = `Copy this link: ${url}`; }
     });
-    root.querySelector("#ssAgain").addEventListener("click", () => { root.querySelector("#ssBook").classList.remove("ss-done"); root.querySelector("#ssForm").outerHTML = form("", ""); wire(root); root.querySelector("#ssForm").scrollIntoView(); });
-    root.querySelector("#ssBook").scrollIntoView({ block: "start" }); root.querySelector("#ssDone").focus({ preventScroll: true });
+    root.querySelector("#ssAgain").addEventListener("click", () => { root.querySelector("#ssForm").outerHTML = form("", ""); wire(root); root.querySelector("#ssForm").scrollIntoView(); });
+    root.querySelector("#ssForm").scrollIntoView({ block: "start" }); root.querySelector("#ssDone").focus({ preventScroll: true });
   }
   function wire(root) {
     const $ = id => root.querySelector("#" + id), who = () => $("ssWho").querySelector('[aria-pressed="true"]')?.textContent || "";
