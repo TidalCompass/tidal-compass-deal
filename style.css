@@ -221,6 +221,8 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .tab svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; }
 .tab.on { opacity: 1; }
 .tab:focus-visible { outline: 2px solid var(--stream); outline-offset: -2px; }
+/* Coach Finder and Kit Store before they open: a blank page with two words (William, 24 Dec 2026) */
+.coming-soon { display: grid; place-items: center; min-height: 70vh; } .coming-soon p { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: .04em; color: var(--swell); }
 .coach-title { font-size: 26px; margin: 8px 0 2px; }
 .coach-sub { margin: 0 0 14px; }
 .coach-card h3 { font-size: 16px; margin: 4px 0 4px; }
