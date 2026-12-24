@@ -2822,7 +2822,7 @@ function countKit(brand, what) {
 }
 // William took "Is this you?" off coach profiles (24 Dec 2026); coaches are named people, so the way to be taken off lives here.
 const COACH_OWNERS = `<h3>Coach Finder</h3><p>Listings show information, photos and reviews from each coach's own website. Coach maps: land outlines © OpenStreetMap contributors (ODbL); place names from GeoNames (CC BY 4.0). Any coach can ask for their listing to be changed or taken down through Feedback in the menu, and we'll do it straight away.</p>`;
-const KIT_OWNERS = `<h3>Kit Store brands</h3><p>Brand names, logos and pictures belong to their owners.</p>`;   // on the Data & safety page only; William took the small print off the Kit Store (24 Dec 2026)
+const KIT_OWNERS = `<h3>Kit Store brands</h3><p>Brand names, logos and pictures belong to their owners. Reviews are short quotes from customers' reviews on each brand's own website.</p>`;   // on the Data & safety page only; William took the small print off the Kit Store (24 Dec 2026)
 // A brand's profile page (William, 24 Dec 2026: "just like the coaches do"). Facts only, from the kit brand sheet: what
 // they sell, where the brand is from, how it's sold here, its own website. The name in our colours stands in for a logo or photo.
 // William took off the "no brand has paid" note (list too), "Listed under" and "Is this your brand?" (24 Dec 2026).
@@ -2846,6 +2846,8 @@ const kitProfile = (b, colour) => { const n = esc(b.name), img = (src, alt, cls 
   (b.pics ? `<div class="kp-pics" tabindex="0" role="group" aria-label="Pictures from ${n}">${b.pics.map((u, i) => img(u, `${b.name} picture ${i + 1}`)).join("")}</div>` : "") +
   (b.shop ? `<section><h3>From their shop</h3><div class="kp-kit${b.shopFit ? " fit" : ""}">${b.shop.map(k => `<a href="${esc(k.url || b.url)}" target="_blank" rel="noopener">${img(k.img, "")}<b>${esc(k.name)}</b>${k.price ? `<span>${esc(k.price)}</span>` : ""}</a>`).join("")}</div></section>` : "") +
   (b.uk ? `<section><h3>Buying in the UK and Ireland</h3><p>${esc(b.uk)}</p></section>` : "") +
+  // one short line from a customer's review on the brand's own shop, with the shop's own average and a link to them all (William, 24 Dec 2026)
+  (b.review ? `<section class="kp-review"><h3>Reviews</h3>${b.review.score ? `<p class="kp-score"><b>${b.review.score}</b> out of 5 from ${b.review.count} reviews of the ${esc(b.review.of)}</p>` : ""}<blockquote>\u201c${esc(b.review.text)}\u201d<footer>${esc(b.review.name)}, on the ${esc(b.review.of)}</footer></blockquote><a href="${esc(b.review.url)}" target="_blank" rel="noopener">Read the reviews at ${esc(kitHost(b.review.url))}</a></section>` : "") +
   `</article>`; };
 const kitSlug = name => name.toLowerCase().replace(/&/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 // ?brand=<name-in-lower-case> opens that brand's profile, for the link in its email. Pages opened this way ask search engines not to list them.

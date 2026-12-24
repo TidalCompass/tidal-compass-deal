@@ -282,6 +282,8 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .kp-kit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; margin-top: 10px; } .kp-kit > a { color: inherit; text-decoration: none; display: flex; flex-direction: column; font-size: 15px; line-height: 1.3; }
 .kp-kit img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; filter: brightness(.96); margin-bottom: 8px; } .kp-kit b { font-weight: 600; } .kp-kit span { margin-top: 2px; color: var(--ink2); }
 .kp-kit img { background: #fff; } .kp-kit.fit img { object-fit: contain; }
+.kp-review .kp-score { color: var(--ink2); } .kp-review blockquote { margin: 10px 0 12px; padding: 14px 16px; border-radius: 16px; background: #F1F6FB; font-size: 18px; line-height: 1.45; }
+.kp-review footer { margin-top: 6px; font-size: 15px; color: var(--ink2); } .kp-review > a { color: var(--swell); font-size: 17px; font-weight: 600; }
 .kp-logo.dark, .kit-logo.dark { background: var(--swell); }
 .kit-logo { flex: none; width: 60px; height: 60px; padding: 5px; border-radius: 14px; background: #fff; object-fit: contain; }
 .coach-txt .kit-name { font-size: 22px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; margin-bottom: 3px; overflow-wrap: anywhere; }
