@@ -250,7 +250,6 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .coach-links a { padding: 8px 14px; border-radius: 18px; background: var(--swell); color: var(--stream); font-weight: 600; font-size: 14px; text-decoration: none; }
 .chips[hidden] { display: none; }
 /* Kit Store categories: smaller buttons under the activity tabs, then a heading per category */
-.kit-cats { margin: 0 -4px; } .kit-cats .chip { font-size: 14px; min-height: 36px; padding: 0 12px; }
 .coach-list .kit-cat { margin: 14px 0 0; font-size: 20px; }
 /* "Back to Kit Store" / "Back to Coach Finder" strip on a profile (William, 24 Dec 2026); stays at the top while scrolling */
 .back-strip { position: sticky; top: calc(8px + env(safe-area-inset-top)); z-index: 5; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--swell); color: var(--stream); font-size: 17px; font-weight: 600; text-align: left; cursor: pointer; }
