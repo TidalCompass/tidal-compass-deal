@@ -1,0 +1,123 @@
+{
+ "key": "portishead",
+ "name": "Portishead",
+ "area": "North Somerset",
+ "version": 1,
+ "place": {
+  "lat": 51.4925,
+  "lon": -2.7728,
+  "beach": null,
+  "faces": 300,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1362&TILECOL=2016&I=71&J=40",
+  "lat": 51.5,
+  "lon": -2.78788,
+  "faces": 300,
+  "left": "WSW",
+  "right": "ENE",
+  "vmax": 1.54,
+  "axis": 258,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.9,
+  "right": 3.0
+ },
+ "gauge": {
+  "name": "Avonmouth Portbury",
+  "km": 3,
+  "model_minus_measured": 4
+ },
+ "slack": [
+  {
+   "to": "WSW",
+   "after_hw": -0.02,
+   "earliest": -0.13,
+   "latest": 0.13,
+   "text": "HW-0h01"
+  },
+  {
+   "to": "ENE",
+   "after_hw": -5.4,
+   "earliest": -5.88,
+   "latest": -5.12,
+   "text": "HW-5h24"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "WSW": 10,
+    "ENE": 20
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "WSW": 17,
+    "ENE": 50
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "look",
+   "text": "Picked the town beach (no name on the map). The coastline looks WNW (300°) close in and NNW (343°) over 2km. The beach is tucked in, so the position needs a person to look."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.3km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "look",
+   "text": "The stream runs WSW and ENE, 48° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 97% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Avonmouth Portbury tide gauge (3km away) the model's high water is 4 min later than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 1 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 7 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-24T08:32:45Z",
+ "stamp": "6eb2034d7fce"
+}
