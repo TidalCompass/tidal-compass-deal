@@ -323,9 +323,9 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .fb-topics button { min-height: 40px; padding: 6px 14px; border-radius: 20px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; }
 .fb-topics button[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
 .fb-label { display: block; font-weight: 600; font-size: 15px; margin: 6px 0 4px; }
-#fbNote, #fbEmail { display: block; width: 100%; border: 1.5px solid var(--ink); border-radius: 12px; background: #FFFFFFB3; color: var(--ink); font: inherit; font-size: 16px; padding: 10px 12px; margin-bottom: 10px; }
+#fbNote, #fbEmail, #launchEmail { display: block; width: 100%; border: 1.5px solid var(--ink); border-radius: 12px; background: #FFFFFFB3; color: var(--ink); font: inherit; font-size: 16px; padding: 10px 12px; margin-bottom: 10px; }
 #fbNote { resize: vertical; }
-#fbNote:focus-visible, #fbEmail:focus-visible, .fb-topics button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#fbNote:focus-visible, #fbEmail:focus-visible, #launchEmail:focus-visible, .fb-topics button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .fb-msg:empty { display: none; }
 .fb-msg { font-weight: 600; }
 .fb-q { display: block; margin: 14px 0 6px !important; font-size: 16px; }
@@ -429,3 +429,6 @@ img.coach-pic { aspect-ratio: 4 / 3; object-fit: cover; }
 #ssForm { scroll-margin-top: 84px; } #ssForm .learn-more { margin-top: 10px; } #ssForm h3 { margin: 0 0 6px; font-size: 22px; }
 .ss-form [hidden] { display: none; } .ss-form .fb-label + .ss-note { margin: 0 0 6px; }
 .ss-proof figure { margin: 0 0 14px; padding-left: 14px; border-left: 4px solid var(--swell); } .ss-proof blockquote { margin: 0; font-size: 17px; line-height: 1.45; } .ss-proof figcaption { margin-top: 2px; font-size: 15px; font-weight: 600; color: var(--ink); }
+/* App Store launch list, under Risk Awareness */
+#launchTitle { font-size: 20px; text-wrap: balance; } #launch .primary { margin: 0 0 12px; } #launchWhy { outline: none; }
+.plan-card .launch-use { font-size: 13px; color: var(--ink2); line-height: 1.4; } .launch-use a { color: var(--ink); }
