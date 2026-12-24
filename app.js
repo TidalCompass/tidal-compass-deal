@@ -2850,7 +2850,9 @@ const kitProfile = (b, colour) => { const n = esc(b.name), img = (src, alt, cls 
 const kitSlug = name => name.toLowerCase().replace(/&/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 // ?brand=<name-in-lower-case> opens that brand's profile, for the link in its email. Pages opened this way ask search engines not to list them.
 let kitLink = KIT_LIVE ? new URLSearchParams(location.search).get("brand") : null;
-let brandVisit = !!kitLink || !!coachLink;   // came from that link: the first-open notice waits until they open the forecast
+// Sea Sense for schools (schools.js): LIVE for everyone since 24 Dec 2026 (William). ?schools opens its page. SCHOOLS_LIVE = false hides it again.
+const SCHOOLS_LIVE = true, SCHOOLS = SCHOOLS_LIVE || tabPreview("schools"), schoolsLink = SCHOOLS && new URLSearchParams(location.search).has("schools");
+let brandVisit = !!kitLink || !!coachLink || schoolsLink;   // came from that link: the first-open notice waits until they open the forecast
 if (kitLink) document.head.insertAdjacentHTML("beforeend", `<meta name="robots" content="noindex">`);
 function kitPicFail(b, el) {
   if (el.classList.contains("kp-hero")) { delete b.hero; renderKit(); }   // no main picture: back to our drawn sea
@@ -2925,16 +2927,21 @@ function openReviewPrompt(kind) {
 }
 function showView(v) {
   if (v === "camera") { openSeaScan(); return; }
-  $("app").hidden = v !== "forecast"; $("coachView").hidden = v !== "coach"; $("kitView").hidden = v !== "kit";
+  $("app").hidden = v !== "forecast"; $("coachView").hidden = v !== "coach"; $("kitView").hidden = v !== "kit"; $("schoolsView").hidden = v !== "schools"; $("schoolsBar").hidden = !SCHOOLS || v !== "forecast";
   document.querySelectorAll("#tabbar .tab").forEach(t => { const on = t.dataset.view === v; t.classList.toggle("on", on); if (on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current"); });
   if (v === "coach") renderCoach();
   else if (v === "kit") renderKit();
+  else if (v === "schools") { const q = new URLSearchParams(location.search);
+    SeaSense.render($("schoolsView"), { back: backStrip("schoolsBack", "3D Forecast"), school: q.get("school") || "", town: q.get("town") || "" });
+    $("schoolsBack").addEventListener("click", () => showView("forecast")); }
   else if (brandVisit) { brandVisit = false; let seen = null; try { seen = localStorage.getItem("tc-disclaimer"); } catch {} if (!seen) showDisc(); else floodStart(); }
   if (v === "forecast") dispatchEvent(new Event("resize"));   // the scene and map redraw at their real size once visible again
   scrollTo(0, 0);
 }
 $("tabbar").addEventListener("click", e => { const t = e.target.closest("[data-view]"); if (t) showView(t.dataset.view); });
 if (SEASCAN) $("tabCamera").hidden = false;
+// Navy bar at the very top of the 3D Forecast (William, 24 Dec 2026).
+$("schoolsBar").hidden = !SCHOOLS; $("schoolsBar").addEventListener("click", () => showView("schools"));
 // ---------- Beach search (beta: the checked beaches) ----------
 // Picking another beach reloads the page for it (?beach=), and it's remembered for next time.
 function listBeaches() {
@@ -3160,6 +3167,7 @@ const ABOUT_PAGE2 = `<img class="about-photo" src="img/william.jpg" width="640" 
 // Removed from the menu: Add to Home Screen, Learn to read the sea (lessons still open from "Learn more" in each scene pop-up).
 const MENU2 = (() => { const q = new URLSearchParams(location.search).get("menu"); try { if (q === "v1") localStorage.setItem("tc-menu", "1"); if (q === "v2") localStorage.removeItem("tc-menu"); return localStorage.getItem("tc-menu") !== "1"; } catch { return q !== "v1"; } })();
 if (MENU2) $("menu").querySelectorAll("[data-menu]").forEach(b => { b.hidden = !["founder", "datasafety", "fbhub"].includes(b.dataset.menu); });
+$("schoolsBtn").hidden = !SCHOOLS;
 // Water quality credits (the licences ask for them): only while the test tube shows.
 function wqCredit() {
   const who = WQ.us ? null : (WQ.r ? WQ : WQ.near)?.src ?? WQ.src, ogl = who && !/beaches\.ie|gencat/.test(who[1]), f = WQ_FEED[WQ.co];
@@ -3188,6 +3196,7 @@ document.addEventListener("click", e => { if (!$("menu").hidden && !e.target.clo
 $("menu").querySelectorAll("[data-menu]").forEach(b => b.addEventListener("click", () => { menuOpen(false); const k = b.dataset.menu;
   if (k === "about") return showDisc();
   if (k === "founder") { $("sheetTitle").textContent = "About"; $("sheetBody").innerHTML = ABOUT_V2 ? ABOUT_PAGE2 : ABOUT_PAGE; $("aboutFeedback")?.addEventListener("click", showFeedback); $("sheet").hidden = false; $("sheetClose").focus({ preventScroll: true }); for (let e = $("sheetBody"); e && e !== document.body; e = e.parentElement) e.scrollTop = 0; return; }
+  if (k === "schools") return showView("schools");
   if (k === "feedback") return showFeedback();
   if (k === "datasafety") return showDataSafety();
   if (k === "fbhub") return showFbHub();
@@ -3215,7 +3224,7 @@ let seen = null; try { seen = localStorage.getItem("tc-disclaimer"); } catch {}
     addX(card, () => { if (sh.id === "disclaimer") $("discOk").click(); else if (sh.id === "finder") $("finderClose").click(); else if (sh.id === "sheet") $("sheetClose").click(); else sh.hidden = true; }); });
   addX($("survey"), () => $("svLater").click()); }
 $("discSos").innerHTML = `In an emergency ${SOS}.`;
-if (coachLink) showView("coach"); else if (brandVisit) showView("kit"); else if (!seen) showDisc(); else floodStart();
+if (schoolsLink) showView("schools"); else if (coachLink) showView("coach"); else if (brandVisit) showView("kit"); else if (!seen) showDisc(); else floodStart();
 D = restore();
 if (D) { render(); if (Date.now() - D.at <= 30 * 60000) extend().then(render).catch(() => {}); }
 if (!D || Date.now() - D.at > 30 * 60000) refresh();
