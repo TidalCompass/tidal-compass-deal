@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=138">
+<link rel="stylesheet" href="style.css?v=139">
 </head>
 <body>
 <main id="app">
@@ -28,6 +28,7 @@
       <button type="button" data-menu="founder" id="founderBtn" hidden>About</button>
       <button type="button" data-menu="about" id="safetyBtn">About &amp; safety</button>
       <button type="button" data-menu="data">Data sources</button>
+      <button type="button" data-menu="schools" id="schoolsBtn" hidden>Sea Sense for schools</button>
       <button type="button" data-menu="datasafety" hidden>Data &amp; safety</button>
       <button type="button" data-menu="fbhub" hidden>Feedback</button>
       <button type="button" data-menu="install">Add to Home Screen</button>
@@ -102,6 +103,7 @@
     <div class="chips" id="actChips" role="group" aria-label="Activity"></div>
     <div class="plan-card" id="planCard" aria-live="polite"></div>
   </section>
+  <button type="button" class="ss-card" id="schoolsCard" hidden><b>Free Sea Sense Day for your local school</b><span>Register interest</span></button>
   <p id="updated" hidden></p>
 </main>
 
@@ -118,6 +120,8 @@
   <div class="chips" id="kitChips" role="group" aria-label="Activity"></div>
   <div class="plan-card coach-card" id="kitCard"></div>
 </main>
+
+<main id="schoolsView" class="app-view" hidden aria-labelledby="schoolsTitle"></main>
 
 <aside class="survey-banner" id="survey" hidden aria-label="Survey">
   <p><b>Got 2 minutes?</b> Help shape 3D Forecast</p>
@@ -200,6 +204,7 @@
   <button type="button" id="floodOk">OK</button>
 </div>
 
-<script src="app.js?v=237"></script>
+<script src="schools.js?v=1"></script>
+<script src="app.js?v=238"></script>
 </body>
 </html>
