@@ -382,3 +382,8 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .tube-tx { display: flex; flex-direction: column; line-height: 1.2; font-size: 13px; }
 .tube-tx b { text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .tube-tx small { font-size: 11px; margin-top: 2px; }
+/* Coach pictures from their own websites (24 Dec 2026) */
+.coach-thumb { display: inline-block; flex: none; border-radius: 14px; overflow: hidden; }
+.coach-thumb img, .coach-thumb svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.coach-hero { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 14px; margin: 12px 0 0; }
+img.coach-pic { aspect-ratio: 4 / 3; object-fit: cover; }
