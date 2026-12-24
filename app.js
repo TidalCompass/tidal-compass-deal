@@ -314,9 +314,12 @@ const bft = k => { const i = [1, 4, 7, 11, 17, 22, 28, 34, 41, 48, 56, 64].findI
 // Units (24 Dec 2026): US beaches (units: "imperial") show feet, °F, miles, and mph beside the knots; everywhere else is metric. Only what's
 // shown changes: every rule and threshold in the code stays in metric.
 const IMP = BEACH.units === "imperial", feet = m => m * 3.28084;
-// Wave sizes: whole feet in the US, rounded up (to within 5cm), as "up to" must never be less than the forecast.
-const metres = m => (IMP ? Math.max(1, Math.ceil(feet(m) - 0.16)) + "ft" : m.toFixed(1) + "m");
-const typical = m => (IMP ? Math.max(1, Math.round(feet(m))) + "ft" : m.toFixed(1) + "m");
+// Wave sizes: whole feet (every beach since 24 Dec 2026), rounded up (to within 5cm), as "up to" must never be less than the forecast.
+// Waves in feet on EVERY beach (William, 24 Dec 2026: "all swell in the app should be in ft"); tide heights, distances and the rest
+// keep each beach's units. Limits are still worked out on the metre values, so no warning moves.
+const WFT = true;
+const metres = m => (IMP || WFT ? Math.max(1, Math.ceil(feet(m) - 0.16)) + "ft" : m.toFixed(1) + "m");
+const typical = m => (IMP || WFT ? Math.max(1, Math.round(feet(m))) + "ft" : m.toFixed(1) + "m");
 const tideM = m => (IMP ? feet(m) : m).toFixed(1).replace(/^-(?=0\.0$)/, "") + (IMP ? "ft" : "m");   // tide heights
 const deg = c => (IMP ? Math.round(c * 1.8 + 32) + "°F" : Math.round(c) + "°C");
 const speed = kph => (IMP ? Math.round(kph / 1.609344) + "mph" : kph + "km/h");
