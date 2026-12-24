@@ -51,8 +51,8 @@ button { font: inherit; color: inherit; }
 .search-row .search { padding: 0 10px; gap: 6px; }
 @media (max-width: 359px) { .search-row { margin-right: -14px; } }
 #favBtn { flex: none; width: 40px; height: 44px; margin-right: -8px; padding: 7px; border: 0; background: none; cursor: pointer; }
-#favBtn svg { width: 26px; height: 26px; display: block; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
-#favBtn.on svg { fill: var(--ink); }
+#favBtn svg { width: 26px; height: 26px; display: block; fill: none; stroke: #FFEF99; stroke-width: 2; stroke-linejoin: round; }   /* the pale yellow of the menu rows: navy was too cold beside the weather icon (William, 24 Dec 2026) */
+#favBtn.on svg { fill: #FFEF99; }
 #favBtn:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; border-radius: 12px; }
 /* Find a beach: the menu rows and the star beside each beach */
 #finder .sheet-card { min-height: 80vh; }
