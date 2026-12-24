@@ -2778,8 +2778,9 @@ const kitProfile = (b, colour) => { const n = esc(b.name), img = (src, alt, cls 
   (b.hero ? `<header class="kp-top photo">${img(b.hero, `${b.name} kit in use`, "kp-hero")}${b.logo ? img(b.logo, `${b.name} logo`, "kp-logo") : ""}</header>` +
       `<div class="kp-title"><h2 class="kit-name kit-c${colour}">${n}</h2><p>${esc(b.what)}</p></div>`
     : `<header class="kp-top kp-c${colour}">${KIT_SEA}<div class="kp-title"><h2 class="kit-name">${n}</h2><p>${esc(b.what)}</p></div></header>`) +
-  (b.price || b.from ? `<dl class="kp-facts">${b.price ? `<div><dt>Price</dt><dd>${kitPrice(b)}</dd></div>` : ""}${b.from ? `<div><dt>From</dt><dd>${esc(b.from)}</dd></div>` : ""}</dl>` : "") +
-  `<a class="kp-shop" id="kitShop" href="${esc(b.url)}" target="_blank" rel="noopener"><span>Shop at ${esc(kitHost(b.url))}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>` +
+  (b.from ? `<p class="kp-from">From ${esc(b.from)}</p>` : "") +
+  // the price mark sits on its own row right above the brand's web address (William, 24 Dec 2026)
+  `<div class="kp-buy">${b.price ? `<p class="kp-price">${kitPrice(b)}</p>` : ""}<a class="kp-shop" id="kitShop" href="${esc(b.url)}" target="_blank" rel="noopener"><span>Shop at ${esc(kitHost(b.url))}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div>` +
   (b.about ? `<section class="kp-about"><h3>About ${n}</h3><p>${esc(b.about)}</p></section>` : "") +
   (b.pics ? `<div class="kp-pics" tabindex="0" role="group" aria-label="Pictures from ${n}">${b.pics.map((u, i) => img(u, `${b.name} picture ${i + 1}`)).join("")}</div>` : "") +
   (b.shop ? `<section><h3>From their shop</h3><div class="kp-kit">${b.shop.map(k => `<div>${img(k.img, "")}<b>${esc(k.name)}</b><span>${esc(k.price)}</span></div>`).join("")}</div></section>` : "") +
