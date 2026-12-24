@@ -84,6 +84,11 @@ button { font: inherit; color: inherit; }
 .hit { position: absolute; background: transparent; border: 0; border-radius: 12px; cursor: pointer; padding: 0; }
 .status { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; font-weight: 600; color: #fff; background: #1E7090cc; }
 .status[hidden] { display: none; }
+.status { gap: 10px; flex-direction: column; font-size: 15px; line-height: 1.35; }
+.load-icon { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #FFFFFF55; border-top-color: #fff; animation: tc-spin 0.9s linear infinite; }
+.status.fail .load-icon { display: none; }
+@keyframes tc-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .load-icon { animation-duration: 3s; } }
 .tap-hint { font-size: 13px; color: var(--ink2); margin: 6px 0 0; }
 
 .gauge { display: flex; align-items: center; gap: 10px; margin: 16px 0; }

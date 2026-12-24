@@ -2960,7 +2960,10 @@ function listBeaches() {
 // The page shows the chosen beach's name.
 $("placeName").textContent = BEACH.name; $("searchBtn").setAttribute("aria-label", `Location: ${BEACH.name}. Search for a beach`);
 $("scene").setAttribute("aria-label", "Sea at " + BEACH.place); document.title = "Tidal Compass · " + BEACH.name;
-if (!BEACH.bigTide) $("status").textContent = `Loading the ${BEACH.name} forecast…`;
+// Loading (William, 24 Dec 2026): a small icon and his words, on every open and beach change (picking a beach reloads the page).
+// If nothing has arrived after a minute, say so instead of leaving "loading" on screen.
+const loadFail = msg => { if (D) return; $("status").classList.add("fail"); $("statusText").textContent = msg; $("status").hidden = false; };
+setTimeout(() => loadFail("The forecast hasn't arrived. Check your signal and open the app again."), 60000);
 $("searchBtn").addEventListener("click", () => { $("finderInput").value = ""; listBeaches(); $("finder").hidden = false; $("finderInput").focus(); });
 $("finderInput").addEventListener("input", listBeaches);
 $("finderClose").addEventListener("click", () => { $("finder").hidden = true; });
@@ -3021,7 +3024,7 @@ let busy = false;
 async function refresh() {
   if (busy) return; busy = true; 
   try { await load(); render(); loadWaves().then(render).then(extend).then(render).catch(e => console.warn("waves/extend", e)); }
-  catch (e) { console.warn(e); if (!D) { $("status").textContent = "Can't reach the forecast right now. Check your signal and tap refresh."; $("status").hidden = false; } }
+  catch (e) { console.warn(e); loadFail("Can't reach the forecast right now. Check your signal and open the app again."); }
   finally { busy = false; }
 }
 $("nowBtn").addEventListener("click", () => { sel = null; render(); if (!D || Date.now() - D.at > 15 * 60000) refresh(); });
