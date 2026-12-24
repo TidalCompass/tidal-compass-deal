@@ -2815,7 +2815,7 @@ function countKit(brand, what) {
   fetch(`https://docs.google.com/forms/d/e/${KIT_COUNT.form}/formResponse`, { method: "POST", mode: "no-cors", credentials: "omit", keepalive: true, body }).catch(() => {});
 }
 // William took "Is this you?" off coach profiles (24 Dec 2026); coaches are named people, so the way to be taken off lives here.
-const COACH_OWNERS = `<h3>Coach Finder</h3><p>Listings show information, photos and reviews from each coach's own website. Coach maps: land outlines © OpenStreetMap contributors (ODbL). Any coach can ask for their listing to be changed or taken down through Feedback in the menu, and we'll do it straight away.</p>`;
+const COACH_OWNERS = `<h3>Coach Finder</h3><p>Listings show information, photos and reviews from each coach's own website. Coach maps: land outlines © OpenStreetMap contributors (ODbL); place names from GeoNames (CC BY 4.0). Any coach can ask for their listing to be changed or taken down through Feedback in the menu, and we'll do it straight away.</p>`;
 const KIT_OWNERS = `<h3>Kit Store brands</h3><p>Brand names, logos and pictures belong to their owners.</p>`;   // on the Data & safety page only; William took the small print off the Kit Store (24 Dec 2026)
 // A brand's profile page (William, 24 Dec 2026: "just like the coaches do"). Facts only, from the kit brand sheet: what
 // they sell, where the brand is from, how it's sold here, its own website. The name in our colours stands in for a logo or photo.
