@@ -18,9 +18,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # 428 beaches (24 Dec 2026), so the work is split across 8 jobs running side by side, each building every 8th beach.
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,7 +34,34 @@ jobs:
       - name: Build forecast files
         env:
           OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
-        run: python3 server/build_forecast.py --out out/v1
+        run: python3 server/build_forecast.py --out out/v1 --shard ${{ matrix.shard }}/8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forecast-${{ matrix.shard }}
+          path: out/v1
+          retention-days: 1
+
+  publish:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: forecast-*
+          path: out/v1
+          merge-multiple: true
+      - name: One index for all beaches
+        run: |
+          python3 - <<'PY'
+          import json, glob, os
+          parts = sorted(glob.glob("out/v1/index-*.json"))
+          beaches, schema = [], 1
+          for p in parts:
+              j = json.load(open(p)); schema = j["schema"]; beaches += j["beaches"]; os.remove(p)
+          json.dump({"schema": schema, "beaches": sorted(beaches, key=lambda b: b["beach"])}, open("out/v1/index.json", "w"), separators=(",", ":"))
+          print(len(beaches), "beaches")
+          PY
       - name: Publish to the forecast-data branch
         run: |
           cd out

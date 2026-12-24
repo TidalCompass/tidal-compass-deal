@@ -54,7 +54,7 @@ US_CREDITS = [
     "Waves: Copernicus global wave model. Generated using E.U. Copernicus Marine Service Information.",
     "Weather, wind, water temperature: Open-Meteo.com (CC BY 4.0).",
 ]
-EMERGENCY = {"UK": "call 999 and ask for the Coastguard", "ES": "call 112", "USA": "call 911 and ask for the Coast Guard",
+EMERGENCY = {"UK": "call 999 and ask for the Coastguard", "Ireland": "call 112 or 999 and ask for the Coast Guard", "ES": "call 112", "USA": "call 911 and ask for the Coast Guard",
              "CA": "call 911, or the Canadian Coast Guard on VHF 16 or *16 from a mobile"}
 # Units per beach (agreed with the web app's US/Canada thread, 24 Dec 2026): beaches/<key>.js `units`; default imperial for the US only.
 IMPERIAL = {"USA", "US"}
@@ -323,7 +323,7 @@ def build(key: str, pool: ThreadPoolExecutor) -> dict:
         "name": b["name"],
         "area": b["area"],
         # Search and picker label: "name, county, country code" (William, 23 Dec 2026), e.g. "Deal, Kent, UK".
-        "label": f"{b['name']}, {b['county']}, {b['country']}",
+        "label": b.get("label") or f"{b['name']}, {b['county']}, {b['country']}",
         "timeZone": b["zone"],
         "facesDeg": b["faces"],
         "lat": b["lat"],
@@ -396,11 +396,15 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("beaches", nargs="*", default=list(BEACHES), help="beach keys (default: all)")
     ap.add_argument("--out", default="forecast/v1", help="output folder")
+    ap.add_argument("--shard", default=None, help="i/n: build only every n-th beach starting at i (parallel jobs, 428+ beaches)")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     index = []
     failed = 0
     with ThreadPoolExecutor(max_workers=8) as pool:
+        if args.shard:
+            i, n = (int(x) for x in args.shard.split("/"))
+            args.beaches = sorted(args.beaches)[i::n]
         for key in args.beaches:
             t0 = time.time()
             try:
@@ -418,7 +422,7 @@ def main():
             index.append({"beach": key, "name": data["name"], "generatedAt": data["generatedAt"]})
             print(f"{key}: {len(data['hours'])} hours, {len(data['tides'])} tides, waves from "
                   f"{sum(1 for h in data['hours'] if h['waveSource'] in ('metoffice', 'copernicus'))} model hours, {time.time() - t0:.0f}s")
-    with open(os.path.join(args.out, "index.json"), "w") as f:
+    with open(os.path.join(args.out, f"index-{args.shard.replace('/', 'of')}.json" if args.shard else "index.json"), "w") as f:
         json.dump({"schema": SCHEMA, "beaches": index}, f, separators=(",", ":"))
     # The app's country switch (server/countries.json), published next to the forecasts.
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "countries.json")) as src, open(os.path.join(args.out, "countries.json"), "w") as f:

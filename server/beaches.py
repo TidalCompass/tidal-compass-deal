@@ -286,7 +286,7 @@ def _entries():
         e = json.loads(text[text.index("{", text.index("window.TC_ENTRY")):text.rindex("}") + 1])
         streams = bool(e.get("streams"))
         out[e["key"]] = {
-            "name": e["name"], "area": e.get("area", ""), "county": e["label"].split(", ")[1], "country": e["label"].split(", ")[2],
+            "name": e["name"], "area": e.get("area", ""), "county": e.get("area") or e["label"].split(", ")[0], "country": e["label"].split(", ")[-1], "label": e["label"],
             "zone": e.get("zone", "Europe/London"), "lat": e["lat"], "lon": e["lon"], "faces": e["faces"],
             "streams": streams, "left": e.get("left"), "right": e.get("right"), "cd": e.get("cd"),
             "full_ms": e.get("vmax", 0.9), "rule": "clock" if streams and e.get("clock") else None, "clock": e.get("clock"),
