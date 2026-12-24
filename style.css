@@ -334,6 +334,8 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .tube-ic { position: relative; width: 38px; height: 38px; border-radius: 50%; background: #FFFFFFCC; box-shadow: 0 1px 4px #20243F40; display: flex; align-items: center; justify-content: center; }
 .scene .tube-btn svg { position: static; inset: auto; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transform: rotate(14deg); }
 .scene .tube-btn .tube-water { fill: #3FA9D6; stroke: none; }
+.scene .tube-btn .tube-water.pale { opacity: .45; }
+.tube-tx small { max-width: 150px; }
 .tube-dot { position: absolute; right: -1px; top: -1px; width: 12px; height: 12px; border-radius: 50%; background: #E0A100; border: 2px solid #fff; }
 .tube-tx { display: flex; flex-direction: column; line-height: 1.2; font-size: 13px; }
 .tube-tx b { text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
