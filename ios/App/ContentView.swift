@@ -12,8 +12,9 @@ struct ContentView: View {
     @State private var shown = Date()
     @State private var paywall = false
     @State private var explain: Explain?
-    @State private var flood = false
-    @State private var floodPlace: String?   // nil = the phone's own location
+    @State private var warnings: [WarningItem] = []   // Flood Tide and Rising Tide share one screen (web v=208)
+    @State private var surgeShut: () -> Void = {}
+    @State private var surgeBeach: String?   // the beach Flood Tide covers, so its data credit shows
     @State private var floodAlerts = UserDefaults.standard.bool(forKey: FloodMonitor.enabledKey)
     @State private var floodShownFor: String?   // the beach whose rising tide already warned this session
     @State private var showSafety = !UserDefaults.standard.bool(forKey: "seenSafety")
@@ -31,6 +32,7 @@ struct ContentView: View {
                     RiskAwarenessCard(forecast: f, shown: shown)   // its disclaimer replaces the old one-line note
                     floodToggle
                     ForEach(f.credits, id: \.self) { Text($0).font(.caption2) }
+                    if surgeBeach == f.beach { Text(Surge.credit).font(.caption2) }   // Environment Agency licence
                 }
                 .padding()
             } else if store.loading {
@@ -43,10 +45,12 @@ struct ContentView: View {
         .background(Theme.tideSchoolYellow.ignoresSafeArea())
         .refreshable { await store.refresh() }
         .task { await store.refresh() }
-        .onChange(of: phase) { _, p in if p == .active { shown = Date(); Task { await store.refresh() } } }
+        .onChange(of: phase) { _, p in if p == .active { shown = Date(); Task { await store.refresh(); await checkSurge() } } }
         .sheet(isPresented: $paywall) { PaywallView() }
-        .fullScreenCover(isPresented: $flood) { FloodWarningView(place: floodPlace) }
-        .onAppear { FloodMonitor.shared.onWarning = { floodPlace = nil; flood = true } }
+        .fullScreenCover(isPresented: Binding(get: { !warnings.isEmpty }, set: { if !$0 { warnings = [] } })) {
+            FloodWarningView(items: warnings) { surgeShut(); surgeShut = {} }
+        }
+        .onAppear { FloodMonitor.shared.onWarning = { show(.init(kind: .rising, text: FloodWarning.text(at: nil))) } }
         .onChange(of: store.forecast?.generatedAt) { _, _ in Task { await checkSelectedBeach() } }
         .sheet(item: $explain) { e in
             if let f = store.forecast { ExplainView(text: text(e, f), caveat: caveat(e, f)).presentationDetents([.medium]) }
@@ -58,6 +62,7 @@ struct ContentView: View {
 
     // A cut-off beach selected while its tide is rising: the same warning (William, 23 Dec 2026).
     private func checkSelectedBeach() async {
+        await checkSurge()
         guard let f = store.forecast, let lat = f.lat, let lon = f.lon, floodShownFor != f.beach,
               f.levelDatum == "chart datum", f.tide(at: Date())?.rising == true else { return }
         var tiles: [FloodTile] = []
@@ -65,7 +70,30 @@ struct ContentView: View {
             if let (d, r) = try? await URLSession.shared.data(from: FloodMonitor.tilesURL.appendingPathComponent(k + ".json")),
                (r as? HTTPURLResponse)?.statusCode == 200, let t = try? FloodTile(json: d) { tiles.append(t) }
         }
-        if FloodPlaces.contains(lat: lat, lon: lon, in: tiles) { floodShownFor = f.beach; floodPlace = f.name; flood = true }
+        if FloodPlaces.contains(lat: lat, lon: lon, in: tiles) { floodShownFor = f.beach; show(.init(kind: .rising, text: FloodWarning.text(at: f.name))) }
+    }
+
+    /// A warning that comes while the screen is open joins it, so nobody closes a stack of screens.
+    private func show(_ w: WarningItem) { if !warnings.contains(where: { $0.kind == w.kind }) { warnings.append(w) } }
+
+    /// Flood Tide (storm surge) for the selected beach (rulebook T6; web surgeWarn): an Environment Agency flood warning in one of
+    /// its areas leads; otherwise William's four-part combination around high water. Once closed, the same warning stays away
+    /// for 12 hours (official) or the rest of that high water (7 hours).
+    private func checkSurge() async {
+        guard let f = store.forecast, !warnings.contains(where: { $0.kind == .surge }),
+              let (ld, _) = try? await URLSession.shared.data(from: FloodMonitor.tilesURL.appendingPathComponent("surge.json")),
+              let lim = (try? Surge.limits(json: ld))?[f.beach] else { return }
+        surgeBeach = f.beach
+        var w: Surge.Warning? = nil
+        if !lim.areas.isEmpty, let (d, _) = try? await URLSession.shared.data(from: Surge.officialURL),
+           let o = try? Surge.official(json: d, areas: lim.areas) { w = Surge.warning(official: o, place: f.name) }
+        if w == nil, let hw = f.surgeHighWater(lim) { w = Surge.warning(highWater: hw.t, forecast: f) }
+        guard let w else { return }
+        let key = "tc-warn-surge-" + f.beach
+        if let was = UserDefaults.standard.dictionary(forKey: key), was["id"] as? String == w.id,
+           let t = was["t"] as? Double, Date().timeIntervalSince1970 - t < w.quiet { return }
+        surgeShut = { UserDefaults.standard.set(["id": w.id, "t": Date().timeIntervalSince1970], forKey: key) }
+        show(.init(kind: .surge, text: w.text))
     }
 
     private var floodToggle: some View {

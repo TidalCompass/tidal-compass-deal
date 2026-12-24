@@ -43,6 +43,8 @@ public struct Forecast: Codable, Sendable, Equatable {
     /// What the Surfing tab says (no beach has surf reports yet).
     public let notSurf: String?
     public let tides: [TideTurn]
+    /// Open-Meteo high waters above mean sea level, for the Flood Tide (storm surge) check. Optional: older files lack it.
+    public let seaLevelHighs: [SeaLevelHigh]?
     public let tidalCoefficient: [DailyCoefficient]
     public let hours: [HourlyConditions]
     /// Attribution lines the data licences require. Show them in the app.
@@ -74,6 +76,12 @@ public struct TideTurn: Codable, Sendable, Equatable {
     public let t: Date
     public let heightM: Double
     public let type: Kind
+}
+
+public struct SeaLevelHigh: Codable, Sendable, Equatable {
+    public let t: Date
+    /// Metres above mean sea level (not chart datum).
+    public let heightM: Double
 }
 
 public struct DailyCoefficient: Codable, Sendable, Equatable {

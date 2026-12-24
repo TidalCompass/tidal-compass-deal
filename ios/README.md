@@ -59,3 +59,9 @@ App Group `group.com.tidalcompass.beachforecast`. Subscriptions: `com.tidalcompa
 
 Updating the shared test file: `python3 ../server/build_forecast.py deal --out Packages/ForecastKit/Tests/ForecastKitTests/Fixtures`
 (may change the tests' expected values). Run the tests: `cd Packages/ForecastKit && swift test`.
+
+## Flood Tide (storm surge, rulebook T6, William 24 Dec 2026)
+- For the selected UK beach, on the same red screen as Rising Tide (Flood Tide first, one OK). Limits and Environment Agency
+  areas from Pages `flood/surge.json`; official warnings from the EA real-time API (needs its credit line, shown under the credits);
+  otherwise the four-part combination around high water (ForecastKit `Surge.swift`, using the forecast's `seaLevelHighs`).
+- Checked when the forecast loads and when the app comes to the front; only while the app is open (no notification yet).

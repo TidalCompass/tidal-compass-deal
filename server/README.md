@@ -31,6 +31,7 @@ Free while the repo is public. Good enough for TestFlight; not for the paid laun
 | `generatedAt` | UTC time the file was built |
 | `missing` | sources not reached this run (`weather`, `marine`, `tide`, `streams`, `waves`) |
 | `tides[]` | `t` (UTC), `heightM` (above chart datum where `levelDatum` = "chart datum"), `type` high/low |
+| `seaLevelHighs[]` | Open-Meteo high waters, `t` (UTC) and `heightM` above mean sea level, for the Flood Tide (storm surge) check |
 | `tidalCoefficient[]` | `date` (local), `value` 20 (weakest neaps) to 120 (strongest springs) |
 | `hours[]` | hourly: `levelM`, `streamMs` (along-shore, + = towards `streams.left`), `waveMaxM` (largest wave, Met Office VCMX), `waveSigM`, `wavePeriodS`, `waveFromDeg`, `swellM`, `waveSource`, `airC`, `weatherCode`, `isDay`, `windKmh`, `gustKmh`, `windFromDeg`, `uv`, `pressureMb`, `visibilityKm`, `waterC` |
 | `credits[]` | attribution lines the licences require; show them in the app |

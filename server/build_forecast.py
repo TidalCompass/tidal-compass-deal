@@ -333,6 +333,9 @@ def build(key: str, pool: ThreadPoolExecutor) -> dict:
         "emergency": EMERGENCY.get(b["country"], EMERGENCY["UK"]),
         "tides": [{"t": iso(p["t"]), "heightM": round(p["h"] + (cd or 0) if len(mo_turns) >= 3 else p["h"], 2),
                    "type": "high" if p["k"] > 0 else "low"} for p in tides if p["t"] >= start],
+        # Open-Meteo high waters, metres above mean sea level: the Flood Tide (storm surge) check compares them with
+        # flood/surge.json `tide` limits, which are on the same scale (web surgeTide, rulebook T6).
+        "seaLevelHighs": [{"t": iso(p["t"]), "heightM": round(p["h"], 2)} for p in om_turns if p["k"] > 0 and p["t"] >= start],
         "tidalCoefficient": [{"date": d, "value": v} for d, v in coefficients(om_turns, zone, days).items()],
         "hours": rows,
         "credits": US_CREDITS if b.get("noaa") else CREDITS,

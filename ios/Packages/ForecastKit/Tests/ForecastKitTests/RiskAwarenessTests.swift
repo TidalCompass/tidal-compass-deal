@@ -133,3 +133,40 @@ final class RiskAwarenessTests: XCTestCase {
         }
     }
 }
+
+final class SurgeTests: XCTestCase {
+    func testOfficialWarningPicksMostSevereInArea() throws {
+        let json = #"{"items":[{"floodAreaID":"064FWC6F","severityLevel":2,"description":"Deal seafront "},{"floodAreaID":"064FWC6F","severityLevel":1,"description":"Deal seafront"},{"floodAreaID":"999X","severityLevel":1,"description":"Elsewhere"},{"floodAreaID":"064FWC7","severityLevel":3,"description":"Alert only"}]}"#
+        let o = try XCTUnwrap(try Surge.official(json: Data(json.utf8), areas: ["064FWC6F", "064FWC7"]))
+        XCTAssertEqual(o, Surge.Official(areaID: "064FWC6F", severity: 1, description: "Deal seafront"))
+        XCTAssertEqual(Surge.warning(official: o, place: "Deal").text,
+                       "The Environment Agency has a severe flood warning in force, which means danger to life (Deal seafront). There is a risk that waves and high water can come over the coast near Deal. Stay safe: don't get caught by the waves.")
+        XCTAssertNil(try Surge.official(json: Data(#"{"items":[{"floodAreaID":"064FWC7","severityLevel":3,"description":"x"}]}"#.utf8), areas: ["064FWC7"]))
+    }
+
+    func testLimitsDecode() throws {
+        let l = try Surge.limits(json: Data(#"{"deal": {"tide": 2.52, "wave": 1.3, "areas": ["064FWC6F"]}, "manorbier": {"tide": 3.32, "wave": 1.7, "areas": []}}"#.utf8))
+        XCTAssertEqual(l["deal"]?.tide, 2.52)
+        XCTAssertEqual(l["manorbier"]?.areas, [])
+    }
+
+    func testCombinationAroundHighWater() throws {
+        let t0 = ISO8601DateFormatter().date(from: "2026-12-22T12:00:00Z")!
+        func deal(pressure: Double, kn: Double) throws -> Forecast {
+            let url = try XCTUnwrap(Bundle.module.url(forResource: "deal", withExtension: "json", subdirectory: "Fixtures"))
+            var d = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+            d["seaLevelHighs"] = [["t": "2026-12-22T12:00:00Z", "heightM": 2.7]]
+            d["hours"] = (-3...1).map { n -> [String: Any] in
+                ["t": ISO8601DateFormatter().string(from: t0.addingTimeInterval(Double(n) * 3600)), "pressureMb": pressure,
+                 "windKmh": kn * 1.852, "windFromDeg": 90, "waveSigM": 1.4] }
+            return try Forecast.decode(JSONSerialization.data(withJSONObject: d))
+        }
+        let lim = Surge.Limits(tide: 2.52, wave: 1.3, areas: [])
+        let hw = try XCTUnwrap(try deal(pressure: 995, kn: 14).surgeHighWater(lim, now: t0.addingTimeInterval(-3600)))
+        XCTAssertEqual(Surge.warning(highWater: hw.t, forecast: try deal(pressure: 995, kn: 14)).text,
+                       "Strong spring tides, low air pressure, big waves and an onshore wind are all coming together around high water at 12:00. There is a risk that waves and high water can come over the coast at Deal. Stay safe: don't get caught by the waves.")
+        XCTAssertNil(try deal(pressure: 1005, kn: 14).surgeHighWater(lim, now: t0))   // pressure too high
+        XCTAssertNil(try deal(pressure: 995, kn: 8).surgeHighWater(lim, now: t0))     // not enough onshore wind
+        XCTAssertNil(try deal(pressure: 995, kn: 14).surgeHighWater(lim, now: t0.addingTimeInterval(-4 * 3600)))   // too early
+    }
+}
