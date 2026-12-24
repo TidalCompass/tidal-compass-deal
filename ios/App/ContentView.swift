@@ -26,7 +26,15 @@ struct ContentView: View {
                     header(f)
                     intensity(f)
                     timeRow(f)
-                    elements(f)
+                    // The 3D scene from the bundled web app; the native badges below stay as a fallback for VoiceOver users.
+                    SceneWebView(beach: f.beach, shown: Calendar.current.isDate(shown, equalTo: Date(), toGranularity: .hour) ? nil : shown) { key in
+                        explain = Explain(rawValue: key)
+                    }
+                    .id(f.beach)
+                    .aspectRatio(1 / 1.08, contentMode: .fit)
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                    .accessibilityHidden(true)
+                    elements(f).accessibilityElement(children: .contain).frame(height: 0).opacity(0)
                     MapStrip(beach: f.beach, facing: f.facesDeg)   // every 3D forecast has its map (William)
                     SeaOverviewCard(forecast: f, shown: shown)
                     RiskAwarenessCard(forecast: f, shown: shown)   // its disclaimer replaces the old one-line note
@@ -314,7 +322,7 @@ struct CompassStrip: View {
     }
 }
 
-enum Explain: Identifiable { case streams, wind, swell, tide; var id: Self { self } }
+enum Explain: String, Identifiable { case streams, wind, swell, tide; var id: Self { self } }
 
 struct ExplainView: View {
     @Environment(\.dismiss) private var dismiss

@@ -14,6 +14,7 @@ settings:
     DEVELOPMENT_TEAM: ""          # your Apple Team ID (10 characters) once enrolled; see ios/README.md
     CODE_SIGN_STYLE: Automatic
     TARGETED_DEVICE_FAMILY: "1"   # iPhone only for the beta
+    ENABLE_USER_SCRIPT_SANDBOXING: NO   # "Copy web scene" reads the web app files from the repo root
 packages:
   ForecastKit:
     path: Packages/ForecastKit
@@ -21,6 +22,17 @@ targets:
   TidalCompass:
     type: application
     platform: iOS
+    preBuildScripts:
+      # The 3D scene is the web app's own code, bundled so it works without a signal (see App/SceneWebView.swift).
+      - name: Copy web scene
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          R="$SRCROOT/.."
+          D="$BUILT_PRODUCTS_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Web"
+          mkdir -p "$D"
+          rsync -a --delete --include='index.html' --include='style.css' --include='app.js' --include='schools.js' \
+            --include='*.png' --include='img/***' --include='beaches/***' --exclude='*' "$R/" "$D/"
     sources:
       - path: App
         excludes: ["Configuration.storekit"]
