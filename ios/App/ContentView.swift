@@ -250,22 +250,23 @@ struct ContentView: View {
 }
 
 /// Flat compass strip: the bearings you see from the beach, from 90° to your left to 90° to your right
-/// (looking out to sea, `facing` in the middle), with N, NE, E, SE, S, SW, W, NW and small ticks between.
+/// (looking out to sea, `facing` in the middle), with N, NE, E, SE, S, SW, W, NW and a tick every 5°.
 struct CompassStrip: View {
     let facing: Double
     private let points = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 
     var body: some View {
         GeometryReader { g in
-            ForEach(0..<16, id: \.self) { i in
-                let bearing = Double(i) * 22.5
+            // A tick on every whole 5° bearing, labels on the 8 points (as the web app, v=193), whatever way the beach faces.
+            ForEach(0..<72, id: \.self) { i in
+                let bearing = Double(i) * 5
                 let off = (bearing - facing + 540).truncatingRemainder(dividingBy: 360) - 180   // -180...180, 0 = straight out
                 if abs(off) <= 90 {
                     let x = g.size.width * (off + 90) / 180
-                    if i % 2 == 0 {
-                        Text(points[i / 2]).font(.caption.bold()).position(x: x, y: g.size.height / 2)
+                    if i % 9 == 0 {
+                        Text(points[i / 9]).font(.caption.bold()).position(x: x, y: g.size.height / 2)
                     } else {
-                        Rectangle().frame(width: 1, height: 6).position(x: x, y: g.size.height / 2)
+                        Rectangle().frame(width: 1, height: i % 3 == 0 ? 7 : 4).position(x: x, y: g.size.height / 2)
                     }
                 }
             }
