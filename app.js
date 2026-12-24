@@ -195,10 +195,26 @@ const BEACH = (() => { const q = new URLSearchParams(location.search).get("beach
   // On the live site the address decides the beach (the Deal address shows Deal); elsewhere (tests) the last one picked.
   // Home Screen icons made before 23 Dec open the Deal address: there the last beach picked still wins, so they keep their beach.
   const homeIcon = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  try { if (k) localStorage.setItem("tc-beach", k); else if (!LIVE_SITE || homeIcon) k = localStorage.getItem("tc-beach"); } catch {}
+  // Since 24 Dec 2026 (William) the app opens on the beach nearest the phone (NEAR below); without the phone's position, the last beach picked.
+  try { if (k) localStorage.setItem("tc-beach", k); else k = localStorage.getItem("tc-beach"); } catch {}
   k = BEACHES[k] ? k : "deal";
   if (LIVE_SITE && !fixed && k !== "deal") { const u = new URLSearchParams(location.search); u.delete("beach"); location.replace(PAGE(k) + (u.toString() ? "?" + u : "")); }
   return BEACHES[k]; })();
+// Nearest beach (William, 24 Dec 2026): each time the app is opened (once per visit, sessionStorage), it moves to the beach nearest
+// the phone. Worked out on the phone; the position is never sent anywhere. Not when the address names a beach (a beach's own page or
+// ?beach=), and not again in the same visit once a beach has been picked. The position comes from the same request as Rising Tide,
+// so people are asked once; if they've already allowed it, it's read straight away.
+const NEAR = (() => { let on = false;
+  try { on = !window.TC_BEACH && !new URLSearchParams(location.search).get("beach") && !sessionStorage.getItem("tc-near") && new URLSearchParams(location.search).get("near") !== "0";
+    sessionStorage.setItem("tc-near", "1"); } catch {}
+  const go = (lat, lon) => { if (!on) return; on = false;
+    const km = b => Math.hypot((b.lat - lat) * 111.2, (b.lon - lon) * 111.2 * Math.cos(lat * Math.PI / 180));
+    const k = Object.values(BEACHES).reduce((a, b) => (km(b) < km(a) ? b : a)).key;
+    if (k === BEACH.key) return;
+    try { localStorage.setItem("tc-beach", k); } catch {}
+    if (LIVE_SITE) location.replace(PAGE(k) + location.search); else { const u = new URLSearchParams(location.search); u.set("beach", k); location.replace(location.pathname + "?" + u); } };
+  if (on) navigator.permissions?.query({ name: "geolocation" }).then(p => { if (p.state === "granted") navigator.geolocation.getCurrentPosition(q => go(q.coords.latitude, q.coords.longitude), () => {}, { maximumAge: 600000, timeout: 8000 }); }).catch(() => {});
+  return { go, get on() { return on; } }; })();
 const ZONE = BEACH.zone, LANG = "en-GB", HOUR = 3600000, DAY = 86400000, AHEAD = 24, SPAN = 5 * DAY;   // William (23 Dec): the forecast covers the next 5 days
 const SPOT = { lat: BEACH.lat, lon: BEACH.lon };
 // Emergency number by country: 999 and the Coastguard in the UK, 112 in Spain, 911 and the Coast Guard in the USA.
@@ -1865,11 +1881,12 @@ async function floodCheck() {
   if (floodPos && !had) { floodAt = 0; floodCheck(); } }   // the phone's position came in meanwhile
 let floodWatch = null;
 function floodStart() { if (floodWatch != null || !$("disclaimer").hidden) return;
-  if (!FLOOD) { floodWatch = -1; return floodCheck(); }
   const at = new URLSearchParams(location.search).get("at")?.split(",").map(Number);
+  if (at?.length === 2 && at.every(isFinite)) NEAR.go(...at);   // tests: ?at=lat,lon stands in for the phone's position
+  if (!FLOOD) { if (NEAR.on) navigator.geolocation?.getCurrentPosition(q => NEAR.go(q.coords.latitude, q.coords.longitude), () => {}, { maximumAge: 600000, timeout: 10000 }); floodWatch = -1; return floodCheck(); }
   if (at?.length === 2 && at.every(isFinite)) { floodPos = [...at, 10]; floodWatch = -1; return floodCheck(); }
   floodCheck();   // the selected location, without waiting for the phone's own
-  floodWatch = navigator.geolocation?.watchPosition(p => { if (!floodPos) floodAt = 0; floodPos = [p.coords.latitude, p.coords.longitude, p.coords.accuracy]; floodCheck(); }, () => { floodPos = null; }, { enableHighAccuracy: true, maximumAge: 30000 }) ?? null; }
+  floodWatch = navigator.geolocation?.watchPosition(p => { NEAR.go(p.coords.latitude, p.coords.longitude); if (!floodPos) floodAt = 0; floodPos = [p.coords.latitude, p.coords.longitude, p.coords.accuracy]; floodCheck(); }, () => { floodPos = null; }, { enableHighAccuracy: true, maximumAge: 30000 }) ?? null; }
 for (const id of ["floodX", "floodOk"]) $(id).addEventListener("click", () => { $("flood").hidden = true; for (const w of warnOn) w.shut(); warnOn = []; });
 $("floodNote").hidden = !FLOOD; setInterval(floodCheck, 60000); document.addEventListener("visibilitychange", floodCheck);
 // ---------- Planning Assistant (draft rules for William to check: safety-critical) ----------
