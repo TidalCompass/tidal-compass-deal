@@ -267,7 +267,7 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .kp-c0 { background: linear-gradient(#0C285A, #1C5A93); } .kp-c1 { background: linear-gradient(#0A4F70, #1482A3); } .kp-c2 { background: linear-gradient(#12459C, #2F7CC4); } .kp-c3 { background: linear-gradient(#07504D, #12857A); }
 .kp-c0 .kit-name { color: var(--ground); } .kp-c1 .kit-name { color: #fff; } .kp-c2 .kit-name { color: var(--stream); } .kp-c3 .kit-name { color: var(--sand); }
 .kp-sea .s1 { fill: #9FE4FF38; } .kp-sea .s2 { fill: #9FE4FF66; } .kp-sea .s3 { fill: #C8F0FFB3; } .kp-sea .s4 { fill: #fff; }
-.kp-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 28px; } .kp-facts dt { font-size: 14px; color: var(--ink2); } .kp-facts dd { margin: 2px 0 0; font-size: 17px; font-weight: 600; }
+.kp > .kp-from { margin: 0 20px -6px; font-size: 17px; color: var(--ink2); } .kp-buy { display: grid; gap: 10px; } .kp-price { margin: 0; font-size: 19px; font-weight: 700; }
 .kit-price b { color: var(--swell); letter-spacing: 1px; } .kit-price i { font-style: normal; color: #20243F59; letter-spacing: 1px; }
 .kp-shop { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 8px 20px; border-radius: 16px; background: var(--ground); color: var(--swell); font-size: 18px; font-weight: 700; text-decoration: none; overflow-wrap: anywhere; }
 .kp-shop svg { flex: none; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; } .kp-shop:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
