@@ -1834,7 +1834,9 @@ function planAt(a, T) {
     else if (F >= 5) add(1, `${Rel} wind, F${F}: rough and choppy, with waves breaking over your face`);
     else if (F === 4) add(0, `${Rel} wind, F${F}: choppy`, "i");
     if (x != null && x >= 1.2) add(band(x, 1.5, 2.2) || 1, `Waves up to ${metres(x)}: a rough sea to swim in`);   // out in the water; getting in and out is rated above
-    if (S) { const l = band(sk, 1.5, 2.8); add(st.v < 0.15 ? l : inf(l), l ? `${S[0].toUpperCase() + S.slice(1)}: it carries you along the beach` : S[0].toUpperCase() + S.slice(1), true); }
+    // Streams for swimming (William, 24 Dec 2026): only an i, never a warning, once the stream is strong enough to pull you along
+    // (about 0.5 knots, 0.93km/h); a warning only at a tide race, overfalls or whirlpools (none of the swimming beaches yet).
+    if (S && stg !== 0 && sk >= 0.93) add(0, `${S[0].toUpperCase() + S.slice(1)}: it will carry you along the beach`, "i");
   } else if (a === "sup") {
     if (rel === "offshore") { const l = band(k, 10, 18); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: it blows you out to sea and is hard to paddle back against` : `Light offshore wind ${kn(k)}kn`); }
     else if (rel === "onshore") { const l = band(k, 15, 25); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: choppy and hard work` : `Light ${W}`); }
@@ -1902,8 +1904,9 @@ function planAt(a, T) {
     if (a === "fish" && S && sk >= 2) add(-1, `${S[0].toUpperCase() + S.slice(1)}: strong enough to drag light tackle along the shore`);
   }
   if (!BEACH.streams && (a === "swim" || a === "dive")) add(-1, "Almost no tidal stream here, but strong wind can set up a current");
-  for (const h of hits) add(2, h[2]);
-  if (wvt && a !== "boat" && a !== "walk" && a !== "fish" && !hits.some(h => h[0] === "wind" && h[1] === "stream")) add(1, `Wind over tide: wind against the stream makes a short, steep, choppy sea`);
+  // Swimming (William, 24 Dec 2026): the stream against the wind or the swell is an i; strong wind or big waves keep their own warning.
+  for (const h of hits) { if (a === "swim" && h[1] === "stream") add(0, h[0] === "wind" ? "Wind against the stream: a short, steep, choppy sea" : "Swell against the stream: steeper waves", "i"); else add(2, h[2]); }
+  if (wvt && a !== "boat" && a !== "walk" && a !== "fish" && !hits.some(h => h[0] === "wind" && h[1] === "stream")) { if (a === "swim") add(0, "Wind against the stream: a short, steep, choppy sea", "i"); else add(1, `Wind over tide: wind against the stream makes a short, steep, choppy sea`); }
   if (hr.vis != null) { const km = hr.vis / 1000; if (km < 2) add(km < 1 ? 2 : 1, km < 1 ? "Fog: you can't see or be seen" : `Poor visibility, ${km.toFixed(1)}km`); }
   { const rr = ripRisk(hr); if (rr && a !== "sail" && a !== "boat" && a !== "walk" && a !== "fish") add(rr === "likely" && a === "swim" ? 2 : 1, `Rip currents ${rr} with this swell`); }
   if (hr.day === 0) add(a === "swim" || a === "boat" || a === "walk" || a === "fish" ? 1 : 2, "It's dark");
@@ -1943,7 +1946,7 @@ const I_WARN = SV('<path d="M10 1.8L19 17.6H1z" fill="#E8B10C" stroke="#E8B10C" 
 // Each reason belongs to one element, or to two when they collide (wind against tide, swell against tide, wind against swell).
 // Elements linked by a collision share one line, led by the collision; otherwise one line per element, led by its main fact,
 // with the other reasons' details joined on. Strong-but-not-dangerous lines (i) only show for elements with no warning.
-const elOf = t => /^(Wind against tide|Wind over tide)/.test(t) ? ["wind", "stream"] : /^(Swell against tide|Waves running against)/.test(t) ? ["waves", "stream"]
+const elOf = t => /^(Wind against tide|Wind over tide|Wind against the stream)/.test(t) ? ["wind", "stream"] : /^(Swell against tide|Swell against the stream|Waves running against)/.test(t) ? ["waves", "stream"]
   : /^Wind against swell/.test(t) ? ["wind", "waves"] : / Race /.test(t) ? ["stream"] : /^(Waves|Small waves|Big waves|Flat|Entry and exit|Sneaker|\d+s period)/.test(t) ? ["waves"]
   : /^(Stream|Slack|Near slack)/.test(t) ? ["stream"] : /^(Fog|Poor visibility)/.test(t) ? ["vis"] : /^It's dark/.test(t) ? ["dark"] : /^(Cold water|Water )/.test(t) ? ["water"]
   : /^Rip/.test(t) ? ["rip"] : /^Tide /.test(t) ? ["tide"] : /^(Hot|Very hot)/.test(t) ? ["heat"] : /^UV/.test(t) ? ["uv"] : /^Thunder/.test(t) ? ["thunder"] : ["wind"];
