@@ -1,0 +1,123 @@
+{
+ "key": "marske-by-the-sea",
+ "name": "Marske-by-the-Sea",
+ "area": "Redcar and Cleveland",
+ "version": 1,
+ "place": {
+  "lat": 54.5974,
+  "lon": -1.0171,
+  "beach": "Marske Sands",
+  "faces": 27,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1303&TILECOL=2036&I=71&J=74",
+  "lat": 54.60811,
+  "lon": -1.0303,
+  "faces": 27,
+  "left": "WNW",
+  "right": "ESE",
+  "vmax": 0.36,
+  "axis": 304,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.7,
+  "right": 0.7
+ },
+ "gauge": {
+  "name": "Whitby",
+  "km": 29,
+  "model_minus_measured": -18
+ },
+ "slack": [
+  {
+   "to": "WNW",
+   "after_hw": 2.49,
+   "earliest": 2.18,
+   "latest": 2.88,
+   "text": "HW+2h29"
+  },
+  {
+   "to": "ESE",
+   "after_hw": -3.76,
+   "earliest": -4.25,
+   "latest": -3.18,
+   "text": "HW-3h45"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "WNW": 11,
+    "ESE": 16
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "WNW": 18,
+    "ESE": 18
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Picked Marske Sands. The coastline looks NNE (27°) close in and NNE (30°) over 2km."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.5km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs WNW and ESE, 7° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 93% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "At the Whitby tide gauge (29km away) the model's high water is 18 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 8 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-24T11:58:38Z",
+ "stamp": "524c8be092fb"
+}
