@@ -3,6 +3,7 @@
 Each beach added since 24 December 2026 is one small file here, `<key>.js`, which sets `window.TC_ENTRY`. The beach's own page
 (`tidalcompass.github.io/tidal-compass-<key>/`) loads only that file, before `app.js`, so the number of beaches doesn't slow the opening.
 `list.js` is every beach in the app, clockwise round each island (key, label, position), for the finder and the nearest beach.
+The finder's Country or region lists come from the label: last part = country, the part before it = region. A new Scottish, Welsh or Northern Irish county must be added to `NATIONS` in app.js, or it shows under England.
 The first 17 beaches are still in `app.js`.
 
 What an entry holds, beyond the fields explained in `app.js`:
