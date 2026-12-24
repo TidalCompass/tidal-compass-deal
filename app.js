@@ -2717,8 +2717,20 @@ const KIT_LIVE = true;   // false = everyone sees "Coming soon" and no brand dat
 // Beach Life (William, 24 Dec 2026) is a Kit Store tab only: barbecues, camping, cool boxes, shelters, picnics, games.
 // It isn't an activity, so it stays out of ACTS (Risk Awareness, Coach Finder).
 const KIT_ACTS = { ...ACTS, beach: "Beach Life" };
+// Categories inside each tab, in the order shown (William, 24 Dec 2026: "for surfing: boards, wetsuits, accessories etc").
+// Which brand sits where is `cats` in kit/brands.json; a brand can be in several. A category nobody is in doesn't show.
+const KIT_CATS = {
+  surf: ["Boards", "Wetsuits", "Accessories", "Changing robes", "Clothing", "Safety and first aid", "Sun care"],
+  swim: ["Swimwear and goggles", "Wetsuits", "Changing robes and towels", "Gloves, socks and footwear", "Safety and first aid", "Dry bags and phone cases", "Watches", "Sun care", "Other swim kit"],
+  sup: ["Boards", "Paddles", "Buoyancy aids and lifejackets", "Wetsuits and drysuits", "Clothing and footwear", "Changing robes", "Safety, radios and first aid", "Dry bags and phone cases", "Sun and insect care"],
+  kayak: ["Kayaks", "Paddles", "Buoyancy aids and lifejackets", "Wetsuits and drysuits", "Clothing, gloves and footwear", "Spraydecks", "Safety, radios and first aid", "Navigation and torches", "Dry bags and phone cases", "Insect care"],
+  sail: ["Boats", "Sails", "Hardware and boat parts", "Clothing", "Wetsuits", "Boots and shoes", "Buoyancy aids and lifejackets", "Safety, radios and first aid", "Dry bags and phone cases"],
+  dive: ["Dive kit", "Wetsuits and drysuits", "Dive computers and watches", "First aid"],
+  walk: ["Boots and shoes", "Clothing", "Gloves, hats and socks", "Rucksacks and bags", "Tents and sleeping bags", "Maps and navigation", "Binoculars", "Torches", "First aid", "Towels and travel kit", "Sun and insect care"],
+  fish: ["Rods, reels and tackle", "Clothing", "Waders and boots", "Fishing kayaks", "Fish finders and GPS", "Safety, radios and first aid", "Torches", "Dry bags and phone cases", "Insect care"],
+  beach: ["Barbecues and cooking", "Camping", "Beach shelters and windbreaks", "Chairs and tables", "Cool boxes", "Bottles and flasks", "Blankets and towels", "Games and kites", "Changing robes and dry bags", "Sunglasses", "Sun and insect care", "Torches and lanterns"] };
 const kitWord = () => kitAct === "beach" ? "Beach Life" : KIT_ACTS[kitAct].toLowerCase();
-let kitAct = act, kitOpen = null, kitY = 0;   // kitOpen = the brand whose profile is showing; kitY = where the list was scrolled to
+let kitAct = act, kitOpen = null, kitY = 0, kitCat = null, kitColour = 0;   // kitCat = the one category shown, null = all; kitOpen = the brand whose profile is showing; kitY = where the list was scrolled to
 let kitBrands = null, kitLoading = false;
 const byName = (a, b) => a.name.localeCompare(b.name, "en-GB");
 const kitList = () => (kitBrands || []).filter(b => b.acts.includes(kitAct)).sort(byName);
@@ -2734,41 +2746,45 @@ function loadKit() {
 const KIT_NOTE = `<p class="draft">Tidal Compass doesn't sell kit or earn from what you buy. Brand names belong to their owners.</p>`;
 // A brand's profile page (William, 24 Dec 2026: "just like the coaches do"). Facts only, from the kit brand sheet: what
 // they sell, where the brand is from, how it's sold here, its own website. The name in our colours stands in for a logo or photo.
+// William took off the "no brand has paid" note, "Listed under" and "Is this your brand?" (24 Dec 2026); the note stays on the list.
 const kitProfile = (b, colour) => `<button type="button" class="coach-back" id="kitBack">‹ All ${esc(kitWord())} brands</button>` +
   `<div class="kit-hero"><h2 class="kit-name kit-c${colour}">${esc(b.name)}</h2></div>` +
   `<h3>What they sell</h3><p>${esc(b.what)}</p>` +
   `<div class="coach-links"><a href="${esc(b.url)}" target="_blank" rel="noopener">Shop on their website</a></div>` +
   (b.from ? `<h3>Where they're from</h3><p>${esc(b.from)}</p>` : "") +
   (b.uk ? `<h3>Buying in the UK and Ireland</h3><p>${esc(b.uk)}</p>` : "") +
-  `<h3>Listed under</h3><p>${Object.keys(KIT_ACTS).filter(k => b.acts.includes(k)).map(k => KIT_ACTS[k]).join(", ")}</p>` +
-  `<h3>Is this your brand?</h3><p>This page shows only basic facts from public information. Send us a note to add your own words and pictures, correct something or have the page removed.</p>` +
-  `<button type="button" class="learn-more" id="kitNote">Send a note</button>` + KIT_NOTE;
+  KIT_NOTE;
 function renderKit() {
   if (!KIT_ACTS[kitAct]) kitAct = Object.keys(KIT_ACTS)[0];
-  $("kitSub").textContent = KIT_LIVE ? `A list of brands selling ${kitWord()} kit, A to Z` : "Brands selling kit for your activity";
+  $("kitSub").textContent = KIT_LIVE ? `A list of brands selling ${kitWord()} kit` : "Brands selling kit for your activity";
   $("kitChips").innerHTML = Object.entries(KIT_LIVE ? KIT_ACTS : ACTS).map(([k, n]) => `<button type="button" class="chip${k === kitAct ? " on" : ""}" data-act="${k}" aria-pressed="${k === kitAct}">${n}</button>`).join("");
-  $("kitChips").querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => { kitAct = b.dataset.act; kitOpen = null; renderKit(); }));
+  $("kitChips").querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => { kitAct = b.dataset.act; kitOpen = kitCat = null; renderKit(); }));
   $("kitChips").hidden = !!kitOpen;
   if (!KIT_LIVE) { $("kitCard").className = "plan-card coach-card";
     $("kitCard").innerHTML = `<h3>Coming soon</h3><p>Brands that make and sell kit for swimming, paddling, sailing, diving and surfing, all in one place, with links straight to their own shops.</p>` +
       `<h3>Are you a brand?</h3><p>You'll be able to ask to be listed here before the app launches.</p><p class="draft">Preview for the beta: no brands yet.</p>`; return; }
   $("kitCard").className = "coach-list";
   if (!kitBrands) { $("kitCard").innerHTML = `<p>Loading brands…</p>`; loadKit(); return; }
-  const all = kitList(), f = all.find(b => b.featured);
-  const list = f ? [f, ...all.filter(b => b !== f)] : all;
+  const list = kitList(), f = list.find(b => b.featured);
   const banner = `<p class="coach-sample">No brand has paid to be on this list. Being listed doesn't mean a brand is connected with Tidal Compass.</p>`;
-  const at = list.findIndex(b => b.name === kitOpen);
-  if (at >= 0) { $("kitCard").innerHTML = banner + kitProfile(list[at], at % 4);
-    $("kitBack").addEventListener("click", () => { const y = kitY; kitOpen = null; renderKit(); scrollTo(0, y); });
-    $("kitNote").addEventListener("click", () => { showFeedback(); $("fbNote").value = `About the ${list[at].name} page in the Kit Store: `; });
+  const open = list.find(b => b.name === kitOpen);
+  if (open) { $("kitCard").innerHTML = kitProfile(open, kitColour);
+    $("kitBack").addEventListener("click", () => { const y = kitY; kitOpen = null; renderKit(); scrollTo(0, y);
+      const on = $("kitCard").querySelector(".kit-cats .on"); if (on && kitCat) on.parentElement.scrollLeft = on.offsetLeft - on.parentElement.offsetLeft - 60; });
     return; }
-  $("kitCard").innerHTML = banner + (list.map((b, i) =>
-    `<div class="coach-item${b.featured && i === 0 ? " feat" : ""}">${b.featured && i === 0 ? '<span class="coach-feat">Featured (paid)</span>' : ""}` +
-    `<div class="coach-txt"><b class="kit-name kit-c${i % 4}">${esc(b.name)}</b><span>${esc(b.what)}</span></div><button type="button" class="coach-profile" data-brand="${esc(b.name)}" aria-label="Profile: ${esc(b.name)}">Profile</button></div>`).join("")
-      || `<p>No ${esc(kitWord())} brands listed yet.</p>`) +
+  const inCat = c => list.filter(b => b.cats?.[kitAct]?.includes(c)), cats = KIT_CATS[kitAct].filter(c => inCat(c).length);
+  if (!cats.includes(kitCat)) kitCat = null;
+  const card = (b, i, feat) => `<div class="coach-item${feat ? " feat" : ""}">${feat ? '<span class="coach-feat">Featured (paid)</span>' : ""}` +
+    `<div class="coach-txt"><b class="kit-name kit-c${i % 4}">${esc(b.name)}</b><span>${esc(b.what)}</span></div><button type="button" class="coach-profile" data-brand="${esc(b.name)}" data-colour="${i % 4}" aria-label="Profile: ${esc(b.name)}">Profile</button></div>`;
+  const chip = (c, n) => `<button type="button" class="chip${c === kitCat ? " on" : ""}" data-cat="${esc(c ?? "")}" aria-pressed="${c === kitCat}">${esc(n)}</button>`;
+  $("kitCard").innerHTML = `<div class="chips kit-cats" role="group" aria-label="Category">${chip(null, "All")}${cats.map(c => chip(c, c)).join("")}</div>` + banner +
+    (f ? card(f, 0, true) : "") +
+    (cats.length ? (kitCat ? [kitCat] : cats).map(c => `<h2 class="kit-cat">${esc(c)}</h2>` + inCat(c).map((b, i) => card(b, i)).join("")).join("")
+      : list.map((b, i) => card(b, i)).join("") || `<p>No ${esc(kitWord())} brands listed yet.</p>`) +
     (kitAct === "beach" ? `<p>Some beaches don't allow barbecues, fires or overnight camping, so check the local rules first.</p>` : "") +
     KIT_NOTE + (REVIEWS_PREVIEW ? `<button type="button" class="learn-more" id="kitRev">Preview the review pop-up</button>` : "");
-  $("kitCard").querySelectorAll("[data-brand]").forEach(b => b.addEventListener("click", () => { kitY = scrollY; kitOpen = b.dataset.brand; renderKit(); scrollTo(0, 0); }));
+  $("kitCard").querySelectorAll("[data-brand]").forEach(b => b.addEventListener("click", () => { kitY = scrollY; kitOpen = b.dataset.brand; kitColour = +b.dataset.colour; renderKit(); scrollTo(0, 0); }));
+  $("kitCard").querySelectorAll("[data-cat]").forEach(b => b.addEventListener("click", () => { const x = b.parentElement.scrollLeft; kitCat = b.dataset.cat || null; renderKit(); $("kitCard").querySelector(".kit-cats").scrollLeft = x; }));
   $("kitRev")?.addEventListener("click", () => openReviewPrompt("kit"));
 }
 // ---------- In-app reviews (William's idea, 20 Dec 2026): PREVIEW only, ?reviews=1 ----------
