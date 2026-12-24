@@ -1824,6 +1824,8 @@ function planAt(a, T) {
   else if (x != null && ENTRY[a]) { const p = hr.p ?? 6, shore = BEACH.shoreK ?? 1;
     const e = x * (p >= 10 ? 1.3 : p >= 8 ? 1.15 : 1) * shore, l = band(e, ...ENTRY[a]), how = a === "swim" || a === "dive" ? "getting in and out" : "launching and landing";
     add(l, l === 0 ? `Entry and exit: small waves at the shore (up to ${metres(x)})` : `Waves up to ${metres(x)}${hr.p != null && p >= 8 ? ` with ${[8, 11, 18].includes(Math.round(p)) ? "an" : "a"} ${Math.round(p)}s period` : ""}: ${l === 1 ? "harder" : "difficult"} ${how}${BEACH.shoreWarn ?? ""}`); }
+  // Long-period swell for swimming (William, 24 Dec 2026): an i of its own from 12s, shown even beside a wave warning.
+  if (a === "swim" && x != null && hr.p != null && hr.p >= 12) add(0, `Long gaps between waves (${Math.round(hr.p)}s): powerful, with bigger sets after a calm spell`, "i");
   if (a === "swim") {
     // In the water the wind barely moves you (the stream does); it changes the sea state.
     // Offshore wind keeps the water by the beach flat (William): easier for swimming; only a very strong one is a note of caution.
@@ -1905,7 +1907,8 @@ function planAt(a, T) {
   }
   if (!BEACH.streams && (a === "swim" || a === "dive")) add(-1, "Almost no tidal stream here, but strong wind can set up a current");
   // Swimming (William, 24 Dec 2026): the stream against the wind or the swell is an i; strong wind or big waves keep their own warning.
-  for (const h of hits) { if (a === "swim" && h[1] === "stream") add(0, h[0] === "wind" ? "Wind against the stream: a short, steep, choppy sea" : "Swell against the stream: steeper waves", "i"); else add(2, h[2]); }
+  for (const h of hits) { if (a === "swim" && h[0] === "wind" && h[1] === "swell") continue;   // William (24 Dec 2026): no wind-against-swell line for swimming
+    if (a === "swim" && h[1] === "stream") add(0, h[0] === "wind" ? "Wind against the stream: a short, steep, choppy sea" : "Swell against the stream: steeper waves", "i"); else add(2, h[2]); }
   if (wvt && a !== "boat" && a !== "walk" && a !== "fish" && !hits.some(h => h[0] === "wind" && h[1] === "stream")) { if (a === "swim") add(0, "Wind against the stream: a short, steep, choppy sea", "i"); else add(1, `Wind over tide: wind against the stream makes a short, steep, choppy sea`); }
   if (hr.vis != null) { const km = hr.vis / 1000; if (km < 2) add(km < 1 ? 2 : 1, km < 1 ? "Fog: you can't see or be seen" : `Poor visibility, ${km.toFixed(1)}km`); }
   { const rr = ripRisk(hr); if (rr && a !== "sail" && a !== "boat" && a !== "walk" && a !== "fish") add(rr === "likely" && a === "swim" ? 2 : 1, `Rip currents ${rr} with this swell`); }
@@ -1947,7 +1950,7 @@ const I_WARN = SV('<path d="M10 1.8L19 17.6H1z" fill="#E8B10C" stroke="#E8B10C" 
 // Elements linked by a collision share one line, led by the collision; otherwise one line per element, led by its main fact,
 // with the other reasons' details joined on. Strong-but-not-dangerous lines (i) only show for elements with no warning.
 const elOf = t => /^(Wind against tide|Wind over tide|Wind against the stream)/.test(t) ? ["wind", "stream"] : /^(Swell against tide|Swell against the stream|Waves running against)/.test(t) ? ["waves", "stream"]
-  : /^Wind against swell/.test(t) ? ["wind", "waves"] : / Race /.test(t) ? ["stream"] : /^(Waves|Small waves|Big waves|Flat|Entry and exit|Sneaker|\d+s period)/.test(t) ? ["waves"]
+  : /^Wind against swell/.test(t) ? ["wind", "waves"] : /^Long gaps between waves/.test(t) ? ["period"] : / Race /.test(t) ? ["stream"] : /^(Waves|Small waves|Big waves|Flat|Entry and exit|Sneaker|\d+s period)/.test(t) ? ["waves"]
   : /^(Stream|Slack|Near slack)/.test(t) ? ["stream"] : /^(Fog|Poor visibility)/.test(t) ? ["vis"] : /^It's dark/.test(t) ? ["dark"] : /^(Cold water|Water )/.test(t) ? ["water"]
   : /^Rip/.test(t) ? ["rip"] : /^Tide /.test(t) ? ["tide"] : /^(Hot|Very hot)/.test(t) ? ["heat"] : /^UV/.test(t) ? ["uv"] : /^Thunder/.test(t) ? ["thunder"] : ["wind"];
 const lc = t => t[0].toLowerCase() + t.slice(1), headOf = t => { const i = t.indexOf(": "); return i < 0 ? [t, null] : [t.slice(0, i), t.slice(i + 2)]; };
