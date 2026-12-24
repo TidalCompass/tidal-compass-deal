@@ -2746,15 +2746,14 @@ function loadKit() {
 const KIT_NOTE = `<p class="draft">Tidal Compass doesn't sell kit or earn from what you buy. Brand names belong to their owners.</p>`;
 // A brand's profile page (William, 24 Dec 2026: "just like the coaches do"). Facts only, from the kit brand sheet: what
 // they sell, where the brand is from, how it's sold here, its own website. The name in our colours stands in for a logo or photo.
+// William took off the "no brand has paid" note, "Listed under" and "Is this your brand?" (24 Dec 2026); the note stays on the list.
 const kitProfile = (b, colour) => `<button type="button" class="coach-back" id="kitBack">‹ All ${esc(kitWord())} brands</button>` +
   `<div class="kit-hero"><h2 class="kit-name kit-c${colour}">${esc(b.name)}</h2></div>` +
   `<h3>What they sell</h3><p>${esc(b.what)}</p>` +
   `<div class="coach-links"><a href="${esc(b.url)}" target="_blank" rel="noopener">Shop on their website</a></div>` +
   (b.from ? `<h3>Where they're from</h3><p>${esc(b.from)}</p>` : "") +
   (b.uk ? `<h3>Buying in the UK and Ireland</h3><p>${esc(b.uk)}</p>` : "") +
-  `<h3>Listed under</h3><p>${Object.keys(KIT_ACTS).filter(k => b.acts.includes(k)).map(k => KIT_ACTS[k]).join(", ")}</p>` +
-  `<h3>Is this your brand?</h3><p>This page shows only basic facts from public information. Send us a note to add your own words and pictures, correct something or have the page removed.</p>` +
-  `<button type="button" class="learn-more" id="kitNote">Send a note</button>` + KIT_NOTE;
+  KIT_NOTE;
 function renderKit() {
   if (!KIT_ACTS[kitAct]) kitAct = Object.keys(KIT_ACTS)[0];
   $("kitSub").textContent = KIT_LIVE ? `A list of brands selling ${kitWord()} kit` : "Brands selling kit for your activity";
@@ -2769,10 +2768,9 @@ function renderKit() {
   const list = kitList(), f = list.find(b => b.featured);
   const banner = `<p class="coach-sample">No brand has paid to be on this list. Being listed doesn't mean a brand is connected with Tidal Compass.</p>`;
   const open = list.find(b => b.name === kitOpen);
-  if (open) { $("kitCard").innerHTML = banner + kitProfile(open, kitColour);
+  if (open) { $("kitCard").innerHTML = kitProfile(open, kitColour);
     $("kitBack").addEventListener("click", () => { const y = kitY; kitOpen = null; renderKit(); scrollTo(0, y);
       const on = $("kitCard").querySelector(".kit-cats .on"); if (on && kitCat) on.parentElement.scrollLeft = on.offsetLeft - on.parentElement.offsetLeft - 60; });
-    $("kitNote").addEventListener("click", () => { showFeedback(); $("fbNote").value = `About the ${open.name} page in the Kit Store: `; });
     return; }
   const inCat = c => list.filter(b => b.cats?.[kitAct]?.includes(c)), cats = KIT_CATS[kitAct].filter(c => inCat(c).length);
   if (!cats.includes(kitCat)) kitCat = null;
