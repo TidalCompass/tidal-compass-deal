@@ -1824,11 +1824,11 @@ function planAt(a, T) {
     const xr = Math.round(x * 10) / 10;   // compare what people see (1.04 shows as 1.0m, so it's still "up to 1m")
     if (xr <= 1.0) add(0, `Waves up to ${metres(x)}: ${bodyHigh(x)}${x >= 0.5 ? ". Be careful getting in and out: if the waves break on a steep bank there's a risk of getting knocked over" : ""}`, "i");
     else add(xr > 1.8 ? 2 : 1, `Waves up to ${metres(x)}: ${a === "sup" ? "hard to stay standing, and the board can hit you in the shallows" : a === "kayak" ? "a risk of capsizing, especially getting in and out through the breaking waves" : a === "sail" ? "harder to keep the boat flat, launch, land and recover after a capsize" : "a risk of being knocked over, hard getting in and out"}${xr > 1.8 ? ", and stronger rip currents" : ""}`); }
-  else if (x != null && ENTRY[a]) { const p = hr.p ?? 6, shore = BEACH.shoreK ?? 1;
+  else if (x != null && ENTRY[a] && a !== "dive" && a !== "surf") {   // diving has its own wave lines (24 Dec 2026) const p = hr.p ?? 6, shore = BEACH.shoreK ?? 1;
     const e = x * (p >= 10 ? 1.3 : p >= 8 ? 1.15 : 1) * shore, l = band(e, ...ENTRY[a]), how = a === "swim" || a === "dive" ? "getting in and out" : "launching and landing";
     add(l, l === 0 ? `Entry and exit: small waves at the shore (up to ${metres(x)})` : `Waves up to ${metres(x)}${hr.p != null && p >= 8 ? ` with ${[8, 11, 18].includes(Math.round(p)) ? "an" : "a"} ${Math.round(p)}s period` : ""}: ${l === 1 ? "harder" : "difficult"} ${how}${BEACH.shoreWarn ?? ""}`); }
   // Long-period swell for swimming and paddleboarding (William, 24 Dec 2026): an i of its own from 12s, shown even beside a wave warning.
-  const SW = a === "swim" || a === "sup" || a === "kayak" || a === "sail";   // lines carried over from swimming to paddleboarding and kayaking (24 Dec 2026)
+  const SW = a === "swim" || a === "sup" || a === "kayak" || a === "sail" || a === "dive" || a === "surf";   // diving too (24 Dec 2026)   // lines carried over from swimming to paddleboarding and kayaking (24 Dec 2026)
   if (SW && x != null && hr.p != null && hr.p >= 12) add(0, `Long gaps between waves (${Math.round(hr.p)}s): powerful, with bigger sets after a calm spell`, "i");
   // Swimming (William, 24 Dec 2026): thunderstorms a warning, strong sun (UV 6+) an i.
   if (SW && hr.code != null && hr.code >= 95) add(2, "Thunderstorms: lightning is dangerous in and near the water");
@@ -1869,13 +1869,16 @@ function planAt(a, T) {
     if (S && stg !== 0 && sk >= 0.93) add(0, `The stream is running ${sdir}: it will carry you along the beach, and it's harder to paddle back against`, "i");
     if (BEACH.race) { const rc = raceAt(T); if (rc && rc.lv >= 1) add(2, `${BEACH.race} ${RACE_WORDS[rc.lv]}: overfalls and fast, rough water`); }
   } else if (a === "surf") {
-    // Bigger waves are the point here, so the rating is how demanding the surf is, not whether there is any.
-    if (x != null) { const l = x < 1 ? 0 : x < 1.8 ? 1 : 2; add(l, x < 0.3 ? `Flat: little or no surf (up to ${metres(x)})` : x < 1 ? `Small waves, up to ${metres(x)}` : x < 1.8 ? `Waves up to ${metres(x)}: a solid size` : `Waves up to ${metres(x)}: big, heavy surf`); }
-    if (hr.p != null) { const p = Math.round(hr.p); add(p >= 12 ? 1 : -1, p < 7 ? `${p}s period: short, weak wind swell` : p < 12 ? `${p}s period: medium swell` : `${p}s period: powerful groundswell, bigger sets`, p >= 12); }
-    if (rel === "offshore") { const l = band(k, 20, 32); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: hard to paddle into waves, and it blows you out` : `Offshore wind ${kn(k)}kn: clean, smooth waves`); }
-    else if (rel === "onshore") { const l = band(k, 12, 26); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: messy, choppy waves` : `Light ${W}`); }
-    else { const l = band(k, 15, 28); add(inf(l), l ? `${W[0].toUpperCase() + W.slice(1)}: bumpy, uneven waves` : `Light ${W}`); }
-    if (S && sk >= 2) add(1, `${S[0].toUpperCase() + S.slice(1)}: you'll drift along the beach`, true);
+    // Surfing (William, 24 Dec 2026), every beach: surfers go looking for waves, so waves are an i up to 1.8m and a warning over it.
+    if (x != null) { const xr = Math.round(x * 10) / 10;
+      if (xr > 1.8) add(2, `Waves up to ${metres(x)}: overhead, powerful waves and stronger rip currents`);
+      else add(0, `Waves up to ${metres(x)}: ${xr < 0.5 ? "ankle or knee high" : xr <= 1.0 ? "up to waist high" : "up to about head high"}`, "i"); }
+    // Wind by Beaufort force of the average wind: offshore F3 i, F4+ warning; onshore and cross-shore F3-F5 i, F6+ warning.
+    const F = bft(hr.k);
+    if (rel === "offshore") { if (F >= 4) add(1, `Offshore wind, F${F}: hard to paddle into waves, and it blows you out`); else if (F === 3) add(0, "Offshore wind, F3: cleaner waves, and it pushes you away from the beach", "i"); }
+    else if (rel === "onshore") { if (F >= 6) add(1, `Onshore wind, F${F}: strong wind and very rough waves`); else if (F >= 3) add(0, `Onshore wind, F${F}: messy waves`, "i"); }
+    else { if (F >= 6) add(1, `Cross-shore wind, F${F}: strong wind, and it pushes you along the beach`); else if (F >= 3) add(0, `Cross-shore wind, F${F}: bumpy, uneven waves`, "i"); }
+    if (S && stg !== 0 && sk >= 0.93) add(0, `${S[0].toUpperCase() + S.slice(1)}: it will carry you along the beach`, "i");   // the swimming rule
   } else if (a === "sail") {
     // Dinghy sailing (William, 24 Dec 2026), every beach, by Beaufort force of the average wind. Dinghies need wind, so warnings start
     // later than for paddlers; offshore a force earlier than the other directions. Gusts F6+ a warning. F0-F1: you drift with the stream.
@@ -1897,10 +1900,17 @@ function planAt(a, T) {
     if (x != null) add(band(x, 1.5, 2.5), `Waves up to ${metres(x)}${hr.p != null ? `, ${Math.round(hr.p)}s period` : ""}`);
     add(-1, "Model stream speeds at the race are lower than pilots report; slack times shift with the weather");
   } else if (a === "dive") {
-    if (x != null) { const l = band(x, 0.8, 1.2); add(l, l ? `Waves up to ${metres(x)}: surge underwater, and it stirs up the bottom` : `Small waves, up to ${metres(x)}`); }
-    if (rel === "onshore") { const l = band(k, 20, 30); add(l, l ? `Choppy: ${W}` : `Light ${W}`); } else add(cross ? inf(k >= 35 ? 1 : 0) : k >= 35 ? 1 : 0, `${W[0].toUpperCase() + W.slice(1)}`);
-    if (st) { const l = sk < 1 ? 0 : sk < 2 ? 1 : 2; add(l, l === 0 ? `Near slack water: the stream is at its weakest` : `${S[0].toUpperCase() + S.slice(1)}: ${l === 1 ? "you drift with it" : "strong for diving"}`, l === 1); }
-    if (BEACH.race) add(-1, `Strong streams off the Bill: around slack water they ease for only a short time`);
+    // Diving (William, 24 Dec 2026), every beach. Waves: an i from 0.5m, a warning over 1m (rips over 1.8m).
+    if (x != null) { const xr = Math.round(x * 10) / 10;
+      if (xr > 1.0) add(xr > 1.8 ? 2 : 1, `Waves up to ${metres(x)}: strong surge underwater, and a risk of being knocked over getting in and out${xr > 1.8 ? ", and stronger rip currents" : ""}`);
+      else if (xr >= 0.5) add(0, `Waves up to ${metres(x)}: surge underwater, and it stirs up the bottom`, "i"); }
+    // Wind by Beaufort force of the average wind: onshore F3 i, F4+ warning; cross-shore or offshore F4 i, F5+ warning.
+    const F = bft(hr.k), Rel = rel[0].toUpperCase() + rel.slice(1);
+    if (rel === "onshore") { if (F >= 4) add(1, `Onshore wind, F${F}: rough on the surface, and hard to get in and out`); else if (F === 3) add(0, "Onshore wind, F3: choppy getting in and out", "i"); }
+    else { if (F >= 5) add(1, `${Rel} wind, F${F}: a rough surface to come up to${rel === "offshore" ? ", and it pushes you out to sea on the surface" : ""}`); else if (F === 4) add(0, `${Rel} wind, F4: choppy on the surface`, "i"); }
+    // Streams (William, 24 Dec 2026): divers are the exception, a warning around maximum speed ("at max speed" stage, or any stage
+    // over about 1 knot = 1.85km/h); an i from about 0.5 knots (0.93km/h); nothing below that. Speeds stay behind the scenes (P15).
+    if (S && stg !== 0 && sk >= 0.93) { if (stg === 2 || sk >= 1.85) add(2, `The stream is running ${sdir}, ${STAGE[stg]}: too strong for most divers to swim against`); else add(0, `The stream is running ${sdir}: you'll drift with it`, "i"); }
     add(-1, "Underwater visibility isn't forecast");
   }
   if (a === "walk" || a === "fish") {
@@ -2244,7 +2254,7 @@ $("shareBtn").addEventListener("click", async () => {
   $("shareGo")?.addEventListener("click", () => navigator.share({ files: [file], text }).catch(() => {}));
 });
 // ---------- Water quality: the test tube, bottom left of the scene (William, 24 Dec 2026) ----------
-// LIVE for everyone since v=198 (William, 24 Dec 2026); ?wq=0 hides it on that phone, ?wq=1 brings it back.
+// LIVE for everyone since v=200 (William, 24 Dec 2026); ?wq=0 hides it on that phone, ?wq=1 brings it back.
 // Two separate things, never mixed: (1) the official yearly rating, always shown with its year, from samples taken in the bathing
 // season; (2) live storm overflow reports from the water company, all year. Neither is a measurement of today's water, and the
 // pop-up says so. Beaches with no official rating say so; a neighbour's rating is only ever shown under the neighbour's name.
@@ -2561,22 +2571,25 @@ function renderCoach() {
 // Same pattern as Coach Finder: pick an activity, then one card per brand selling kit for it, A to Z.
 // Brands pay to be featured (about £100 a month, sales plan): a paid card is pinned at the top and labelled
 // "Featured (paid)"; links go straight to the brand's own website (no affiliate links), and nothing claims to keep you safe.
-// PREVIEW with made-up sample brands, only with ?kit=1 (remembered; ?kit=0 turns it off). Everyone else sees "coming soon".
+// PREVIEW, only with ?kit=1 (remembered; ?kit=0 turns it off). Everyone else sees "coming soon" and downloads none of this.
+// The brands are real (William, 24 Dec 2026: "all the brands we have featured") but none has agreed to or paid for a
+// listing, so none may be "featured". No logos: each name is written in our own colours (William, 24 Dec 2026).
+// The list lives in kit/brands.json (see kit/README.md).
 const KIT_PREVIEW = (() => { const q = new URLSearchParams(location.search).get("kit");
   try { if (q === "1") localStorage.setItem("tc-kit", "1"); if (q === "0") localStorage.removeItem("tc-kit"); return !!localStorage.getItem("tc-kit"); } catch { return q === "1"; } })();
 let kitAct = act;
-const SAMPLE_BRANDS = [
-  { name: "Anchorline (sample)", hue: 205, acts: ["sail", "kayak", "sup", "boat"], what: "Buoyancy aids, deck shoes and dry bags." },
-  { name: "Bluewater Gear (sample)", hue: 195, acts: ["swim", "sup", "kayak", "surf"], what: "Wetsuits, swim caps and tow floats.", featured: true },
-  { name: "Coastline Paddle (sample)", hue: 185, acts: ["sup", "kayak"], what: "Boards, paddles and leashes for touring and beginners." },
-  { name: "Deepline Dive (sample)", hue: 220, acts: ["dive"], what: "Masks, fins, regulators and dive computers." },
-  { name: "Groundswell Boards (sample)", hue: 200, acts: ["surf"], what: "Surfboards, fins and wax." },
-  { name: "Rockpool Tackle (sample)", hue: 200, acts: ["fish"], what: "Beach and rock rods, reels, rigs and bait." },
-  { name: "Saltmarsh Swim (sample)", hue: 190, acts: ["swim"], what: "Swimsuits, goggles, gloves and boots for cold water." },
-  { name: "Tidewear (sample)", hue: 210, acts: ["swim", "sup", "kayak", "sail", "dive", "surf", "boat", "walk", "fish"], what: "Changing robes, warm layers and hats." },
-  { name: "Westerly Sails (sample)", hue: 215, acts: ["sail", "boat"], what: "Sailing jackets, salopettes and gloves." },
-];
-const brandLogo = b => `<svg class="coach-photo" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Sample logo for ${esc(b.name)}"><rect width="64" height="64" rx="14" fill="hsl(${b.hue},60%,30%)"/><text x="32" y="41" text-anchor="middle" font-size="26" font-weight="700" fill="#9FE4FF" font-family="-apple-system, Helvetica, Arial, sans-serif">${esc(b.name[0])}</text></svg>`;
+let kitBrands = null, kitLoading = false;
+const byName = (a, b) => a.name.localeCompare(b.name, "en-GB");
+const kitList = () => (kitBrands || []).filter(b => b.acts.includes(kitAct)).sort(byName);
+function loadKit() {
+  if (kitLoading) return;
+  kitLoading = true;
+  fetch("kit/brands.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d => { kitBrands = d; renderKit(); })
+    .catch(() => { $("kitCard").innerHTML = `<p>The brands didn't load. Check your connection.</p><button type="button" class="learn-more" id="kitRetry">Try again</button>`;
+      $("kitRetry").addEventListener("click", renderKit); })
+    .finally(() => { kitLoading = false; });
+}
 function renderKit() {
   if (!ACTS[kitAct]) kitAct = Object.keys(ACTS)[0];
   $("kitSub").textContent = KIT_PREVIEW ? `A list of brands selling ${ACTS[kitAct].toLowerCase()} kit, A to Z` : "Brands selling kit for your activity";
@@ -2586,12 +2599,14 @@ function renderKit() {
     $("kitCard").innerHTML = `<h3>Coming soon</h3><p>Brands that make and sell kit for swimming, paddling, sailing, diving and surfing, all in one place, with links straight to their own shops.</p>` +
       `<h3>Are you a brand?</h3><p>You'll be able to ask to be listed here before the app launches.</p><p class="draft">Preview for the beta: no brands yet.</p>`; return; }
   $("kitCard").className = "coach-list";
-  const all = SAMPLE_BRANDS.filter(b => b.acts.includes(kitAct)).sort((a, b) => a.name.localeCompare(b.name, "en-GB")), f = all.find(b => b.featured);
+  if (!kitBrands) { $("kitCard").innerHTML = `<p>Loading brands…</p>`; loadKit(); return; }
+  const all = kitList(), f = all.find(b => b.featured);
   const list = f ? [f, ...all.filter(b => b !== f)] : all;
-  $("kitCard").innerHTML = `<p class="coach-sample">Preview with made-up sample brands. They aren't real businesses.</p>` + list.map((b, i) =>
-    `<div class="coach-item${b.featured && i === 0 ? " feat" : ""}">${b.featured && i === 0 ? '<span class="coach-feat">Featured (paid)</span>' : ""}${brandLogo(b)}` +
-    `<div class="coach-txt"><b>${esc(b.name)}</b><span>${esc(b.what)}</span></div><span class="coach-profile kit-shop" aria-disabled="true">Shop</span></div>`).join("") +
-    `<p class="draft">Sample cards: the Shop buttons don't go anywhere yet. Each will open the brand's own website. Tidal Compass doesn't sell kit or earn from what you buy.</p>` +
+  $("kitCard").innerHTML = `<p class="coach-sample">Preview: these are real brands, but none has agreed to or paid for a listing yet.</p>` + (list.map((b, i) =>
+    `<div class="coach-item${b.featured && i === 0 ? " feat" : ""}">${b.featured && i === 0 ? '<span class="coach-feat">Featured (paid)</span>' : ""}` +
+    `<div class="coach-txt"><b class="kit-name kit-c${i % 4}">${esc(b.name)}</b><span>${esc(b.what)}</span></div><a class="coach-profile kit-shop" href="${esc(b.url)}" target="_blank" rel="noopener" aria-label="Shop: ${esc(b.name)}'s own website">Shop</a></div>`).join("")
+      || `<p>No ${esc(ACTS[kitAct].toLowerCase())} brands listed yet.</p>`) +
+    `<p class="draft">Shop opens the brand's own website. Tidal Compass doesn't sell kit or earn from what you buy. Brand names belong to their owners, and being listed doesn't mean a brand is connected with Tidal Compass.</p>` +
     (REVIEWS_PREVIEW ? `<button type="button" class="learn-more" id="kitRev">Preview the review pop-up</button>` : "");
   $("kitRev")?.addEventListener("click", () => openReviewPrompt("kit"));
 }
@@ -2604,7 +2619,7 @@ const REVIEWS_PREVIEW = (() => { const q = new URLSearchParams(location.search).
   try { if (q === "1") localStorage.setItem("tc-reviews", "1"); if (q === "0") localStorage.removeItem("tc-reviews"); return !!localStorage.getItem("tc-reviews"); } catch { return q === "1"; } })();
 const REVIEW_RULES = `<h3>How reviews are checked</h3><p>Anyone can leave a review after signing in, about any coach or brand listed here, paid or not. We check every review before it appears and publish good and bad ones alike. We remove reviews only if they're fake, offensive, about something else, or break the law, and we never take payment to change, remove or move reviews. Coaches and brands can reply publicly. Featured (paid) listings get no say over their reviews.</p>`;
 function openReviewPrompt(kind) {
-  const list = kind === "kit" ? SAMPLE_BRANDS.filter(b => b.acts.includes(kitAct)).map(b => b.name).sort((a, b) => a.localeCompare(b, "en-GB"))
+  const list = kind === "kit" ? kitList().map(b => b.name)
     : SAMPLE_COACHES.filter(c => c.claimed && c.acts.includes(coachAct)).sort((a, b) => a.name.localeCompare(b.name, "en-GB")).map(c => c.name);
   const actName = ACTS[kind === "kit" ? kitAct : coachAct].toLowerCase(), picked = new Set();
   $("sheetTitle").textContent = "Quick review";
