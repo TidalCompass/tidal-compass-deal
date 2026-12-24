@@ -2789,7 +2789,7 @@ const KIT_CATS = {
   walk: ["Boots & shoes", "Clothing", "Accessories"],
   fish: ["Rods, tackle & kayaks", "Clothing & boots", "Accessories"],
   kite: ["Kites & boards"],
-  beach: ["Barbecues & camping", "Shelters & games", "Clothing & accessories"] };
+  beach: ["Cooking & eating", "Tents & sleeping", "Beach furniture", "Games", "Clothing", "Accessories"] };   // William's own six, in his order (24 Dec 2026)
 const KIT_DRAFTS = new URLSearchParams(location.search).has("drafts");   // ?drafts=1 also shows the hidden brands, to check a new page before it goes in the store
 const kitWord = () => kitAct === "beach" ? "Beach Life" : KIT_ACTS[kitAct].toLowerCase();
 let kitAct = act, kitOpen = null, kitY = 0, kitColour = 0;   // kitOpen = the brand whose profile is showing; kitY = where the list was scrolled to
