@@ -2602,7 +2602,7 @@ async function readSeaPhoto(file) {
 const COACH_PREVIEW = true;   // false = everyone sees "Coming soon"
 // Kitesurfing is a Coach Finder button only (William, 24 Dec 2026): Risk Awareness has no kitesurfing rules.
 const COACH_ACTS = { ...ACTS, kite: "Kitesurfing" };
-let coachAct = act, coachFrom = null, coachOpen = null;   // coachFrom = the person's own location once they share it
+let coachAct = act, coachFrom = null, coachOpen = null, coachY = 0;   // coachY = where the list was scrolled to; coachFrom = the person's own location once they share it
 // Unclaimed listings show only public facts (name, town, activities, website); photos, bio and reviews only once the
 // coach claims their listing. Featured (paid) listings are always claimed. Made-up sample coaches, placed around whichever beach is shown (dx, dy in km east and north of it).
 // Real listings (William, 24 Dec 2026: "only use my existing sea sense coaches", "for now we can feature them but without
@@ -2664,12 +2664,14 @@ function coachList() {
   const f = list.find(c => c.featured && c.claimed);   // one paid Featured spot at the top, clearly labelled; the rest closest first
   return f ? [f, ...list.filter(c => c !== f)] : list;
 }
+// The one strip on top of a coach or brand profile, in place of the page's title (William, 24 Dec 2026).
+const backStrip = (id, page) => `<button type="button" class="back-strip" id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5.5 4.5 12l6.5 6.5"/></svg>Back to ${page}</button>`;
 function renderCoach() {
   $("coachSub").textContent = COACH_PREVIEW ? `A list of independent coaches, clubs and schools, closest to ${coachFrom ? "you" : BEACH.name} first` : `Qualified coaches, clubs and schools near ${BEACH.name}`;
   if (!COACH_ACTS[coachAct]) coachAct = Object.keys(COACH_ACTS)[0];
   $("coachChips").innerHTML = Object.entries(COACH_ACTS).map(([k, n]) => `<button type="button" class="chip${k === coachAct ? " on" : ""}" data-act="${k}" aria-pressed="${k === coachAct}">${n}</button>`).join("");
   $("coachChips").querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => { coachAct = b.dataset.act; coachOpen = null; renderCoach(); }));
-  $("coachChips").hidden = !!coachOpen;
+  $("coachChips").hidden = $("coachTitle").hidden = $("coachSub").hidden = !!coachOpen;
   if (!COACH_PREVIEW) { $("coachCard").className = "plan-card coach-card";
     $("coachCard").innerHTML = `<h3>Coming soon</h3><p>We're building a community of watersports coaches, clubs and schools across the UK and Ireland. Each one is checked first, and listed only with their agreement.</p>` +
       `<p>A good coach is the quickest way to learn how the tide, streams, wind and waves behave at your beach.</p>` +
@@ -2678,15 +2680,15 @@ function renderCoach() {
   $("coachCard").className = "coach-list";
   const banner = `<p class="coach-sample">Preview: our Sea Sense coaches, listed with only the facts they publish. Photos, bios and reviews come once each coach joins.</p>`;
   if (coachOpen) { const c = SAMPLE_COACHES.find(x => x.id === coachOpen), km = coachKm(c);
-    const back = `<button type="button" class="coach-back" id="coachBack">‹ All ${esc(COACH_ACTS[coachAct].toLowerCase())} coaches</button>`;
-    if (!c.claimed) { $("coachCard").innerHTML = banner + back +
+    const back = backStrip("coachBack", "Coach Finder");
+    if (!c.claimed) { $("coachCard").innerHTML = back +
       `<div class="coach-head">${mapTile(c, 88, 88, tileAct(c))}<div><h2>${esc(c.name)}</h2><p>${esc(c.org)}</p><p class="coach-meta">${esc(c.town)} · ${kmText(km)} away</p></div></div>` +
       `<h3>Where they teach</h3><div class="coach-map">${mapTile(c, 340, 130, tileAct(c), 12)}</div><p class="coach-meta">${esc(c.town)}, ${kmText(km)} away. The map shows the beach or town they teach at, not a home address.</p>` +
       `<p><b>Activities:</b> ${c.acts.map(a => ACTS_ALL[a] ?? COACH_ACTS[a]).filter(Boolean).join(", ")}</p>${c.url ? `<div class="coach-links"><a href="${esc(c.url)}" target="_blank" rel="noopener">Website</a></div>` : ""}` +
       `<h3>Is this you?</h3><p>This listing shows only information the coach publishes themselves. Claim it to add your own photo, a bio and reviews, or ask for it to be removed.</p>` +
       `<p class="draft">Tidal Compass lists coaches; it doesn't vouch for them, so check their qualifications and insurance.</p>`;
-      $("coachBack").addEventListener("click", () => { coachOpen = null; renderCoach(); scrollTo(0, 0); }); return; }
-    $("coachCard").innerHTML = banner + back +
+      $("coachBack").addEventListener("click", () => { const y = coachY; coachOpen = null; renderCoach(); scrollTo(0, y); }); return; }
+    $("coachCard").innerHTML = back +
       `<div class="coach-head">${coachPhoto(c, 88)}<div><h2>${esc(c.name)}</h2><p>${esc(c.org)}</p><p class="coach-meta">${kmText(km)} away · <span class="coach-stars" aria-label="${c.rating} out of 5">${stars(c.rating)}</span> ${c.rating.toFixed(1)} (${c.n})</p></div></div>` +
       `<div class="coach-pics">${[0, 1, 2].map(i => seaPic(c, i)).join("")}</div>` +
       `<h3>About</h3><p>${esc(c.name.split(" ")[0])} coaches ${c.acts.map(a => BIO[a]).filter(Boolean).slice(0, 2).join(", and ")}. Sessions for individuals, families and groups, all year round.</p>` +
@@ -2694,7 +2696,7 @@ function renderCoach() {
       `<h3>Reviews</h3>` + REVIEWS.map(([t, s]) => `<p class="coach-review"><span class="coach-stars" aria-label="${s} out of 5">${stars(s)}</span><br>“${esc(t)}”</p>`).join("") +
       `<h3>Links</h3><div class="coach-links"><span>Website</span><span>Instagram</span><span>Facebook</span></div>` +
       `<p class="draft">Sample profile: the links don't go anywhere. Coaches will write their own profiles. Tidal Compass lists coaches; it doesn't vouch for them, so check their qualifications and insurance.</p>`;
-    $("coachBack").addEventListener("click", () => { coachOpen = null; renderCoach(); scrollTo(0, 0); }); return; }
+    $("coachBack").addEventListener("click", () => { const y = coachY; coachOpen = null; renderCoach(); scrollTo(0, y); }); return; }
   const list = coachList();
   $("coachCard").innerHTML = banner + (list.length ? list.map((c, i) => `<div class="coach-item${c.featured && i === 0 ? " feat" : ""}">${c.featured && i === 0 ? '<span class="coach-feat">Featured (paid)</span>' : ""}` +
       `${c.claimed ? coachPhoto(c, 64) : mapTile(c, 64, 64, tileAct(c))}<div class="coach-txt"><b>${esc(c.name)}</b><span>${esc(c.org)}</span><span class="coach-meta">${esc(c.town)} · ${kmText(c.km)} away${c.claimed ? ` · <span class="coach-stars" aria-hidden="true">★</span> ${c.rating.toFixed(1)}` : ""}</span></div>` +
@@ -2702,7 +2704,7 @@ function renderCoach() {
       : `<p>No ${esc(COACH_ACTS[coachAct].toLowerCase())} coaches listed near here yet.</p>`) +
     (coachFrom ? "" : `<button type="button" class="learn-more" id="coachNear">Sort by distance from me</button>`) +
     (REVIEWS_PREVIEW ? `<button type="button" class="learn-more" id="coachRev">Preview the review pop-up</button>` : "");
-  $("coachCard").querySelectorAll("[data-coach]").forEach(b => b.addEventListener("click", () => { coachOpen = +b.dataset.coach; renderCoach(); scrollTo(0, 0); }));
+  $("coachCard").querySelectorAll("[data-coach]").forEach(b => b.addEventListener("click", () => { coachY = scrollY; coachOpen = +b.dataset.coach; renderCoach(); scrollTo(0, 0); }));
   $("coachRev")?.addEventListener("click", () => openReviewPrompt("coach"));
   $("coachNear")?.addEventListener("click", () => navigator.geolocation?.getCurrentPosition(p => { coachFrom = { lat: p.coords.latitude, lon: p.coords.longitude }; renderCoach(); }, () => {}, { maximumAge: 600000, timeout: 10000 }));
 }
@@ -2746,8 +2748,8 @@ function loadKit() {
 const KIT_NOTE = `<p class="draft">Tidal Compass doesn't sell kit or earn from what you buy. Brand names belong to their owners.</p>`;
 // A brand's profile page (William, 24 Dec 2026: "just like the coaches do"). Facts only, from the kit brand sheet: what
 // they sell, where the brand is from, how it's sold here, its own website. The name in our colours stands in for a logo or photo.
-// William took off the "no brand has paid" note, "Listed under" and "Is this your brand?" (24 Dec 2026); the note stays on the list.
-const kitProfile = (b, colour) => `<button type="button" class="back-strip" id="kitBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5.5 4.5 12l6.5 6.5"/></svg>Back to Kit Store</button>` +
+// William took off the "no brand has paid" note (list too), "Listed under" and "Is this your brand?" (24 Dec 2026).
+const kitProfile = (b, colour) => `${backStrip("kitBack", "Kit Store")}` +
   `<div class="kit-hero"><h2 class="kit-name kit-c${colour}">${esc(b.name)}</h2></div>` +
   `<h3>What they sell</h3><p>${esc(b.what)}</p>` +
   `<div class="coach-links"><a href="${esc(b.url)}" target="_blank" rel="noopener">Shop on their website</a></div>` +
@@ -2766,7 +2768,6 @@ function renderKit() {
   $("kitCard").className = "coach-list";
   if (!kitBrands) { $("kitCard").innerHTML = `<p>Loading brands…</p>`; loadKit(); return; }
   const list = kitList(), f = list.find(b => b.featured);
-  const banner = `<p class="coach-sample">No brand has paid to be on this list. Being listed doesn't mean a brand is connected with Tidal Compass.</p>`;
   const open = list.find(b => b.name === kitOpen);
   if (open) { $("kitCard").innerHTML = kitProfile(open, kitColour);
     $("kitBack").addEventListener("click", () => { const y = kitY; kitOpen = null; renderKit(); scrollTo(0, y);
@@ -2777,7 +2778,7 @@ function renderKit() {
   const card = (b, i, feat) => `<div class="coach-item${feat ? " feat" : ""}">${feat ? '<span class="coach-feat">Featured (paid)</span>' : ""}` +
     `<div class="coach-txt"><b class="kit-name kit-c${i % 4}">${esc(b.name)}</b><span>${esc(b.what)}</span></div><button type="button" class="coach-profile" data-brand="${esc(b.name)}" data-colour="${i % 4}" aria-label="Profile: ${esc(b.name)}">Profile</button></div>`;
   const chip = (c, n) => `<button type="button" class="chip${c === kitCat ? " on" : ""}" data-cat="${esc(c ?? "")}" aria-pressed="${c === kitCat}">${esc(n)}</button>`;
-  $("kitCard").innerHTML = `<div class="chips kit-cats" role="group" aria-label="Category">${chip(null, "All")}${cats.map(c => chip(c, c)).join("")}</div>` + banner +
+  $("kitCard").innerHTML = `<div class="chips kit-cats" role="group" aria-label="Category">${chip(null, "All")}${cats.map(c => chip(c, c)).join("")}</div>` +
     (f ? card(f, 0, true) : "") +
     (cats.length ? (kitCat ? [kitCat] : cats).map(c => `<h2 class="kit-cat">${esc(c)}</h2>` + inCat(c).map((b, i) => card(b, i)).join("")).join("")
       : list.map((b, i) => card(b, i)).join("") || `<p>No ${esc(kitWord())} brands listed yet.</p>`) +

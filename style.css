@@ -237,7 +237,6 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .coach-meta { color: var(--ink2); font-size: 13px; }
 .coach-stars { color: #C98A00; letter-spacing: 1px; }
 .coach-profile { flex: none; min-height: 40px; padding: 0 16px; border-radius: 20px; border: 0; background: var(--swell); color: var(--stream); font-weight: 600; cursor: pointer; }
-.coach-back { border: 0; background: none; padding: 8px 0; font-weight: 600; cursor: pointer; text-align: left; }
 .coach-head { display: flex; gap: 14px; align-items: center; }
 .coach-head h2 { margin: 0; font-size: 22px; } .coach-head p { margin: 2px 0; }
 .coach-pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 12px 0 4px; }
@@ -251,7 +250,7 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 /* Kit Store categories: smaller buttons under the activity tabs, then a heading per category */
 .kit-cats { margin: 0 -4px; } .kit-cats .chip { font-size: 14px; min-height: 36px; padding: 0 12px; }
 .coach-list .kit-cat { margin: 14px 0 0; font-size: 20px; }
-/* "Back to Kit Store" strip on a brand profile (William, 24 Dec 2026); stays at the top while scrolling */
+/* "Back to Kit Store" / "Back to Coach Finder" strip on a profile (William, 24 Dec 2026); stays at the top while scrolling */
 .back-strip { position: sticky; top: calc(8px + env(safe-area-inset-top)); z-index: 5; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--swell); color: var(--stream); font-size: 17px; font-weight: 600; text-align: left; cursor: pointer; }
 .back-strip svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 /* Brand profile: the name in our own colours, where a coach has a photo */
