@@ -2735,7 +2735,7 @@ const kitProfile = (b, colour) => `<button type="button" class="coach-back" id="
   `<button type="button" class="learn-more" id="kitNote">Send a note</button>` + KIT_NOTE;
 function renderKit() {
   if (!KIT_ACTS[kitAct]) kitAct = Object.keys(KIT_ACTS)[0];
-  $("kitSub").textContent = KIT_LIVE ? `A list of brands selling ${kitWord()} kit, by category` : "Brands selling kit for your activity";
+  $("kitSub").textContent = KIT_LIVE ? `A list of brands selling ${kitWord()} kit` : "Brands selling kit for your activity";
   $("kitChips").innerHTML = Object.entries(KIT_LIVE ? KIT_ACTS : ACTS).map(([k, n]) => `<button type="button" class="chip${k === kitAct ? " on" : ""}" data-act="${k}" aria-pressed="${k === kitAct}">${n}</button>`).join("");
   $("kitChips").querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => { kitAct = b.dataset.act; kitOpen = kitCat = null; renderKit(); }));
   $("kitChips").hidden = !!kitOpen;
