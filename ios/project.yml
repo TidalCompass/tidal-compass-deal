@@ -32,7 +32,7 @@ targets:
           D="$BUILT_PRODUCTS_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Web"
           mkdir -p "$D"
           rsync -a --delete --include='index.html' --include='style.css' --include='app.js' --include='schools.js' \
-            --include='*.png' --include='img/***' --include='beaches/***' --exclude='*' "$R/" "$D/"
+            --include='*.png' --include='img/***' --include='beaches/***' --include='schools/***' --exclude='*' "$R/" "$D/"
     sources:
       - path: App
         excludes: ["Configuration.storekit"]
