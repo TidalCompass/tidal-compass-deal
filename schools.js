@@ -11,11 +11,11 @@ window.SeaSense = (() => {
   const LINK = "https://tidalcompass.github.io/tidal-compass-deal/?schools";
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   // Three parts, in William's order (24 Dec 2026): the problem and what Sea Sense does (his words), how it works, the form.
-  // Figure (William, 24 Dec 2026): the RNLI says "aided", which includes first aid and lost children, so the page says helped, not rescued. Update it yearly.
+  // Figure (William, 24 Dec 2026): the RNLI says "aided", which includes first aid and lost children, so the page says helped, not rescued. Update it yearly. Source (William: no link on the page): https://rnli.org/support-us/how-your-support-helps/the-difference-you-make
   // Three quick steps (William, 24 Dec 2026): people aren't taught (white), how many need help (yellow number), what we do about it (yellow block).
   // "Can help prevent": the RNLI gives no figure for how many of these are avoidable, so the page doesn't say "most".
   const PROBLEM = `<header class="ss-top"><h1 id="schoolsTitle">Most of us are never taught how the sea works</h1>
-    <p class="ss-fig"><b>36,213</b> people needed help from <a href="https://rnli.org/support-us/how-your-support-helps/the-difference-you-make" target="_blank" rel="noopener" aria-label="RNLI lifeguards (source: RNLI website)">RNLI lifeguards</a> on our beaches in 2025.</p>
+    <p class="ss-fig"><b>36,213</b> people needed help from RNLI lifeguards on our beaches in 2025.</p>
     <p class="ss-turn">Education can help prevent this.</p>
     <svg class="ss-sea" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#1C5A93" d="M0 24q50-24 100 0t100 0 100 0 100 0v66H0z"/><path fill="#3D93C4" d="M0 48q40-18 80 0t80 0 80 0 80 0 80 0v42H0z"/><path fill="#FFD700" d="M0 70q50-14 100 0t100 0 100 0 100 0v20H0z"/></svg></header>
     <section class="ss-fix"><h2>That's why we teach Sea&nbsp;Sense in schools</h2>
