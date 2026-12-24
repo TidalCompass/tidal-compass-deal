@@ -2731,7 +2731,7 @@ const COACH_ACTS = Object.fromEntries([...Object.entries(ACTS).filter(([k]) => k
 // ?coach=<name-in-lower-case> opens that coach's profile, for the link in their email (same slug rule as ?brand=).
 let coachLink = TAB_OPEN.coaches ? new URLSearchParams(location.search).get("coach") : null;
 if (coachLink) document.head.insertAdjacentHTML("beforeend", `<meta name="robots" content="noindex">`);
-let coachAct = act, coachFrom = null, coachOpen = null, coachY = 0;   // coachY = where the list was scrolled to; coachFrom = the person's own location once they share it
+let coachAct = "all", coachFrom = null, coachOpen = null, coachY = 0;   // coachY = where the list was scrolled to; coachFrom = the person's own location once they share it
 // Unclaimed listings show only public facts (name, town, activities, website); photos, bio and reviews only once the
 // coach claims their listing. Featured (paid) listings are always claimed. Made-up sample coaches, placed around whichever beach is shown (dx, dy in km east and north of it).
 // Real listings (William, 24 Dec 2026: "only use my existing sea sense coaches", "for now we can feature them but without
@@ -2764,12 +2764,12 @@ const coachFile = f => fetch("coaches/" + f, { cache: "no-cache" }).then(r => r.
   SAMPLE_COACHES.push(...d.filter(c => !c.off && c.lat != null).map(c => ({ ...c, claimed: false })));
 }).catch(() => {});
 Promise.all(["coaches.json", ...(COACHES_NA ? ["coaches-na.json"] : [])].map(coachFile))
-  .finally(() => { coachesMore = true; if ($("coachView") && !$("coachView").hidden) renderCoach(); });
+  .then(() => LIST.ready).finally(() => { coachesMore = true; if ($("coachView") && !$("coachView").hidden) renderCoach(); });   // the beach list gives the clockwise order
 const BIO = { swim: "open water swimming, from first dips to longer sea swims", sup: "paddleboarding, from first strokes to sea trips", kayak: "sea kayaking, from sheltered bays to coastal journeys",
   sail: "dinghy sailing, from first sails to racing", dive: "scuba diving, from try-dives to advanced courses", surf: "surfing, from foam boards to green waves", boat: "powerboat handling and passage planning",
   walk: "guided coastal walks, from rock pools to cliff paths", fish: "sea angling, from first casts off the beach to rock and boat fishing" };
 const REVIEWS = [["Really clear about how the tide and streams work here.", 5], ["Patient, friendly and well organised.", 5], ["Great session, learned a lot about reading the sea.", 4]];
-const coachKm = c => { const o = coachFrom ?? SPOT, lat = c.lat ?? SPOT.lat + c.dy / 111.2, lon = c.lon ?? SPOT.lon + c.dx / (111.2 * Math.cos(SPOT.lat * Math.PI / 180));
+const coachKm = c => { const o = (coachAt?.near === "me" && coachFrom) || SPOT, lat = c.lat ?? SPOT.lat + c.dy / 111.2, lon = c.lon ?? SPOT.lon + c.dx / (111.2 * Math.cos(SPOT.lat * Math.PI / 180));
   const r = Math.PI / 180, a = Math.sin((lat - o.lat) * r / 2) ** 2 + Math.cos(o.lat * r) * Math.cos(lat * r) * Math.sin((lon - o.lon) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(a)); };
 const kmText = km => IMP ? (km < 1.61 ? "under 1 mile" : km < 16.1 ? (km / 1.609344).toFixed(1) + " miles" : Math.round(km / 1.609344) + " miles") : km < 1 ? "under 1km" : km < 10 ? km.toFixed(1) + "km" : Math.round(km) + "km";
 // Placeholder pictures (drawn, not photos): a head-and-shoulders portrait, and simple sea scenes for the profile.
@@ -2819,29 +2819,85 @@ const tileAct = c => c.acts.includes(coachAct) ? coachAct : c.acts[0];
 const initials = (c, size) => `<svg class="coach-photo" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#FFFFFF8C" stroke="#20243F33"/><text x="32" y="40" text-anchor="middle" font-size="22" font-weight="700" fill="#20243F" font-family="-apple-system, Helvetica, Arial, sans-serif">${esc(c.name.split(" ").map(w => w[0]).join(""))}</text></svg>`;
 const seaPic = (c, i) => `<svg class="coach-pic" viewBox="0 0 120 80" role="img" aria-label="Sample photo"><rect width="120" height="80" fill="hsl(${c.hue + i * 12},65%,${80 - i * 6}%)"/><rect y="34" width="120" height="46" fill="hsl(${c.hue + i * 8},60%,${42 + i * 4}%)"/><path d="M0 50q15-6 30 0t30 0 30 0 30 0" stroke="#fff" stroke-opacity=".6" stroke-width="2" fill="none"/><path d="M0 64q15-6 30 0t30 0 30 0 30 0" stroke="#fff" stroke-opacity=".4" stroke-width="2" fill="none"/>${i === 1 ? '<circle cx="86" cy="18" r="8" fill="#FFD700"/>' : ""}</svg>`;
 const stars = n => "★★★★★".slice(0, Math.round(n)) + "☆☆☆☆☆".slice(0, 5 - Math.round(n));
-function coachList() {
-  const list = SAMPLE_COACHES.filter(c => c.acts.includes(coachAct)).map(c => ({ ...c, km: coachKm(c) })).sort((a, b) => a.km - b.km);
-  const f = list.find(c => c.featured && c.claimed);   // one paid Featured spot at the top, clearly labelled; the rest closest first
-  return f ? [f, ...list.filter(c => c !== f)] : list;
+// Coach Finder starts with a menu, like the beach one (William, 24 Dec 2026): country, then region, then its coaches, clockwise
+// round the coast. Each coach's country and region are in coaches.json; one without them takes those of the nearest app beach.
+// coachAt: null = the menu, { country } = its regions, { country, region } or { country, all: true } = coaches there,
+// { near: "beach" | "me" } = closest first.
+const COACH_PAGE = 30;
+let coachAt = null, coachMax = COACH_PAGE, coachErr = "", coachTry = 0;
+const coachSpot = new Map();   // coach id: { at: place in the clockwise beach list, country, region }
+const coachWhere = c => { if (!coachSpot.has(c.id)) { const cos = Math.cos(c.lat * Math.PI / 180), far = b => (b.lat - c.lat) ** 2 + ((b.lon - c.lon) * cos) ** 2;
+    const at = LIST.all.reduce((m, b, i) => far(b) < far(LIST.all[m]) ? i : m, 0); coachSpot.set(c.id, { at, ...(c.country ? { country: c.country, region: c.region ?? null } : whereIs(LIST.all[at])) }); }
+  return coachSpot.get(c.id); };
+const clockwise = l => l.map(c => [coachWhere(c).at, c]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+const coachesIn = (country, region) => clockwise(SAMPLE_COACHES.filter(c => { const w = coachWhere(c); return w.country === country && (!region || w.region === region); }));
+const coachRegions = country => [...new Set(coachesIn(country).map(c => coachWhere(c).region))];
+const coachCount = n => n + (n === 1 ? " coach" : " coaches");
+const coachFind = q => clockwise(SAMPLE_COACHES.filter(c => { const w = coachWhere(c); return plain([c.name, c.org, c.town, w.region ?? "", w.country, ...c.acts.map(a => COACH_ACTS[a] ?? "")].join(" ")).includes(q); }));
+const coachPlace = () => coachAt.near ? (coachAt.near === "me" ? "Closest to me" : `Closest to ${BEACH.name}`) : coachAt.region ?? coachAt.country;
+function coachGo(to) { coachAt = to; coachOpen = null; coachMax = COACH_PAGE; coachErr = ""; coachTry++; $("coachInput").value = ""; if (to?.near === "me" && !coachFrom) coachLocate(); renderCoach(); scrollTo(0, 0); $("coachTitle").focus({ preventScroll: true }); }
+// Asked for only when "Closest to me" is tapped; never sent or kept.
+function coachLocate() { const id = ++coachTry, at = new URLSearchParams(location.search).get("at")?.split(",").map(Number); coachErr = "";
+  const done = (pos, err = "") => { if (id !== coachTry) return; coachFrom = pos; coachErr = err; renderCoach(); };
+  if (at?.length === 2 && at.every(isFinite)) { coachFrom = { lat: at[0], lon: at[1] }; return; }   // tests, as in findLocate
+  if (!navigator.geolocation) { coachErr = "none"; return; }
+  navigator.geolocation.getCurrentPosition(p => done({ lat: p.coords.latitude, lon: p.coords.longitude }), e => done(null, e.code === 1 ? "denied" : "none"), { maximumAge: 600000, timeout: 15000 }); }
+const coachCard = (c, km) => `<div class="coach-item${c.featured && c.claimed ? " feat" : ""}">${c.featured && c.claimed ? '<span class="coach-feat">Featured (paid)</span>' : ""}` +
+  `${c.claimed ? coachPhoto(c, 64) : coachThumb(c, 64)}<div class="coach-txt"><b>${esc(c.name)}</b><span>${esc(c.org)}</span><span class="coach-meta">${esc(c.town)}${km == null ? "" : ` · ${kmText(km)} away`}${c.claimed ? ` · <span class="coach-stars" aria-hidden="true">★</span> ${c.rating.toFixed(1)}` : ""}</span></div>` +
+  `<button type="button" class="coach-profile" data-coach="${c.id}">Profile</button></div>`;
+const coachCards = l => { const f = l.find(c => c.featured && c.claimed), near = coachAt?.near;   // one paid Featured spot at the top, clearly labelled
+  const all = f ? [f, ...l.filter(c => c !== f)] : l;
+  return all.slice(0, coachMax).map(c => coachCard(c, near ? coachKm(c) : null)).join("") + (all.length > coachMax ? `<button type="button" class="learn-more" data-more>Show more</button>` : ""); };
+// The menu, a country's regions, search results, or a list of coaches with the activity buttons above it.
+function coachBrowse() {
+  const q = plain($("coachInput").value.trim()), card = html => { $("coachCard").innerHTML = html; }, list = coachAt && (coachAt.near || coachAt.region || coachAt.all);
+  const back = !coachAt ? "" : coachAt.region || (coachAt.all && coachRegions(coachAt.country).length > 1) ? coachAt.country : "all countries";
+  $("coachNav").innerHTML = back ? backStrip("coachUp", back) : "";
+  $("coachUp")?.addEventListener("click", () => coachGo(back === "all countries" ? null : { country: coachAt.country }));
+  $("coachTitle").textContent = coachAt ? coachPlace() : "Coach Finder";
+  $("coachSearch").hidden = !!list; $("coachChips").hidden = true;
+  $("coachSub").textContent = !coachAt ? "A list of independent coaches, clubs and schools" : coachAt.near ? "Distances are in a straight line" : list ? "Listed clockwise around the coast" : "Choose a region";
+  if (!coachesMore) { card(`<p>Finding coaches…</p>`); return; }
+  if (!list && q) { const hits = coachFind(q); $("coachSub").textContent = hits.length ? `${coachCount(hits.length)} found` : "No coaches found";
+    card(hits.length ? coachCards(hits) : `<p>Try a town, a county or an activity.</p>`); return; }
+  if (!coachAt) { const has = new Set(SAMPLE_COACHES.map(c => coachWhere(c).country));
+    card(`<ul class="results">${menuRow('data-near="me"', "Closest to me", "", "near")}${menuRow('data-near="beach"', `Closest to ${BEACH.name}`, "", "near")}</ul><h3>Country or region</h3><ul class="results">` +
+      [...new Set([...COUNTRIES, ...has])].filter(c => has.has(c)).map(c => menuRow(`data-country="${esc(c)}"`, c, coachCount(coachesIn(c).length))).join("") + `</ul>`); return; }
+  if (!list) { const l = coachesIn(coachAt.country);
+    card(`<ul class="results">${menuRow("data-all", `All of ${coachAt.country === "USA" ? "the USA" : coachAt.country}`, coachCount(l.length))}` +
+      coachRegions(coachAt.country).map(r => menuRow(`data-region="${esc(r)}"`, r, coachCount(l.filter(c => coachWhere(c).region === r).length))).join("") + `</ul>`); return; }
+  if (coachAt.near === "me" && !coachFrom) { card(coachErr ? `<p>${coachErr === "denied" ? "Your phone isn't sharing its location with this app. On an iPhone, open Settings, Privacy & Security, Location Services, Safari Websites, and choose While Using the App." : "Your phone couldn't find its location. Try again, or choose a country or region instead."}</p><button type="button" class="learn-more" data-again>Try again</button>` : `<p>Finding the coaches closest to you…</p>`); return; }
+  const here = coachAt.near ? SAMPLE_COACHES.map(c => [coachKm(c), c]).sort((a, b) => a[0] - b[0]).map(x => x[1]) : coachesIn(coachAt.country, coachAt.region);
+  // Only activities somebody here teaches, so no button leads to an empty list.
+  const acts = Object.entries(COACH_ACTS).filter(([k]) => here.some(c => c.acts.includes(k))), on = acts.some(([k]) => k === coachAct) ? coachAct : "all";
+  $("coachChips").hidden = false;
+  $("coachChips").innerHTML = [["all", "All"], ...acts].map(([k, n]) => `<button type="button" class="chip${k === on ? " on" : ""}" data-act="${k}" aria-pressed="${k === on}">${n}</button>`).join("");
+  const lit = $("coachChips").querySelector(".on"); $("coachChips").scrollLeft = Math.max(0, lit.offsetLeft - $("coachChips").offsetLeft - 60);   // the chosen activity is always in sight
+  card(coachCards(on === "all" ? here : here.filter(c => c.acts.includes(on))));
 }
+$("coachChips").addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (!b) return; coachAct = b.dataset.act; coachMax = COACH_PAGE; renderCoach(); $("coachChips").querySelector(".on")?.focus({ preventScroll: true }); });
+$("coachInput").addEventListener("input", () => { coachMax = COACH_PAGE; renderCoach(); });
+$("coachCard").addEventListener("click", e => { const d = e.target.closest("button")?.dataset; if (!d) return;
+  if (d.near) coachGo({ near: d.near });
+  else if (d.country) coachGo(coachRegions(d.country).length > 1 ? { country: d.country } : { country: d.country, all: true });
+  else if (d.region) coachGo({ country: coachAt.country, region: d.region });
+  else if ("all" in d) coachGo({ country: coachAt.country, all: true });
+  else if ("again" in d) { coachLocate(); renderCoach(); }
+  else if ("more" in d) { coachMax += COACH_PAGE; renderCoach(); }
+  else if (d.coach) { coachY = scrollY; coachOpen = +d.coach; renderCoach(); scrollTo(0, 0); } });
 // The one strip on top of a coach or brand profile, in place of the page's title (William, 24 Dec 2026).
 const backStrip = (id, page) => `<button type="button" class="back-strip" id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5.5 4.5 12l6.5 6.5"/></svg>Back to ${page}</button>`;
 function renderCoach() {
-  $("coachSub").textContent = COACH_PREVIEW ? `A list of independent coaches, clubs and schools, closest to ${coachFrom ? "you" : BEACH.name} first` : `Qualified coaches, clubs and schools near ${BEACH.name}`;
-  if (!COACH_ACTS[coachAct]) coachAct = Object.keys(COACH_ACTS)[0];
-  $("coachChips").innerHTML = Object.entries(COACH_ACTS).map(([k, n]) => `<button type="button" class="chip${k === coachAct ? " on" : ""}" data-act="${k}" aria-pressed="${k === coachAct}">${n}</button>`).join("");
-  $("coachChips").querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => { coachAct = b.dataset.act; coachOpen = null; renderCoach(); }));
-  $("coachChips").hidden = $("coachTitle").hidden = $("coachSub").hidden = !!coachOpen || !COACH_PREVIEW;
+  $("coachChips").hidden = $("coachSearch").hidden = $("coachTitle").hidden = $("coachSub").hidden = !!coachOpen || !COACH_PREVIEW; $("coachNav").innerHTML = "";
   if (!COACH_PREVIEW) { $("coachCard").className = "coming-soon"; $("coachCard").innerHTML = COMING_SOON; return; }
   $("coachCard").className = "coach-list";
-  const banner = "";   // preview line taken out (William, 24 Dec 2026)
   if (coachLink) { const slug = n => n.toLowerCase().replace(/&/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const l = SAMPLE_COACHES.find(x => slug(x.name) === coachLink); if (l || coachesMore) coachLink = null;
-    if (l) { coachAct = l.acts[0]; coachOpen = l.id; renderCoach(); return; } }
+    if (l) { coachOpen = l.id; renderCoach(); return; } }
   if (coachOpen) { const c = SAMPLE_COACHES.find(x => x.id === coachOpen), km = coachKm(c);
-    const back = backStrip("coachBack", "Coach Finder");
+    const back = backStrip("coachBack", coachAt ? coachPlace().replace(/^C/, coachAt.near ? "c" : "C") : "Coach Finder"), away = coachAt?.near ? ` · ${kmText(km)} away` : "";
     if (!c.claimed) { $("coachCard").innerHTML = back +
-      `<div class="coach-head">${coachThumb(c, 88)}<div><h2>${esc(c.name)}</h2><p>${esc(c.org)}</p><p class="coach-meta">${esc(c.town)} · ${kmText(km)} away</p></div></div>` +
+      `<div class="coach-head">${coachThumb(c, 88)}<div><h2>${esc(c.name)}</h2><p>${esc(c.org)}</p><p class="coach-meta">${esc(c.town)}${away}</p></div></div>` +
       (c.hero ? coachImg(c.hero, "coach-hero", c.name) : "") + (c.pics?.length ? `<div class="coach-pics">${c.pics.map(p => coachImg(p, "coach-pic", c.name)).join("")}</div>` : "") +
       (c.hero || c.pics ? `<p class="coach-meta">Photos from ${esc(c.name)}\u2019s own website.</p>` : "") +
       (c.bio ? `<h3 class="coach-h">About</h3><p class="coach-about">${esc(c.bio)}</p>` : "") +
@@ -2851,7 +2907,7 @@ function renderCoach() {
       `<p class="draft">Tidal Compass lists coaches; it doesn't vouch for them, so check their qualifications and insurance.</p>`;
       $("coachBack").addEventListener("click", () => { const y = coachY; coachOpen = null; renderCoach(); scrollTo(0, y); }); return; }
     $("coachCard").innerHTML = back +
-      `<div class="coach-head">${coachPhoto(c, 88)}<div><h2>${esc(c.name)}</h2><p>${esc(c.org)}</p><p class="coach-meta">${kmText(km)} away · <span class="coach-stars" aria-label="${c.rating} out of 5">${stars(c.rating)}</span> ${c.rating.toFixed(1)} (${c.n})</p></div></div>` +
+      `<div class="coach-head">${coachPhoto(c, 88)}<div><h2>${esc(c.name)}</h2><p>${esc(c.org)}</p><p class="coach-meta">${esc(c.town)}${away} · <span class="coach-stars" aria-label="${c.rating} out of 5">${stars(c.rating)}</span> ${c.rating.toFixed(1)} (${c.n})</p></div></div>` +
       `<div class="coach-pics">${[0, 1, 2].map(i => seaPic(c, i)).join("")}</div>` +
       `<h3>About</h3><p>${esc(c.name.split(" ")[0])} coaches ${c.acts.map(a => BIO[a]).filter(Boolean).slice(0, 2).join(", and ")}. Sessions for individuals, families and groups, all year round.</p>` +
       `<p><b>Activities:</b> ${c.acts.map(a => ACTS_ALL[a] ?? COACH_ACTS[a]).filter(Boolean).join(", ")}</p>` +
@@ -2859,16 +2915,8 @@ function renderCoach() {
       `<h3>Links</h3><div class="coach-links"><span>Website</span><span>Instagram</span><span>Facebook</span></div>` +
       `<p class="draft">Sample profile: the links don't go anywhere. Coaches will write their own profiles. Tidal Compass lists coaches; it doesn't vouch for them, so check their qualifications and insurance.</p>`;
     $("coachBack").addEventListener("click", () => { const y = coachY; coachOpen = null; renderCoach(); scrollTo(0, y); }); return; }
-  const list = coachList();
-  $("coachCard").innerHTML = banner + (list.length ? list.map((c, i) => `<div class="coach-item${c.featured && i === 0 ? " feat" : ""}">${c.featured && i === 0 ? '<span class="coach-feat">Featured (paid)</span>' : ""}` +
-      `${c.claimed ? coachPhoto(c, 64) : coachThumb(c, 64)}<div class="coach-txt"><b>${esc(c.name)}</b><span>${esc(c.org)}</span><span class="coach-meta">${esc(c.town)} · ${kmText(c.km)} away${c.claimed ? ` · <span class="coach-stars" aria-hidden="true">★</span> ${c.rating.toFixed(1)}` : ""}</span></div>` +
-      `<button type="button" class="coach-profile" data-coach="${c.id}">Profile</button></div>`).join("")
-      : `<p>No ${esc(COACH_ACTS[coachAct].toLowerCase())} coaches listed near here yet.</p>`) +
-    (coachFrom ? "" : `<button type="button" class="learn-more" id="coachNear">Sort by distance from me</button>`) +
-    (REVIEWS_PREVIEW ? `<button type="button" class="learn-more" id="coachRev">Preview the review pop-up</button>` : "");
-  $("coachCard").querySelectorAll("[data-coach]").forEach(b => b.addEventListener("click", () => { coachY = scrollY; coachOpen = +b.dataset.coach; renderCoach(); scrollTo(0, 0); }));
-  $("coachRev")?.addEventListener("click", () => openReviewPrompt("coach"));
-  $("coachNear")?.addEventListener("click", () => navigator.geolocation?.getCurrentPosition(p => { coachFrom = { lat: p.coords.latitude, lon: p.coords.longitude }; renderCoach(); }, () => {}, { maximumAge: 600000, timeout: 10000 }));
+  coachBrowse();
+  if (REVIEWS_PREVIEW) { $("coachCard").insertAdjacentHTML("beforeend", `<button type="button" class="learn-more" id="coachRev">Preview the review pop-up</button>`); $("coachRev").addEventListener("click", () => openReviewPrompt("coach")); }
 }
 // ---------- Kit Store (William, 20 Dec 2026) ----------
 // Same pattern as Coach Finder: pick an activity, then one card per brand selling kit for it, A to Z.
@@ -3051,8 +3099,8 @@ const REVIEWS_PREVIEW = (() => { const q = new URLSearchParams(location.search).
 const REVIEW_RULES = `<h3>How reviews are checked</h3><p>Anyone can leave a review after signing in, about any coach or brand listed here, paid or not. We check every review before it appears and publish good and bad ones alike. We remove reviews only if they're fake, offensive, about something else, or break the law, and we never take payment to change, remove or move reviews. Coaches and brands can reply publicly. Featured (paid) listings get no say over their reviews.</p>`;
 function openReviewPrompt(kind) {
   const list = kind === "kit" ? kitList().map(b => b.name)
-    : SAMPLE_COACHES.filter(c => c.claimed && c.acts.includes(coachAct)).sort((a, b) => a.name.localeCompare(b.name, "en-GB")).map(c => c.name);
-  const actName = kind === "kit" ? kitWord() : COACH_ACTS[coachAct].toLowerCase(), picked = new Set();
+    : SAMPLE_COACHES.filter(c => c.claimed && (coachAct === "all" || c.acts.includes(coachAct))).sort((a, b) => a.name.localeCompare(b.name, "en-GB")).map(c => c.name);
+  const actName = kind === "kit" ? kitWord() : (COACH_ACTS[coachAct] ?? "coaching").toLowerCase(), picked = new Set();
   $("sheetTitle").textContent = "Quick review";
   const step1 = () => { $("sheetBody").innerHTML = `<p>${kind === "kit" ? `Have you used ${actName} kit from any of these brands?` : `Have you had a ${actName} session with any of these coaches?`} Pick any you'd like to review.</p>` +
       `<div class="chips rev-pick">${list.map((n, i) => `<button type="button" class="chip${picked.has(i) ? " on" : ""}" data-i="${i}" aria-pressed="${picked.has(i)}">${esc(n)}</button>`).join("")}</div>` +
