@@ -2927,7 +2927,7 @@ function openReviewPrompt(kind) {
 }
 function showView(v) {
   if (v === "camera") { openSeaScan(); return; }
-  $("app").hidden = v !== "forecast"; $("coachView").hidden = v !== "coach"; $("kitView").hidden = v !== "kit"; $("schoolsView").hidden = v !== "schools";
+  $("app").hidden = v !== "forecast"; $("coachView").hidden = v !== "coach"; $("kitView").hidden = v !== "kit"; $("schoolsView").hidden = v !== "schools"; $("schoolsBar").hidden = !SCHOOLS || v !== "forecast";
   document.querySelectorAll("#tabbar .tab").forEach(t => { const on = t.dataset.view === v; t.classList.toggle("on", on); if (on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current"); });
   if (v === "coach") renderCoach();
   else if (v === "kit") renderKit();
@@ -2940,7 +2940,8 @@ function showView(v) {
 }
 $("tabbar").addEventListener("click", e => { const t = e.target.closest("[data-view]"); if (t) showView(t.dataset.view); });
 if (SEASCAN) $("tabCamera").hidden = false;
-if (SCHOOLS) { $("schoolsCard").hidden = false; $("schoolsCard").addEventListener("click", () => showView("schools")); }
+// Navy bar at the very top of the 3D Forecast (William, 24 Dec 2026).
+$("schoolsBar").hidden = !SCHOOLS; $("schoolsBar").addEventListener("click", () => showView("schools"));
 // ---------- Beach search (beta: the checked beaches) ----------
 // Picking another beach reloads the page for it (?beach=), and it's remembered for next time.
 function listBeaches() {
