@@ -47,6 +47,13 @@ button { font: inherit; color: inherit; }
 .results { list-style: none; margin: 0 0 8px; padding: 0; }
 .results button { width: 100%; display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 8px 12px; border: 0; border-radius: 12px; background: #FFFFFF99; text-align: left; cursor: pointer; margin-bottom: 6px; }
 .results small { font-size: 13px; color: var(--ink2); }
+.search-row { display: flex; align-items: center; margin-right: -36px; position: relative; z-index: 1; }   /* reaches into the free space left of the weather, so the star does not shorten the name */
+.search-row .search { padding: 0 10px; gap: 6px; }
+@media (max-width: 359px) { .search-row { margin-right: -14px; } }
+#favBtn { flex: none; width: 40px; height: 44px; margin-right: -8px; padding: 7px; border: 0; background: none; cursor: pointer; }
+#favBtn svg { width: 26px; height: 26px; display: block; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+#favBtn.on svg { fill: var(--ink); }
+#favBtn:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; border-radius: 12px; }
 /* Find a beach: the menu rows and the star beside each beach */
 #finder .sheet-card { min-height: 80vh; }
 .finder-head { display: flex; align-items: center; gap: 4px; margin-bottom: 12px; }
