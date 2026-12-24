@@ -1,6 +1,6 @@
 """Builds surge.json, the per-beach limits for the Flood Tide (storm surge) screen (see README.md, "Flood Tide").
 
-For each UK beach in app.js: tide = high water that only 1 in 10 predicted tides beats (Open-Meteo sea level, m above mean sea),
+For each UK beach in app.js and beaches/: tide = high water that only 1 in 10 predicted tides beats (Open-Meteo sea level, m above mean sea),
 wave = the typical wave height (Met Office VHM0, m) beaten 1 hour in 10, areas = Environment Agency coastal and tidal flood
 WARNING areas within 6km (England only). Run it again when a beach is added: pip install numpy utide shapely && python3 surge.py
 """
@@ -34,6 +34,10 @@ def get(url):
 
 
 def beaches():
+    for f in sorted((HERE.parent / "beaches").glob("*.js")):   # beaches kept in their own file
+        if f.name != "list.js":
+            b = json.loads(re.search(r"TC_ENTRY = (.*);", f.read_text())[1])
+            yield b["key"], b["lat"], b["lon"], b["cell"], "NWSHELF_ANALYSISFORECAST_WAV_004_014/cmems_mod_nws_wav_anfc_1.5km_PT1H-i_202511/"
     src = (HERE.parent / "app.js").read_text()
     for m in re.finditer(r'key: "([\w-]+)", name:.*?lat: ([\d.-]+), lon: ([\d.-]+)(.*?)cell: "([^"]+)"(.*?)wav: "([^"]+)"', src, re.S):
         key, lat, lon, _, cell, _, wav = m.groups()
