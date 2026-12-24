@@ -2624,7 +2624,8 @@ const tabPreview = k => { const q = new URLSearchParams(location.search).get(k);
 const COACH_PREVIEW = TAB_OPEN.coaches || tabPreview("coaches");   // false = "COMING SOON"
 const COMING_SOON = `<p>COMING SOON</p>`;
 // Kitesurfing is a Coach Finder button only (William, 24 Dec 2026): Risk Awareness has no kitesurfing rules.
-const COACH_ACTS = { ...ACTS, kite: "Kitesurfing" };
+// No Walking or Fishing here (William, 24 Dec 2026: "you don't typically get coaches for these"); they stay in Kit Store and Risk Awareness.
+const COACH_ACTS = Object.fromEntries([...Object.entries(ACTS).filter(([k]) => k !== "walk" && k !== "fish"), ["kite", "Kitesurfing"]]);
 let coachAct = act, coachFrom = null, coachOpen = null, coachY = 0;   // coachY = where the list was scrolled to; coachFrom = the person's own location once they share it
 // Unclaimed listings show only public facts (name, town, activities, website); photos, bio and reviews only once the
 // coach claims their listing. Featured (paid) listings are always claimed. Made-up sample coaches, placed around whichever beach is shown (dx, dy in km east and north of it).
