@@ -15,7 +15,7 @@ window.SeaSense = (() => {
   const PROBLEM = `<header class="ss-top"><p class="ss-name">Sea Sense Programme</p>
     <h1 id="schoolsTitle">Most of us grow up without learning how the sea works</h1>
     <p class="ss-fig"><b>36,213</b> people were helped by RNLI lifeguards on our beaches in 2025. <a href="https://rnli.org/support-us/how-your-support-helps/the-difference-you-make" target="_blank" rel="noopener">Source: RNLI</a></p>
-    <p>Teachers in schools aren't trained to teach the specific knowledge required to stay safe in the complex marine environment.</p>
+    <p>Teachers in schools aren't trained to teach the specific knowledge required to stay safe in the complex marine environment. This gap in knowledge leads to many unnecessary accidents and fatalities.</p>
     <svg class="ss-sea" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#1C5A93" d="M0 24q50-24 100 0t100 0 100 0 100 0v66H0z"/><path fill="#3D93C4" d="M0 48q40-18 80 0t80 0 80 0 80 0 80 0v42H0z"/><path fill="#9FE4FF" d="M0 70q50-14 100 0t100 0 100 0 100 0v20H0z"/></svg></header>`;
   const HOW = `<section><p>This is where <b>Tide School's Sea Sense Programme</b> comes in. Our coaches are watersports professionals with detailed local knowledge. They go into schools and teach students the essentials of <b>tides</b>, <b>waves</b>, <b>winds</b> and <b>currents</b>.</p>
     <p>This is knowledge that stays for life. And best of all, it costs schools nothing!</p>
