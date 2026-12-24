@@ -747,8 +747,9 @@ function drawScene(T) {
   out.push(`<circle cx="${cx}" cy="${midY}" r="${R}" fill="${C.wind}" stroke="${C.ink}" stroke-width="2.5"/>`);
   out.push(`<text x="${cx}" y="${midY - fs * 0.85}" text-anchor="middle" font-size="${fs}" fill="${C.ink}"><tspan font-weight="700" class="tapword">Wind</tspan><tspan x="${cx}" dy="${fs * 1.25}" font-size="${fs}">${esc(windLabel)}</tspan><tspan x="${cx}" dy="${fs * 1.25}">kn</tspan></text>`);
   // Swell (round navy badge, or the old navy box with ?swell2=0, the same size as the wind badge): Swell, the largest waves, the period.
-  // William (21 Dec): same text as Wind, just the numbers: "1.5m" then "@6s"; the pop-up explains them (largest waves, period).
-  const swLines = hr?.x != null ? (SW2 ? [metres(hr.x), ...(hr.p != null ? ["@" + Math.round(hr.p) + "s"] : [])] : ["up to " + metres(hr.x), ...(hr.p != null ? [Math.round(hr.p) + "s period"] : [])]) : ["–"], bx = sx0 + sw / 2;
+  // William (21 Dec): same text as Wind, just the numbers: "<1.5m" (William, 24 Dec: < = up to) then "@6s"; the pop-up explains them (largest waves, period).
+  // Badge height reads "<1m" = up to 1m, the largest waves (William, 24 Dec 2026).
+  const swLines = hr?.x != null ? (SW2 ? ["<" + metres(hr.x), ...(hr.p != null ? ["@" + Math.round(hr.p) + "s"] : [])] : ["up to " + metres(hr.x), ...(hr.p != null ? [Math.round(hr.p) + "s period"] : [])]) : ["–"], bx = sx0 + sw / 2;
   if (SW2) {   // round Swell badge with an arrowhead the way the swell travels, like Wind (William, 21 Dec; preview): navy, white rim = text colour
     const scy = sy + R, sa = hr?.d != null && hr?.x != null ? Math.atan2(Math.sin(rad(hr.d - ROT)) * 0.75, Math.cos(rad(hr.d - ROT))) : null;
     if (sa != null) { const a0 = Math.acos(R / L), p = t => [bx + R * Math.cos(t), scy + R * Math.sin(t)], A = p(sa + a0), B = p(sa - a0), tip = [bx + L * Math.cos(sa), scy + L * Math.sin(sa)];
@@ -1653,7 +1654,7 @@ const READ = {
     return out; },
   swell(T) { const hr = hourAt(T); if (hr?.x == null) return ["<p>There's no wave forecast for this time.</p>"];
     const typ = hr.hs ?? hr.x / 1.8, p = hr.p != null ? Math.round(hr.p) : null;
-    const out = [`<p>The Swell badge reads <b>${metres(hr.x)}${p != null ? " @" + p + "s" : ""}</b>: the largest waves you're likely to meet are up to <b>${metres(hr.x)}</b> high${p != null ? `, and a wave arrives every <b>${p} seconds</b> (the period)` : ""}. ${SW2 ? "The arrowhead points the way the swell is travelling." : ""}</p>`, `<p>Most waves are around <b>${metres(typ)}</b>, but every so often a bigger one comes through, up to <b>${metres(hr.x)}</b>. Plan for the biggest, not the average.</p>`];
+    const out = [`<p>The Swell badge reads <b>&lt;${metres(hr.x)}${p != null ? " @" + p + "s" : ""}</b>, where &lt; means "up to": the largest waves you're likely to meet are up to <b>${metres(hr.x)}</b> high${p != null ? `, and a wave arrives every <b>${p} seconds</b> (the period)` : ""}. ${SW2 ? "The arrowhead points the way the swell is travelling." : ""}</p>`, `<p>Most waves are around <b>${metres(typ)}</b>, but every so often a bigger one comes through, up to <b>${metres(hr.x)}</b>. Plan for the biggest, not the average.</p>`];
     if (p != null) { const L = Math.round(1.56 * p * p), x6 = Math.round(p / 6 * 10) / 10;
       out.push(`<h3>The period: ${p}s</h3><p>The period is the time between one wave and the next passing the same spot. It's easy to forget, but it matters as much as the height.</p>`,
         `<p>${p < 7 ? "That's <b>short</b>. These waves were made by wind nearby: close together, steep and choppy, with less power in each one but little time to recover between them."
