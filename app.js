@@ -2678,7 +2678,7 @@ function renderCoach() {
       `<h3>Are you a coach or a school?</h3><p>You'll be able to ask to be listed here before the app launches.</p>` +
       `<p class="draft">Preview for the beta: no listings yet.</p>`; return; }
   $("coachCard").className = "coach-list";
-  const banner = `<p class="coach-sample">Preview: our Sea Sense coaches, listed with only the facts they publish. Photos, bios and reviews come once each coach joins.</p>`;
+  const banner = "";   // preview line taken out (William, 24 Dec 2026)
   if (coachOpen) { const c = SAMPLE_COACHES.find(x => x.id === coachOpen), km = coachKm(c);
     const back = backStrip("coachBack", "Coach Finder");
     if (!c.claimed) { $("coachCard").innerHTML = back +
