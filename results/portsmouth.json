@@ -4,46 +4,120 @@
  "area": "Portsmouth",
  "version": 1,
  "place": {
-  "lat": 50.8194,
-  "lon": -1.0924,
+  "lat": 50.7777,
+  "lon": -1.08759,
   "beach": null,
-  "faces": 284,
+  "faces": 200,
   "stream_at": null
  },
  "app": {
   "model": "metoffice",
-  "cell": "TILEROW=1374&TILECOL=2035&I=62&J=107",
-  "lat": 50.82432,
-  "lon": -1.12121,
-  "faces": 284,
-  "left": "S",
-  "right": "N",
-  "vmax": 0.07,
-  "axis": 189,
-  "streams": false
+  "cell": "TILEROW=1375&TILECOL=2035&I=150&J=100",
+  "lat": 50.77027,
+  "lon": -1.09091,
+  "faces": 200,
+  "left": "E",
+  "right": "W",
+  "vmax": 0.61,
+  "axis": 92,
+  "streams": true
  },
  "speed": {
-  "left": 0.1,
-  "right": 0.1
+  "left": 1.0,
+  "right": 1.2
  },
+ "gauge": {
+  "name": "Portsmouth",
+  "km": 3,
+  "model_minus_measured": 3
+ },
+ "slack": [
+  {
+   "to": "E",
+   "after_hw": 2.04,
+   "earliest": 1.53,
+   "latest": 2.52,
+   "text": "HW+2h03"
+  },
+  {
+   "to": "W",
+   "after_hw": -3.48,
+   "earliest": -4.12,
+   "latest": -2.87,
+   "text": "HW-3h29"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "disagrees",
+   "minutes": {
+    "E": -50,
+    "W": -74
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "disagrees",
+   "minutes": {
+    "E": -69,
+    "W": -41
+   }
+  }
+ ],
  "steps": [
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked the town beach (no name on the map). The coastline looks WNW (284°) close in and WNW (285°) over 2km."
+   "text": "Looks SSW (200°). Moved onto the beach by hand, 24 Dec 2026."
   },
   {
    "name": "Model reach",
    "state": "pass",
-   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 2.1km from the beach. Close to the beach the stream can turn earlier than this."
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.9km from the beach. Close to the beach the stream can turn earlier than this."
   },
   {
-   "name": "Tidal streams",
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs E and W, 18° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 97% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Portsmouth tide gauge (3km away) the model's high water is 3 min later than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
    "state": "look",
-   "text": "Strongest tidal stream is only 0.13kn (1.21kn in a second model), but the second model is stronger."
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 5 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T11:45:02Z",
- "stamp": "641f5c94b942"
+ "at": "2026-12-24T23:04:38Z",
+ "stamp": "e6b3459fc304"
 }
