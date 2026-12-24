@@ -2723,9 +2723,9 @@ function renderCoach() {
       `<div class="coach-head">${coachThumb(c, 88)}<div><h2>${esc(c.name)}</h2><p>${esc(c.org)}</p><p class="coach-meta">${esc(c.town)} · ${kmText(km)} away</p></div></div>` +
       (c.hero ? coachImg(c.hero, "coach-hero", c.name) : "") + (c.pics?.length ? `<div class="coach-pics">${c.pics.map(p => coachImg(p, "coach-pic", c.name)).join("")}</div>` : "") +
       (c.hero || c.pics ? `<p class="coach-meta">Photos from ${esc(c.name)}\u2019s own website.</p>` : "") +
-      (c.bio ? `<h3>About</h3><p class="coach-about">${esc(c.bio)}</p>` : "") +
-      (c.said ? `<h3>Reviews from ${esc(c.name)}\u2019s website</h3>` + c.said.map(([t, n]) => `<p class="coach-review">\u201c${esc(t)}\u201d<br><b>${esc(n)}</b></p>`).join("") : "") +
-      `<h3>Where they teach</h3><div class="coach-map">${coachArea(c)}</div><p class="coach-meta">${c.addr ? esc(c.addr) : `${esc(c.town)}. The map shows the beach or town they teach at, not a home address.`}</p>` +
+      (c.bio ? `<h3 class="coach-h">About</h3><p class="coach-about">${esc(c.bio)}</p>` : "") +
+      (c.said ? `<h3 class="coach-h">Reviews</h3>` + c.said.map(([t, n]) => `<p class="coach-review">\u201c${esc(t)}\u201d<br><b>${esc(n)}</b></p>`).join("") : "") +
+      `<h3 class="coach-h">Location</h3><div class="coach-map">${coachArea(c)}</div><p class="coach-meta">${c.addr ? esc(c.addr) : `${esc(c.town)}. The map shows the beach or town they teach at, not a home address.`}</p>` +
       `<p><b>Activities:</b> ${c.acts.map(a => ACTS_ALL[a] ?? COACH_ACTS[a]).filter(Boolean).join(", ")}</p>${c.url ? `<div class="coach-links"><a class="coach-web" href="${esc(c.url)}" target="_blank" rel="noopener">Website</a></div>` : ""}` +
       `<p class="draft">Tidal Compass lists coaches; it doesn't vouch for them, so check their qualifications and insurance.</p>`;
       $("coachBack").addEventListener("click", () => { const y = coachY; coachOpen = null; renderCoach(); scrollTo(0, y); }); return; }
