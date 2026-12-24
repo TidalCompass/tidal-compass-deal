@@ -5,7 +5,7 @@
 // Not in the app: names of schools already in the programme, sponsors, or anyone's contact details (they stay in William's sheets).
 window.SeaSense = (() => {
   // Google Form ids (public form id + entry ids), the same free method as the beta feedback. Empty = sample, nothing is sent.
-  const SCHOOL_FORM = { form: "1FAIpQLSc92Khghe6Kb1l10ayXbYdWrfow1eHtu5Eke7_LZ06QBb2neQ", who: "entry.1281159529", school: "entry.1354822166", town: "entry.573168574", email: "entry.923252398", contact: "entry.1089680147" };
+  const SCHOOL_FORM = { form: "1FAIpQLSc92Khghe6Kb1l10ayXbYdWrfow1eHtu5Eke7_LZ06QBb2neQ", who: "entry.1281159529", school: "entry.1354822166", town: "entry.573168574", contact: "entry.1089680147", comments: "entry.1394405476" };
   // Saved as plain text; the answers sheet counts "School staff" separately, so keep that wording.
   const WHO = ["Parent or carer", "School staff", "Someone else"], STAFF = "School staff";
   const LINK = "https://tidalcompass.github.io/tidal-compass-deal/?schools";
@@ -31,7 +31,7 @@ window.SeaSense = (() => {
     ${QUOTES.map(([q, who]) => `<figure><blockquote>“${q}”</blockquote><figcaption>${who}</figcaption></figure>`).join("")}</section>`;
   // Cut from William's coach training videos, the assembly (tide wave) and Workshop Parts 1 to 3 (moon, winds, waves and rips), sped up. Drawn figures, no sound; the subtitles are part of the picture.
   // Raise ?v= when the video changes, or phones keep showing the old one.
-  const VIDEO = `<video class="ss-video" src="schools/workshop.mp4?v=2" poster="schools/workshop.jpg?v=2" width="900" height="760" muted loop playsinline preload="none" tabindex="0" aria-label="Animation of four demonstrations. One, the tide wave: the children become a wave carrying high tide along the coast, and learn when the tide comes in so they don't get cut off. Two, the Moon: one walks round the Earth to show when the tides and currents are strongest. Three, the winds: a paddleboarder is blown out to sea by an offshore wind on a calm-looking sea. Four, waves and rips: they flow in with the waves and out in a rip, and learn to spot a rip and stay out of it. Tap to pause or play."></video>`;
+  const VIDEO = `<video class="ss-video" src="schools/workshop.mp4?v=3" poster="schools/workshop.jpg?v=3" width="900" height="760" muted loop playsinline preload="none" tabindex="0" aria-label="Animation of four demonstrations, with captions. The tide wave: We teach students that the tide is a wave that travels along the coast. This way they know when it's coming in, so they don't get cut off by the tide. The moon: We show them how the Moon makes some tides bigger than others. Bigger tides bring stronger currents, so they learn when to take extra care. The winds: We teach them which winds blow to the beach, and which blow out to sea. Offshore winds can carry a paddleboard out to sea, even when it looks calm. Waves and rips: We show them how waves bring water in, and rip currents carry it back out. If they can spot a rip, they can stay out of it. That could save their lives. Tap to pause or play."></video>`;
   const HOW = `<section><h2>How it works</h2>
     <p>Our team of professional watersports coaches go into schools and teach students the essentials of <b>tides</b>, <b>waves</b>, <b>winds</b> and <b>currents</b>.</p>
     <p>The sessions are fun and practical, and take place in the school hall. It's all visual and engaging, so the children learn through movement.</p>
@@ -39,7 +39,7 @@ window.SeaSense = (() => {
     <p>This is knowledge that stays for life.</p></section>
     ${PROOF}`;
   const PRIVACY = `<details class="ss-priv"><summary>How your details are used</summary>
-    <p>Tide School CIC runs Sea Sense and holds what you send, in Google Forms and Sheets. We use the school contact email to book in the Sea Sense day, and your own email only to tell you what happens. We also show funders how many people want it at each school. They see school names and totals, never your name or email address.</p>
+    <p>Tide School CIC runs Sea Sense and holds what you send, in Google Forms and Sheets. We use the school contact email and any comments only to arrange the Sea Sense day. We also show funders how many people want it at each school. They see school names and totals, never email addresses or comments.</p>
     <p>To see or delete your details, email <a href="mailto:enquiries@tidalcompass.com">enquiries@tidalcompass.com</a>.</p></details>`;
   // One short paragraph, then the form (William, 24 Dec 2026: simpler than numbered steps).
   const book = (school, town) => `<section class="ss-form" id="ssBook"><h2>Get booked in</h2>
@@ -51,7 +51,7 @@ window.SeaSense = (() => {
     <label class="fb-label" for="ssSchool">School</label><input id="ssSchool" type="text" maxlength="120" autocomplete="off" autocapitalize="words" value="${esc(school)}">
     <label class="fb-label" for="ssTown">Town or village</label><input id="ssTown" type="text" maxlength="80" autocomplete="off" autocapitalize="words" value="${esc(town)}">
     <label class="fb-label" for="ssContact">School contact email</label><p class="ss-note" id="ssContactN"></p><input id="ssContact" type="email" maxlength="200" autocomplete="off" inputmode="email" aria-describedby="ssContactN">
-    <div id="ssOwn"><label class="fb-label" for="ssEmail">Your own email, if you'd like to hear what happens (optional)</label><input id="ssEmail" type="email" maxlength="200" autocomplete="email" inputmode="email"></div>
+    <label class="fb-label" for="ssComments">Additional comments (optional)</label><p class="ss-note" id="ssCommentsN">Please don't include children's names.</p><textarea id="ssComments" rows="3" maxlength="600" aria-describedby="ssCommentsN"></textarea>
     <label class="rev-check"><input type="checkbox" id="ssAdult"> I'm 18 or over</label>
     <p class="fb-msg" id="ssMsg" role="alert"></p>
     <button type="button" class="primary" id="ssSend">Sign up</button>
@@ -84,16 +84,14 @@ window.SeaSense = (() => {
   }
   function wire(root) {
     const $ = id => root.querySelector("#" + id), who = () => $("ssWho").querySelector('[aria-pressed="true"]')?.textContent || "";
-    // Everyone gives a school contact (William, 24 Dec 2026: essential, to book the day in). Staff give their own, so they aren't asked twice.
-    const label = () => { const staff = who() === STAFF; $("ssOwn").hidden = staff;
-      $("ssContactN").textContent = staff ? "Your school email, so we can book in the Sea Sense day with you." : "A member of staff or the school office, so we can book in the Sea Sense day. The office email is usually on the school's website."; };
+    // Everyone gives a school contact (William, 24 Dec 2026: essential, to book the day in). Nobody is asked for a personal email.
+    const label = () => { $("ssContactN").textContent = who() === STAFF ? "Your school email, so we can book in the Sea Sense day with you." : "A member of staff or the school office, so we can book in the Sea Sense day. The office email is usually on the school's website."; };
     label();
     $("ssWho").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { $("ssWho").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); label(); }));
     $("ssSend").addEventListener("click", async () => {
-      const a = { who: who(), school: $("ssSchool").value.trim(), town: $("ssTown").value.trim(), contact: $("ssContact").value.trim(), email: who() === STAFF ? "" : $("ssEmail").value.trim() };
+      const a = { who: who(), school: $("ssSchool").value.trim(), town: $("ssTown").value.trim(), contact: $("ssContact").value.trim(), comments: $("ssComments").value.trim() };
       const bad = !a.who ? ["ssWho", "Please choose who you are."] : !a.school ? ["ssSchool", "Please add the school's name."] : !a.town ? ["ssTown", "Please add the town or village."]
         : !a.contact ? ["ssContact", "Please add a contact email for the school."] : !$("ssContact").checkValidity() ? ["ssContact", "Please check the school's email address."]
-        : a.email && a.email.toLowerCase() === a.contact.toLowerCase() ? ["ssContact", "Please add the school's email here, not your own."] : a.email && !$("ssEmail").checkValidity() ? ["ssEmail", "Please check the email address."]
         : !$("ssAdult").checked ? ["ssAdult", "This form is for adults. Please tick the box if you're 18 or over."] : null;
       if (bad) { $("ssMsg").textContent = bad[1]; ($(bad[0]).matches("div") ? $(bad[0]).querySelector("button") : $(bad[0])).focus(); return; }
       $("ssSend").disabled = true; $("ssMsg").textContent = "Sending…";
