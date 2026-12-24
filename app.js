@@ -3223,6 +3223,23 @@ function showSurvey() {
   $("svYes").addEventListener("click", () => { $("survey").hidden = true; showSurvey(); });
   $("svLater").addEventListener("click", () => { $("survey").hidden = true; fbStore("tc-survey-later", now); });
 })();
+// ---------- App Store launch list (William, 24 Dec 2026) ----------
+// A box under Risk Awareness: leave an email, get one email when the iPhone app is out. Only the email is sent, to a Google Form
+// whose answers go to a private Sheet in William's account. The box promises that single use, then deletion: keep to it.
+// The phone remembers only that someone signed up ("tc-launch"), so the box isn't shown again. LAUNCH_LIST = false hides it.
+const LAUNCH_LIST = true, LAUNCH = { form: "1FAIpQLSc8n70UYDQBg8Mv3dXVf7i6zxHOcxSEWLIJb3MbUAMM1IHr3Q", email: "entry.278571162" };
+$("launch").hidden = !LAUNCH_LIST || fbStore("tc-launch") === "done";
+$("launchForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const box = $("launchEmail"), msg = $("launchMsg"), email = box.value.trim();
+  if (!email || !box.checkValidity() || !/@.+\../.test(email)) { msg.textContent = email ? "Please check your email address." : "Please add your email address."; box.focus(); return; }
+  $("launchSend").disabled = true; msg.textContent = "Sending…";
+  // Google Forms' reply can't be read from a web page; a network failure still throws.
+  try { await fetch(`https://docs.google.com/forms/d/e/${LAUNCH.form}/formResponse`, { method: "POST", mode: "no-cors", credentials: "omit", body: new URLSearchParams({ [LAUNCH.email]: email }) }); }
+  catch { msg.textContent = "Couldn't send. Check your signal and try again."; $("launchSend").disabled = false; return; }
+  fbStore("tc-launch", "done"); $("launchForm").remove();
+  $("launchWhy").innerHTML = "<b>Thank you, you're on the list.</b> We'll email you when the app is ready to download."; $("launchWhy").tabIndex = -1; $("launchWhy").focus();
+});
 // About page on William (his idea, 21 Dec): LIVE for all since v=146 (William: "build it now"); ?about=0 hides (remembered per phone), ?about=1 returns. Copy in William's voice; he may edit it.
 const ABOUT_PREVIEW = (() => { const q = new URLSearchParams(location.search).get("about"); try { if (q === "0") localStorage.setItem("tc-about", "0"); if (q === "1") localStorage.removeItem("tc-about"); return localStorage.getItem("tc-about") !== "0"; } catch { return q !== "0"; } })();
 if (ABOUT_PREVIEW) { $("founderBtn").hidden = false; $("safetyBtn").textContent = "Safety"; }
