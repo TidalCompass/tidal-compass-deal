@@ -254,6 +254,11 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .coming-soon { display: grid; place-items: center; min-height: 70vh; } .coming-soon p { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: .04em; color: var(--swell); }
 .coach-title { font-size: 26px; margin: 8px 0 2px; }
 .coach-sub { margin: 0 0 14px; }
+#coachNav { display: contents; }   /* so the back strip stays on screen for the whole list */
+#coachTitle { outline: none; }
+#coachNav:not(:empty) + .coach-title { margin-top: 16px; }
+.search[hidden] { display: none; }
+.coach-list .results { margin: 0; }
 .coach-card h3 { font-size: 16px; margin: 4px 0 4px; }
 .coach-card p { margin: 0 0 10px; }
 /* Coach Finder cards and profile (preview with sample coaches) */

@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=156">
+<link rel="stylesheet" href="style.css?v=157">
 </head>
 <body>
 <button type="button" class="ss-bar" id="schoolsBar" hidden>Sign up to the Sea Sense Programme<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -125,8 +125,13 @@
 </main>
 
 <main id="coachView" class="app-view" hidden aria-labelledby="coachTitle">
-  <h1 class="coach-title" id="coachTitle">Coach Finder</h1>
+  <div id="coachNav"></div>
+  <h1 class="coach-title" id="coachTitle" tabindex="-1">Coach Finder</h1>
   <p class="coach-sub" id="coachSub">Qualified coaches, clubs and schools near you</p>
+  <label class="search field" id="coachSearch">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+    <input id="coachInput" type="search" placeholder="Search all coaches" autocomplete="off" enterkeyhint="search" aria-label="Search coaches">
+  </label>
   <div class="chips" id="coachChips" role="group" aria-label="Activity"></div>
   <div class="plan-card coach-card" id="coachCard"></div>
 </main>
@@ -224,7 +229,7 @@
 
 <script src="schools.js?v=20"></script>
 <!-- Tests only: on the live site each beach's own page loads its file (beaches/<key>.js) before the app. -->
-<script>if (location.hostname !== "tidalcompass.github.io" && !window.TC_ENTRY) { let k = window.TC_BEACH || new URLSearchParams(location.search).get("beach"); try { k = k || localStorage.getItem("tc-beach"); } catch {} if (/^[a-z0-9-]+$/.test(k || "")) document.write('<script src="beaches/' + k + '.js?v=284"><\/script>'); }</script>
-<script src="app.js?v=284"></script>
+<script>if (location.hostname !== "tidalcompass.github.io" && !window.TC_ENTRY) { let k = window.TC_BEACH || new URLSearchParams(location.search).get("beach"); try { k = k || localStorage.getItem("tc-beach"); } catch {} if (/^[a-z0-9-]+$/.test(k || "")) document.write('<script src="beaches/' + k + '.js?v=285"><\/script>'); }</script>
+<script src="app.js?v=285"></script>
 </body>
 </html>
