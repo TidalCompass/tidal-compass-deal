@@ -266,6 +266,7 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .kp-top.photo { display: block; min-height: 0; margin-bottom: 22px; }
 .kp-hero { display: block; width: 100%; height: min(112vw, 480px); object-fit: cover; object-position: 50% 30%; }
 .kp-logo { position: absolute; left: 20px; bottom: -34px; width: 92px; height: 92px; border-radius: 20px; padding: 6px; background: #fff; box-shadow: 0 6px 20px #0C285A40; object-fit: contain; }
+.kp-top:not(.photo):has(.kp-logo) { margin-bottom: 22px; }
 .kp-title p { margin: 6px 0 0; font-size: 18px; line-height: 1.35; } .kp-title .kit-name { margin: 0; font-size: 38px; font-weight: 800; line-height: 1.05; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .kp-top .kp-title { position: relative; padding: 30px 20px 130px; } .kp-top .kit-name { font-size: 44px; }
 .kp-sea { position: absolute; inset: 0; width: 100%; height: 100%; }
