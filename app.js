@@ -1779,13 +1779,13 @@ async function waterWarn() {
   const id = out.length ? Math.max(...out.map(o => o.start ?? o.since ?? o.end ?? 0)) : adv ? 1 : 0, key = "tc-warn-water-" + BEACH.key;
   try { const was = JSON.parse(localStorage.getItem(key)); if (was && id <= was.id && Date.now() - was.t < (id ? DAY : 7 * DAY)) return null; } catch {}
   return { kind: "water", text: text + ".", shut: () => { try { localStorage.setItem(key, JSON.stringify({ id, t: Date.now() })); } catch {} } }; }
-// Flood Tide (William, 24 Dec 2026): storm surge. PREVIEW: ?surge=1 turns it on (remembered on that phone), ?surge=0 off, ?surge=test shows how it
+// Flood Tide (William, 24 Dec 2026): storm surge. LIVE for all since v=208 (William, 24 Dec); ?surge=0 turns it off (remembered per phone), ?surge=1 back on, ?surge=test shows how it
 // looks as if everything below had lined up at the next high water. Rulebook T6; tested on 10 English beaches, 2015 to 2026 (flood/README.md). Shown when either
 //   1. an Environment Agency flood warning or severe flood warning (not the more common flood alert) is in force on the coast within 6km, or
 //   2. William's combination lines up, from 3 hours before high water to 2 hours after: a high water only 1 tide in 10 beats, air pressure
 //      under 1000mb, waves only 1 hour in 10 beats at this beach, and 11kn or more of wind straight onto the shore.
 // The limits and warning areas for each beach are in flood/surge.json. Other countries' official warnings aren't in the app yet.
-const SURGE = (() => { const q = new URLSearchParams(location.search).get("surge"); if (q === "test") return q; try { if (q === "1") localStorage.setItem("tc-surge", "1"); if (q === "0") localStorage.removeItem("tc-surge"); return !!localStorage.getItem("tc-surge"); } catch { return q === "1"; } })();
+const SURGE = (() => { const q = new URLSearchParams(location.search).get("surge"); if (q === "test") return q; try { if (q === "0") localStorage.setItem("tc-surge", "0"); if (q === "1") localStorage.removeItem("tc-surge"); return localStorage.getItem("tc-surge") !== "0"; } catch { return q !== "0"; } })();
 const SURGE_HPA = 1000, SURGE_KN = 11, SURGE_BEFORE = 3 * HOUR, SURGE_AFTER = 2 * HOUR;
 let surgeLimits = null;
 const SURGE_CREDIT = " Flood Tide uses Environment Agency flood and river level data from the real-time data API (Beta).";
