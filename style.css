@@ -248,6 +248,9 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .coach-links span { padding: 8px 14px; border-radius: 18px; background: var(--swell); color: var(--stream); font-weight: 600; font-size: 14px; opacity: .7; }
 .coach-links a { padding: 8px 14px; border-radius: 18px; background: var(--swell); color: var(--stream); font-weight: 600; font-size: 14px; text-decoration: none; }
 .chips[hidden] { display: none; }
+/* Kit Store categories: smaller buttons under the activity tabs, then a heading per category */
+.kit-cats { margin: 0 -4px; } .kit-cats .chip { font-size: 14px; min-height: 36px; padding: 0 12px; }
+.coach-list .kit-cat { margin: 14px 0 0; font-size: 20px; }
 /* Brand profile: the name in our own colours, where a coach has a photo */
 .kit-hero { display: flex; align-items: center; justify-content: center; min-height: 130px; padding: 20px 16px; border-radius: 16px; background: #FFFFFFB3; text-align: center; }
 .kit-hero .kit-name { margin: 0; font-size: 34px; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; overflow-wrap: anywhere; }

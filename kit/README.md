@@ -3,6 +3,9 @@
 `brands.json` is the list, one line per brand. To add, change or remove a brand, edit its line.
 `acts` says which tabs a brand appears under. `beach` is the Beach Life tab, which exists only in the Kit Store.
 
+`cats` says which categories a brand sits under in each tab, for example `"surf": ["Boards", "Wetsuits"]`. A name must match
+`KIT_CATS` in `app.js`, which also sets the order. Every tab a brand is in needs at least one category.
+
 Each brand has a profile page made from its line: `what`, `from` (where the brand is from) and `uk` (how it's
 sold here, for brands from elsewhere). `from` and `uk` can be left out when not known. Facts only, taken from the kit brand sheet.
 
