@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-latest   # newest GitHub macOS image; the step below picks its newest Xcode
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
