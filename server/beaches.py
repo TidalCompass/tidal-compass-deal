@@ -4,7 +4,8 @@ Mirrors the BEACHES table in the web app (app.js). Only the fields the server ne
 where the beach is, the Met Office / Copernicus model cell for the sea just off it, and the
 offset that turns model sea level into height above chart datum.
 
-The 11 Sea Sense coaches' beaches (brighton ... margate) were copied from app.js BEACHES (web v=184).
+The 11 Sea Sense coaches' beaches (brighton ... margate) were copied from app.js BEACHES (web v=184);
+St Margaret's Bay and Sandwich Bay (web v=210) with `node server/tools/beach_from_app.js <key>`.
 cur_sign (app.js curSign, default 1) multiplies the model current (uo east or vo north) so that + means
 flowing to your LEFT as you look out to sea. slack_note / no_streams are the web app's accuracy texts.
 """
@@ -29,6 +30,21 @@ BEACHES = {
         "big_tide": True, "rip": False, "acts": None,
         "acts_note": None,
         "not_surf": 'Deal is not a recognised surf beach. The nearest official surf beach is Joss Bay, Broadstairs, about 17km north, lifeguarded in summer.',
+    },
+    "st-margarets-bay": {
+        "name": "St Margaret's Bay", "area": "Kent", "county": "Kent", "country": "UK", "zone": "Europe/London", "lat": 51.1511, "lon": 1.3861, "faces": 125,
+        "streams": True, "left": "north-east", "right": "south-west", "cd": 4.1,
+        "full_ms": 1.5, "rule": None, "cur_sign": 1,
+        "weather_models": "ukmo_seamless,best_match", "vis_model": None,
+        "cell": "TILEROW=1368&TILECOL=2063&I=220&J=142",
+        "phy": NWS_PHY, "level": "ssh_anfc_1.5km-2D_PT1H-i_202511/zos",
+        "level15": "ssh_anfc_1.5km-2D_PT15M-i_202511/zos", "current": "cur_anfc_1.5km-2D_PT1H-i_202511/vo",
+        "wav": NWS_WAV,
+        "slack_note": "St Margaret's Bay's slack water times come from the Met Office model alone and haven't been checked against local knowledge yet. Off the South Foreland the stream runs hard and turns quickly, so treat the times as approximate.",
+        # Risk Awareness inputs (app.js bigTide, rip, acts, actsNote, notSurf).
+        "big_tide": True, "rip": False, "acts": None,
+        "acts_note": None,
+        "not_surf": "St Margaret's Bay is not a recognised surf beach. The nearest official surf beach is Joss Bay, Broadstairs, about 25km north.",
     },
     "brighton": {
         "name": "Brighton", "area": "East Sussex", "county": "East Sussex", "country": "UK", "zone": "Europe/London", "lat": 50.8189, "lon": -0.1413, "faces": 192,
@@ -208,6 +224,21 @@ BEACHES = {
         "big_tide": True, "rip": False, "acts": None,
         "acts_note": None,
         "not_surf": 'Walpole Bay is not a recognised surf beach. The nearest official surf beach is Joss Bay, Broadstairs, about 5km east.',
+    },
+    "sandwich-bay": {
+        "name": "Sandwich Bay", "area": "Kent", "county": "Kent", "country": "UK", "zone": "Europe/London", "lat": 51.2662, "lon": 1.3902, "faces": 72,
+        "streams": True, "left": "north", "right": "south", "cd": 3.85,
+        "full_ms": 0.56, "rule": None, "cur_sign": 1,
+        "weather_models": "ukmo_seamless,best_match", "vis_model": None,
+        "cell": "TILEROW=1366&TILECOL=2063&I=220&J=89",
+        "phy": NWS_PHY, "level": "ssh_anfc_1.5km-2D_PT1H-i_202511/zos",
+        "level15": "ssh_anfc_1.5km-2D_PT15M-i_202511/zos", "current": "cur_anfc_1.5km-2D_PT1H-i_202511/vo",
+        "wav": NWS_WAV,
+        "slack_note": "Sandwich Bay's slack water times come from the Met Office model alone and haven't been checked against local knowledge yet.",
+        # Risk Awareness inputs (app.js bigTide, rip, acts, actsNote, notSurf).
+        "big_tide": True, "rip": False, "acts": None,
+        "acts_note": None,
+        "not_surf": "Sandwich Bay is not a recognised surf beach. The nearest official surf beach is Joss Bay, Broadstairs, about 12km north.",
     },
     "llanca": {
         "name": "Llançà", "area": "Grifeu beach, Catalonia, Spain", "county": "Girona", "country": "ES", "zone": "Europe/Madrid", "lat": 42.3812, "lon": 3.1557, "faces": 110,
