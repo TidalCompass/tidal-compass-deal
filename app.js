@@ -2838,7 +2838,7 @@ const kitProfile = (b, colour) => { const n = esc(b.name), img = (src, alt, cls 
   return `${backStrip("kitBack", "Kit Store")}<article class="kp">` +
   (b.hero ? `<header class="kp-top photo">${img(b.hero, `${b.name} kit in use`, "kp-hero", b.heroPos)}${b.logo ? img(b.logo, `${b.name} logo`, b.logoDark ? "kp-logo dark" : "kp-logo") : ""}</header>` +
       `<div class="kp-title"><h2 class="kit-name kit-c${colour}">${n}</h2><p>${esc(b.what)}</p></div>`
-    : `<header class="kp-top kp-c${colour}">${KIT_SEA}<div class="kp-title"><h2 class="kit-name">${n}</h2><p>${esc(b.what)}</p></div></header>`) +
+    : `<header class="kp-top kp-c${colour}">${KIT_SEA}<div class="kp-title"><h2 class="kit-name">${n}</h2><p>${esc(b.what)}</p></div>${b.logo ? img(b.logo, `${b.name} logo`, b.logoDark ? "kp-logo dark" : "kp-logo") : ""}</header>`) +
   (b.from ? `<p class="kp-from">From ${esc(b.from).replace(/^(UK|US|USA|Netherlands|Czech Republic)\b/, "the $1")}</p>` : "") +
   // the price mark sits on its own row right above the brand's web address (William, 24 Dec 2026)
   `<div class="kp-buy">${b.price ? `<p class="kp-price">${kitPrice(b)}</p>` : ""}<a class="kp-shop" id="kitShop" href="${esc(b.url)}" target="_blank" rel="noopener"><span>Shop at ${esc(kitHost(b.url))}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div>` +
