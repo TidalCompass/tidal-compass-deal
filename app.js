@@ -2601,7 +2601,7 @@ async function readSeaPhoto(file) {
 // Open to all testers since 24 Dec 2026 (William: feature the Sea Sense coaches, without images), like the Kit Store.
 // Blank again since later that day, apart from the words COMING SOON (William, 24 Dec 2026), until the coaches and brands have
 // been asked. ?coaches=1 and ?kit=1 still show the full pages (remembered on that phone; =0 turns them off).
-const TAB_OPEN = { coaches: false, kit: true };   // true = that tab is open to everyone
+const TAB_OPEN = { coaches: true, kit: true };   // true = that tab is open to everyone
 const tabPreview = k => { const q = new URLSearchParams(location.search).get(k);
   try { if (q === "1") localStorage.setItem("tc-" + k, "1"); if (q === "0") localStorage.removeItem("tc-" + k); return !!localStorage.getItem("tc-" + k); } catch { return q === "1"; } };
 const COACH_PREVIEW = TAB_OPEN.coaches || tabPreview("coaches");   // false = "COMING SOON"
