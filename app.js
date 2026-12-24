@@ -2601,7 +2601,7 @@ async function readSeaPhoto(file) {
 // Open to all testers since 24 Dec 2026 (William: feature the Sea Sense coaches, without images), like the Kit Store.
 // Blank again since later that day, apart from the words COMING SOON (William, 24 Dec 2026), until the coaches and brands have
 // been asked. ?coaches=1 and ?kit=1 still show the full pages (remembered on that phone; =0 turns them off).
-const TAB_OPEN = { coaches: false, kit: false };   // true = that tab is open to everyone
+const TAB_OPEN = { coaches: false, kit: true };   // true = that tab is open to everyone
 const tabPreview = k => { const q = new URLSearchParams(location.search).get(k);
   try { if (q === "1") localStorage.setItem("tc-" + k, "1"); if (q === "0") localStorage.removeItem("tc-" + k); return !!localStorage.getItem("tc-" + k); } catch { return q === "1"; } };
 const COACH_PREVIEW = TAB_OPEN.coaches || tabPreview("coaches");   // false = "COMING SOON"
@@ -2715,9 +2715,11 @@ function renderCoach() {
 // Brands pay to be featured (about £100 a month, sales plan): a paid card is pinned at the top and labelled
 // "Featured (paid)"; links go straight to the brand's own website (no affiliate links), and nothing claims to keep you safe.
 // LIVE for everyone since 24 Dec 2026 (William: "start populating the brands and coaches into the app").
-// The brands are real but none has agreed to or paid for a listing, so none may be "featured". No logos: each name is
+// The brands are real but none has agreed to or paid for a listing, so none may be "featured". Each name is
 // written in our own colours (William, 24 Dec 2026). The list lives in kit/brands.json (see kit/README.md).
-// COMING SOON for testers since later that day (see TAB_OPEN above); ?kit=1 still shows it.
+// Open again the same day, with the brands' logos and pictures (William, 24 Dec 2026: "just make it all live in the web app for
+// now", he takes a brand's down if it complains). The pictures load straight from each brand's own website: no copy is saved
+// here, so taking them out of kit/brands.json removes them completely. ?brand=mustang-survival opens one brand's profile.
 const KIT_LIVE = TAB_OPEN.kit || tabPreview("kit");   // false = "COMING SOON" and no brand data is downloaded
 // Beach Life (William, 24 Dec 2026) is a Kit Store tab only: barbecues, camping, cool boxes, shelters, picnics, games.
 // It isn't an activity, so it stays out of ACTS (Risk Awareness, Coach Finder).
@@ -2764,7 +2766,7 @@ function countKit(brand, what) {
   // keepalive = still sent when the tap leaves the app. A count that can't be sent is dropped, never shown as an error.
   fetch(`https://docs.google.com/forms/d/e/${KIT_COUNT.form}/formResponse`, { method: "POST", mode: "no-cors", credentials: "omit", keepalive: true, body }).catch(() => {});
 }
-const KIT_NOTE = `<p class="draft">Tidal Compass doesn't sell kit or earn from what you buy. Brand names belong to their owners.</p>`;
+const KIT_NOTE = `<p class="draft">Tidal Compass doesn't sell kit or earn from what you buy. Brand names, logos and pictures belong to their owners.</p>`;
 // A brand's profile page (William, 24 Dec 2026: "just like the coaches do"). Facts only, from the kit brand sheet: what
 // they sell, where the brand is from, how it's sold here, its own website. The name in our colours stands in for a logo or photo.
 // William took off the "no brand has paid" note (list too), "Listed under" and "Is this your brand?" (24 Dec 2026).
@@ -2773,10 +2775,10 @@ const KIT_PRICE = ["Budget", "Mid-range", "High-end", "Premium"];
 const kitPrice = b => `<span class="kit-price" role="img" aria-label="Price: ${KIT_PRICE[b.price - 1]}, ${b.price} out of 4"><b>${"£".repeat(b.price)}</b><i>${"£".repeat(4 - b.price)}</i> ${KIT_PRICE[b.price - 1]}</span>`;
 // Profile look (William, 24 Dec 2026: "i want it to look fantastic"): a wide picture at the top, then the facts, the shop button
 // and the story. Without a photo the picture is our own sea, drawn in the app's colours, with the brand's name on it.
-// `logo`, `hero`, `pics` and `shop` (pictures from the brand) are only for brands that have said yes: none in brands.json yet.
+// `logo`, `hero`, `pics` and `shop` are addresses of pictures on the brand's own website; one that no longer loads is left out (kitPicFail).
 const KIT_SEA = `<svg class="kp-sea" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path class="s1" d="M0 150c50-22 90-22 140 0s90 22 140 0 80-20 120-4v114H0z"/><path class="s2" d="M0 182c44 20 88 20 132 0s96-22 140 0 84 18 128 0v78H0z"/><path class="s3" d="M0 216c60-18 100-18 150 0s110 18 160 0 60-12 90-6v50H0z"/><path class="s4" d="M0 243c40 9 80 9 120 0s90-9 140 0 100 9 140 0v17H0z"/></svg>`;
 const kitHost = url => new URL(url).hostname.replace(/^www\./, "");
-const kitProfile = (b, colour) => { const n = esc(b.name), img = (src, alt, cls = "") => `<img${cls && ` class="${cls}"`} src="${esc(src)}" alt="${esc(alt)}">`;
+const kitProfile = (b, colour) => { const n = esc(b.name), img = (src, alt, cls = "") => `<img${cls && ` class="${cls}"`} src="${esc(src)}" alt="${esc(alt)}" referrerpolicy="no-referrer">`;
   return `${backStrip("kitBack", "Kit Store")}<article class="kp">` +
   (b.hero ? `<header class="kp-top photo">${img(b.hero, `${b.name} kit in use`, "kp-hero")}${b.logo ? img(b.logo, `${b.name} logo`, "kp-logo") : ""}</header>` +
       `<div class="kp-title"><h2 class="kit-name kit-c${colour}">${n}</h2><p>${esc(b.what)}</p></div>`
@@ -2790,6 +2792,15 @@ const kitProfile = (b, colour) => { const n = esc(b.name), img = (src, alt, cls 
   (b.review ? `<section class="kp-review"><h3>Tidal Compass Review</h3><p>${esc(b.review)}</p></section>` : "") +   // nothing else under this heading (William)
   (b.uk ? `<section><h3>Buying in the UK and Ireland</h3><p>${esc(b.uk)}</p></section>` : "") +
   KIT_NOTE + `</article>`; };
+const kitSlug = name => name.toLowerCase().replace(/&/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+// ?brand=<name-in-lower-case> opens that brand's profile, for the link in its email. Pages opened this way ask search engines not to list them.
+let kitLink = KIT_LIVE ? new URLSearchParams(location.search).get("brand") : null;
+let brandVisit = !!kitLink;   // came from that link: the first-open notice waits until they open the forecast
+if (kitLink) document.head.insertAdjacentHTML("beforeend", `<meta name="robots" content="noindex">`);
+function kitPicFail(b, el) {
+  if (el.classList.contains("kp-hero")) { delete b.hero; renderKit(); }   // no main picture: back to our drawn sea
+  else { const box = el.closest(".kp-pics"); (el.closest(".kp-kit > div") || el).remove(); if (box && !box.children.length) box.remove(); }
+}
 function renderKit() {
   if (!KIT_ACTS[kitAct]) kitAct = Object.keys(KIT_ACTS)[0];
   $("kitSub").textContent = KIT_LIVE ? `A list of brands selling ${kitWord()} kit` : "Brands selling kit for your activity";
@@ -2799,9 +2810,12 @@ function renderKit() {
   if (!KIT_LIVE) { $("kitCard").className = "coming-soon"; $("kitCard").innerHTML = COMING_SOON; return; }
   $("kitCard").className = "coach-list";
   if (!kitBrands) { $("kitCard").innerHTML = `<p>Loading brands…</p>`; loadKit(); return; }
+  if (kitLink) { const b = kitBrands.find(x => kitSlug(x.name) === kitLink); kitLink = null;
+    if (b) { kitAct = b.acts[0]; kitOpen = b.name; kitColour = Math.max(0, kitList().indexOf(b)) % 4; renderKit(); countKit(b.name, "Profile"); return; } }
   const list = kitList(), f = list.find(b => b.featured);
   const open = list.find(b => b.name === kitOpen);
   if (open) { $("kitCard").innerHTML = kitProfile(open, kitColour);
+    $("kitCard").querySelectorAll("img").forEach(i => i.addEventListener("error", () => kitPicFail(open, i)));
     $("kitShop").addEventListener("click", () => countKit(open.name, "Shop"));
     $("kitBack").addEventListener("click", () => { const y = kitY; kitOpen = null; renderKit(); scrollTo(0, y);
       const on = $("kitCard").querySelector(".kit-cats .on"); if (on && kitCat) on.parentElement.scrollLeft = on.offsetLeft - on.parentElement.offsetLeft - 60; });
@@ -2809,6 +2823,7 @@ function renderKit() {
   const inCat = c => list.filter(b => b.cats?.[kitAct]?.includes(c)), cats = KIT_CATS[kitAct].filter(c => inCat(c).length);
   if (!cats.includes(kitCat)) kitCat = null;
   const card = (b, i, feat) => `<div class="coach-item${feat ? " feat" : ""}">${feat ? '<span class="coach-feat">Featured (paid)</span>' : ""}` +
+    (b.logo ? `<img class="kit-logo" src="${esc(b.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "") +
     `<div class="coach-txt"><b class="kit-name kit-c${i % 4}">${esc(b.name)}</b><span>${esc(b.what)}</span></div><button type="button" class="coach-profile" data-brand="${esc(b.name)}" data-colour="${i % 4}" aria-label="Profile: ${esc(b.name)}">Profile</button></div>`;
   // No "All" button (William, 24 Dec 2026): everything shows at first, and tapping the chosen category again shows everything.
   const chip = c => `<button type="button" class="chip${c === kitCat ? " on" : ""}" data-cat="${esc(c)}" aria-pressed="${c === kitCat}">${esc(c)}</button>`;
@@ -2862,7 +2877,8 @@ function showView(v) {
   document.querySelectorAll("#tabbar .tab").forEach(t => { const on = t.dataset.view === v; t.classList.toggle("on", on); if (on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current"); });
   if (v === "coach") renderCoach();
   else if (v === "kit") renderKit();
-  else dispatchEvent(new Event("resize"));   // the scene and map redraw at their real size once visible again
+  else if (brandVisit) { brandVisit = false; let seen = null; try { seen = localStorage.getItem("tc-disclaimer"); } catch {} if (!seen) showDisc(); else floodStart(); }
+  if (v === "forecast") dispatchEvent(new Event("resize"));   // the scene and map redraw at their real size once visible again
   scrollTo(0, 0);
 }
 $("tabbar").addEventListener("click", e => { const t = e.target.closest("[data-view]"); if (t) showView(t.dataset.view); });
@@ -3147,7 +3163,7 @@ let seen = null; try { seen = localStorage.getItem("tc-disclaimer"); } catch {}
     addX(card, () => { if (sh.id === "disclaimer") $("discOk").click(); else if (sh.id === "finder") $("finderClose").click(); else if (sh.id === "sheet") $("sheetClose").click(); else sh.hidden = true; }); });
   addX($("survey"), () => $("svLater").click()); }
 $("discSos").innerHTML = `In an emergency ${SOS}.`;
-if (!seen) showDisc(); else floodStart();
+if (brandVisit) showView("kit"); else if (!seen) showDisc(); else floodStart();
 D = restore();
 if (D) { render(); if (Date.now() - D.at <= 30 * 60000) extend().then(render).catch(() => {}); }
 if (!D || Date.now() - D.at > 30 * 60000) refresh();

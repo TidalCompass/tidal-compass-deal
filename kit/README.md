@@ -18,13 +18,17 @@ from the brand's real prices next to similar kit. Leave either out when it isn't
 `review` is the "Tidal Compass Review": the main themes of published reviews, good and bad, in our own words. It must not read as if
 we tried the kit. Sources and dates are kept in the project files, not shown. Leave it out when there are too few reviews.
 
-`hero`, `logo`, `pics` and `shop` add a brand's own photos, logo and products to its profile. Only for brands that have said yes
-in writing; without them the page shows our own drawn sea.
+`hero`, `logo`, `pics` and `shop` add a brand's logo, photos and products to its profile. They are web addresses of pictures on the
+brand's own website. Never save a picture in this repository: it is public and keeps old versions, so it couldn't be fully taken down.
+None of the brands has been asked yet (24 December 2026). If one objects, delete those four fields (or set `"hidden": true` to
+take the whole brand down). Patagonia, Suunto, Vivobarefoot and Rip Curl ask for written permission first, so they get no pictures.
 
-Shown to everyone since 24 December 2026. To hide the list again, set `KIT_LIVE` to `false` in `app.js`. No brand here has agreed to or paid for a listing, so none may have `"featured": true`.
+Every shown brand has its own link: `?brand=` and its name in lower case with hyphens, such as `?brand=mustang-survival`.
 
-No logos: each brand's name is written in Tidal Compass colours (`.kit-name` in `style.css`), never in the brand's own
-style. Don't add a logo without the brand's written permission. The names are trademarks of their owners.
+Shown to everyone since 24 December 2026. To hide the list again, set `kit` to `false` in `TAB_OPEN` in `app.js`. No brand here has agreed to or paid for a listing, so none may have `"featured": true`.
+
+Each brand's name is written in Tidal Compass colours (`.kit-name` in `style.css`), never in the brand's own style. The names,
+logos and pictures belong to their owners.
 
 The app counts how often each profile is opened and each shop link tapped (`countKit` in `app.js`), by brand `name`. The counts
 go through a Google Form to the Google Sheet "Kit Store taps". Renaming a brand here starts a new count under the new name.
