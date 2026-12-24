@@ -1,0 +1,123 @@
+{
+ "key": "filey",
+ "name": "Filey",
+ "area": "North Yorkshire",
+ "version": 1,
+ "place": {
+  "lat": 54.2113,
+  "lon": -0.2829,
+  "beach": "Filey Sands",
+  "faces": 107,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1310&TILECOL=2044&I=229&J=244",
+  "lat": 54.21621,
+  "lon": -0.27273,
+  "faces": 107,
+  "left": "N",
+  "right": "S",
+  "vmax": 0.44,
+  "axis": 349,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.9,
+  "right": 0.8
+ },
+ "gauge": {
+  "name": "Whitby",
+  "km": 38,
+  "model_minus_measured": -21
+ },
+ "slack": [
+  {
+   "to": "N",
+   "after_hw": 1.35,
+   "earliest": 1.23,
+   "latest": 1.52,
+   "text": "HW+1h21"
+  },
+  {
+   "to": "S",
+   "after_hw": -4.92,
+   "earliest": -5.28,
+   "latest": -4.67,
+   "text": "HW-4h55"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "N": 3,
+    "S": 8
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "N": -36,
+    "S": -37
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Picked Filey Sands. The coastline looks ESE (107°) close in and E (85°) over 2km."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.9km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs N and S, 28° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 99% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "At the Whitby tide gauge (38km away) the model's high water is 21 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 7 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 22 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-24T10:08:23Z",
+ "stamp": "73c8bce9123a"
+}
