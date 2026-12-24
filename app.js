@@ -1826,6 +1826,9 @@ function planAt(a, T) {
     add(l, l === 0 ? `Entry and exit: small waves at the shore (up to ${metres(x)})` : `Waves up to ${metres(x)}${hr.p != null && p >= 8 ? ` with ${[8, 11, 18].includes(Math.round(p)) ? "an" : "a"} ${Math.round(p)}s period` : ""}: ${l === 1 ? "harder" : "difficult"} ${how}${BEACH.shoreWarn ?? ""}`); }
   // Long-period swell for swimming (William, 24 Dec 2026): an i of its own from 12s, shown even beside a wave warning.
   if (a === "swim" && x != null && hr.p != null && hr.p >= 12) add(0, `Long gaps between waves (${Math.round(hr.p)}s): powerful, with bigger sets after a calm spell`, "i");
+  // Swimming (William, 24 Dec 2026): thunderstorms a warning, strong sun (UV 6+) an i.
+  if (a === "swim" && hr.code != null && hr.code >= 95) add(2, "Thunderstorms: lightning is dangerous in and near the water");
+  if (a === "swim" && hr.uv != null && hr.uv >= 6) add(0, `Strong sun, UV ${Math.round(hr.uv)}: skin burns quickly`, "i");
   if (a === "swim") {
     // In the water the wind barely moves you (the stream does); it changes the sea state.
     // Offshore wind keeps the water by the beach flat (William): easier for swimming; only a very strong one is a note of caution.
@@ -1952,7 +1955,7 @@ const I_WARN = SV('<path d="M10 1.8L19 17.6H1z" fill="#E8B10C" stroke="#E8B10C" 
 const elOf = t => /^(Wind against tide|Wind over tide|Wind against the stream)/.test(t) ? ["wind", "stream"] : /^(Swell against tide|Swell against the stream|Waves running against)/.test(t) ? ["waves", "stream"]
   : /^Wind against swell/.test(t) ? ["wind", "waves"] : /^Long gaps between waves/.test(t) ? ["period"] : / Race /.test(t) ? ["stream"] : /^(Waves|Small waves|Big waves|Flat|Entry and exit|Sneaker|\d+s period)/.test(t) ? ["waves"]
   : /^(Stream|Slack|Near slack)/.test(t) ? ["stream"] : /^(Fog|Poor visibility)/.test(t) ? ["vis"] : /^It's dark/.test(t) ? ["dark"] : /^(Cold water|Water )/.test(t) ? ["water"]
-  : /^Rip/.test(t) ? ["rip"] : /^Tide /.test(t) ? ["tide"] : /^(Hot|Very hot)/.test(t) ? ["heat"] : /^UV/.test(t) ? ["uv"] : /^Thunder/.test(t) ? ["thunder"] : ["wind"];
+  : /^Rip/.test(t) ? ["rip"] : /^Tide /.test(t) ? ["tide"] : /^(Hot|Very hot)/.test(t) ? ["heat"] : /^(UV|Strong sun)/.test(t) ? ["uv"] : /^Thunder/.test(t) ? ["thunder"] : ["wind"];
 const lc = t => t[0].toLowerCase() + t.slice(1), headOf = t => { const i = t.indexOf(": "); return i < 0 ? [t, null] : [t.slice(0, i), t.slice(i + 2)]; };
 const joinAnd = a => a.join("; ");   // details often hold commas, so a semicolon keeps them apart
 function mergeWarn(P) {
