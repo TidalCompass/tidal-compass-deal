@@ -1398,6 +1398,7 @@ function render() {
   { const a = moonAge(T), dw = dayWord(T); $("moonIcon").innerHTML = moonSVG(a); $("moonIcon").setAttribute("aria-label", moonName(a)); $("gaugeDay").textContent = dw; }
   const gf = $("gaugeFill"); gf.style.width = cf == null ? "0" : Math.max(4, f * 100) + "%"; gf.style.background = `linear-gradient(90deg, #E8A397, ${mix("#E8A397", "#A9443B", f)})`;
   $("gaugeTrack").setAttribute("aria-label", cf == null ? "Today's tidal intensity: not known yet" : `Today's tidal intensity: coefficient ${cf} of 120`);
+  { const so = $("seaCard"); if (so) so.innerHTML = seaOverview(T) || "<p>No forecast for this time yet.</p>"; }
   renderPlan(T);
   renderSky(T);
 
@@ -2021,6 +2022,31 @@ function renderWarn(T, card) {
     + `<p class="best"><b>Optimum window ${dw === "today" || dw === "tomorrow" ? dw : "on " + dw}:</b> ${b ? `the lowest risk ${dw === "today" ? "of the day" : "that day"} is <b>${clock(b.start)}${b.end > b.start ? " to " + clock(b.end + HOUR) : ""}</b>, with ${b.n ? `${b.n} warning${b.n > 1 ? "s" : ""}` : "no warnings"}` : "no daylight hours left"}</p>`
     + (BEACH.actsNote ? `<p class="disc">${esc(BEACH.actsNote)}</p>` : "")
     + `<p class="disc">We never recommend doing something or not doing it. Conditions that are easy for one person can be challenging for someone else, depending on your <b>experience and skill</b>, <b>risk tolerance</b>, <b>fitness</b> and the <b>quality of your equipment</b>. Always look at the sea yourself.</p><p class="draft">Draft warnings for the beta.</p>`;
+}
+// ---------- Sea State Overview (William, 24 Dec 2026) ----------
+// Under the map, above Risk Awareness: plain sentences on what the sea is doing at the time shown, in his order (tide, streams,
+// wind, swell), then anything notable: the stream against the wind or the swell. Facts only, no advice; no stream speeds (P15);
+// wind in knots (P16); waves "up to" the largest. Wind against swell isn't notable in itself (usually a clean offshore wind).
+function seaOverview(T) {
+  const hr = hourAt(T); if (!hr) return "";
+  const st = streamAt(T), td = tideAt(T), out = [], cap = t => t[0].toUpperCase() + t.slice(1);
+  if (td) { if (BEACH.bigTide) { const now = levelAt(T), dh = now != null && td.next.h != null ? Math.abs(td.next.h - now) : null;
+      out.push(`<b>Tide</b> ${td.rising ? "rising" : "falling"}: ${td.rising ? "high" : "low"} water at ${clock(td.next.t)}${td.next.h != null ? ` (${tideH(td.next.h)})` : ""}${dh != null && dh >= 0.05 ? `, ${dh.toFixed(1)}m more to ${td.rising ? "rise" : "fall"}` : ""}.`); }
+    else out.push(`<b>Tide</b> ${td.rising ? "rising" : "falling"}, but it only moves the sea by a few centimetres here.`); }
+  if (BEACH.streams && st) { const g = streamStage(st, T);
+    out.push(g === 0 ? (st.turn - T > HOUR ? `<b>Streams</b> slack water: the stream has just turned and is starting to run ${sDir(st.north)}.` : `<b>Streams</b> slack water: turning to run ${sDir(!st.north)} at about ${clock(st.turn)}.`)
+      : `<b>Streams</b> running ${sDir(st.north)} along the beach, ${STAGE[g]}; it turns ${sDir(!st.north)} at about ${clock(st.turn)}.`); }
+  if (hr.k != null && hr.k < 1) out.push("<b>Wind</b> calm.");
+  else if (hr.k != null && hr.from != null) { const off = Math.abs(((hr.from - BEACH_FACES + 540) % 360) - 180), rel = off <= 50 ? "onshore" : off >= 112 ? "offshore" : "cross-shore";
+    const k = KN(hr.k), g = hr.g != null ? KN(hr.g) : k;
+    out.push(`<b>Wind</b> ${k}${g > k ? "-" + g : ""}kn (Force ${bft(hr.k)}) from the ${compassName(hr.from)}, ${rel === "onshore" ? "blowing onshore, towards the beach" : rel === "offshore" ? "blowing offshore, off the land" : "blowing cross-shore, along the beach"}.`); }
+  if (hr.x != null) out.push(`<b>Swell</b> waves up to ${metres(hr.x)}${hr.p != null ? `, ${Math.round(hr.p)} seconds apart` : ""}${hr.d != null ? `, coming from the ${compassName(hr.d)}` : ""}.`);
+  const hits = BEACH.streams ? collisions(hr, st) : [], wvs = hits.some(h => h[0] === "wind" && h[1] === "stream") || (BEACH.streams && isWindOverTide(hr, st)), svs = hits.some(h => h[0] === "swell" && h[1] === "stream");
+  const note = [];
+  if (wvs) note.push("wind against the stream makes a short, steep, choppy sea");
+  if (svs) note.push("swell against the stream makes the waves steeper");
+  if (note.length) out.push(`<b>Notable:</b> ${note.join(", and ")}.`);
+  return out.map(t => `<p>${t}</p>`).join("");
 }
 function renderPlan(T) {
   $("actChips").innerHTML = Object.entries(ACTS).map(([k, n]) => `<button type="button" class="chip${k === act ? " on" : ""}" data-act="${k}" aria-pressed="${k === act}">${n}</button>`).join("");
