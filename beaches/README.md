@@ -16,3 +16,19 @@ What an entry holds, beyond the fields explained in `app.js`:
 - `streamsUnsure`: there is a stream but its times aren't confirmed, so the app says so and shows no direction or slack water time.
 
 Maps are drawn from OpenStreetMap data (ODbL) via Overture Maps. Don't edit the files by hand: they are rebuilt from the checks.
+
+## US and Canadian beaches
+
+`country: "US"` or `"CA"` picks the North American settings in `app.js` (without it, the UK and Ireland ones). They are built by
+`locations/north-america/build.py` and hidden until insurance there is confirmed: they are in `list-na.js`, not `list.js`, and the app loads that
+list only when `NA_OPEN` is true in `app.js`, or on a phone that has opened the app with `?na=1`. Extra fields:
+
+- `units`: `"imperial"` shows feet, °F, miles, and mph beside the knots. Only what's shown changes; the rules stay in metric.
+- `noaa` and `station`: the NOAA tide station. About half give only high and low water, so the app draws the curve between them.
+- `harm` and `level` (Canada): the tide, worked out on the phone from a measured gauge's constants (TICON-4, CC BY 4.0), made by
+  `locations/north-america/harm.mjs`. Good to 3cm until the end of 2028: make them again before then. The official Canadian tide service's
+  licence doesn't allow use in a paid app, so its data isn't used. For US beaches `level` is mean sea level above MLLW, for the fallback.
+- `tides`: `"once"` (Gulf of Mexico, one tide a day) or `"uneven"` (one high much higher than the other) changes the wording.
+- `almostNone` or `streamsUnsure`: no stream times are shown at any of these beaches, because only one model covers them.
+
+To open them: make each beach's own page, set `NA_OPEN` to true, and take `hidden` out of the files.

@@ -173,7 +173,8 @@ const BEACHES = {
   // No tidal streams: there's no reliable stream forecast along this open beach (the strong tidal currents are in Masonboro
   // and Mason Inlets at each end of the island), so none is shown rather than estimated. Rip currents are this beach's main hazard.
   wrightsville: { key: "wrightsville", name: "Wrightsville Beach", place: "Wrightsville Beach", area: "North Carolina, USA", label: "Wrightsville Beach, North Carolina, USA", zone: "America/New_York", lat: 34.2128, lon: -77.7893, faces: 121,
-    streams: false, bigTide: true, cd: 0, noaa: "8658163", rip: true,
+    country: "US", station: "8658163, Wrightsville Beach (Johnnie Mercer's Pier)", streams: false, bigTide: true, cd: 0, noaa: "8658163", rip: true,
+    noStreams: "not shown. There's no reliable forecast of the stream along this open beach, so we show none rather than estimate it. The strong tidal currents here run through Masonboro Inlet and Mason Inlet, at each end of the island.",
     model: "Copernicus", models: "best_match,gfs_seamless", cache: "tc-wrightsville-v1", cell: "TILEROW=1633&TILECOL=1163&I=38&J=156",
     phy: null, lvl: null, lvl15: null, cur: null,
     wav: "GLOBAL_ANALYSISFORECAST_WAV_001_027/cmems_mod_glo_wav_anfc_0.083deg_PT3H-i_202411/", wavStep: 3,
@@ -193,20 +194,36 @@ const BEACHES = {
 const UK_BEACH = { zone: "Europe/London", rule: false, bigTide: true, uk: true, model: "Met Office", models: "ukmo_seamless,best_match", shore: null, shoreK: 1, shoreWarn: "",
   phy: "NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy-", lvl: "ssh_anfc_1.5km-2D_PT1H-i_202511/zos", lvl15: "ssh_anfc_1.5km-2D_PT15M-i_202511/zos",
   wav: "NWSHELF_ANALYSISFORECAST_WAV_004_014/cmems_mod_nws_wav_anfc_1.5km_PT1H-i_202511/" };
+// US and Canadian beaches (country: "US" or "CA" in their file; William, 24 Dec 2026): tides from NOAA (noaa: station) or, in Canada, worked
+// out on the phone from measured tide gauges (harm, below); waves from the global wave model. No tidal streams: only one model covers them.
+// hidden: true = not open to everyone yet: not in beaches/list.js, so not in the finder or the nearest beach, and it has no address of its own.
+const NA_BEACH = { rule: false, bigTide: true, streams: false, cd: 0, model: "Copernicus", models: "best_match,gfs_seamless", shore: null, shoreK: 1, shoreWarn: "", phy: null, lvl: null, lvl15: null,
+  wav: "GLOBAL_ANALYSISFORECAST_WAV_001_027/cmems_mod_glo_wav_anfc_0.083deg_PT3H-i_202411/", wavStep: 3 };
+if (window.TC_ENTRY?.country && !BEACHES[TC_ENTRY.key]) BEACHES[TC_ENTRY.key] = { ...NA_BEACH, cache: `tc-${TC_ENTRY.key}-v1`, ...TC_ENTRY, cur: null };
 if (window.TC_ENTRY && !BEACHES[TC_ENTRY.key]) BEACHES[TC_ENTRY.key] = { ...UK_BEACH, cache: `tc-${TC_ENTRY.key}-v1`, ...TC_ENTRY, cur: `cur_anfc_1.5km-2D_PT1H-i_202511/${TC_ENTRY.cur ?? "uo"}` };
 if (window.TC_BEACH && !BEACHES[window.TC_BEACH]) {   // its file didn't arrive: say so, never show another beach under this address
   document.getElementById("status").classList.add("fail"); document.getElementById("statusText").textContent = "Can't load this beach right now. Check your signal and open the app again.";
   document.getElementById("status").hidden = false; throw new Error("No beach file for " + window.TC_BEACH); }
 // Every beach as { key, label, lat, lon }: from the list once it's here (the two beaches abroad come last), else the ones in this file.
+// The US and Canada (William, 24 Dec 2026) stay hidden until insurance there is confirmed: NA_OPEN = true opens them to everyone (their own
+// pages must exist first). Until then ?na=1 shows them on that phone only (remembered; ?na=0 turns it off), at one preview address,
+// /tidal-compass-na/?beach=<key>.
+const NA_OPEN = false, NA_SEEN = NA_OPEN || (() => { const v = new URLSearchParams(location.search).get("na");
+  try { if (v === "1") localStorage.setItem("tc-na", "1"); if (v === "0") localStorage.removeItem("tc-na"); return !!localStorage.getItem("tc-na"); } catch { return v === "1"; } })(), NA_KEYS = new Set();
 const LIST = { all: Object.values(BEACHES), ready: null };
-LIST.ready = new Promise(ok => { const el = document.createElement("script"); el.src = "beaches/list.js" + (document.currentScript?.src.match(/\?.*/)?.[0] ?? ""); el.onload = el.onerror = () => {
+LIST.ready = new Promise(ok => { const el = document.createElement("script"), v = document.currentScript?.src.match(/\?.*/)?.[0] ?? ""; el.src = "beaches/list.js" + v; el.onload = el.onerror = () => {
   const l = (window.TC_LIST ?? []).map(([key, label, lat, lon]) => ({ key, label, lat, lon })), has = new Set(l.map(b => b.key));
-  if (l.length) LIST.all = [...l, ...Object.values(BEACHES).filter(b => !has.has(b.key))]; ok(LIST.all); }; document.head.append(el); });
+  if (l.length) LIST.all = [...l, ...Object.values(BEACHES).filter(b => !has.has(b.key))];
+  if (!NA_SEEN) { ok(LIST.all); return; }
+  const na = document.createElement("script"); na.src = "beaches/list-na.js" + v; na.onload = na.onerror = () => {   // the US and Canada, clockwise from Maine
+    const n = (window.TC_LIST_NA ?? []).map(([key, label, lat, lon]) => ({ key, label, lat, lon })), own = new Set(n.map(b => b.key));
+    for (const k of own) if (!BEACHES[k] || window.TC_ENTRY?.key === k) NA_KEYS.add(k);
+    LIST.all = [...LIST.all.filter(b => !own.has(b.key)), ...n]; ok(LIST.all); }; document.head.append(na); }; document.head.append(el); });
 // The beach shown: ?beach=llanca in the address, else the last one picked, else Deal.
 // Each beach has its own address (William, 23 Dec 2026): tidalcompass.github.io/tidal-compass-<beach>, e.g. tidal-compass-wrightsville.
 // Those pages live in the tidalcompass.github.io repository: each is a tiny page that loads this app with window.TC_BEACH set.
 // Deal keeps /tidal-compass-deal/ (and always shows Deal there). Old ?beach= links are sent to that beach's own page.
-const LIVE_SITE = location.hostname === "tidalcompass.github.io", PAGE = k => (k === "deal" ? "/tidal-compass-deal/" : `/tidal-compass-${k}/`);
+const LIVE_SITE = location.hostname === "tidalcompass.github.io", PAGE = k => (k === "deal" ? "/tidal-compass-deal/" : !NA_OPEN && NA_KEYS.has(k) ? `/tidal-compass-na/?beach=${k}` : `/tidal-compass-${k}/`);
 // Moving on to another beach's page before this visit was counted: arrive there as a fresh opening (no referrer), so countVisit counts it once.
 const leaveUncounted = () => { if (window.TC_COUNTED) return; window.TC_MOVING = true; document.head.insertAdjacentHTML("beforeend", '<meta name="referrer" content="no-referrer">'); };
 const BEACH = (() => { const q = new URLSearchParams(location.search).get("beach"), fixed = BEACHES[window.TC_BEACH] ? window.TC_BEACH : null;
@@ -217,7 +234,7 @@ const BEACH = (() => { const q = new URLSearchParams(location.search).get("beach
   // Since 24 Dec 2026 (William) the app opens on the beach nearest the phone (NEAR below); without the phone's position, the last beach picked.
   try { if (k) localStorage.setItem("tc-beach", k); else k = localStorage.getItem("tc-beach"); } catch {}
   // A beach with its own file (picked earlier, or in an old-style ?beach= link checked against the list): go to its page.
-  if (LIVE_SITE && !fixed && !BEACHES[k] && /^[a-z0-9-]+$/.test(k ?? "")) { leaveUncounted(); location.replace(PAGE(k) + location.search); }
+  if (LIVE_SITE && !fixed && !BEACHES[k] && /^[a-z0-9-]+$/.test(k ?? "")) { const go = b => { leaveUncounted(); location.replace(PAGE(b) + (NA_KEYS.has(b) ? "" : location.search)); }, b = k; if (NA_SEEN) LIST.ready.then(() => go(b)); else go(b); }
   if (LIVE_SITE && !fixed && q && !BEACHES[q]) LIST.ready.then(l => { if (l.some(b => b.key === q)) { leaveUncounted(); location.replace(PAGE(q)); } });
   k = BEACHES[k] ? k : "deal";
   if (LIVE_SITE && !fixed && k !== "deal") { const u = new URLSearchParams(location.search); u.delete("beach"); leaveUncounted(); location.replace(PAGE(k) + (u.toString() ? "?" + u : "")); }
@@ -234,17 +251,19 @@ const NEAR = (() => { let on = false;
     const k = LIST.all.reduce((a, b) => (km(b) < km(a) ? b : a)).key;
     if (k === BEACH.key) return;
     try { localStorage.setItem("tc-beach", k); } catch {}
-    if (LIVE_SITE) { leaveUncounted(); location.replace(PAGE(k) + location.search); } else { const u = new URLSearchParams(location.search); u.set("beach", k); location.replace(location.pathname + "?" + u); } };
+    if (LIVE_SITE) { leaveUncounted(); location.replace(PAGE(k) + (NA_KEYS.has(k) ? "" : location.search)); } else { const u = new URLSearchParams(location.search); u.set("beach", k); location.replace(location.pathname + "?" + u); } };
   if (on) navigator.permissions?.query({ name: "geolocation" }).then(p => { if (p.state === "granted") navigator.geolocation.getCurrentPosition(q => go(q.coords.latitude, q.coords.longitude), () => {}, { maximumAge: 600000, timeout: 8000 }); }).catch(() => {});
   return { go, get on() { return on; } }; })();
 // Stream times not confirmed (24 Dec 2026): there is a stream here but the sources don't agree on when it turns. The strip and its pop-up
 // say so plainly, and nothing in the app may suggest there's no stream.
+// Beaches on the Gulf of Mexico have one high and one low most days; their biggest tides follow how far north or south the moon is, not new and full moon.
+const ONCE = BEACH.tides === "once";
 const UNSURE = !BEACH.streams && !!BEACH.streamsUnsure;
-const NOSTREAM = !BEACH.streams && !UNSURE && !!BEACH.uk && !!BEACH.noStreams;   // almost no tidal stream here: the strip says so
+const NOSTREAM = !BEACH.streams && !UNSURE && !!(BEACH.uk || BEACH.almostNone) && !!BEACH.noStreams;   // almost no tidal stream here: the strip says so
 const ZONE = BEACH.zone, LANG = "en-GB", HOUR = 3600000, DAY = 86400000, AHEAD = 24, SPAN = 5 * DAY;   // William (23 Dec): the forecast covers the next 5 days
 const SPOT = { lat: BEACH.lat, lon: BEACH.lon };
-// Emergency number by country: 999 and the Coastguard in the UK, 112 or 999 and the Coast Guard in Ireland, 112 in Spain, 911 and the Coast Guard in the USA.
-const SOS = BEACH.zone.startsWith("America/") ? "call <b>911</b> and ask for the <b>Coast Guard</b>" : BEACH.zone === "Europe/Madrid" ? "call <b>112</b>" : /, Ireland$/.test(BEACH.label) ? "call <b>112</b> or <b>999</b> and ask for the <b>Coast Guard</b>" : "call <b>999</b> and ask for the <b>Coastguard</b>";
+// Emergency number by country: 999 and the Coastguard in the UK, 112 or 999 and the Coast Guard in Ireland, 112 in Spain, 911 and the Coast Guard in the USA and Canada.
+const SOS = BEACH.country === "CA" ? "call <b>911</b>, or the <b>Canadian Coast Guard</b> on <b>VHF channel 16</b> (<b>*16</b> from a cell phone, where available)" : BEACH.country === "US" ? "call <b>911</b> and ask for the <b>Coast Guard</b>" : BEACH.zone === "Europe/Madrid" ? "call <b>112</b>" : /, Ireland$/.test(BEACH.label) ? "call <b>112</b> or <b>999</b> and ask for the <b>Coast Guard</b>" : "call <b>999</b> and ask for the <b>Coastguard</b>";
 // Bearings are drawn as if the beach faced east (as at Deal); ROT turns them for a beach facing another way.
 const ROT = BEACH.faces - 90;
 // Tidal streams run along the shore: st.north = flowing to your LEFT as you look out to sea (north at Deal, east at Portland).
@@ -292,7 +311,17 @@ const kmh = kn => Math.round(kn * 1.852);
 const kn = kph => Math.round(kph / 1.852), KN = v => Math.round(v);
 // Beaufort force from knots (William, 23 Dec: shown in brackets in the Wind pop-up with km/h).
 const bft = k => { const i = [1, 4, 7, 11, 17, 22, 28, 34, 41, 48, 56, 64].findIndex(x => Math.round(k) < x); return i < 0 ? 12 : i; };
-const metres = m => m.toFixed(1) + "m";
+// Units (24 Dec 2026): US beaches (units: "imperial") show feet, °F, miles, and mph beside the knots; everywhere else is metric. Only what's
+// shown changes: every rule and threshold in the code stays in metric.
+const IMP = BEACH.units === "imperial", feet = m => m * 3.28084;
+// Wave sizes: whole feet in the US, rounded up (to within 5cm), as "up to" must never be less than the forecast.
+const metres = m => (IMP ? Math.max(1, Math.ceil(feet(m) - 0.16)) + "ft" : m.toFixed(1) + "m");
+const typical = m => (IMP ? Math.max(1, Math.round(feet(m))) + "ft" : m.toFixed(1) + "m");
+const tideM = m => (IMP ? feet(m) : m).toFixed(1).replace(/^-(?=0\.0$)/, "") + (IMP ? "ft" : "m");   // tide heights
+const deg = c => (IMP ? Math.round(c * 1.8 + 32) + "°F" : Math.round(c) + "°C");
+const speed = kph => (IMP ? Math.round(kph / 1.609344) + "mph" : kph + "km/h");
+const smallCm = c => (IMP ? (c / 2.54).toFixed(c < 5 ? 1 : 0) + "in" : Math.round(c) + "cm");   // the few cm that air pressure moves the sea
+const seeing = m => { const u = m / (IMP ? 1609.344 : 1000); return (u >= 10 ? Math.round(u) : u.toFixed(1)) + (IMP ? " miles" : "km"); };   // visibility
 const signed = m => (m >= 0 ? "+" : "−") + Math.abs(m).toFixed(1) + "m";
 const ROSE = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
 const compass = d => (d == null ? "" : ROSE[Math.round(d / 22.5) % 16]);
@@ -359,10 +388,27 @@ const restore = () => { try { const d = JSON.parse(localStorage.getItem(CACHE));
 const NOAA = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?application=TidalCompass&datum=MLLW&time_zone=gmt&units=metric&format=json&station=";
 const ymd = t => new Date(t).toISOString().slice(0, 10).replace(/-/g, "");
 const noaaT = x => Date.parse(x.replace(" ", "T") + ":00Z");
+// About half of NOAA's stations give only the times and heights of high and low water, not hourly heights. The hours between are then the
+// usual tide-table curve: a smooth half wave from each high to the next low.
+const between = tt => { const out = []; if (tt.length < 2) return out;
+  for (let t = Math.ceil(tt[0].t / HOUR) * HOUR, i = 1; t <= tt[tt.length - 1].t; t += HOUR) { while (tt[i].t < t) i++; const a = tt[i - 1], b = tt[i];
+    out.push({ t, h: (a.h + b.h) / 2 + (a.h - b.h) / 2 * Math.cos(Math.PI * (t - a.t) / (b.t - a.t)) }); }
+  return out; };
+// Canada: the tide worked out on the phone from the tidal constants of a measured gauge (TICON-4, CC BY 4.0). Each row of BEACH.harm is one
+// part of the tide: [degrees an hour, metres, degrees at HARM_0, metres a year it grows], which already holds the slow 18.6-year change
+// (within 3cm to the end of 2028; made by harm.mjs: make them again before 2029). BEACH.level = the average level above chart datum.
+const HARM_0 = Date.UTC(2027, 9, 1), harmAt = t => BEACH.harm.reduce((h, [w, a, p, g]) => h + (a + g * (t - HARM_0) / (8766 * HOUR)) * Math.cos((p + w * (t - HARM_0) / HOUR) * Math.PI / 180), BEACH.level ?? 0);
+const harmTides = (from, to) => { const Q = HOUR / 4, zs = [], tt = []; for (let t = from; t <= to; t += HOUR) zs.push({ t, h: harmAt(t) });
+  for (let t = from + Q, a = harmAt(from), b = harmAt(t); t < to; t += Q) { const c = harmAt(t + Q), k = b > a && b >= c ? 1 : b < a && b <= c ? -1 : 0;
+    if (k) { const bend = a - 2 * b + c, x = bend ? (a - c) / (2 * bend) : 0; tt.push({ t: Math.round(t + x * Q), h: b - (a - c) * x / 4, k, q: 1 }); }
+    a = b; b = c; }
+  return [zs, [], tt]; };
+const TIDE_5D = !!(BEACH.noaa || BEACH.harm);   // the tide comes for all 5 days at once
 const noaaTides = async (from, to) => { const q = `${NOAA}${BEACH.noaa}&begin_date=${ymd(from)}&end_date=${ymd(to + DAY)}&product=predictions&interval=`;
-  const [h, hl] = await Promise.all([getJson(q + "h"), getJson(q + "hilo")]);
-  const zs = (h.predictions ?? []).map(p => ({ t: noaaT(p.t), h: p.v === "" ? null : num(+p.v) })).filter(p => p.h != null && p.t >= from);
+  const [h, hl] = await Promise.all([getJson(q + "h").catch(() => ({})), getJson(q + "hilo").catch(() => getJson(q + "hilo"))]);
+  let zs = (h.predictions ?? []).map(p => ({ t: noaaT(p.t), h: p.v === "" ? null : num(+p.v) })).filter(p => p.h != null && p.t >= from);
   const tt = (hl.predictions ?? []).map(p => ({ t: noaaT(p.t), h: p.v === "" ? null : num(+p.v), k: p.type === "H" ? 1 : -1, q: 1 })).filter(p => p.h != null);
+  if (zs.length < 20) zs = between(tt).filter(p => p.t >= from);
   return [zs, [], tt]; };
 async function load() {
   const now = Date.now(), h0 = Math.floor(now / HOUR) * HOUR, old = D;
@@ -370,6 +416,7 @@ async function load() {
     Promise.all([getJson(MARINE), getJson(SKY)]).catch(e => { console.warn("Open-Meteo", e); return null; }),
     // Sea level from 3 hours before today's midnight, so today's early tides are in the High and Low lines.
     BEACH.noaa ? noaaTides(h0 - DAY, h0 + SPAN).catch(e => { console.warn("NOAA", e); return null; }) :
+    BEACH.harm ? harmTides(h0 - DAY, h0 + SPAN + DAY) :
     Promise.all([moSeries("zos", h0 - Math.max(10, +fmt({ hour: "numeric", hourCycle: "h23" }).format(new Date(h0)) + 3) * HOUR, h0 + 40 * HOUR), (BEACH.streams ? moSeries("vo", h0 - 3 * HOUR, h0 + 40 * HOUR) : [])])
       .then(async ([zs, vs]) => { const tt = zs.length > 20 ? turns(zs) : []; return [zs, vs, tt.length >= 3 ? await sharpen(tt).catch(() => tt) : tt]; })
       .catch(e => { console.warn("Met Office", e); return null; }),
@@ -389,6 +436,8 @@ async function load() {
     const [zs, vs, tt] = mo;
     if (tt.length >= 3 && (vs.length > 20 || !BEACH.streams)) { d.moTides = tt; d.level = zs; d.flow = BEACH.streams ? vs.map(p => ({ t: p.t, v: p.h * (BEACH.curSign ?? 1) })) : null; d.src.mo = now; d.moEnd = null; if (BEACH.noaa) d.src.noaa = now; }
   }
+  // No NOAA tides yet: Open-Meteo's levels are above mean sea level, so lift them to the chart datum the heights are given in.
+  if (om && BEACH.noaa && BEACH.level) for (const p of [...d.omTides, ...d.omLevel]) p.h += BEACH.level;
   if (!d.level && d.omLevel) d.level = d.omLevel;
   // Waves from the last load stay until today's arrive (loadWaves, straight after the first picture).
   if (!d.waves.length) wavesPending = true;
@@ -407,8 +456,8 @@ async function loadWaves() {
 }
 // Then the rest of the Met Office forecast, to 5 days ahead, every 2 hours, in the background.
 async function extend() {
-  // NOAA beaches: the tide already reaches 5 days; only the rest of the waves (global model, every 3 hours) is left.
-  if (BEACH.noaa) { if (!D) return; const end = Math.floor(Date.now() / HOUR) * HOUR + SPAN + 3 * HOUR, wFrom = D.waves?.length ? D.waves[D.waves.length - 1].t + 3 * HOUR : Math.floor((Date.now() - 2 * HOUR) / (3 * HOUR)) * 3 * HOUR;
+  // NOAA and Canadian beaches: the tide already reaches 5 days; only the rest of the waves (global model, every 3 hours) is left.
+  if (TIDE_5D) { if (!D) return; const end = Math.floor(Date.now() / HOUR) * HOUR + SPAN + 3 * HOUR, wFrom = D.waves?.length ? D.waves[D.waves.length - 1].t + 3 * HOUR : Math.floor((Date.now() - 2 * HOUR) / (3 * HOUR)) * 3 * HOUR;
     if (wFrom >= end) return; const wv = await moWaves(wFrom, end, 3).catch(() => []); wavesPending = false; if (wv.length) { D.waves = [...D.waves, ...wv]; D.src.wav ??= Date.now(); applyWaves(D); save(D); } return; }
   if (!D?.level?.length || (BEACH.streams && !D.flow?.length) || !D.src.mo) return;
   const from = Math.max(D.level[D.level.length - 1].t, D.flow?.length ? D.flow[D.flow.length - 1].t : 0) - LATE + 2 * HOUR, to = Math.floor(Date.now() / HOUR) * HOUR + SPAN + 2 * HOUR;
@@ -425,7 +474,7 @@ async function extend() {
 // Heights above chart datum, the zero of tide tables. The Met Office level is relative to the model's mean level;
 // Deal's mean sea level is 3.52m above chart datum (Channel Coastal Observatory). Checked against the tide table for 18-20 Dec 2026,
 // the model's highs and lows sat on average 0.31m lower again (lows more, highs less, and it includes the weather), so 3.85m in all.
-const CD = BEACH.cd ?? 0, aboveCD = h => (h + CD).toFixed(1) + "m";
+const CD = BEACH.cd ?? 0, aboveCD = h => tideM(h + CD);
 // Llançà: no chart datum to hand and a tide of only centimetres, so heights are shown in cm above (+) or below (−)
 // the average level over the forecast.
 const meanLevel = () => { const L = D?.level ?? []; return L.length ? L.reduce((n, p) => n + p.h, 0) / L.length : 0; };
@@ -527,7 +576,7 @@ const streamHTML = (st, T) => !st ? "<b>Streams</b> <span>–</span>" : `<b>Stre
 const tideHTML = (td, T) => { if (!td) return "<b>Tide</b> <span>–</span>";
   const now = levelAt(T), dh = now != null && td.next.h != null ? Math.abs(td.next.h - now) : null;
   return `<span><b>Tide</b> ${td.rising ? "rising" : "falling"}</span><span>${td.rising ? "High in " : "Low in "}${until(td.next.t - T)}</span>` +
-    (dh != null && dh >= 0.05 ? `<span>Sea will ${td.rising ? "rise" : "fall"} ${dh.toFixed(1)}m</span>` : ""); };
+    (dh != null && dh >= 0.05 ? `<span>Sea will ${td.rising ? "rise" : "fall"} ${tideM(dh)}</span>` : ""); };
 
 // ---------- Drawing ----------
 const arrowPts = (x0, y0, x1, y1, th, hd) => { const L = Math.hypot(x1 - x0, y1 - y0) || 1, u = [(x1 - x0) / L, (y1 - y0) / L], n = [-u[1], u[0]], b = [x1 - u[0] * hd, y1 - u[1] * hd], at = (p, s) => [p[0] + n[0] * s, p[1] + n[1] * s];
@@ -1433,7 +1482,7 @@ function render() {
   // Header: weather, air temperature, tide line from 6 h ago to 18 h ahead, next high and low as "+/- m from now".
   const hn = hourAt(now), [icon, word] = weather(hn);
   $("wxIcon").innerHTML = `<svg viewBox="0 0 24 24" role="img" aria-label="${word}">${ICON[icon]}</svg>`;
-  $("airT").textContent = hn?.c != null ? Math.round(hn.c) + "°C" : "–";
+  $("airT").textContent = hn?.c != null ? deg(hn.c) : "–";
   // Two rows: the day's highs, then the day's lows, earliest first (like a tide table), with heights above chart datum
   // in brackets where they fit on one line, and times only where they don't.
   const line = (k, hts) => { const ps = tides.filter(p => dayKey(p.t) === dayKey(now) && p.k === k).slice(0, 2);
@@ -1443,8 +1492,8 @@ function render() {
   const peak = k => { const v = today.map(h => h[k]).filter(x => x != null); return v.length ? Math.max(...v) : null; };
   const sea = lowest("sea"), uv = peak("uv"), vis = hn?.vis;
   const fact = (k, v) => `<button type="button" class="fact" data-fact="${FACT_KEY[k]}"><b>${k}:</b> ${v ?? "–"}</button>`;   // dotted underline: tap for a reading
-  $("facts").innerHTML = fact("Water Temp", sea != null ? Math.round(sea) + "°C" : null) + fact("UV Index", uv != null ? (uv > 0 && uv < 0.95 ? uv.toFixed(1) : Math.round(uv)) : null)
-    + fact("Air Pressure", hn?.hpa != null ? Math.round(hn.hpa) + "mb" : null) + fact("Visibility", vis != null ? (vis >= 10000 ? Math.round(vis / 1000) : (vis / 1000).toFixed(1)) + "km" : null);
+  $("facts").innerHTML = fact("Water Temp", sea != null ? deg(sea) : null) + fact("UV Index", uv != null ? (uv > 0 && uv < 0.95 ? uv.toFixed(1) : Math.round(uv)) : null)
+    + fact("Air Pressure", hn?.hpa != null ? Math.round(hn.hpa) + "mb" : null) + fact("Visibility", vis != null ? seeing(vis).replace(" miles", "mi") : null);
   const tu = $("turns");
   tu.innerHTML = tides.length ? line(1, true) + line(-1, true) : "<span><b>Tides</b> –</span>";
   // Heights always shown (William): if the lines don't fit, the text shrinks a little rather than dropping the heights.
@@ -1479,7 +1528,7 @@ function render() {
     return `<div><span class="t">${clock(at)}</span><svg viewBox="0 0 24 24" role="img" aria-label="${lab}" fill="none" stroke="${C.accent}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${ARROW[a]}</svg><span class="v">${ss ? ss[0] : "–"}</span></div>`; }).join("");
 
   const parts = [];
-  if (D.src.mo) parts.push((BEACH.noaa ? "NOAA tides" : BEACH.model) + " " + clock(D.src.mo)); else parts.push(BEACH.noaa ? "NOAA tides not reached: tide from Open-Meteo" : BEACH.streams || BEACH.uk ? (BEACH.rule ? "Met Office model not reached: tide and stream from Open-Meteo and the Deal rule" : "Met Office model not reached: tide from Open-Meteo, no stream forecast") : "Copernicus model not reached: sea level from Open-Meteo");
+  if (D.src.mo) parts.push((BEACH.noaa ? "NOAA tides" : BEACH.harm ? "Tides worked out" : BEACH.model) + " " + clock(D.src.mo)); else parts.push(BEACH.noaa ? "NOAA tides not reached: tide from Open-Meteo" : BEACH.streams || BEACH.uk ? (BEACH.rule ? "Met Office model not reached: tide and stream from Open-Meteo and the Deal rule" : "Met Office model not reached: tide from Open-Meteo, no stream forecast") : "Copernicus model not reached: sea level from Open-Meteo");
   if (!D.src.wav && !wavesPending) parts.push(BEACH.model + " waves not reached: waves from Open-Meteo");
   if (D.src.om) parts.push("Open-Meteo " + clock(D.src.om)); else parts.push("Open-Meteo not reached");
   $("updated").textContent = "Updated: " + parts.join(" · ") + ".";
@@ -1501,7 +1550,7 @@ function drawMap(T = viewAt()) {
   const R = -y0 * 0.9, half = 42 * Math.PI / 180, ax = R * Math.sin(half), ay = -R * Math.cos(half);
   // North: the beach faces BEACH.faces, which is straight up here.
   const nr = (-BEACH.faces) * Math.PI / 180, cr = 13 * px, ccx = -Wm / 2 + 36 * px, ccy = y0 + 32 * px;
-  const nx = Math.sin(nr), ny = -Math.cos(nr), bar = 500;   // N sits just outside the ring, the way north lies
+  const nx = Math.sin(nr), ny = -Math.cos(nr), bar = IMP ? 402 : 500;   // N sits just outside the ring, the way north lies
   svg.setAttribute("viewBox", `${-Wm / 2} ${y0.toFixed(0)} ${Wm} ${Hm.toFixed(0)}`);
   // The sea in the same colours as the 3D Forecast at this time: deep blue offshore to pale aqua at the shore, greyer when rough.
   const ss = seaState(hourAt(T), streamAt(T)), water = WATER[ss ? ss[2] : 1];
@@ -1532,7 +1581,7 @@ function drawMap(T = viewAt()) {
     `<text x="${ccx + nx * cr * 1.75}" y="${ccy + ny * cr * 1.75 + 4 * px}" font-size="${12 * px}" font-weight="700" fill="${C.ink}" text-anchor="middle">N</text>` +
     // Scale bar and the map credit.
     `<path d="M${ccx + 26 * px} ${ccy + 4 * px}h${bar}" stroke="#FFFFFF" stroke-width="2" vector-effect="non-scaling-stroke"/>` +
-    `<text x="${ccx + 26 * px + bar / 2}" y="${ccy - 2 * px}" font-size="${10 * px}" fill="#FFFFFF" text-anchor="middle">500m</text>` +
+    `<text x="${ccx + 26 * px + bar / 2}" y="${ccy - 2 * px}" font-size="${10 * px}" fill="#FFFFFF" text-anchor="middle">${IMP ? "¼ mile" : "500m"}</text>` +
     `<text x="${-Wm / 2 + 6 * px}" y="${y0 + Hm - 6 * px}" font-size="${8.5 * px}" fill="${C.ink}" opacity="0.75">© OpenStreetMap contributors</text>`;
 }
 addEventListener("resize", () => drawMap());
@@ -1610,7 +1659,9 @@ const LESSONS = {
     ["What to look out for", "Waves arrive in sets, so the biggest are well above the average. A longer period carries more power and surge at the shore."],
     ["How it combines", "Swell running against the tidal stream stands up into steep, dangerous waves."]]],
   tide: ["Tide", [
-    ["What it is", BEACH.bigTide ? (BEACH.key === "deal" ? "The sea rises and falls twice a day. At Deal the difference between low and high water can be more than 5 metres at strong springs." : BEACH.springs ? `The sea rises and falls twice a day. At ${BEACH.name} the difference between low and high water can be ${BEACH.springs} at strong springs.` : `The sea rises and falls twice a day. At ${BEACH.name} the difference between low and high water is about 2 metres at strong springs, and the tide often has a long, uneven low water.`)
+    ["What it is", BEACH.tides === "once" ? `Here the sea usually rises and falls just once a day, and the tide is small: the difference between low and high water is ${BEACH.springs} at its biggest. Wind can move the sea level as much as the tide does.`
+      : BEACH.tides === "uneven" ? `The sea rises and falls twice a day, but one high is usually higher than the other, and one low lower. At ${BEACH.name} the difference between low and high water can be ${BEACH.springs}.`
+      : BEACH.bigTide ? (BEACH.key === "deal" ? "The sea rises and falls twice a day. At Deal the difference between low and high water can be more than 5 metres at strong springs." : BEACH.springs ? `The sea rises and falls twice a day. At ${BEACH.name} the difference between low and high water can be ${BEACH.springs} at strong springs.` : `The sea rises and falls twice a day. At ${BEACH.name} the difference between low and high water is about 2 metres at strong springs, and the tide often has a long, uneven low water.`)
       : `The sea rises and falls twice a day, but in the Mediterranean the tide is tiny: at ${BEACH.name} high and low water are only about 10 to 20cm apart. Wind and air pressure often move the sea level more than the tide does.`],
     ["How it shows here", "The white waterline moves down the beach as the tide comes in. The strip at the bottom says if the tide is rising or falling and when it turns. At the top, the tide line shows the next day of tides, with the dot at now, and the times of the next highs and lows."],
     ["What to look out for", "The tide rises fastest in its middle hours. Know if it's rising or falling before you walk round a headland or along a beach that can be cut off."],
@@ -1626,7 +1677,7 @@ const NOT_SURF = BEACH.notSurf;
 const RIP_BEACH = new URLSearchParams(location.search).has("rip") || !!BEACH.rip;   // Wrightsville Beach: on (rip currents are its main hazard)
 // Draft thresholds for William to check: rips run when waves push water onto a surf beach and it flows back out.
 const ripRisk = hr => !RIP_BEACH || hr?.x == null ? null : hr.x >= 1 ? "likely" : hr.x >= 0.6 && (hr.p ?? 0) >= 8 ? "possible" : null;
-const tideWord = T => { if (!BEACH.bigTide) return ""; const c = coefOf(T); return c == null ? "" : c < 45 ? (BEACH.streams ? " These are weak neap tides, so the streams are gentler than usual." : " These are weak neap tides, so the tide rises and falls less than usual.") : c > 85 ? (BEACH.streams ? " These are strong spring tides, so the streams run harder than usual." : " These are strong spring tides, so the tide rises and falls more than usual.") : ""; };
+const tideWord = T => { if (!BEACH.bigTide) return ""; const c = coefOf(T); if (ONCE) return c == null ? "" : c < 45 ? " The tide is rising and falling less than usual." : c > 85 ? " The tide is rising and falling more than usual." : ""; return c == null ? "" : c < 45 ? (BEACH.streams ? " These are weak neap tides, so the streams are gentler than usual." : " These are weak neap tides, so the tide rises and falls less than usual.") : c > 85 ? (BEACH.streams ? " These are strong spring tides, so the streams run harder than usual." : " These are strong spring tides, so the tide rises and falls more than usual.") : ""; };
 // Slack water times are for calm weather. Wind blowing the same way as the stream keeps the surface water moving and
 // delays the turn; wind blowing against it brings the turn sooner. Up to about an hour either side (William).
 const slackNote = (st, T) => { const hr = hourAt(T), k = hr?.k != null ? kmh(hr.k) : 0, c = hr?.from != null ? Math.cos((hr.from - ROT) * Math.PI / 180) : 0;
@@ -1698,9 +1749,9 @@ const READ = {
     `<p>Rip currents are ${r ? `<b>${r}</b>` : "possible"} with waves of up to <b>${hr?.x != null ? metres(hr.x) : "–"}</b>${hr?.p != null ? ` and a <b>${Math.round(hr.p)}s</b> period` : ""}. Waves push water up the beach, and it flows back out to sea in narrow, fast channels: rips. They can carry people and boards out beyond the breaking waves in seconds, even in shallow water.</p>`,
     `<h3>How to spot one</h3><p>Look for a darker, calmer-looking channel between the breaking waves, where fewer waves break. Sometimes there's foam, seaweed or sandy water drifting out to sea. Rips are often strongest around low tide, and next to groynes, piers and rocks.</p>`,
     `<h3>If you're caught in one</h3><p>Don't fight it by heading straight back to the beach. If you're on a board, stay with it. <b>Float to live</b>: lean back, keep calm and get your breath back. Then move parallel to the beach until you're out of it, and head back in. Raise your hand and shout for help.</p>`,
-    `<p>${BEACH.zone.startsWith("America/") ? "Lifeguards fly warning flags at their stands." : "Lifeguards mark the areas they watch with red and yellow flags."} In an emergency ${SOS}.</p>`]; },
-  streams(T) { if (NOSTREAM) return [`<p><b>There's almost no tidal stream at ${esc(BEACH.name)}.</b> The forecast models show hardly any movement along the beach, so there are no arrows and no slack water times.</p>`,
-      `<p>The water can still move: wind and breaking waves can set up a current, and the stream can be stronger further out and around headlands.</p>`,
+    `<p>${BEACH.country === "CA" ? "Where there are lifeguards, look for their flags and signs." : BEACH.country === "US" ? "Lifeguards fly warning flags at their stands." : "Lifeguards mark the areas they watch with red and yellow flags."} In an emergency ${SOS}.</p>`]; },
+  streams(T) { if (NOSTREAM) return [`<p><b>There's almost no tidal stream at ${esc(BEACH.name)}.</b> The forecast ${BEACH.country ? "model shows" : "models show"} hardly any movement along the beach, so there are no arrows and no slack water times.</p>`,
+      `<p>The water can still move: wind and breaking waves can set up a current, and the stream can be stronger further out${BEACH.country ? ", near inlets and harbour mouths," : ""} and around headlands.</p>`,
       `<p>The tide, wind and swell on this page aren't affected.</p>`];
     if (UNSURE) return [`<p><b>Stream times aren't confirmed for ${esc(BEACH.name)} yet.</b> ${esc(BEACH.noStreams.replace(/^not shown\. /, ""))} So the app doesn't show a direction or a slack water time.</p>`,
       `<p>Don't read this as slack water: the stream can still be running. Local sailing, rowing and swimming clubs, harbour offices and lifeguards know how it behaves close in.</p>`,
@@ -1724,7 +1775,7 @@ const READ = {
     const k = kmh(hr.k), g = hr.g != null ? kmh(hr.g) : null, word = k < 12 ? "light" : k < 29 ? "moderate" : k < 39 ? "fresh" : k < 50 ? "strong" : "gale force";
     const from = hr.from ?? 0, off = Math.abs(((from - BEACH_FACES + 540) % 360) - 180);   // 0 = straight onshore, 180 = straight offshore
     const pts = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"], name = pts[Math.round(from / 45) % 8];
-    const out = [`<p>The wind is <b>${word}</b> from the <b>${name}</b>, averaging <b>${KN(hr.k)}kn</b> (${k}km/h, Force ${bft(hr.k)})${g != null && g > k ? ` with gusts up to <b>${KN(hr.g)}kn</b> (${g}km/h, Force ${bft(hr.g)})` : ""}.${g != null && g - k >= 15 ? " Gusts that much stronger than the average can catch you out, especially on a paddleboard or in a kayak." : ""}</p>`];
+    const out = [`<p>The wind is <b>${word}</b> from the <b>${name}</b>, averaging <b>${KN(hr.k)}kn</b> (${speed(k)}, Force ${bft(hr.k)})${g != null && g > k ? ` with gusts up to <b>${KN(hr.g)}kn</b> (${speed(g)}, Force ${bft(hr.g)})` : ""}.${g != null && g - k >= 15 ? " Gusts that much stronger than the average can catch you out, especially on a paddleboard or in a kayak." : ""}</p>`];
     if (off <= 50) out.push(`<p>It's <b>onshore</b>: blowing from the sea onto the beach. It builds short, choppy waves and makes the sea messier, but it pushes anything floating back towards the shore. Getting in and out through the waves can be harder.</p>`);
     else if (off >= 112) out.push(`<p>It's <b>${off < 150 ? "cross-offshore" : "offshore"}</b>: blowing from the land out to sea${off < 150 ? " at an angle" : ""}. The water near the beach is flatter, and it gets choppier and windier further out. For anything that catches the wind, such as paddleboards, kayaks, small boats and inflatables, this is the wind to be most careful of: it pushes them away from the shore. Inflatables are especially easy to lose this way. A swimmer in the water is moved far more by the tidal stream than by the wind.</p>`);
     else { const st = streamAt(T), toSouth = Math.cos((from - ROT) * Math.PI / 180) > 0, against = st && st.v >= 0.3 && st.north === toSouth;   // toSouth: towards your right
@@ -1735,13 +1786,13 @@ const READ = {
     return out; },
   swell(T) { const hr = hourAt(T); if (hr?.x == null) return ["<p>There's no wave forecast for this time.</p>"];
     const typ = hr.hs ?? hr.x / 1.8, p = hr.p != null ? Math.round(hr.p) : null;
-    const out = [`<p>The Swell badge reads <b>&lt;${metres(hr.x)}${p != null ? " @" + p + "s" : ""}</b>, where &lt; means "up to": the largest waves you're likely to meet are up to <b>${metres(hr.x)}</b> high${p != null ? `, and a wave arrives every <b>${p} seconds</b> (the period)` : ""}. ${SW2 ? "The arrowhead points the way the swell is travelling." : ""}</p>`, `<p>Most waves are around <b>${metres(typ)}</b>, but every so often a bigger one comes through, up to <b>${metres(hr.x)}</b>. Plan for the biggest, not the average.</p>`];
+    const out = [`<p>The Swell badge reads <b>&lt;${metres(hr.x)}${p != null ? " @" + p + "s" : ""}</b>, where &lt; means "up to": the largest waves you're likely to meet are up to <b>${metres(hr.x)}</b> high${p != null ? `, and a wave arrives every <b>${p} seconds</b> (the period)` : ""}. ${SW2 ? "The arrowhead points the way the swell is travelling." : ""}</p>`, `<p>Most waves are around <b>${typical(typ)}</b>, but every so often a bigger one comes through, up to <b>${metres(hr.x)}</b>. Plan for the biggest, not the average.</p>`];
     if (p != null) { const L = Math.round(1.56 * p * p), x6 = Math.round(p / 6 * 10) / 10;
       out.push(`<h3>The period: ${p}s</h3><p>The period is the time between one wave and the next passing the same spot. It's easy to forget, but it matters as much as the height.</p>`,
         `<p>${p < 7 ? "That's <b>short</b>. These waves were made by wind nearby: close together, steep and choppy, with less power in each one but little time to recover between them."
           : p <= 10 ? "That's a <b>medium</b> period: fairly organised waves with a moderate amount of power."
           : "That's <b>long</b>: groundswell made by storms far away. It arrives in tidy sets with long, calm-looking lulls in between, and lots of power."}</p>`,
-        `<p>Out in deep water, waves with a ${p}s period are about <b>${L}m</b> apart. The swell travels at about <b>${Math.round(0.78 * p * 3.6)}km/h</b>, and slows down as the water gets shallower closer to the shore. The longer the period, the deeper the water each wave moves and the more power it carries: ${p >= 8 ? `a ${p}s wave carries about <b>${x6}×</b> the power of a 6s wave of the same height.` : `a 12s wave carries about twice the power of a 6s wave of the same height.`}</p>`,
+        `<p>Out in deep water, waves with a ${p}s period are about <b>${IMP ? Math.round(feet(L) / 10) * 10 + "ft" : L + "m"}</b> apart. The swell travels at about <b>${speed(Math.round(0.78 * p * 3.6))}</b>, and slows down as the water gets shallower closer to the shore. The longer the period, the deeper the water each wave moves and the more power it carries: ${p >= 8 ? `a ${p}s wave carries about <b>${x6}×</b> the power of a 6s wave of the same height.` : `a 12s wave carries about twice the power of a 6s wave of the same height.`}</p>`,
         `<p>So at the shore, a longer period means waves that <b>feel bigger than their height</b>: they break harder, surge further up the beach and pull back more strongly, ${BEACH.shore ? `especially on ${BEACH.shore}` : "and the bigger they are the more this shows"}. ${p >= 10 ? "A lull between sets can make the sea look calmer than it is." : "A short period means the next wave arrives quickly, so there's little time between them to get in, get out or recover."}</p>`); }
     const st = streamAt(T); if (hr.d != null && st && st.v >= 0.4) { const swToSouth = Math.cos((hr.d - ROT) * Math.PI / 180) > 0.25, swToNorth = Math.cos((hr.d - ROT) * Math.PI / 180) < -0.25;
       if ((swToSouth && st.north) || (swToNorth && !st.north)) out.push(`<p>The waves are running <b>against the tidal stream</b>, which makes them steeper and quicker to break.</p>`); }
@@ -1752,8 +1803,8 @@ const READ = {
       now != null ? `<p>The sea is <b>${cmMean(now)}</b> compared with its average level over the next few days.</p>` : "",
       `<p>The Mediterranean has a very small tide: here high and low water are only about 10 to 20cm apart, so the waterline hardly moves. The tide waves that sweep the Atlantic barely get in through the narrow Strait of Gibraltar.</p>`,
       `<p>The weather often moves the sea more than the tide. Low air pressure lets the sea rise (about 1cm for every 1mb), and a strong onshore wind piles water against the coast. The sea levels in this app, from the Copernicus Mediterranean model, already include both.</p>`].filter(Boolean);
-    return [`<p>The tide is <b>${hi ? "rising" : "falling"}</b>. ${hi ? "High" : "Low"} tide is at <b>${clock(td.next.t)}</b>, in ${until(td.next.t - T)}${dh != null ? `, and the sea will ${hi ? "rise" : "fall"} another <b>${dh.toFixed(1)}m</b> by then` : ""}.</p>`,
-      now != null ? `<p>The water is <b>${aboveCD(now)}</b> above chart datum (the level of the lowest tides). ${hi ? `As it rises, the beach gets narrower and the waves break closer to the top of the ${BEACH.shore ? (BEACH.shoreK > 1.2 ? "rocks" : "shingle") : "beach"}, so keep an eye on your things and your way out.` : "As it falls, more beach and any sandbanks appear, and the waves break further out."}</p>` : "",
+    return [`<p>The tide is <b>${hi ? "rising" : "falling"}</b>. ${hi ? "High" : "Low"} tide is at <b>${clock(td.next.t)}</b>, in ${until(td.next.t - T)}${dh != null ? `, and the sea will ${hi ? "rise" : "fall"} another <b>${tideM(dh)}</b> by then` : ""}.</p>`,
+      now != null ? `<p>The water is <b>${tideM(Math.abs(now + CD))}</b> ${now + CD < 0 ? "below" : "above"} chart datum (${BEACH.noaa ? "the average level of the lowest tide each day" : "the level of the lowest tides"}). ${hi ? `As it rises, the beach gets narrower and the waves break closer to the top of the ${BEACH.shore ? (BEACH.shoreK > 1.2 ? "rocks" : "shingle") : "beach"}, so keep an eye on your things and your way out.` : "As it falls, more beach and any sandbanks appear, and the waves break further out."}</p>` : "",
       `<p>${tideWord(T).trim() || "The tides are about average size today."}</p>`].filter(Boolean); }
 };
 const NAMES = { race: BEACH.race ?? "Tide race", rip: "Rip currents", streams: "Tidal streams", wind: "Wind", swell: "Swell", tide: "Tide" };
@@ -1763,14 +1814,15 @@ const FACT_NAMES = { water: "Water temperature", uv: "UV index", pressure: "Air 
 const todayHours = () => { const now = Date.now(); return (D?.hours ?? []).filter(h => dayKey(h.t) === dayKey(now)); };
 const FACT_READ = {
   water() { const v = todayHours().map(h => h.sea).filter(x => x != null); if (!v.length) return ["<p>There's no water temperature forecast for today.</p>"];
-    const c = Math.min(...v), r = Math.round(c);
+    const c = Math.min(...v);
     const band = c < 6 ? ["<b>very cold</b>", "Even people used to winter sea keep their time in the water short at this temperature, and a fall in from a board or kayak is serious. Cold water shock and losing the use of your hands come quickly."]
       : c < 11 ? ["<b>cold</b>", "This is winter water. Your body reacts to it within seconds, even if you're in the sea all year."]
       : c < 15 ? ["<b>cool</b>", "It still takes your breath away when you get in, and you'll cool down faster than you think if you stay in long."]
       : c < 18 ? ["<b>fresh</b>", "Comfortable for many people, but a wetsuit still helps if you'll be in or on the water for long."]
-      : ["<b>mild</b>", "This is about as warm as the sea gets here. You can stay in longer, but you still lose heat in the water."];
-    return [`<p>The sea is about <b>${r}°C</b> today at its coldest, which is ${band[0]}. ${band[1]}</p>`,
-      `<p>For the first minute in cold water you'll gasp and breathe fast: that's <b>cold water shock</b>. Get in slowly, and let your breathing settle before you swim or climb back on. If you fall in unexpectedly, float on your back for a minute until it passes.</p>`,
+      : c >= 22 && BEACH.country ? ["<b>warm</b>", "Most people are comfortable in it for a long time, but you still lose heat in the water."]
+      : ["<b>mild</b>", (BEACH.country ? "" : "This is about as warm as the sea gets here. ") + "You can stay in longer, but you still lose heat in the water."];
+    return [`<p>The sea is about <b>${deg(c)}</b> today at its coldest, which is ${band[0]}. ${band[1]}</p>`,
+      BEACH.country && c >= 22 ? "" : `<p>For the first minute in cold water you'll gasp and breathe fast: that's <b>cold water shock</b>. Get in slowly, and let your breathing settle before you swim or climb back on. If you fall in unexpectedly, float on your back for a minute until it passes.</p>`,
       c < 15 ? `<p>${c < 11 ? "Gloves, boots and a hat make a real difference. " : ""}Dress for falling in, not just for the air. Keep time in the water short, get out before you feel numb, and get warm straight away. You can keep getting colder for a while after you get out (the <b>afterdrop</b>), so have warm layers and a hot drink ready.</p>` : "",
       `<p class="draft">This is the forecast for the sea off ${BEACH.name}, which can differ from the shallow water near the beach by a degree or so.</p>`].filter(Boolean); },
   uv() { const v = todayHours().map(h => h.uv).filter(x => x != null); if (!v.length) return ["<p>There's no UV forecast for today.</p>"];
@@ -1790,15 +1842,15 @@ const FACT_READ = {
       : "<b>high</b>: settled weather, often light winds and calm seas";
     const out = [`<p>The air pressure is <b>${Math.round(p)}mb</b>, which is ${band}. Average at sea level is about 1013mb.</p>`];
     if (d != null) out.push(`<p>Over the next 6 hours it's ${Math.abs(d) < 1.5 ? "<b>steady</b>, so the weather shouldn't change much" : d < 0 ? `<b>falling</b> by ${Math.round(-d)}mb, ${d <= -6 ? "which is fast: expect the wind to pick up and the sea to get rougher" : "so the weather may turn more unsettled and windier"}` : `<b>rising</b> by ${Math.round(d)}mb, so the weather should settle${d >= 6 ? ", though a fast rise can bring a blustery spell first" : ""}`}.</p>`);
-    out.push(`<p>Pressure also moves the sea itself. Each 1mb below average lets the sea rise about 1cm higher than the normal tide, so ${p < 1003 ? `today the sea may be around <b>${Math.round(1013 - p)}cm higher</b> than ${BEACH.bigTide ? "the tide tables say" : "usual"}. With strong onshore wind this can add up to a storm surge.` : p > 1023 ? `today it may be around <b>${Math.round(p - 1013)}cm lower</b> than ${BEACH.bigTide ? "the tide tables say" : "usual"}.` : "today the difference is small."} The ${BEACH.streams ? "Met Office" : "Copernicus"} sea levels in this app already allow for it.</p>`);
+    out.push(`<p>Pressure also moves the sea itself. Each 1mb below average lets the sea rise about ${smallCm(1)} higher than the normal tide, so ${p < 1003 ? `today the sea may be around <b>${smallCm(1013 - p)} higher</b> than ${BEACH.bigTide ? "the tide tables say" : "usual"}. With strong onshore wind this can add up to a storm surge.` : p > 1023 ? `today it may be around <b>${smallCm(p - 1013)} lower</b> than ${BEACH.bigTide ? "the tide tables say" : "usual"}.` : "today the difference is small."} ${BEACH.country ? "The tide times and heights in this app are predictions for average pressure, so they don't allow for it." : `The ${BEACH.streams ? "Met Office" : "Copernicus"} sea levels in this app already allow for it.`}</p>`);
     return out; },
   vis() { const hn = hourAt(Date.now()); if (hn?.vis == null) return ["<p>There's no visibility forecast for now.</p>"];
-    const km = hn.vis / 1000, shown = km >= 10 ? Math.round(km) : km.toFixed(1);
+    const km = hn.vis / 1000;
     const band = km < 1 ? ["<b>fog</b>", "Boats can't see you and you can lose sight of the shore very quickly. Even close to the beach it's very hard to see or be seen."]
       : km < 4 ? ["<b>poor</b>", "It's hard to see landmarks, and hard for boats and people on the shore to see you. Stay close in and somewhere you're easy to find."]
       : km < 10 ? ["<b>moderate</b>", "You'll see the coast clearly, but things further out are hazy."]
       : ["<b>good</b>", "You can see a long way, which makes it easier to pick landmarks and spot boats."];
-    return [`<p>Visibility is about <b>${shown}km</b> right now, which is ${band[0]}. ${band[1]}</p>`,
+    return [`<p>Visibility is about <b>${seeing(hn.vis)}</b> right now, which is ${band[0]}. ${band[1]}</p>`,
       `<p>From a boat, a head in the water or a low kayak is hard to spot even on a clear day. Bright colours, a bright hat or a tow float make you much easier to see, and tell someone on the shore where you're going.</p>`]; },
 };
 // ---------- Warning screens: Rising Tide, Water Quality and Flood Tide (William, 23 and 24 Dec 2026; rulebook T5, Q8, T6) ----------
@@ -2076,7 +2128,7 @@ function planAt(a, T) {
     const td = tideAt(T);
     if (BEACH.bigTide && td && td.rising) add(0, `Tide rising, high at ${clock(td.next.t)}: rocks, sandbars and paths under cliffs can be cut off well before high water`, "i");
     // Heat 28°C an i, 32°C+ a warning; strong sun an i; thunderstorms a warning.
-    if (hr.c != null && hr.c >= 32) add(1, `Very hot, ${Math.round(hr.c)}°C: little shade on a beach`); else if (hr.c != null && hr.c >= 28) add(0, `Hot, ${Math.round(hr.c)}°C: little shade on a beach`, "i");
+    if (hr.c != null && hr.c >= 32) add(1, `Very hot, ${deg(hr.c)}: little shade on a beach`); else if (hr.c != null && hr.c >= 28) add(0, `Hot, ${deg(hr.c)}: little shade on a beach`, "i");
     if (hr.uv != null && hr.uv >= 6) add(0, `Strong sun, UV ${Math.round(hr.uv)}: skin burns quickly`, "i");
     if (hr.code != null && hr.code >= 95) add(2, a === "fish" ? "Thunderstorms: a long rod on an open beach or rocks attracts lightning" : "Thunderstorms: lightning on an open beach or headland");
   }
@@ -2086,7 +2138,7 @@ function planAt(a, T) {
   for (const h of hits) { if (SW && h[0] === "wind" && h[1] === "swell") continue;   // William (24 Dec 2026): no wind-against-swell line for swimming
     if (SW && h[1] === "stream") add(0, h[0] === "wind" ? "Wind against the stream: a short, steep, choppy sea" : "Swell against the stream: steeper waves", "i"); else add(2, h[2]); }
   if (wvt && a !== "boat" && a !== "walk" && a !== "fish" && !hits.some(h => h[0] === "wind" && h[1] === "stream")) { if (SW) add(0, "Wind against the stream: a short, steep, choppy sea", "i"); else add(1, `Wind over tide: wind against the stream makes a short, steep, choppy sea`); }
-  if (hr.vis != null) { const km = hr.vis / 1000; if (km < 1) add(2, "Fog: you can't see or be seen"); else if (km < 2) { if (SW || a === "walk" || a === "fish") add(0, `Poor visibility, ${km.toFixed(1)}km`, "i"); else add(1, `Poor visibility, ${km.toFixed(1)}km`); } }   // swimming 1-2km = i (William, 24 Dec 2026)
+  if (hr.vis != null) { const km = hr.vis / 1000; if (km < 1) add(2, "Fog: you can't see or be seen"); else if (km < 2) { if (SW || a === "walk" || a === "fish") add(0, `Poor visibility, ${seeing(hr.vis)}`, "i"); else add(1, `Poor visibility, ${seeing(hr.vis)}`); } }   // swimming 1-2km = i (William, 24 Dec 2026)
   { const rr = ripRisk(hr); if (rr && a !== "sail" && a !== "boat" && a !== "walk" && a !== "fish") add(rr === "likely" && a === "swim" ? 2 : 1, `Rip currents ${rr} with this swell`); }
   if (hr.day === 0) add(SW || a === "boat" || a === "walk" || a === "fish" ? 1 : 2, SW ? "It's dark: you're hard to see, and it's hard to find your way back" : "It's dark");
   // Cold water (21 Dec 2026): a warning below 10°C; 10-15°C is an i line (true all winter, so not counted as a warning). Was a warning below 15°C.
@@ -2096,9 +2148,9 @@ function planAt(a, T) {
   // William (23 Dec): for swimming too, going in is the point: say how cold water affects an unprotected swimmer over time
   // (the RNLI / RYA 1-10-1 guidance: cold water shock in the first minute, arms and legs can weaken within about 10 minutes, hypothermia from about an hour).
   const SWIM_COLD = () => "without a wetsuit, cold water shock hits in the first minute, and arms and legs can weaken within 10 minutes (depending on the individual)";
-  if (PA_WARN && hr.sea != null && hr.sea < 15 && a !== "walk") add(1, `Cold water, ${Math.round(hr.sea)}°C: ${a === "dive" ? DIVE_WEAR(hr.sea) : SW ? SWIM_COLD(hr.sea) : "cold water shock if you go in"}`, hr.sea >= 10);
-  else if (a === "dive" && hr.sea != null) add(-1, `Water ${Math.round(hr.sea)}°C: ${DIVE_WEAR(hr.sea)}`);
-  else if (hr.sea != null && hr.sea < 12 && a !== "dive" && a !== "sail" && a !== "boat" && a !== "walk" && a !== "fish") add(-1, `Water ${Math.round(hr.sea)}°C: cold water shock if you go in`);
+  if (PA_WARN && hr.sea != null && hr.sea < 15 && a !== "walk") add(1, `Cold water, ${deg(hr.sea)}: ${a === "dive" ? DIVE_WEAR(hr.sea) : SW ? SWIM_COLD(hr.sea) : "cold water shock if you go in"}`, hr.sea >= 10);
+  else if (a === "dive" && hr.sea != null) add(-1, `Water ${deg(hr.sea)}: ${DIVE_WEAR(hr.sea)}`);
+  else if (hr.sea != null && hr.sea < 12 && a !== "dive" && a !== "sail" && a !== "boat" && a !== "walk" && a !== "fish") add(-1, `Water ${deg(hr.sea)}: cold water shock if you go in`);
   const wq = wqRisk(T); if (wq) add(1, wq);   // water quality, the same line for every activity (William, 24 Dec 2026)
   const lv = Math.max(0, ...P.map(p => p[0]));
   return { lv, P, score: lv * 100 + P.reduce((n, p) => n + Math.max(0, p[0]), 0) };
@@ -2266,11 +2318,14 @@ function intensityRead(T) {
     rng = pairs.length ? Math.max(...pairs.map(([p, q]) => Math.abs(p.h - q.h))) : null;   // the day's biggest rise or fall
   const word = cf == null ? null : cf < 45 ? "<b>weak neaps</b>" : cf > 85 ? "<b>strong springs</b>" : d < half / 2 ? "<b>easing</b> from strong springs towards weak neaps" : "<b>building</b> from weak neaps towards strong springs";
   const nm = moonName(a).toLowerCase().replace(/ moon$/, ""), m = /quarter/.test(nm) ? "at its " + nm : nm;
-  const out = [`<p>${dw} moon is <b>${m}</b>, ${Math.round(a)} days after the last new moon.${word ? ` The tides are ${word}` : ""}${rng != null && isFinite(rng) ? `, with the sea rising and falling up to <b>${rng.toFixed(1)}m</b> between high and low water` : ""}${word ? "." : ""}</p>`,
+  if (ONCE) return [`<p>${rng != null && isFinite(rng) ? `The sea is rising and falling up to <b>${tideM(rng)}</b> between high and low water on this day.` : ""} The bar compares this day's tidal range with the last two weeks and the next few days: small on the left, big on the right.</p>`,
+    `<h3>One tide a day</h3><p>Most coasts have two high waters a day. Along this part of the Gulf there's usually just one high and one low, and the tide is small. It's biggest when the moon is furthest north or south of the equator, and smallest about a week later, when it crosses the equator. Around then there can be two small tides in a day.</p>`,
+    `<h3>What it means for you</h3><p>The sea level here changes slowly, and wind can move it as much as the tide does. A strong onshore wind can bring the water well up the beach at any time.</p>`];
+  const out = [`<p>${dw} moon is <b>${m}</b>, ${Math.round(a)} days after the last new moon.${word ? ` The tides are ${word}` : ""}${rng != null && isFinite(rng) ? `, with the sea rising and falling up to <b>${tideM(rng)}</b> between high and low water` : ""}${word ? "." : ""}</p>`,
     `<p>The bar fills from weak neaps on the left to strong springs on the right. It compares this day's tidal range with the last two weeks and the next few days.</p>`,
     `<h3>Strong springs</h3><p>At <b>new moon</b> and <b>full moon</b>, the sun and the moon are in a line. The sun's pull adds to the moon's, so the tide waves that travel along our coasts are bigger: higher highs, lower lows, and the fastest tidal streams. The name has nothing to do with the season: the tide "springs up".</p>`,
     `<h3>Weak neaps</h3><p>At the <b>first quarter</b> and <b>last quarter</b> (the half moons), the sun pulls at right angles to the moon and partly cancels it out. The tide waves are smaller: lower highs, higher lows, and gentler streams.</p>`,
-    `<h3>The fortnightly rhythm</h3><p>So the tides swing from strong springs to weak neaps and back about every two weeks, taking about a week each way. Around the UK the biggest tides come a day or two after the new or full moon, because the sea takes time to respond. The very biggest strong springs of the year come around the equinoxes in March and September.</p>`,
+    `<h3>The fortnightly rhythm</h3><p>So the tides swing from strong springs to weak neaps and back about every two weeks, taking about a week each way. ${BEACH.country ? "Usually" : "Around the UK"} the biggest tides come a day or two after the new or full moon, because the sea takes time to respond. The very biggest strong springs of the year come around the equinoxes in March and September.</p>`,
     `<h3>What's coming</h3><p>${[[quart, `The next ${nextHalf} is around <b>${F_DATE.format(new Date(quart))}</b>, so expect weak neaps a day or two after.`], [syz, `The next ${nextBig} is around <b>${F_DATE.format(new Date(syz))}</b>, so expect strong springs a day or two after.`]].sort((x, y) => x[0] - y[0]).map(x => x[1]).join(" ")}</p>`,
     `<h3>What it means for you</h3><p>On strong springs ${!BEACH.streams ? "" : `the streams ${BEACH.key === "deal" ? "at Deal run hardest, especially going north" : `at ${BEACH.name} run hardest`}, `}the sea comes further up the beach at high water and goes further out at low water, so the beach changes fast in the middle of the tide. On weak neaps ${BEACH.streams ? "the streams are gentler and " : ""}the sea moves less, which makes them a better time for beginners, families and longer trips.</p>`];
   return out;
@@ -2398,7 +2453,7 @@ async function shareCard() {
   // Footer: the link, and the data credits the licences ask for.
   const y0 = headH + sh;
   txt("Full forecast:", P, y0 + 24, 14, 700); txt(APP_URL.replace("https://", "").replace(/\/$/, ""), P, y0 + 42, 14, 500);
-  txt(BEACH.streams || BEACH.uk ? "Data: Met Office model via E.U. Copernicus Marine Service" : "Data: E.U. Copernicus Marine Service (Mediterranean models)", P, y0 + 61, 10.5, 400, "#20243FCC");
+  txt(BEACH.noaa ? "Data: NOAA tide predictions, E.U. Copernicus Marine Service" : BEACH.harm ? "Data: TICON-4 tides (CC BY 4.0), E.U. Copernicus Marine Service" : BEACH.streams || BEACH.uk ? "Data: Met Office model via E.U. Copernicus Marine Service" : "Data: E.U. Copernicus Marine Service (Mediterranean models)", P, y0 + 61, 10.5, 400, "#20243FCC");
   txt(BEACH.streams || BEACH.uk ? "and Open-Meteo.com (Met Office data, CC BY-SA 4.0)." : "and Open-Meteo.com (CC BY 4.0).", P, y0 + 74, 10.5, 400, "#20243FCC");
   txt("A guide, not a guarantee. Always look at the sea yourself.", P, y0 + 87, 10.5, 400, "#20243FCC");
   return await new Promise(ok => cv.toBlob(ok, "image/png"));
@@ -2505,7 +2560,7 @@ async function wqAdvisories(now) {
 let wqBusy = null;
 const loadWq = () => wqBusy ??= loadWq1().finally(() => { wqBusy = null; });
 async function loadWq1() {
-  if (!WQ_ON) return;
+  if (!WQ_ON || (BEACH.country && !WQ_SET.us)) return;   // US and Canada: no tube until that beach has its own official source
   if (!WQ) { try { const r = await fetch("water/ratings.json?d=2026-12-24"); if (!r.ok) throw new Error(r.status); WQ = wqMatch(await r.json()); } catch (e) { console.warn("ratings", e); return; } drawTube(); wqCredit(); }
   if ((!WQ.us && !WQ_FEED[WQ.co]) || (wqLive && Date.now() - wqLive.at < 10 * 60000)) return;
   try { wqLive = await (WQ.us ? wqAdvisories : wqReleases)(Date.now()); }
@@ -2594,13 +2649,13 @@ function seaNow(T) {
   out.push(`Beach: ${BEACH.name} (${BEACH.place})${BEACH.shore ? ", " + BEACH.shore : ""}, facing ${compassName(BEACH.faces)} (${BEACH.faces}°). Time: ${F_DAY.format(new Date(T))} ${clock(T)}.`);
   if (hr?.k != null) { const off = Math.abs(((hr.from - BEACH.faces + 540) % 360) - 180);
     out.push(`Wind: from the ${compassName(hr.from)}, average ${KN(hr.k)}kn${hr.g != null ? `, gusts ${KN(hr.g)}kn` : ""}, ${off <= 50 ? "onshore" : off >= 112 ? "offshore" : "cross-shore"}.`); }
-  if (hr?.x != null) out.push(`Waves: most around ${metres(hr.hs ?? hr.x / 1.8)}, largest up to ${metres(hr.x)}${hr.p != null ? `, period ${Math.round(hr.p)}s` : ""}${hr.d != null ? `, coming from the ${compassName(hr.d)}` : ""}.`);
+  if (hr?.x != null) out.push(`Waves: most around ${typical(hr.hs ?? hr.x / 1.8)}, largest up to ${metres(hr.x)}${hr.p != null ? `, period ${Math.round(hr.p)}s` : ""}${hr.d != null ? `, coming from the ${compassName(hr.d)}` : ""}.`);
   if (st) out.push(`Tidal stream: ${streamStage(st, T) === 0 ? "slack water" : `flowing ${sDir(st.north)} (to the ${st.north ? "left" : "right"} looking out to sea), ${stageWord(st, T)}`}, turns in ${until(st.turn - T)}.`);
   else out.push(BEACH.streams ? "Tidal stream: no forecast." : UNSURE ? "Tidal stream: there is one, but its times aren't confirmed at this beach." : "Tidal stream: almost none at this beach.");
-  if (td) out.push(`Tide: ${td.rising ? "rising" : "falling"}, ${td.rising ? "high" : "low"} at ${clock(td.next.t)}${lv != null && td.next.h != null ? `, ${Math.abs(td.next.h - lv).toFixed(1)}m still to ${td.rising ? "rise" : "fall"}` : ""}.${tideWord(T)}`);
+  if (td) out.push(`Tide: ${td.rising ? "rising" : "falling"}, ${td.rising ? "high" : "low"} at ${clock(td.next.t)}${lv != null && td.next.h != null ? `, ${tideM(Math.abs(td.next.h - lv))} still to ${td.rising ? "rise" : "fall"}` : ""}.${tideWord(T)}`);
   if (sea) out.push(`Forecast sea state: ${sea[1]}.`);
-  if (hr?.vis != null) out.push(`Visibility: about ${(hr.vis / 1000).toFixed(hr.vis < 10000 ? 1 : 0)}km.`);
-  if (hr?.sea != null) out.push(`Water temperature: about ${Math.round(hr.sea)}°C.`);
+  if (hr?.vis != null) out.push(`Visibility: about ${seeing(hr.vis)}.`);
+  if (hr?.sea != null) out.push(`Water temperature: about ${deg(hr.sea)}.`);
   return out.join("\n");
 }
 // The guide: what the forecast means you should see, and how to check it with your own eyes.
@@ -2704,7 +2759,7 @@ const BIO = { swim: "open water swimming, from first dips to longer sea swims", 
 const REVIEWS = [["Really clear about how the tide and streams work here.", 5], ["Patient, friendly and well organised.", 5], ["Great session, learned a lot about reading the sea.", 4]];
 const coachKm = c => { const o = coachFrom ?? SPOT, lat = c.lat ?? SPOT.lat + c.dy / 111.2, lon = c.lon ?? SPOT.lon + c.dx / (111.2 * Math.cos(SPOT.lat * Math.PI / 180));
   const r = Math.PI / 180, a = Math.sin((lat - o.lat) * r / 2) ** 2 + Math.cos(o.lat * r) * Math.cos(lat * r) * Math.sin((lon - o.lon) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(a)); };
-const kmText = km => km < 1 ? "under 1km" : km < 10 ? km.toFixed(1) + "km" : Math.round(km) + "km";
+const kmText = km => IMP ? (km < 1.61 ? "under 1 mile" : km < 16.1 ? (km / 1.609344).toFixed(1) + " miles" : Math.round(km / 1.609344) + " miles") : km < 1 ? "under 1km" : km < 10 ? km.toFixed(1) + "km" : Math.round(km) + "km";
 // Placeholder pictures (drawn, not photos): a head-and-shoulders portrait, and simple sea scenes for the profile.
 const coachPhoto = (c, size) => `<svg class="coach-photo" width="${size}" height="${size}" viewBox="0 0 64 64" role="img" aria-label="Sample photo of ${esc(c.name)}"><defs><linearGradient id="cg${c.id}-${size}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${c.hue},70%,78%)"/><stop offset="1" stop-color="hsl(${c.hue},60%,48%)"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#cg${c.id}-${size})"/><circle cx="32" cy="25" r="11" fill="#0C285A"/><path d="M10 64c2-14 11-21 22-21s20 7 22 21z" fill="#0C285A"/></svg>`;
 // No photo yet (an unclaimed listing): the coach's activity icon over a little map of where they teach, in the
@@ -3119,13 +3174,13 @@ const showDisc = () => { if (matchMedia("(display-mode: standalone)").matches ||
 $("discOk").addEventListener("click", () => { $("disclaimer").hidden = true; try { localStorage.setItem("tc-disclaimer", DISC_VERSION); } catch {} countVisit(); floodStart(); });
 // The menu (top left): the less-used pages.
 const INFO = {
-  data: ["Data sources", BEACH.noaa ? `<p><b>Tide:</b> NOAA tide predictions for station 8658163, Wrightsville Beach (Johnnie Mercer's Pier), from the NOAA Center for Operational Oceanographic Products and Services. Heights are above Mean Lower Low Water (MLLW), the chart datum used on US charts. If NOAA can't be reached, sea level comes from Open-Meteo.</p>
-    <p><b>Tidal streams:</b> not shown. There's no reliable forecast of the stream along this open beach, so we show none rather than estimate it. The strong tidal currents here run through Masonboro Inlet and Mason Inlet, at each end of the island.</p>
-    <p><b>Waves:</b> Copernicus global wave model (about 9 km), for the sea off the beach. Generated using E.U. Copernicus Marine Service Information.</p>
+  data: ["Data sources", TIDE_5D ? `${BEACH.harm ? `<p><b>Tide:</b> worked out on your phone from the measurements of the tide gauge at ${BEACH.station}. Tidal constants from TICON-4 (Hart-Davis, Dettmering and Seitz, 2025, SEANOE, <a href="https://doi.org/10.17882/109129" rel="noopener">doi.org/10.17882/109129</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>), adapted. These aren't the official Canadian tide tables. Heights are above the average of each year's lowest predicted tide, which is close to the zero on Canadian charts.</p>` : `<p><b>Tide:</b> NOAA tide predictions for station ${BEACH.station}, from the NOAA Center for Operational Oceanographic Products and Services. Heights are above Mean Lower Low Water (MLLW), the chart datum used on US charts. If NOAA can't be reached, sea level comes from Open-Meteo.</p>`}
+    <p><b>Tidal streams:</b> ${BEACH.noStreams}</p>
+    <p><b>Waves:</b> Copernicus global wave model (about ${IMP ? "6 miles" : "9 km"}), for the sea off the beach. Generated using E.U. Copernicus Marine Service Information.</p>
     <p><b>Wind, weather, UV, pressure and visibility:</b> Open-Meteo.com best-match weather models, mostly NOAA's (CC BY 4.0). <b>Water temperature</b>, and waves when the wave model can't be reached: Open-Meteo.</p>
     <p><b>Sun and moon times:</b> worked out on your phone, using formulas from SunCalc by Vladimir Agafonkin (BSD licence).</p>
     <p><b>Map:</b> coastline, beach and pier © OpenStreetMap contributors (ODbL), via Overture Maps.</p>
-    <p><b>Accuracy:</b> NOAA's predictions are for calm weather: wind and air pressure can make the tide earlier or later, and higher or lower. The global wave model is coarse (about 9km), so waves at the beach can differ, especially close in. Wrightsville Beach is new in the beta and hasn't been checked against local knowledge yet.</p>
+    <p><b>Accuracy:</b> ${BEACH.harm ? "the" : "NOAA's"} predictions are for average weather: wind and air pressure can make the tide earlier or later, and higher or lower. The global wave model is coarse (about ${IMP ? "6 miles" : "9km"}), so waves at the beach can differ, especially close in. ${BEACH.name} is new in the beta and hasn't been checked against local knowledge yet.</p>
     <p id="infoUpdated"></p>` : BEACH.uk ? `<p><b>Tide${BEACH.streams ? ", tidal streams" : ""} and waves:</b> Met Office North-West Shelf ocean and wave models (1.5 km), for the sea about ${BEACH.km}km off ${BEACH.place}. Generated using E.U. Copernicus Marine Service Information.${BEACH.streams ? (BEACH.clock ? " Stream turns are worked out from high water, using the average of the sources that agree. Its strength comes from the model." : " Stream direction and turns come from the model; there's no local rule here yet.") : ""}</p>
     ${BEACH.streams ? "" : `<p><b>Tidal streams:</b> ${BEACH.noStreams}</p>`}
     <p><b>Wind, weather, UV, pressure and visibility:</b> Met Office UKV (2 km) and global models, contains Met Office data licensed under CC BY-SA 4.0, via <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). <b>Water temperature</b>, and waves when the Met Office wave model can't be reached: Open-Meteo.</p>
