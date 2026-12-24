@@ -246,6 +246,7 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .coach-review { background: #FFFFFF73; border-radius: 12px; padding: 8px 12px; margin: 0 0 6px !important; }
 .coach-links { display: flex; gap: 8px; flex-wrap: wrap; }
 .coach-links span { padding: 8px 14px; border-radius: 18px; background: var(--swell); color: var(--stream); font-weight: 600; font-size: 14px; opacity: .7; }
+.coach-links a { padding: 8px 14px; border-radius: 18px; background: var(--swell); color: var(--stream); font-weight: 600; font-size: 14px; text-decoration: none; }
 .chips[hidden] { display: none; }
 .kit-shop { display: inline-flex; align-items: center; text-decoration: none; }
 .coach-txt .kit-name { font-size: 22px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; margin-bottom: 3px; overflow-wrap: anywhere; }
@@ -337,6 +338,7 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .survey-banner .x-close { position: absolute; top: 6px; right: 6px; float: none; margin: 0; width: 32px; height: 32px; padding: 7px; background: #20243F12; }
 .survey-banner .x-close svg { width: 18px; height: 18px; }
 .map-strip[hidden] { display: none; }
+.coach-map svg { display: block; width: 100%; height: auto; }
 /* Water quality test tube (William, 24 Dec 2026): bottom left, mirroring the share button; the words beside it keep the year with the rating */
 .tube-btn { position: absolute; left: 10px; bottom: 10px; height: 38px; display: flex; align-items: center; gap: 7px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; z-index: 2; text-align: left; }
 .tube-btn[hidden] { display: none; }
