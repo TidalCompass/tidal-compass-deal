@@ -110,7 +110,8 @@ public extension Forecast {
     }
 
     /// Every reason for one activity at a moment (web planAt). nil without a wind forecast.
-    func riskReasons(_ a: Activity, at date: Date) -> [RiskReason]? {
+    /// `water` is the water quality line for this moment (WaterQuality.risk), the same for every activity.
+    func riskReasons(_ a: Activity, at date: Date, water: String? = nil) -> [RiskReason]? {
         guard let h = conditions(at: date), let kKmh = h.windKmh else { return nil }
         let gKmh = h.gustKmh ?? kKmh, from = h.windFromDeg ?? 0, rel = rel(from)
         let st = stream(at: date), sk = st?.speedKmh, sdir = st.map(streamDirection) ?? ""
@@ -262,6 +263,7 @@ public extension Forecast {
                 : "cold water shock if you go in"
             add(1, "Cold water, \(Int(sea.rounded()))°C: \(what)", sea >= 10 ? 1 : 0)
         } else if a == .dive, let sea = h.waterC { add(-1, "Water \(Int(sea.rounded()))°C: \(Self.diveWear(sea))") }
+        if let water { add(1, water) }   // water quality, the same line for every activity (William, 24 Dec 2026)
         return P
     }
 
@@ -276,12 +278,13 @@ public extension Forecast {
 
     /// The card at a moment: warnings merged to one per element (William, 21 Dec: never more than one warning per element),
     /// the most serious first, then the i lines for elements without a warning. nil without a forecast.
-    func riskCard(_ a: Activity, at date: Date) -> RiskCard? {
-        riskReasons(a, at: date).map(Self.merge)
+    func riskCard(_ a: Activity, at date: Date, water: String? = nil) -> RiskCard? {
+        riskReasons(a, at: date, water: water).map(Self.merge)
     }
 
     internal static func element(_ t: String) -> [String] {
         func starts(_ p: String...) -> Bool { p.contains { t.hasPrefix($0) } }
+        if starts("Sewage", "Swimming advisory", "Water quality") { return ["clean"] }
         if starts("Wind against tide", "Wind over tide", "Wind against the stream") { return ["wind", "stream"] }
         if starts("Swell against tide", "Swell against the stream", "Waves running against") { return ["waves", "stream"] }
         if starts("Wind against swell") { return ["wind", "waves"] }

@@ -1,13 +1,13 @@
 import SwiftUI
 import ForecastKit
 
-/// One warning on the shared screen. Order on screen: Flood Tide, then Rising Tide (then Water Quality, not in the app yet).
+/// One warning on the shared screen. Order on screen: Flood Tide, then Rising Tide, then Water Quality.
 struct WarningItem: Identifiable, Equatable {
-    enum Kind: Int { case surge, rising }
+    enum Kind: Int { case surge, rising, water }
     let kind: Kind
     let text: String
     var id: Int { kind.rawValue }
-    var name: String { kind == .surge ? Surge.name : FloodWarning.subtitle }
+    var name: String { kind == .surge ? Surge.name : kind == .water ? "Water Quality" : FloodWarning.subtitle }
 }
 
 /// The warning screen, as the web app (v=208): a gentle red screen over everything with the icons side by side at the top,
@@ -26,7 +26,7 @@ struct FloodWarningView: View {
                 VStack(spacing: 16) {
                     HStack(spacing: 28) {
                         ForEach(list) { w in
-                            Group { if w.kind == .surge { FloodTideIcon() } else { RisingTideIcon() } }.frame(width: size, height: size)
+                            Group { if w.kind == .surge { FloodTideIcon() } else if w.kind == .water { WaterQualityIcon() } else { RisingTideIcon() } }.frame(width: size, height: size)
                         }
                     }
                     .padding(.top, 84).accessibilityHidden(true)

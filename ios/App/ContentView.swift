@@ -19,6 +19,8 @@ struct ContentView: View {
     @State private var floodShownFor: String?   // the beach whose rising tide already warned this session
     @State private var picker = false
     @State private var seaSense = false
+    @State private var water = false
+    @State private var waterShut: (() -> Void)?
     @State private var showSafety = !UserDefaults.standard.bool(forKey: "seenSafety")
 
     var body: some View {
@@ -37,7 +39,7 @@ struct ContentView: View {
                     // The 3D scene from the bundled web app; the native badges below stay as a fallback for VoiceOver users.
                     SceneWebView(beach: f.beach, shown: Calendar.current.isDate(shown, equalTo: Date(), toGranularity: .hour) ? nil : shown) { key in
                         explain = Explain(rawValue: key)
-                    }
+                    } onWater: { water = true }
                     .id(f.beach)
                     .aspectRatio(1 / 1.08, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 16))
@@ -74,9 +76,10 @@ struct ContentView: View {
         .onAppear { openNearest() }
         .sheet(isPresented: $paywall) { PaywallView() }
         .fullScreenCover(isPresented: $seaSense) { SeaSenseView() }
+        .sheet(isPresented: $water) { if let f = store.forecast { WaterQualityView(forecast: f).presentationDetents([.medium, .large]) } }
         .sheet(isPresented: $picker) { BeachPicker(current: store.beach) { key in Task { await store.select(key) } } }
         .fullScreenCover(isPresented: Binding(get: { !warnings.isEmpty }, set: { if !$0 { warnings = [] } })) {
-            FloodWarningView(items: warnings) { surgeShut(); surgeShut = {} }
+            FloodWarningView(items: warnings) { surgeShut(); surgeShut = {}; waterShut?(); waterShut = nil }
         }
         .onAppear { FloodMonitor.shared.onWarning = { show(.init(kind: .rising, text: FloodWarning.text(at: nil))) } }
         .onChange(of: store.forecast?.generatedAt) { _, _ in Task { await checkSelectedBeach() } }
@@ -91,6 +94,7 @@ struct ContentView: View {
     // A cut-off beach selected while its tide is rising: the same warning (William, 23 Dec 2026).
     private func checkSelectedBeach() async {
         await checkSurge()
+        await checkWater()
         guard let f = store.forecast, let lat = f.lat, let lon = f.lon, floodShownFor != f.beach,
               f.levelDatum == "chart datum", f.tide(at: Date())?.rising == true else { return }
         var tiles: [FloodTile] = []
@@ -99,6 +103,27 @@ struct ContentView: View {
                (r as? HTTPURLResponse)?.statusCode == 200, let t = try? FloodTile(json: d) { tiles.append(t) }
         }
         if FloodPlaces.contains(lat: lat, lon: lon, in: tiles) { floodShownFor = f.beach; show(.init(kind: .rising, text: FloodWarning.text(at: f.name))) }
+    }
+
+    /// Water Quality (web waterWarn, rulebook Q8): the Risk Awareness line for the selected beach, now. So it doesn't nag: once
+    /// closed it stays away for a day unless another release starts, or a week when the only reason is the yearly Poor rating.
+    private func checkWater() async {
+        guard let f = store.forecast, !warnings.contains(where: { $0.kind == .water }) else { return }
+        let ws = WaterStore.shared
+        await ws.load(f)
+        guard let text = ws.risk(at: Date(), f) else { return }
+        var id = 0.0
+        switch ws.live {
+        case .releases(let at, let l)?:
+            id = l.filter { [.now, .recent].contains($0.state(at)) }.map { ($0.start ?? $0.since ?? $0.end ?? .distantPast).timeIntervalSince1970 }.max() ?? 0
+        case .advisories(_, _, let p)?: id = p.contains(where: \.on) ? 1 : 0
+        default: break
+        }
+        let key = "tc-warn-water-" + f.beach
+        if let was = UserDefaults.standard.dictionary(forKey: key), let wid = was["id"] as? Double, let t = was["t"] as? Double,
+           id <= wid, Date().timeIntervalSince1970 - t < (id > 0 ? 86400 : 7 * 86400) { return }
+        waterShut = { UserDefaults.standard.set(["id": id, "t": Date().timeIntervalSince1970], forKey: key) }
+        show(.init(kind: .water, text: text + "."))
     }
 
     /// Once each time the app is opened: the beach nearest the phone, if location is allowed (web NEAR, v=226).

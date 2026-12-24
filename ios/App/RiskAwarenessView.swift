@@ -60,7 +60,7 @@ struct RiskAwarenessCard: View {
         let a = activity, name = a.name.lowercased(), at = Units.clock(shown, in: forecast.zone)
         if a == .surf {
             Text(forecast.surfLine)   // no beach has surf reports yet
-        } else if let c = forecast.riskCard(a, at: shown) {
+        } else if let c = forecast.riskCard(a, at: shown, water: WaterStore.shared.risk(at: shown, forecast)) {
             let n = c.warnings.count
             (Text(n == 0 ? "No warnings" : "\(n) warning\(n > 1 ? "s" : "")").bold() + Text(" for \(name) at \(at)"))
             VStack(alignment: .leading, spacing: 6) {

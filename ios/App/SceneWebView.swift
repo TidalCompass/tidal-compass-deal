@@ -5,12 +5,16 @@ import WebKit
 /// it opens without a signal and always matches the web app, while everything around it stays native (guideline 4.2).
 /// The bundle's Web/ folder is copied from the repo root at build time (project.yml "Copy web scene"). Only the scene is
 /// shown: the rest of the page is hidden by `hideCSS`. The page fetches its own Met Office and Open-Meteo data, as on the web.
-/// Taps on Streams, Wind, Swell and Tide come back to the app (`onLesson`) so they open the app's own pop-ups.
+/// Taps on Streams, Wind, Swell and Tide come back to the app (`onLesson`) so they open the app's own pop-ups, and so does
+/// a tap on the water quality test tube (`onWater`), which the page draws itself from the bundled water/ratings.json.
+/// The page is served from the bundle as tcapp://app/ (WebFiles below) rather than file://, so its own fetches of bundled
+/// files (ratings, coach and brand lists) work as they do on the web.
 struct SceneWebView: UIViewRepresentable {
     let beach: String
     /// The time shown; nil = now.
     let shown: Date?
     var onLesson: (String) -> Void = { _ in }
+    var onWater: () -> Void = {}
 
     static let webRoot = Bundle.main.resourceURL!.appendingPathComponent("Web", isDirectory: true)
 
@@ -20,7 +24,7 @@ struct SceneWebView: UIViewRepresentable {
     #app > *:not(#scene) { display: none !important; }
     #app { padding: 0 !important; margin: 0 !important; max-width: none !important; }
     #scene { border-radius: 0 !important; }
-    #shareBtn, #soundBtn, #tubeBtn { display: none !important; }
+    #shareBtn, #soundBtn { display: none !important; }
     html, body { background: transparent !important; margin: 0 !important; overflow: hidden !important; }
     """
 
@@ -36,7 +40,9 @@ struct SceneWebView: UIViewRepresentable {
         let css = "const s = document.createElement('style'); s.textContent = \(Self.js(Self.hideCSS)); document.head.appendChild(s);"
         // Lesson taps: caught before the page's own handlers and sent to the app.
         let taps = """
-        document.addEventListener('click', e => { const b = e.target.closest('[data-lesson]'); if (!b) return;
+        document.addEventListener('click', e => {
+          if (e.target.closest('#tubeBtn')) { e.stopImmediatePropagation(); e.preventDefault(); window.webkit.messageHandlers.tc.postMessage({ water: true }); return; }
+          const b = e.target.closest('[data-lesson]'); if (!b) return;
           e.stopImmediatePropagation(); e.preventDefault(); window.webkit.messageHandlers.tc.postMessage({ lesson: b.dataset.lesson }); }, true);
         """
         ucc.addUserScript(WKUserScript(source: css + "\n" + taps, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
@@ -44,12 +50,13 @@ struct SceneWebView: UIViewRepresentable {
         let cfg = WKWebViewConfiguration()
         cfg.userContentController = ucc
         cfg.allowsInlineMediaPlayback = true
+        cfg.setURLSchemeHandler(WebFiles(), forURLScheme: WebFiles.scheme)
         let web = WKWebView(frame: .zero, configuration: cfg)
         web.isOpaque = false
         web.backgroundColor = .clear
         web.scrollView.isScrollEnabled = false
         web.navigationDelegate = context.coordinator
-        web.loadFileURL(Self.webRoot.appendingPathComponent("index.html"), allowingReadAccessTo: Self.webRoot)
+        web.load(URLRequest(url: URL(string: "\(WebFiles.scheme)://app/index.html")!))
         return web
     }
 
@@ -68,7 +75,9 @@ struct SceneWebView: UIViewRepresentable {
         init(_ p: SceneWebView) { parent = p }
 
         func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
-            if let d = m.body as? [String: Any], let k = d["lesson"] as? String { parent.onLesson(k) }
+            guard let d = m.body as? [String: Any] else { return }
+            if let k = d["lesson"] as? String { parent.onLesson(k) }
+            if d["water"] != nil { parent.onWater() }
         }
 
         func webView(_ web: WKWebView, didFinish navigation: WKNavigation!) { ready = true; setTime(web) }
@@ -86,4 +95,29 @@ struct SceneWebView: UIViewRepresentable {
             else { decisionHandler(.allow) }
         }
     }
+}
+
+/// Serves the bundled Web/ folder to the scene as tcapp://app/<path> (query strings ignored), so the page's fetch() of its own
+/// files works; anything outside Web/ is refused.
+final class WebFiles: NSObject, WKURLSchemeHandler {
+    static let scheme = "tcapp"
+    private static let types = ["html": "text/html", "js": "text/javascript", "css": "text/css", "json": "application/json", "png": "image/png",
+                                "jpg": "image/jpeg", "svg": "image/svg+xml", "mp4": "video/mp4", "webmanifest": "application/manifest+json"]
+
+    func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
+        guard let url = task.request.url else { return }
+        let root = SceneWebView.webRoot.standardizedFileURL
+        let file = root.appendingPathComponent(url.path.isEmpty || url.path == "/" ? "index.html" : String(url.path.dropFirst())).standardizedFileURL
+        guard file.path.hasPrefix(root.path + "/"), let data = try? Data(contentsOf: file) else {
+            task.didReceive(HTTPURLResponse(url: url, statusCode: 404, httpVersion: "HTTP/1.1", headerFields: [:])!)
+            task.didReceive(Data()); task.didFinish(); return
+        }
+        let type = Self.types[file.pathExtension.lowercased()] ?? "application/octet-stream"
+        task.didReceive(HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1",
+                                        headerFields: ["Content-Type": type, "Content-Length": String(data.count), "Cache-Control": "no-cache"])!)
+        task.didReceive(data)
+        task.didFinish()
+    }
+
+    func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {}
 }
