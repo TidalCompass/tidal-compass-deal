@@ -10,12 +10,21 @@ final class ForecastStore {
     var beach = UserDefaults(suiteName: ForecastClient.appGroup)?.string(forKey: "beach") ?? "deal" {
         didSet { UserDefaults(suiteName: ForecastClient.appGroup)?.set(beach, forKey: "beach") }
     }
-    private(set) var forecast: Forecast?
+    /// Setting it also picks feet/°F for US beaches (Units.imperial), unless the person chose otherwise in Data & safety.
+    private(set) var forecast: Forecast? { didSet { Self.applyUnits(forecast) } }
+
+    static func applyUnits(_ f: Forecast?) {
+        switch UserDefaults.standard.string(forKey: "tc-units") {
+        case "metric": Units.imperial = false
+        case "imperial": Units.imperial = true
+        default: Units.imperial = f?.imperial ?? false
+        }
+    }
     private(set) var error: String?
     private(set) var loading = false
     private let client = ForecastClient()
 
-    init() { forecast = client.cached(beach) }
+    init() { forecast = client.cached(beach); Self.applyUnits(forecast) }
 
     /// Switch beach (picker, or the nearest one when the app opens) and load it.
     func select(_ key: String) async {
@@ -26,6 +35,7 @@ final class ForecastStore {
     }
 
     func refresh() async {
+        await Countries.refresh()
         loading = true
         defer { loading = false }
         do {

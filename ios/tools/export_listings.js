@@ -10,7 +10,7 @@ if (start < 0 || end < 0) throw new Error("SEA_SENSE not found in app.js");
 const seaSense = Function(`return ${app.slice(start + "const SEA_SENSE = ".length, end + 1)}`)();
 const beaches = JSON.parse(fs.readFileSync(path.join(root, "ios", "App", "Beaches.json"), "utf8"));
 const at = Object.fromEntries(beaches.map(b => [b.key, b]));
-const keep = ["id", "name", "org", "acts", "town", "lat", "lon", "url", "photo", "hero", "pics", "bio", "addr", "said", "map"];
+const keep = ["id", "name", "org", "acts", "town", "lat", "lon", "url", "photo", "hero", "pics", "bio", "addr", "said", "map", "country"];
 const pick = c => Object.fromEntries(keep.filter(k => c[k] != null).map(k => [k, c[k]]));
 const ss = seaSense.filter(c => !c.off).map(c => ({ ...c, lat: c.lat ?? at[c.B]?.lat, lon: c.lon ?? at[c.B]?.lon, seaSense: true }))
   .filter(c => c.lat != null).map(c => ({ ...pick(c), seaSense: true }));

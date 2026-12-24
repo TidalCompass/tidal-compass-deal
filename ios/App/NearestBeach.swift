@@ -7,8 +7,10 @@ import ForecastKit
 @MainActor
 final class NearestBeach: NSObject, CLLocationManagerDelegate {
     static let shared = NearestBeach()
-    static let list: [BeachListing] = Bundle.main.url(forResource: "Beaches", withExtension: "json")
+    static let all: [BeachListing] = Bundle.main.url(forResource: "Beaches", withExtension: "json")
         .flatMap { try? Data(contentsOf: $0) }.flatMap { try? Beaches.decode($0) } ?? []
+    /// Only beaches in countries that are switched on (Countries).
+    static var list: [BeachListing] { all.filter { Countries.isOn(label: $0.label) } }
     private let manager = CLLocationManager()
     private var done: ((String) -> Void)?
 

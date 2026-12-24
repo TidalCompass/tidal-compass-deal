@@ -29,6 +29,9 @@ public struct Forecast: Codable, Sendable, Equatable {
     /// Emergency wording for the beach's country: "call 999 and ask for the Coastguard" (UK), "call 112" (Spain),
     /// "call 911 and ask for the Coast Guard" (USA). Optional: older files lack it.
     public let emergency: String?
+    /// "imperial" or "metric" from the beach's entry (beaches/<key>.js `units`); missing = imperial for US beaches only.
+    public let units: String?
+    public var imperial: Bool { units.map { $0 == "imperial" } ?? (label.map { $0.hasSuffix(", USA") || $0.hasSuffix(", US") } ?? false) }
     /// Why no tidal streams are shown at a beach without them (Dunnet Bay, Lerwick; web app noStreams). Optional.
     public let noStreams: String?
     /// A stream runs here but its times aren't confirmed: say so, with no direction or slack time (web UNSURE). Optional.

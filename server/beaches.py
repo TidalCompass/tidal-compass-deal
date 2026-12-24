@@ -298,7 +298,7 @@ def _entries():
             "level15": "ssh_anfc_1.5km-2D_PT15M-i_202511/zos",
             "current": f"cur_anfc_1.5km-2D_PT1H-i_202511/{e.get('cur', 'uo')}" if streams else None,
             "wav": NWS_WAV,
-            "slack_note": e.get("slackNote"), "no_streams": e.get("noStreams"), "streams_unsure": bool(e.get("streamsUnsure")),
+            "slack_note": e.get("slackNote"), "no_streams": e.get("noStreams"), "streams_unsure": bool(e.get("streamsUnsure")), "units": e.get("units"), "emergency": e.get("emergency"),
             "big_tide": e.get("bigTide", True), "rip": bool(e.get("rip")), "acts": e.get("acts"),
             "acts_note": e.get("actsNote"), "not_surf": e.get("notSurf"),
         }

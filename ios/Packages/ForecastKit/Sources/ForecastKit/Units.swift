@@ -1,7 +1,12 @@
 import Foundation
 
 /// House style (project brief): metric (km/h, m, °C, mb), except wind, shown in knots (William, 23 Dec 2026), 24-hour times ("06:18"), unit right beside the number ("1.2m", "6s").
+/// US beaches (launch with the US and Canada, William, 24 Dec 2026): feet, °F, miles, and mph in the wind's brackets; wind
+/// itself stays in knots and pressure in mb. Canada stays metric. Agreed with the "Add US and Canadian beaches" thread so the
+/// web app and the iPhone app match. The app sets `imperial` for the beach it shows (Forecast.imperial).
 public enum Units {
+    nonisolated(unsafe) public static var imperial = false
+
     public static func clock(_ date: Date, in zone: TimeZone) -> String {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = zone
@@ -9,9 +14,13 @@ public enum Units {
         return String(format: "%02d:%02d", c.hour!, c.minute!)
     }
 
-    public static func metres(_ m: Double) -> String { String(format: "%.1fm", m) }
+    public static func metres(_ m: Double) -> String {
+        guard imperial else { return String(format: "%.1fm", m) }
+        let ft = m * 3.28084
+        return ft < 10 ? String(format: "%.1fft", ft) : "\(Int(ft.rounded()))ft"
+    }
     public static func seconds(_ s: Double) -> String { "\(Int(s.rounded()))s" }
-    public static func kmh(_ v: Double) -> String { "\(Int(v.rounded()))km/h" }
+    public static func kmh(_ v: Double) -> String { imperial ? "\(Int((v / 1.609344).rounded()))mph" : "\(Int(v.rounded()))km/h" }
 
     /// Wind is SHOWN in knots (William, 23 Dec 2026); the data and thresholds stay in km/h.
     public static func knotsValue(fromKmh v: Double) -> Int { Int((v / 1.852).rounded()) }
@@ -25,13 +34,16 @@ public enum Units {
 
     /// Wind pop-up style: "12kn (22km/h, Force 4)".
     public static func windDetail(fromKmh v: Double) -> String { "\(knots(fromKmh: v)) (\(kmh(v)), Force \(beaufort(fromKmh: v)))" }
-    public static func celsius(_ c: Double) -> String { "\(Int(c.rounded()))°C" }
+    public static func celsius(_ c: Double) -> String { imperial ? "\(Int((c * 9 / 5 + 32).rounded()))°F" : "\(Int(c.rounded()))°C" }
     public static func millibars(_ mb: Double) -> String { "\(Int(mb.rounded()))mb" }
-    public static func kilometres(_ km: Double) -> String { km < 10 ? String(format: "%.1fkm", km) : "\(Int(km.rounded()))km" }
+    public static func kilometres(_ km: Double) -> String {
+        let v = imperial ? km / 1.609344 : km, u = imperial ? "mi" : "km"
+        return v < 10 ? String(format: "%.1f", v) + u : "\(Int(v.rounded()))" + u
+    }
 
     /// "+0.4m" / "−1.2m" (true minus sign) for "from now" tide changes.
     public static func signedMetres(_ m: Double) -> String {
-        (m >= 0 ? "+" : "−") + String(format: "%.1fm", abs(m))
+        (m >= 0 ? "+" : "−") + metres(abs(m))
     }
 
     /// "2h 15m", "40m".

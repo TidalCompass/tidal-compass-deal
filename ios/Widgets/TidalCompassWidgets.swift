@@ -39,6 +39,8 @@ struct NowWidgetView: View {
     let entry: NowEntry
 
     var body: some View {
+        // Feet and °F for US beaches, as in the app (the person's own choice lives in the app, not shared with widgets).
+        let _ = (Units.imperial = entry.forecast?.imperial ?? false)
         if let f = entry.forecast {
             VStack(alignment: .leading, spacing: 3) {
                 Text(f.name).font(.headline)

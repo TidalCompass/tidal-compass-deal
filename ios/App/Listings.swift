@@ -40,6 +40,8 @@ struct Coach: Decodable, Identifiable {
     let pics: [String]?
     let said: [Said]?
     let map: AreaMap?
+    /// Label country code ("UK", "USA", "CA"); missing = UK and Ireland lists, always on.
+    let country: String?
 }
 
 struct Brand: Decodable, Identifiable {
@@ -55,11 +57,16 @@ struct Brand: Decodable, Identifiable {
     let shop: [Item]?
     let price: Int?
     let review: Review?
+    /// Where the brand is listed for ("UK", "USA", "CA"); missing = the UK and Ireland list.
+    let market: String?
 }
 
 enum Listings {
-    static let coaches: [Coach] = load("Coaches")
-    static let brands: [Brand] = load("Brands").sorted { $0.name.localizedCompare($1.name) == .orderedAscending }
+    private static let allCoaches: [Coach] = load("Coaches")
+    private static let allBrands: [Brand] = load("Brands").sorted { $0.name.localizedCompare($1.name) == .orderedAscending }
+    /// Only coaches and brands in countries that are switched on (Countries).
+    static var coaches: [Coach] { allCoaches.filter { Countries.isOn(country: $0.country) } }
+    static var brands: [Brand] { allBrands.filter { Countries.isOn(country: $0.market) } }
     private static func load<T: Decodable>(_ name: String) -> [T] {
         guard let u = Bundle.main.url(forResource: name, withExtension: "json"), let d = try? Data(contentsOf: u) else { return [] }
         return (try? JSONDecoder().decode([T].self, from: d)) ?? []

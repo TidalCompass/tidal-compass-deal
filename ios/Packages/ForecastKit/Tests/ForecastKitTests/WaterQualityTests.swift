@@ -70,3 +70,17 @@ final class WaterQualityTests: XCTestCase {
         XCTAssertEqual(Forecast.element("Sewage released about 2.5km away"), ["clean"])
     }
 }
+
+/// US beaches show feet, °F, miles and mph in the wind's brackets; wind itself stays in knots (24 Dec 2026).
+final class ImperialUnitsTests: XCTestCase {
+    func testImperial() {
+        Units.imperial = true
+        defer { Units.imperial = false }
+        XCTAssertEqual(Units.metres(1.0), "3.3ft")
+        XCTAssertEqual(Units.metres(3.5), "11ft")
+        XCTAssertEqual(Units.celsius(12), "54°F")
+        XCTAssertEqual(Units.kilometres(20), "12mi")
+        XCTAssertEqual(Units.windDetail(fromKmh: 22), "12kn (14mph, Force 4)")
+        XCTAssertEqual(Units.signedMetres(-0.5), "−1.6ft")
+    }
+}

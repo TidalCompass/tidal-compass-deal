@@ -87,7 +87,7 @@ struct ContentView: View {
             if let f = store.forecast { ExplainView(text: text(e, f), caveat: caveat(e, f)).presentationDetents([.medium]) }
         }
         .sheet(isPresented: $showSafety, onDismiss: { UserDefaults.standard.set(true, forKey: "seenSafety"); Counts.visit(); NearestBeach.shared.askPermission { key in Task { await store.select(key) } } }) {
-            SafetyView(emergency: store.forecast?.emergencyLine, streamsLine: store.forecast.flatMap(SafetyView.streamsLine)).presentationDetents([.medium, .large])
+            SafetyView(emergency: store.forecast?.emergencyLine, streamsLine: store.forecast.flatMap(SafetyView.streamsLine), store: store).presentationDetents([.medium, .large])
         }
     }
 
@@ -396,6 +396,8 @@ struct SafetyView: View {
     /// The beach's tidal stream accuracy note (or why none are shown), as in the web app's Data & safety page.
     var streamsLine: String? = nil
     @State private var countOn = Counts.on
+    @State private var units = UserDefaults.standard.string(forKey: "tc-units") ?? "auto"
+    var store: ForecastStore? = nil
 
     static func streamsLine(_ f: Forecast) -> String? {
         if f.streams == nil { return f.noStreams.map { "Tidal streams: \($0)" } }
@@ -413,6 +415,11 @@ struct SafetyView: View {
                 Text("Visitor counts").font(.headline)
                 Text(Counts.note)
                 Text(Counts.noteMore).font(.subheadline)
+                Picker("Units", selection: $units) {
+                    Text("Beach's country").tag("auto"); Text("Metric (m, °C)").tag("metric"); Text("Imperial (ft, °F)").tag("imperial")
+                }
+                .tint(Theme.navy)
+                .onChange(of: units) { _, v in UserDefaults.standard.set(v, forKey: "tc-units"); ForecastStore.applyUnits(store?.forecast) }
                 Toggle("Count my visits", isOn: $countOn).tint(Theme.navy).onChange(of: countOn) { _, v in Counts.on = v }
                 Button { dismiss() } label: {
                     Text("OK").bold().frame(maxWidth: .infinity).padding(.vertical, 12)

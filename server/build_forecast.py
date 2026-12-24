@@ -54,7 +54,10 @@ US_CREDITS = [
     "Waves: Copernicus global wave model. Generated using E.U. Copernicus Marine Service Information.",
     "Weather, wind, water temperature: Open-Meteo.com (CC BY 4.0).",
 ]
-EMERGENCY = {"UK": "call 999 and ask for the Coastguard", "ES": "call 112", "USA": "call 911 and ask for the Coast Guard"}
+EMERGENCY = {"UK": "call 999 and ask for the Coastguard", "ES": "call 112", "USA": "call 911 and ask for the Coast Guard",
+             "CA": "call 911, or the Canadian Coast Guard on VHF 16 or *16 from a mobile"}
+# Units per beach (agreed with the web app's US/Canada thread, 24 Dec 2026): beaches/<key>.js `units`; default imperial for the US only.
+IMPERIAL = {"USA", "US"}
 
 
 # ---------- HTTP ----------
@@ -345,7 +348,8 @@ def build(key: str, pool: ThreadPoolExecutor) -> dict:
         "missing": missing,   # sources that could not be reached this run; the app says so rather than guessing
         "tidesSource": ("noaa" if noaa else "metoffice") if len(mo_turns) >= 3 else "openmeteo",
         # Emergency wording by country (web app SOS): UK/Ireland 999 Coastguard, Spain 112, USA 911 Coast Guard.
-        "emergency": EMERGENCY.get(b["country"], EMERGENCY["UK"]),
+        "emergency": b.get("emergency") or EMERGENCY.get(b["country"], EMERGENCY["UK"]),
+        "units": b.get("units") or ("imperial" if b["country"] in IMPERIAL else "metric"),
         "tides": [{"t": iso(p["t"]), "heightM": round(p["h"] + (cd or 0) if len(mo_turns) >= 3 else p["h"], 2),
                    "type": "high" if p["k"] > 0 else "low"} for p in tides if p["t"] >= start],
         # Open-Meteo high waters, metres above mean sea level: the Flood Tide (storm surge) check compares them with
@@ -416,6 +420,9 @@ def main():
                   f"{sum(1 for h in data['hours'] if h['waveSource'] in ('metoffice', 'copernicus'))} model hours, {time.time() - t0:.0f}s")
     with open(os.path.join(args.out, "index.json"), "w") as f:
         json.dump({"schema": SCHEMA, "beaches": index}, f, separators=(",", ":"))
+    # The app's country switch (server/countries.json), published next to the forecasts.
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "countries.json")) as src, open(os.path.join(args.out, "countries.json"), "w") as f:
+        json.dump({"off": json.load(src)["off"]}, f, separators=(",", ":"))
     sys.exit(1 if failed == len(args.beaches) else 0)
 
 
