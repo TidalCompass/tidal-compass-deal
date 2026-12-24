@@ -196,7 +196,7 @@ struct ContentView: View {
 
     private func swellText(_ f: Forecast) -> String {
         guard let h = f.conditions(at: shown), let x = h.waveMaxM else { return "No wave forecast for this time." }
-        var t = "The Swell badge reads \(swellLines(h).joined(separator: " ")), where < means up to: the largest waves you're likely to meet are up to \(Units.metres(x)) high"
+        var t = "The Swell badge reads \(swellLines(h).joined(separator: " ")), where < means \"up to\": the largest waves you're likely to meet are up to \(Units.metres(x)) high"
         if let p = h.wavePeriodS { t += ", and a wave arrives every \(Int(p.rounded())) seconds (the period)" }
         t += "."
         if let typ = h.waveSigM { t += " Most waves are around \(Units.metres(typ)), but every so often a bigger one comes through. Plan for the biggest, not the average." }
