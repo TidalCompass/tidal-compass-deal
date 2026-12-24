@@ -2792,12 +2792,12 @@ const kitProfile = (b, colour) => { const n = esc(b.name), img = (src, alt, cls 
   (b.hero ? `<header class="kp-top photo">${img(b.hero, `${b.name} kit in use`, "kp-hero")}${b.logo ? img(b.logo, `${b.name} logo`, "kp-logo") : ""}</header>` +
       `<div class="kp-title"><h2 class="kit-name kit-c${colour}">${n}</h2><p>${esc(b.what)}</p></div>`
     : `<header class="kp-top kp-c${colour}">${KIT_SEA}<div class="kp-title"><h2 class="kit-name">${n}</h2><p>${esc(b.what)}</p></div></header>`) +
-  (b.from ? `<p class="kp-from">From ${esc(b.from)}</p>` : "") +
+  (b.from ? `<p class="kp-from">From ${esc(b.from).replace(/^(UK|US|USA|Netherlands|Czech Republic)\b/, "the $1")}</p>` : "") +
   // the price mark sits on its own row right above the brand's web address (William, 24 Dec 2026)
   `<div class="kp-buy">${b.price ? `<p class="kp-price">${kitPrice(b)}</p>` : ""}<a class="kp-shop" id="kitShop" href="${esc(b.url)}" target="_blank" rel="noopener"><span>Shop at ${esc(kitHost(b.url))}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div>` +
   (b.about ? `<section class="kp-about"><h3>About ${n}</h3><p>${esc(b.about)}</p></section>` : "") +
   (b.pics ? `<div class="kp-pics" tabindex="0" role="group" aria-label="Pictures from ${n}">${b.pics.map((u, i) => img(u, `${b.name} picture ${i + 1}`)).join("")}</div>` : "") +
-  (b.shop ? `<section><h3>From their shop</h3><div class="kp-kit">${b.shop.map(k => `<div>${img(k.img, "")}<b>${esc(k.name)}</b><span>${esc(k.price)}</span></div>`).join("")}</div></section>` : "") +
+  (b.shop ? `<section><h3>From their shop</h3><div class="kp-kit">${b.shop.map(k => `<a href="${esc(k.url || b.url)}" target="_blank" rel="noopener">${img(k.img, "")}<b>${esc(k.name)}</b><span>${esc(k.price)}</span></a>`).join("")}</div></section>` : "") +
   (b.review ? `<section class="kp-review"><h3>Tidal Compass Review</h3><p>${esc(b.review)}</p></section>` : "") +   // nothing else under this heading (William)
   (b.uk ? `<section><h3>Buying in the UK and Ireland</h3><p>${esc(b.uk)}</p></section>` : "") +
   KIT_NOTE + `</article>`; };
@@ -2808,7 +2808,7 @@ let brandVisit = !!kitLink;   // came from that link: the first-open notice wait
 if (kitLink) document.head.insertAdjacentHTML("beforeend", `<meta name="robots" content="noindex">`);
 function kitPicFail(b, el) {
   if (el.classList.contains("kp-hero")) { delete b.hero; renderKit(); }   // no main picture: back to our drawn sea
-  else { const box = el.closest(".kp-pics"); (el.closest(".kp-kit > div") || el).remove(); if (box && !box.children.length) box.remove(); }
+  else { const box = el.closest(".kp-pics"); (el.closest(".kp-kit > a") || el).remove(); if (box && !box.children.length) box.remove(); }
 }
 function renderKit() {
   if (!KIT_ACTS[kitAct]) kitAct = Object.keys(KIT_ACTS)[0];
@@ -2825,7 +2825,7 @@ function renderKit() {
   const open = list.find(b => b.name === kitOpen);
   if (open) { $("kitCard").innerHTML = kitProfile(open, kitColour);
     $("kitCard").querySelectorAll("img").forEach(i => i.addEventListener("error", () => kitPicFail(open, i)));
-    $("kitShop").addEventListener("click", () => countKit(open.name, "Shop"));
+    $("kitCard").querySelectorAll("#kitShop, .kp-kit > a").forEach(l => l.addEventListener("click", () => countKit(open.name, "Shop")));
     $("kitBack").addEventListener("click", () => { const y = kitY; kitOpen = null; renderKit(); scrollTo(0, y);
       const on = $("kitCard").querySelector(".kit-cats .on"); if (on && kitCat) on.parentElement.scrollLeft = on.offsetLeft - on.parentElement.offsetLeft - 60; });
     return; }
