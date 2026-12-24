@@ -3000,7 +3000,7 @@ function countVisit() {
 }
 // A beach counts once its forecast has been on screen for 5 seconds, so being moved on to the nearest beach doesn't count two.
 const countBeach = () => setTimeout(() => { if (!$("app").hidden && !document.hidden) tally("Beach", BEACH.name); }, 5000);
-const COUNT_NOTE = () => `<h3>Favourites and recent beaches</h3><p>The beaches you star and the last ones you looked at are kept on your phone so you can find them again. They aren't sent to us. To remove them, tap the location at the top of the app: tap a star again, or Clear recent beaches.</p>` +
+const COUNT_NOTE = () => `<h3>Favourites and recent beaches</h3><p>The beaches you star and the last ones you looked at are kept on your phone so you can find them again. They aren't sent to us. To remove them, tap the location at the top of the app, then tap a star again or Clear recent beaches.</p>` +
   `<h3>Visitor counts</h3><p>To help us improve the app, it counts how many people open it each day, how many come back, and which beaches, pages and Kit Store brands they open. It doesn't record who you are. Brands may be shown their own totals.</p>` +
   `<p>In the UK, your phone remembers the last day you opened the app and whether you'd been before, so returning visits can be counted. That stays on your phone. Outside the UK, nothing is kept on your phone for this. The counts go through Google Forms into our private Google Sheet.</p>` +
   `<label class="rev-check"><input type="checkbox" id="countOn"${countOff() ? "" : " checked"}> Count my visits</label>`;
@@ -3170,6 +3170,11 @@ const beachRow = (b, note) => { const on = keep.get("tc-fav").includes(b.key), h
   return `<li class="beach-row"><button type="button" data-beach="${b.key}"><span>${esc(b.label)}</span><small>${note ?? (here ? "Selected" : "")}</small></button>` +
     `<button type="button" class="star${on ? " on" : ""}" data-star="${b.key}" aria-pressed="${on}" aria-label="${esc(b.label.split(", ")[0])}: favourite">${findSvg("fav")}</button></li>`; };
 const menuRow = (attr, label, note, icon) => `<li><button type="button" ${attr}>${icon ? findSvg(icon) : ""}<span>${esc(label)}</span><small>${note}</small>${findSvg("next", "go")}</button></li>`;
+const setFav = k => { const l = keep.get("tc-fav"), on = !l.includes(k); keep.set("tc-fav", on ? [...l, k] : l.filter(x => x !== k)); headStar(); return on; };
+// The star beside the location (William, 24 Dec 2026): adds the beach on screen to Favourites, in step with the stars in the menu.
+const headStar = () => { const on = keep.get("tc-fav").includes(BEACH.key); $("favBtn").classList.toggle("on", on); $("favBtn").setAttribute("aria-pressed", on); };
+$("favBtn").setAttribute("aria-label", BEACH.name + ": favourite"); $("favBtn").addEventListener("click", () => setFav(BEACH.key)); headStar();
+addEventListener("pageshow", headStar);   // coming back with the phone's back button: it may have changed on another beach's page
 function findLocate() {
   const id = ++findTry, at = new URLSearchParams(location.search).get("at")?.split(",").map(Number), done = (pos, err) => { if (id !== findTry) return; findPos = pos; find.err = err; if (find.v === "near") listBeaches(); };
   if (at?.length === 2 && at.every(isFinite)) return done(at);   // tests, as in floodStart
@@ -3210,7 +3215,7 @@ function pickBeach(k) { $("finder").hidden = true;
   const u = new URLSearchParams(location.search); u.set("beach", k); location.href = location.pathname + "?" + u; }
 $("finderList").addEventListener("click", e => { const b = e.target.closest("button"), d = b?.dataset; if (!d) return;
   if (d.beach) pickBeach(d.beach);
-  else if (d.star) { const l = keep.get("tc-fav"), on = !l.includes(d.star); keep.set("tc-fav", on ? [...l, d.star] : l.filter(k => k !== d.star));
+  else if (d.star) { const on = setFav(d.star);
     // In Favourites the row stays until you leave, so a star tapped by mistake can be tapped again.
     b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); if (!find.v && !$("finderInput").value.trim()) { listBeaches(); $("finderList").querySelector("[data-star]").focus(); } }
   else if (d.find) { findGo({ v: d.find }); if (d.find === "near") findLocate(); }
