@@ -412,9 +412,9 @@ img.coach-pic { aspect-ratio: 4 / 3; object-fit: cover; }
 .ss h2 { margin: 0 0 8px; font-size: 22px; font-weight: 700; line-height: 1.2; } .ss section p { margin: 0 0 10px; font-size: 17px; line-height: 1.5; }
 .ss > .ss-fix { margin: -24px 0 0; padding: 8px 20px 20px; background: var(--ground); } .ss .ss-fix h2 { font-size: min(6.9vw, 30px); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; } .ss .ss-fix p { margin: 0; font-size: 17px; line-height: 1.4; }
 .ss > .ss-form { margin: -24px 0 0; padding: 24px 20px; background: #E4F6FF; scroll-margin-top: 72px; }
-.ss-form input:not([type="checkbox"]) { display: block; width: 100%; min-height: 48px; margin-bottom: 12px; padding: 10px 12px; border: 1.5px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-size: 16px; }
+.ss-form :is(input:not([type="checkbox"]), textarea) { display: block; width: 100%; min-height: 48px; margin-bottom: 12px; padding: 10px 12px; border: 1.5px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-size: 16px; }
 .ss-form .fb-label { margin: 6px 0 4px; font-size: 16px; } .ss-form .fb-topics button { min-height: 44px; }
-.ss-form :is(input, summary, h3):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; } .ss-form h3:focus { outline: none; }
+.ss-form :is(input, textarea, summary, h3):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; } .ss-form h3:focus { outline: none; }
 .ss section .ss-note { font-size: 14px; color: var(--ink2); line-height: 1.4; } .ss-form .primary + .ss-note { margin-top: 10px; }
 .ss-form .rev-check { min-height: 44px; align-items: center; font-size: 16px; }
 .ss-priv summary { min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } .ss section .ss-priv p { font-size: 15px; } .ss-priv a { color: var(--accent); }
