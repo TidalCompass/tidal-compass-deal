@@ -2599,7 +2599,13 @@ async function readSeaPhoto(file) {
 // Listings are opt-in, so until coaches sign up this is a PREVIEW with made-up sample coaches, only with ?coaches=1
 // (remembered on that phone; ?coaches=0 turns it off). Everyone else sees the "coming soon" card.
 // Open to all testers since 24 Dec 2026 (William: feature the Sea Sense coaches, without images), like the Kit Store.
-const COACH_PREVIEW = true;   // false = everyone sees "Coming soon"
+// Blank again since later that day, apart from the words COMING SOON (William, 24 Dec 2026), until the coaches and brands have
+// been asked. ?coaches=1 and ?kit=1 still show the full pages (remembered on that phone; =0 turns them off).
+const TAB_OPEN = { coaches: false, kit: false };   // true = that tab is open to everyone
+const tabPreview = k => { const q = new URLSearchParams(location.search).get(k);
+  try { if (q === "1") localStorage.setItem("tc-" + k, "1"); if (q === "0") localStorage.removeItem("tc-" + k); return !!localStorage.getItem("tc-" + k); } catch { return q === "1"; } };
+const COACH_PREVIEW = TAB_OPEN.coaches || tabPreview("coaches");   // false = "COMING SOON"
+const COMING_SOON = `<p>COMING SOON</p>`;
 // Kitesurfing is a Coach Finder button only (William, 24 Dec 2026): Risk Awareness has no kitesurfing rules.
 const COACH_ACTS = { ...ACTS, kite: "Kitesurfing" };
 let coachAct = act, coachFrom = null, coachOpen = null, coachY = 0;   // coachY = where the list was scrolled to; coachFrom = the person's own location once they share it
@@ -2671,12 +2677,8 @@ function renderCoach() {
   if (!COACH_ACTS[coachAct]) coachAct = Object.keys(COACH_ACTS)[0];
   $("coachChips").innerHTML = Object.entries(COACH_ACTS).map(([k, n]) => `<button type="button" class="chip${k === coachAct ? " on" : ""}" data-act="${k}" aria-pressed="${k === coachAct}">${n}</button>`).join("");
   $("coachChips").querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => { coachAct = b.dataset.act; coachOpen = null; renderCoach(); }));
-  $("coachChips").hidden = $("coachTitle").hidden = $("coachSub").hidden = !!coachOpen;
-  if (!COACH_PREVIEW) { $("coachCard").className = "plan-card coach-card";
-    $("coachCard").innerHTML = `<h3>Coming soon</h3><p>We're building a community of watersports coaches, clubs and schools across the UK and Ireland. Each one is checked first, and listed only with their agreement.</p>` +
-      `<p>A good coach is the quickest way to learn how the tide, streams, wind and waves behave at your beach.</p>` +
-      `<h3>Are you a coach or a school?</h3><p>You'll be able to ask to be listed here before the app launches.</p>` +
-      `<p class="draft">Preview for the beta: no listings yet.</p>`; return; }
+  $("coachChips").hidden = $("coachTitle").hidden = $("coachSub").hidden = !!coachOpen || !COACH_PREVIEW;
+  if (!COACH_PREVIEW) { $("coachCard").className = "coming-soon"; $("coachCard").innerHTML = COMING_SOON; return; }
   $("coachCard").className = "coach-list";
   const banner = "";   // preview line taken out (William, 24 Dec 2026)
   if (coachOpen) { const c = SAMPLE_COACHES.find(x => x.id === coachOpen), km = coachKm(c);
@@ -2715,7 +2717,8 @@ function renderCoach() {
 // LIVE for everyone since 24 Dec 2026 (William: "start populating the brands and coaches into the app").
 // The brands are real but none has agreed to or paid for a listing, so none may be "featured". No logos: each name is
 // written in our own colours (William, 24 Dec 2026). The list lives in kit/brands.json (see kit/README.md).
-const KIT_LIVE = true;   // false = everyone sees "Coming soon" and no brand data is downloaded
+// COMING SOON for testers since later that day (see TAB_OPEN above); ?kit=1 still shows it.
+const KIT_LIVE = TAB_OPEN.kit || tabPreview("kit");   // false = "COMING SOON" and no brand data is downloaded
 // Beach Life (William, 24 Dec 2026) is a Kit Store tab only: barbecues, camping, cool boxes, shelters, picnics, games.
 // It isn't an activity, so it stays out of ACTS (Risk Awareness, Coach Finder).
 const KIT_ACTS = { ...ACTS, kite: "Kitesurfing", beach: "Beach Life" };
@@ -2755,7 +2758,7 @@ const KIT_COUNT = { form: "1FAIpQLSd0X_yyneHycUN-eXuJftfrQ4ZY7MkqXjqkOaNbznlRY4o
 const KIT_COUNT_NOTE = `<h3>Kit Store counts</h3><p>The app counts how many times each brand's profile is opened and its shop link is tapped. It doesn't record who you are. The counts are kept in a Google Sheet.</p>`;   // on the Data & safety page
 const kitCounted = new Set();
 function countKit(brand, what) {
-  if (!LIVE_SITE || navigator.webdriver || kitCounted.has(what + brand)) return;
+  if (!TAB_OPEN.kit || !LIVE_SITE || navigator.webdriver || kitCounted.has(what + brand)) return;
   kitCounted.add(what + brand);
   const body = new URLSearchParams({ [KIT_COUNT.brand]: brand, [KIT_COUNT.what]: what, [KIT_COUNT.tab]: KIT_ACTS[kitAct] });
   // keepalive = still sent when the tap leaves the app. A count that can't be sent is dropped, never shown as an error.
@@ -2792,10 +2795,8 @@ function renderKit() {
   $("kitSub").textContent = KIT_LIVE ? `A list of brands selling ${kitWord()} kit` : "Brands selling kit for your activity";
   $("kitChips").innerHTML = Object.entries(KIT_LIVE ? KIT_ACTS : ACTS).map(([k, n]) => `<button type="button" class="chip${k === kitAct ? " on" : ""}" data-act="${k}" aria-pressed="${k === kitAct}">${n}</button>`).join("");
   $("kitChips").querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => { kitAct = b.dataset.act; kitOpen = kitCat = null; renderKit(); }));
-  $("kitChips").hidden = $("kitTitle").hidden = $("kitSub").hidden = !!kitOpen;   // a profile has only the "Back to Kit Store" strip on top (William)
-  if (!KIT_LIVE) { $("kitCard").className = "plan-card coach-card";
-    $("kitCard").innerHTML = `<h3>Coming soon</h3><p>Brands that make and sell kit for swimming, paddling, sailing, diving and surfing, all in one place, with links straight to their own shops.</p>` +
-      `<h3>Are you a brand?</h3><p>You'll be able to ask to be listed here before the app launches.</p><p class="draft">Preview for the beta: no brands yet.</p>`; return; }
+  $("kitChips").hidden = $("kitTitle").hidden = $("kitSub").hidden = !!kitOpen || !KIT_LIVE;   // a profile has only the "Back to Kit Store" strip on top (William)
+  if (!KIT_LIVE) { $("kitCard").className = "coming-soon"; $("kitCard").innerHTML = COMING_SOON; return; }
   $("kitCard").className = "coach-list";
   if (!kitBrands) { $("kitCard").innerHTML = `<p>Loading brands…</p>`; loadKit(); return; }
   const list = kitList(), f = list.find(b => b.featured);
@@ -3101,7 +3102,7 @@ loadWq();
 function showDataSafety() {
   $("sheetTitle").textContent = "Data & safety";
   const disc = [...$("disclaimer").querySelectorAll(".sheet-card > p:not(.install-tip)")].map(p => p.outerHTML).join("");
-  $("sheetBody").innerHTML = `<h3>Safety</h3>${disc}<h3>Data sources</h3>${INFO.data[1]}${KIT_LIVE ? KIT_COUNT_NOTE : ""}`;
+  $("sheetBody").innerHTML = `<h3>Safety</h3>${disc}<h3>Data sources</h3>${INFO.data[1]}${TAB_OPEN.kit ? KIT_COUNT_NOTE : ""}`;
   $("infoUpdated").textContent = $("updated").textContent;
   $("sheet").hidden = false; $("sheetClose").focus({ preventScroll: true }); for (let e = $("sheetBody"); e && e !== document.body; e = e.parentElement) e.scrollTop = 0;
 }
