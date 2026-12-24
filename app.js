@@ -2951,13 +2951,23 @@ const kitWord = () => kitAct === "beach" ? "Beach Life" : KIT_ACTS[kitAct].toLow
 let kitAct = act, kitOpen = null, kitY = 0, kitColour = 0;   // kitOpen = the brand whose profile is showing; kitY = where the list was scrolled to
 let kitBrands = null, kitLoading = false;
 const byName = (a, b) => a.name.localeCompare(b.name, "en-GB");
-const kitList = () => (kitBrands || []).filter(b => b.acts.includes(kitAct)).sort(byName);
+// Which country's brands (William, 24 Dec 2026: US and Canada in the first launch). Hidden with the US and Canadian beaches: the menu shows only
+// when NA_SEEN (top of this file) is on. It opens on the country of the beach shown, and nothing is kept on the phone.
+// kit/brands-na.json: `shops` = the brand's own shop in the US or Canada, `brands` = the ones sold there but not listed for the UK and Ireland.
+const KIT_LANDS = { UK: "UK and Ireland", US: "USA", CA: "Canada" };
+let kitLand = NA_SEEN && KIT_LANDS[BEACH.country] ? BEACH.country : "UK";
+// In the US and Canada a page has the name, our own words and that country's shop only. No logo, photos, products or reviews from the
+// brand's website until the brand says yes (US courts can award damages per picture), and no £ price or UK buying notes.
+const kitThere = b => { const own = b.name.replace(/ UK$/, ""); return { name: own, acts: b.acts, cats: b.cats, what: b.what, from: own === b.name ? b.from : undefined, about: own === b.name ? b.about?.split(/(?<=\.) /).filter(t => !/\bUK\b/.test(t)).join(" ") : undefined, url: b.shops[kitLand] }; };
+const kitSold = () => kitLand === "UK" ? (kitBrands || []).filter(b => !b.na) : (kitBrands || []).filter(b => b.shops?.[kitLand]).map(kitThere);
+const kitList = () => kitSold().filter(b => b.acts.includes(kitAct)).sort(byName);
 // no-cache = always ask the site if the list has changed: an older saved copy has no categories (seen on an iPhone, 24 Dec 2026).
 function loadKit() {
   if (kitLoading) return;
   kitLoading = true;
-  fetch("kit/brands.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(d => { kitBrands = d.filter(b => !b.hidden || KIT_DRAFTS); renderKit(); })   // hidden = kept on file, not shown: for now a short first list (24 Dec 2026)
+  const get = f => fetch("kit/" + f, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  Promise.all([get("brands.json"), NA_SEEN ? get("brands-na.json") : { shops: {}, brands: [] }])
+    .then(([d, na]) => { kitBrands = [...d.map(b => na.shops[b.name] ? { ...b, shops: na.shops[b.name] } : b), ...na.brands.map(b => ({ ...b, na: true }))].filter(b => !b.hidden || KIT_DRAFTS); renderKit(); })   // hidden = kept on file, not shown: for now a short first list (24 Dec 2026)
     .catch(() => { $("kitCard").innerHTML = `<p>The brands didn't load. Check your connection.</p><button type="button" class="learn-more" id="kitRetry">Try again</button>`;
       $("kitRetry").addEventListener("click", renderKit); })
     .finally(() => { kitLoading = false; });
@@ -3062,11 +3072,15 @@ function renderKit() {
   $("kitSub").textContent = KIT_LIVE ? `A list of brands selling ${kitWord()} kit` : "Brands selling kit for your activity";
   $("kitChips").innerHTML = Object.entries(KIT_LIVE ? KIT_ACTS : ACTS).map(([k, n]) => `<button type="button" class="chip${k === kitAct ? " on" : ""}" data-act="${k}" aria-pressed="${k === kitAct}">${n}</button>`).join("");
   $("kitChips").querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => { kitAct = b.dataset.act; kitOpen = null; renderKit(); }));
+  $("kitLandRow").hidden = !NA_SEEN || !!kitOpen || !KIT_LIVE;
+  $("kitLand").innerHTML = Object.entries(KIT_LANDS).map(([k, n]) => `<option value="${k}"${k === kitLand ? " selected" : ""}>${n}</option>`).join("");
+  $("kitLand").onchange = e => { kitLand = e.target.value; renderKit(); };
   $("kitChips").hidden = $("kitTitle").hidden = $("kitSub").hidden = !!kitOpen || !KIT_LIVE;   // a profile has only the "Back to Kit Store" strip on top (William)
   if (!KIT_LIVE) { $("kitCard").className = "coming-soon"; $("kitCard").innerHTML = COMING_SOON; return; }
   $("kitCard").className = "coach-list";
   if (!kitBrands) { $("kitCard").innerHTML = `<p>Loading brands…</p>`; loadKit(); return; }
-  if (kitLink) { const b = kitBrands.find(x => kitSlug(x.name) === kitLink); kitLink = null;
+  if (kitLink) { const named = () => kitSold().find(x => kitSlug(x.name) === kitLink), lands = [kitLand, ...Object.keys(KIT_LANDS)];   // a brand's own link opens it in a country where it's sold
+    const land = lands.find(l => { kitLand = l; return named(); }), b = land && named(); kitLand = land ?? lands[0]; kitLink = null;
     if (b) { kitAct = b.acts[0]; kitOpen = b.name; kitColour = Math.max(0, kitList().indexOf(b)) % 4; renderKit(); countKit(b.name, "Profile"); return; } }
   const list = kitList(), f = list.find(b => b.featured);
   const open = list.find(b => b.name === kitOpen);
