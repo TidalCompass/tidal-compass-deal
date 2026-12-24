@@ -79,7 +79,7 @@ struct ContentView: View {
         .fullScreenCover(isPresented: $seaSense) { SeaSenseView() }
         // Terms first, then the safety notice (which starts the visit count and the location question).
         .fullScreenCover(isPresented: $showTerms, onDismiss: { if !UserDefaults.standard.bool(forKey: "seenSafety") { showSafety = true } }) {
-            AgreementView { showTerms = false }
+            AgreementView(emergency: store.forecast?.emergency ?? "call 999 and ask for the Coastguard") { showTerms = false }
         }
         .sheet(isPresented: $water) { if let f = store.forecast { WaterQualityView(forecast: f).presentationDetents([.medium, .large]) } }
         .sheet(isPresented: $picker) { BeachPicker(current: store.beach) { key in Task { await store.select(key) } } }
