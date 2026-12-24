@@ -1,0 +1,123 @@
+{
+ "key": "berwick-upon-tweed",
+ "name": "Berwick-upon-Tweed",
+ "area": "Northumberland",
+ "version": 1,
+ "place": {
+  "lat": 55.7583,
+  "lon": -1.9906,
+  "beach": "Spittal Beach",
+  "faces": 69,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1280&TILECOL=2025&I=150&J=102",
+  "lat": 55.75676,
+  "lon": -1.9697,
+  "faces": 69,
+  "left": "NW",
+  "right": "SE",
+  "vmax": 0.42,
+  "axis": 323,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.8,
+  "right": 0.8
+ },
+ "gauge": {
+  "name": "Leith",
+  "km": 79,
+  "model_minus_measured": -24
+ },
+ "slack": [
+  {
+   "to": "NW",
+   "after_hw": 2.62,
+   "earliest": 2.43,
+   "latest": 2.87,
+   "text": "HW+2h37"
+  },
+  {
+   "to": "SE",
+   "after_hw": -3.53,
+   "earliest": -3.78,
+   "latest": -3.3,
+   "text": "HW-3h32"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "NW": 23,
+    "SE": 26
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "NW": 32,
+    "SE": 44
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Picked Spittal Beach. The coastline looks ENE (69°) close in and ENE (63°) over 2km."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.3km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs NW and SE, 16° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 93% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "At the Leith tide gauge (79km away) the model's high water is 24 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 4 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 30 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-24T11:06:07Z",
+ "stamp": "028894ccfaa8"
+}
