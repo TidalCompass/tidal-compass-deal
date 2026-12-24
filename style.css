@@ -165,7 +165,7 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 /* Planning Assistant */
 .plan { margin: 18px 0 24px; }
 .sea-overview { margin-bottom: 0; }
-.sea-overview .plan-card p { line-height: 1.4; }
+.sea-text p { margin: 0; font-size: 15px; line-height: 1.5; }
 .plan-title { font-size: 22px; font-weight: 700; margin: 0 0 10px; }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin: 0 -4px 8px; padding-left: 4px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
