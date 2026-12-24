@@ -2576,8 +2576,8 @@ async function readSeaPhoto(file) {
 // Each card: photo, name, distance and a Profile button; the profile has more photos, a bio, reviews and links.
 // Listings are opt-in, so until coaches sign up this is a PREVIEW with made-up sample coaches, only with ?coaches=1
 // (remembered on that phone; ?coaches=0 turns it off). Everyone else sees the "coming soon" card.
-const COACH_PREVIEW = (() => { const q = new URLSearchParams(location.search).get("coaches");
-  try { if (q === "1") localStorage.setItem("tc-coaches", "1"); if (q === "0") localStorage.removeItem("tc-coaches"); return !!localStorage.getItem("tc-coaches"); } catch { return q === "1"; } })();
+// Open to all testers since 24 Dec 2026 (William: feature the Sea Sense coaches, without images), like the Kit Store.
+const COACH_PREVIEW = true;   // false = everyone sees "Coming soon"
 // Kitesurfing is a Coach Finder button only (William, 24 Dec 2026): Risk Awareness has no kitesurfing rules.
 const COACH_ACTS = { ...ACTS, kite: "Kitesurfing" };
 let coachAct = act, coachFrom = null, coachOpen = null;   // coachFrom = the person's own location once they share it
