@@ -15,14 +15,25 @@ window.SeaSense = (() => {
   const PROBLEM = `<header class="ss-top"><p class="ss-name">Sea Sense Programme</p>
     <h1 id="schoolsTitle">Most of us grow up without learning how the sea works</h1>
     <p class="ss-fig"><b>36,213</b> people were helped by RNLI lifeguards on our beaches in 2025. <a href="https://rnli.org/support-us/how-your-support-helps/the-difference-you-make" target="_blank" rel="noopener">Source: RNLI</a></p>
-    <p>Teachers in schools aren't trained to teach the specific knowledge required to stay safe in the complex marine environment. This gap in knowledge leads to many unnecessary accidents and fatalities.</p>
+    <p>Staying safe in such a complex marine environment takes specific knowledge, and teachers are rarely given the training to pass it on. This gap in knowledge leads to many unnecessary accidents and fatalities.</p>
+    <button type="button" class="ss-go" id="ssGo">Sign up a school</button>
     <svg class="ss-sea" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#1C5A93" d="M0 24q50-24 100 0t100 0 100 0 100 0v66H0z"/><path fill="#3D93C4" d="M0 48q40-18 80 0t80 0 80 0 80 0 80 0v42H0z"/><path fill="#9FE4FF" d="M0 70q50-14 100 0t100 0 100 0 100 0v20H0z"/></svg></header>`;
+  // From the Sea Sense Feedback Form, 26 Apr to 14 Oct 2026: 21 answers, less William's own = 20 school staff, 19 "Excellent" (95%).
+  // It's staff, not schools (13 of 14 schools). Quotes are word for word, from people who gave one for sharing; role only, no names or schools.
+  const QUOTES = [["This was essential learning for children living in a community by the sea.", "Headteacher"],
+    ["The assembly and workshop were fantastic for our pupils. They were really engaging and taught them crucial information.", "Headteacher"],
+    ["Gave children valuable knowledge they need to keep safe.", "Year 6 teacher"]];
+  const PROOF = `<section class="ss-proof"><h2>What schools say</h2>
+    <p class="ss-pct"><b>95%</b> of school staff rated Sea Sense excellent</p>
+    ${QUOTES.map(([q, who]) => `<figure><blockquote>“${q}”</blockquote><figcaption>${who}</figcaption></figure>`).join("")}
+    <p class="ss-note">19 of the 20 staff who sent feedback, April to October 2026.</p></section>`;
   const HOW = `<section><p>This is where <b>Tide School's Sea Sense Programme</b> comes in. Our coaches are watersports professionals with detailed local knowledge. They go into schools and teach students the essentials of <b>tides</b>, <b>waves</b>, <b>winds</b> and <b>currents</b>.</p>
-    <p>This is knowledge that stays for life. And best of all, it costs schools nothing!</p>
-    <p class="ss-free"><b>It's completely free</b>, paid for by local grants and sponsors.</p></section>
+    <p>This is knowledge that stays for life.</p>
+    <p class="ss-free">And best of all, it costs schools nothing! <b>It's completely free</b>, paid for by local grants and sponsors.</p></section>
+    ${PROOF}
     <section><h2>How it works</h2><ol class="ss-steps">
       <li><b>You sign up a school.</b> Anyone can, and every sign-up helps show funders the demand.</li>
-      <li><b>We find the funding.</b> Then we contact the school to agree a date.</li>
+      <li><b>We look for the funding.</b> Once it's in place, we agree a date with the school.</li>
       <li><b>A local coach runs a Sea Sense Day.</b> It's in the hall or playground, so no child goes in the water.</li></ol>
     <p class="ss-extra"><b>Every family also gets, free:</b> a digital Book of Tides and a year of the full 3D Beach Forecast iPhone app.</p></section>`;
   const PRIVACY = `<details class="ss-priv"><summary>How your details are used</summary>
@@ -81,6 +92,7 @@ window.SeaSense = (() => {
   // back: HTML for the strip on top (the app passes its own); from: { school, town } from a shared link.
   function render(root, { back = "", school = "", town = "" } = {}) {
     root.innerHTML = back + `<article class="ss">${PROBLEM}${HOW}${form(school, town)}</article>`; wire(root);
+    root.querySelector("#ssGo").addEventListener("click", () => root.querySelector("#ssForm").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
   }
   return { render };
 })();
