@@ -2697,8 +2697,8 @@ const SAMPLE_COACHES = [...SEA_SENSE];
 let coachesMore = false;
 // US and Canadian coaches (William, 24 Dec 2026) are in their own file and hidden until those countries are switched on.
 // ?na=1 shows them on that phone (remembered; ?na=0 turns it off). No photos or reviews until the coach gives permission.
-// NA_OPEN is the one US and Canada switch, declared with the beach list near the top; until it exists there, only ?na=1 counts.
-const COACHES_NA = (typeof NA_OPEN !== "undefined" && NA_OPEN) || tabPreview("na");
+// Follows the beach list's own US and Canada switch (NA_LIVE / NA_SEEN, near the top); until that exists, only ?na=1 counts.
+const COACHES_NA = typeof NA_SEEN !== "undefined" ? NA_SEEN : tabPreview("na");
 const coachFile = f => fetch("coaches/" + f, { cache: "no-cache" }).then(r => r.ok ? r.json() : []).then(d => {
   SAMPLE_COACHES.push(...d.filter(c => !c.off && c.lat != null).map(c => ({ ...c, claimed: false })));
 }).catch(() => {});
