@@ -25,6 +25,10 @@ BEACHES = {
         "phy": NWS_PHY, "level": "ssh_anfc_1.5km-2D_PT1H-i_202511/zos",
         "level15": "ssh_anfc_1.5km-2D_PT15M-i_202511/zos", "current": "cur_anfc_1.5km-2D_PT1H-i_202511/vo",
         "wav": NWS_WAV,
+        # Risk Awareness inputs (app.js bigTide, rip, acts, actsNote, notSurf; web v=199).
+        "big_tide": True, "rip": False, "acts": None,
+        "acts_note": None,
+        "not_surf": 'Deal is not a recognised surf beach. The nearest official surf beach is Joss Bay, Broadstairs, about 17km north, lifeguarded in summer.',
     },
     "brighton": {
         "name": "Brighton", "area": "East Sussex", "county": "East Sussex", "country": "UK", "zone": "Europe/London", "lat": 50.8189, "lon": -0.1413, "faces": 192,
@@ -36,6 +40,10 @@ BEACHES = {
         "level15": "ssh_anfc_1.5km-2D_PT15M-i_202511/zos", "current": "cur_anfc_1.5km-2D_PT1H-i_202511/uo",
         "wav": NWS_WAV,
         "slack_note": "The model's slack water times agree with the other sources we checked to within about 30 minutes.",
+        # Risk Awareness inputs (app.js bigTide, rip, acts, actsNote, notSurf; web v=199).
+        "big_tide": True, "rip": False, "acts": None,
+        "acts_note": None,
+        "not_surf": 'Brighton is not a recognised surf beach.',
     },
     "calshot": {
         "name": "Calshot", "area": "Hampshire", "county": "Hampshire", "country": "UK", "zone": "Europe/London", "lat": 50.81433, "lon": -1.30906, "faces": 127,
@@ -47,6 +55,10 @@ BEACHES = {
         "level15": "ssh_anfc_1.5km-2D_PT15M-i_202511/zos", "current": "cur_anfc_1.5km-2D_PT1H-i_202511/uo",
         "wav": NWS_WAV,
         "slack_note": "Calshot's slack water times come from the Met Office model alone and haven't been checked against any other source yet. The Solent has a long stand at high water, sometimes with two highs, so high water times here can look uneven.",
+        # Risk Awareness inputs (app.js bigTide, rip, acts, actsNote, notSurf; web v=199).
+        "big_tide": True, "rip": False, "acts": None,
+        "acts_note": None,
+        "not_surf": 'Calshot is not a recognised surf beach.',
     },
     "portland": {
         "name": "Portland Bill", "area": "Dorset", "county": "Dorset", "country": "UK", "zone": "Europe/London", "lat": 50.5132, "lon": -2.4566, "faces": 180,
@@ -57,6 +69,10 @@ BEACHES = {
         "phy": NWS_PHY, "level": "ssh_anfc_1.5km-2D_PT1H-i_202511/zos",
         "level15": "ssh_anfc_1.5km-2D_PT15M-i_202511/zos", "current": "cur_anfc_1.5km-2D_PT1H-i_202511/uo",
         "wav": NWS_WAV,
+        # Risk Awareness inputs (app.js bigTide, rip, acts, actsNote, notSurf; web v=199).
+        "big_tide": True, "rip": False, "acts": ['dive'],
+        "acts_note": "Portland Bill is a high-risk spot, used by experienced divers. It isn't a recognised swimming, paddleboarding, kayaking, dinghy sailing or surfing location.",
+        "not_surf": 'Portland Bill is not a recognised surf beach.',
     },
     "wembury": {
         "name": "Wembury", "area": "Devon", "county": "Devon", "country": "UK", "zone": "Europe/London", "lat": 50.3177, "lon": -4.085, "faces": 182,
@@ -68,6 +84,10 @@ BEACHES = {
         "level15": "ssh_anfc_1.5km-2D_PT15M-i_202511/zos", "current": "cur_anfc_1.5km-2D_PT1H-i_202511/uo",
         "wav": NWS_WAV,
         "slack_note": "The model's slack water times agree with one other source to within about 30 minutes. The stream in Wembury Bay is weak and doesn't always run in a clean line along the shore.",
+        # Risk Awareness inputs (app.js bigTide, rip, acts, actsNote, notSurf; web v=199).
+        "big_tide": True, "rip": False, "acts": None,
+        "acts_note": None,
+        "not_surf": "Wembury gets surf at times, but surf reports aren't in the beta yet.",
     },
     "ilfracombe": {
         "name": "Ilfracombe", "area": "Devon", "county": "Devon", "country": "UK", "zone": "Europe/London", "lat": 51.2109, "lon": -4.1217, "faces": 353,
@@ -79,6 +99,10 @@ BEACHES = {
         "level15": "ssh_anfc_1.5km-2D_PT15M-i_202511/zos", "current": "cur_anfc_1.5km-2D_PT1H-i_202511/uo",
         "wav": NWS_WAV,
         "slack_note": "The model's slack water times agree with the other sources we checked to within about 30 minutes.",
+        # Risk Awareness inputs (app.js bigTide, rip, acts, actsNote, notSurf; web v=199).
+        "big_tide": True, "rip": False, "acts": None,
+        "acts_note": None,
+        "not_surf": 'Wildersmouth Beach is not a recognised surf beach.',
     },
     "manorbier": {
         "name": "Manorbier", "area": "Pembrokeshire", "county": "Pembrokeshire", "country": "UK", "zone": "Europe/London", "lat": 51.6426, "lon": -4.8054, "faces": 245,
@@ -90,6 +114,10 @@ BEACHES = {
         "level15": "ssh_anfc_1.5km-2D_PT15M-i_202511/zos", "current": "cur_anfc_1.5km-2D_PT1H-i_202511/uo",
         "wav": NWS_WAV,
         "slack_note": "The model's slack water times agree with at least one other source to within about 30 minutes; all three sources agree on the turn after high water.",
+        # Risk Awareness inputs (app.js bigTide, rip, acts, actsNote, notSurf; web v=199).
+        "big_tide": True, "rip": True, "acts": None,
+        "acts_note": None,
+        "not_surf": "Manorbier is a known surf beach, but surf reports aren't in the beta yet.",
     },
     "lytham-st-annes": {
         "name": "Lytham St Annes", "area": "Lancashire", "county": "Lancashire", "country": "UK", "zone": "Europe/London", "lat": 53.752, "lon": -3.04, "faces": 230,
@@ -101,6 +129,10 @@ BEACHES = {
         "level15": "ssh_anfc_1.5km-2D_PT15M-i_202511/zos", "current": "cur_anfc_1.5km-2D_PT1H-i_202511/vo",
         "wav": NWS_WAV,
         "slack_note": "The model's slack water times agree with one other model to within about 30 minutes, but haven't yet been checked against a published guide or local knowledge. At low water the sea goes out a long way over flat sands here.",
+        # Risk Awareness inputs (app.js bigTide, rip, acts, actsNote, notSurf; web v=199).
+        "big_tide": True, "rip": False, "acts": None,
+        "acts_note": None,
+        "not_surf": 'St Annes is not a recognised surf beach.',
     },
     "dunnet-bay": {
         "name": "Dunnet Bay", "area": "Caithness", "county": "Caithness", "country": "UK", "zone": "Europe/London", "lat": 58.6048, "lon": -3.3568, "faces": 284,
@@ -112,6 +144,10 @@ BEACHES = {
         "level15": "ssh_anfc_1.5km-2D_PT15M-i_202511/zos", "current": None,
         "wav": NWS_WAV,
         "no_streams": "not shown. The Met Office model shows almost no stream in the bay, and the published stream times we found disagree by nearly 2 hours, so we show none rather than guess. Much stronger streams run off Dunnet Head and in the Pentland Firth.",
+        # Risk Awareness inputs (app.js bigTide, rip, acts, actsNote, notSurf; web v=199).
+        "big_tide": True, "rip": True, "acts": None,
+        "acts_note": None,
+        "not_surf": "Dunnet Bay is a well-known surf beach, but surf reports aren't in the beta yet.",
     },
     "lerwick": {
         "name": "Lerwick", "area": "Shetland", "county": "Shetland", "country": "UK", "zone": "Europe/London", "lat": 60.14096, "lon": -1.1676, "faces": 165,
@@ -123,6 +159,10 @@ BEACHES = {
         "level15": "ssh_anfc_1.5km-2D_PT15M-i_202511/zos", "current": None,
         "wav": NWS_WAV,
         "no_streams": "not shown. The Met Office model shows almost no tidal stream at the Sands of Sound, so there's nothing reliable to show. Stronger streams can run further out, around the headlands.",
+        # Risk Awareness inputs (app.js bigTide, rip, acts, actsNote, notSurf; web v=199).
+        "big_tide": True, "rip": False, "acts": None,
+        "acts_note": None,
+        "not_surf": 'The Sands of Sound is not a recognised surf beach.',
     },
     "bamburgh": {
         "name": "Bamburgh", "area": "Northumberland", "county": "Northumberland", "country": "UK", "zone": "Europe/London", "lat": 55.6104, "lon": -1.7068, "faces": 22,
@@ -134,6 +174,10 @@ BEACHES = {
         "level15": "ssh_anfc_1.5km-2D_PT15M-i_202511/zos", "current": "cur_anfc_1.5km-2D_PT1H-i_202511/vo",
         "wav": NWS_WAV,
         "slack_note": "The model's slack water times agree with the other sources we checked to within about 30 minutes.",
+        # Risk Awareness inputs (app.js bigTide, rip, acts, actsNote, notSurf; web v=199).
+        "big_tide": True, "rip": True, "acts": None,
+        "acts_note": None,
+        "not_surf": "Bamburgh gets surf when the swell is right, but surf reports aren't in the beta yet.",
     },
     "south-shields": {
         "name": "South Shields", "area": "Tyne and Wear", "county": "Tyne and Wear", "country": "UK", "zone": "Europe/London", "lat": 54.9987, "lon": -1.4106, "faces": 62,
@@ -145,6 +189,10 @@ BEACHES = {
         "level15": "ssh_anfc_1.5km-2D_PT15M-i_202511/zos", "current": "cur_anfc_1.5km-2D_PT1H-i_202511/vo",
         "wav": NWS_WAV,
         "slack_note": "The model's slack water times agree with one other model to within about 30 minutes, but haven't yet been checked against a published guide or local knowledge.",
+        # Risk Awareness inputs (app.js bigTide, rip, acts, actsNote, notSurf; web v=199).
+        "big_tide": True, "rip": True, "acts": None,
+        "acts_note": None,
+        "not_surf": "South Shields is a well-known surf spot, but surf reports aren't in the beta yet.",
     },
     "margate": {
         "name": "Margate", "area": "Kent", "county": "Kent", "country": "UK", "zone": "Europe/London", "lat": 51.3926, "lon": 1.3979, "faces": 3,
@@ -156,6 +204,10 @@ BEACHES = {
         "level15": "ssh_anfc_1.5km-2D_PT15M-i_202511/zos", "current": "cur_anfc_1.5km-2D_PT1H-i_202511/uo",
         "wav": NWS_WAV,
         "slack_note": "The turn before high water is uncertain here: three models put it anywhere from about 4 to 5 hours before high water, so treat that turn as approximate by up to an hour. The turn after high water agrees between sources.",
+        # Risk Awareness inputs (app.js bigTide, rip, acts, actsNote, notSurf; web v=199).
+        "big_tide": True, "rip": False, "acts": None,
+        "acts_note": None,
+        "not_surf": 'Walpole Bay is not a recognised surf beach. The nearest official surf beach is Joss Bay, Broadstairs, about 5km east.',
     },
     "llanca": {
         "name": "Llançà", "area": "Grifeu beach, Catalonia, Spain", "county": "Girona", "country": "ES", "zone": "Europe/Madrid", "lat": 42.3812, "lon": 3.1557, "faces": 110,
@@ -165,6 +217,10 @@ BEACHES = {
         "phy": MED_PHY, "level": "ssh_anfc_4.2km_PT15M-i_202611/zos",
         "level15": "ssh_anfc_4.2km_PT15M-i_202611/zos", "current": None,
         "wav": MED_WAV,
+        # Risk Awareness inputs (app.js bigTide, rip, acts, actsNote, notSurf; web v=199).
+        "big_tide": False, "rip": False, "acts": None,
+        "acts_note": None,
+        "not_surf": 'Grifeu is not a recognised surf beach.',
     },
     # By Johnnie Mercer's Pier, looking out ESE over the Atlantic (web app v=178). Tide from NOAA CO-OPS predictions for station
     # 8658163, heights above MLLW (the US chart datum); Copernicus GLOBAL zos has no tide in it. No tidal streams. Waves every 3h.
@@ -176,5 +232,9 @@ BEACHES = {
         "cell": "TILEROW=1633&TILECOL=1163&I=38&J=156",
         "phy": None, "level": None, "level15": None, "current": None,
         "wav": GLO_WAV, "wave_step": 3,
+        # Risk Awareness inputs (app.js bigTide, rip, acts, actsNote, notSurf; web v=199).
+        "big_tide": True, "rip": True, "acts": None,
+        "acts_note": None,
+        "not_surf": "Wrightsville Beach is a well-known surf beach, but surf reports aren't in the beta yet.",
     },
 }

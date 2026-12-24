@@ -31,6 +31,17 @@ public struct Forecast: Codable, Sendable, Equatable {
     public let emergency: String?
     /// Why no tidal streams are shown at a beach without them (Dunnet Bay, Lerwick; web app noStreams). Optional.
     public let noStreams: String?
+    /// Risk Awareness inputs (web app v=199). All optional: older files lack them.
+    /// A real tide here (false at Llançà, where it moves only a few centimetres).
+    public let bigTide: Bool?
+    /// Surf rip currents happen here (web app RIP_BEACH).
+    public let rip: Bool?
+    /// The activities offered here, in order (Portland: ["dive"]); nil = all. Walking and fishing are always added.
+    public let acts: [String]?
+    /// A note shown under the Risk Awareness card (Portland).
+    public let actsNote: String?
+    /// What the Surfing tab says (no beach has surf reports yet).
+    public let notSurf: String?
     public let tides: [TideTurn]
     public let tidalCoefficient: [DailyCoefficient]
     public let hours: [HourlyConditions]

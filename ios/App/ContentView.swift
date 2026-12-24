@@ -27,9 +27,9 @@ struct ContentView: View {
                     timeRow(f)
                     elements(f)
                     MapStrip(beach: f.beach, facing: f.facesDeg)   // every 3D forecast has its map (William)
+                    SeaOverviewCard(forecast: f, shown: shown)
+                    RiskAwarenessCard(forecast: f, shown: shown)   // its disclaimer replaces the old one-line note
                     floodToggle
-                    Text("Conditions advice only. What's easy for one person is hard for another: experience and skill, risk tolerance, fitness and equipment all matter.")
-                        .font(.footnote)
                     ForEach(f.credits, id: \.self) { Text($0).font(.caption2) }
                 }
                 .padding()

@@ -318,6 +318,10 @@ def build(key: str, pool: ThreadPoolExecutor) -> dict:
         # rule = the beach's local stream rule (direction and turn times), which wins over the model's direction.
         "streams": {"left": b["left"], "right": b["right"], "fullMs": b["full_ms"], "rule": b["rule"],
                     "note": b.get("slack_note")} if b["streams"] else None,
+        # Risk Awareness (web planAt, v=199): a real tide (not Llançà), surf rip currents, the activities offered here
+        # (null = all), a note shown under the card, and the surf line (no beach has surf reports yet).
+        "bigTide": b.get("big_tide", True), "rip": b.get("rip", False), "acts": b.get("acts"),
+        "actsNote": b.get("acts_note"), "notSurf": b.get("not_surf"),
         # Why no streams are shown (Dunnet Bay, Lerwick); the app shows it in Data & safety.
         "noStreams": None if b["streams"] else b.get("no_streams"),
         # Heights above chart datum only when they really are (a US beach whose NOAA tides failed falls back to Open-Meteo levels).

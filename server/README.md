@@ -36,6 +36,8 @@ Free while the repo is public. Good enough for TestFlight; not for the paid laun
 | `credits[]` | attribution lines the licences require; show them in the app |
 | `streams.note` | how well this beach's slack water times have been checked (web `slackNote`), or null |
 | `noStreams` | why no tidal streams are shown at a beach without them (Dunnet Bay, Lerwick), else null |
+| `bigTide`, `rip` | a real tide here (false at Llançà); surf rip currents happen here |
+| `acts`, `actsNote`, `notSurf` | activities offered in Risk Awareness (null = all; Portland ["dive"], walking and fishing always added), note under the card, surfing line |
 
 Interpretation (stream rule, sea state, Planning Assistant) is step 2 and must follow the analysis rulebook.
 It still lives in the web app (`app.js`) and is the next thing to move into one shared place.

@@ -10,6 +10,8 @@ enum Theme {
     static let tide = Color.white
     static let sand = Color(red: 0xE9 / 255, green: 0xC6 / 255, blue: 0x86 / 255)
     static let intensity = Color(red: 0.80, green: 0.27, blue: 0.24)                      // calm red gauge
+    static let warning = Color(red: 0xE8 / 255, green: 0xB1 / 255, blue: 0x0C / 255)     // Risk Awareness triangle (navy "!")
+    static let info = Color(red: 0x3F / 255, green: 0x7F / 255, blue: 0xBF / 255)        // i lines
 }
 
 /// Every pop-up has an X box at the top right to exit quickly (William, 23 Dec 2026). It stays put while the content scrolls.
