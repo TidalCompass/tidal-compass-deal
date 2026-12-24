@@ -14,7 +14,7 @@ window.SeaSense = (() => {
   // The figure is quoted from the RNLI's Lifeguard Annual Report 2024: funders read this page, so keep its year and source beside it.
   const PROBLEM = `<header class="ss-top"><p class="ss-name">Sea Sense Programme</p>
     <h1 id="schoolsTitle">Children learn to swim, but not how the sea works</h1>
-    <p>Tides, tidal streams, wind, waves and rip currents can catch anyone out. Children are rarely taught to understand them.</p>
+    <p>Tides, tidal streams, wind, waves and rip currents can catch anyone out. Swimming lessons rarely cover them.</p>
     <p class="ss-fig"><b>9,136</b> children and teenagers were helped by RNLI lifeguards in 2024. <a href="https://supporttool.rnli.org/-/media/rnli/downloads/what_we_do/lifeguard_annual_report_2024.pdf" target="_blank" rel="noopener">Source: RNLI</a></p>
     <svg class="ss-sea" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#1C5A93" d="M0 24q50-24 100 0t100 0 100 0 100 0v66H0z"/><path fill="#3D93C4" d="M0 48q40-18 80 0t80 0 80 0 80 0 80 0v42H0z"/><path fill="#9FE4FF" d="M0 70q50-14 100 0t100 0 100 0 100 0v20H0z"/></svg></header>`;
   const HOW = `<section><h2>How it works</h2><ol class="ss-steps">
