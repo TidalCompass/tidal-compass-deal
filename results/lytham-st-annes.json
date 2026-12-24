@@ -1,0 +1,120 @@
+{
+ "key": "lytham-st-annes",
+ "name": "Lytham St Annes",
+ "area": "Lancashire",
+ "version": 1,
+ "place": {
+  "lat": 53.752,
+  "lon": -3.04,
+  "beach": "St Annes beach",
+  "faces": 230,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1320&TILECOL=2013&I=133&J=26",
+  "lat": 53.74324,
+  "lon": -3.0303,
+  "faces": 230,
+  "left": "ESE",
+  "right": "WNW",
+  "vmax": 0.31,
+  "axis": 104,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.6,
+  "right": 0.4
+ },
+ "gauge": {
+  "name": "Heysham",
+  "km": 32,
+  "model_minus_measured": -2
+ },
+ "slack": [
+  {
+   "to": "ESE",
+   "after_hw": 5.44,
+   "earliest": 4.42,
+   "latest": 6.3,
+   "text": "HW+5h27"
+  },
+  {
+   "to": "WNW",
+   "after_hw": -1.88,
+   "earliest": -2.03,
+   "latest": -1.68,
+   "text": "HW-1h53"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "disagrees",
+   "minutes": {
+    "ESE": -82,
+    "WNW": -60
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "no match",
+   "minutes": null
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks SW (230°). Moved 23 Dec 2026 from Blackpool South Shore (53.7884,-3.0589) to the beach by St Annes Pier."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.2km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "look",
+   "text": "The stream runs ESE and WNW, 36° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "look",
+   "text": "The regular tide explains 82% of the stream; the rest is weather. The stream swings round instead of stopping, so there is no clean slack water."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Heysham tide gauge (32km away) the model's high water is 2 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 7 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "look",
+   "text": "Slack water at the 2 nearest cells is a different pattern altogether."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-24T04:42:09Z",
+ "stamp": "1d73d145187f"
+}

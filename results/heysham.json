@@ -1,0 +1,123 @@
+{
+ "key": "heysham",
+ "name": "Heysham",
+ "area": "Lancashire",
+ "version": 1,
+ "place": {
+  "lat": 54.0411,
+  "lon": -2.9056,
+  "beach": "Half Moon Bay",
+  "faces": 286,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1314&TILECOL=2014&I=230&J=93",
+  "lat": 54.04054,
+  "lon": -2.90909,
+  "faces": 286,
+  "left": "SSW",
+  "right": "NNE",
+  "vmax": 1.61,
+  "axis": 196,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.8,
+  "right": 3.1
+ },
+ "gauge": {
+  "name": "Heysham",
+  "km": 1,
+  "model_minus_measured": -2
+ },
+ "slack": [
+  {
+   "to": "SSW",
+   "after_hw": 0.39,
+   "earliest": 0.28,
+   "latest": 0.55,
+   "text": "HW+0h23"
+  },
+  {
+   "to": "NNE",
+   "after_hw": -4.73,
+   "earliest": -5.22,
+   "latest": -4.5,
+   "text": "HW-4h44"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "SSW": -9,
+    "NNE": -13
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "SSW": -18,
+    "NNE": 12
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Picked Half Moon Bay. The coastline looks WNW (286°) close in and WNW (300°) over 2km."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.2km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs SSW and NNE, 0° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 99% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Heysham tide gauge (1km away) the model's high water is 2 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 4 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 1 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-24T04:29:18Z",
+ "stamp": "c65f7c702409"
+}
