@@ -1,0 +1,120 @@
+{
+ "key": "crosby",
+ "name": "Crosby",
+ "area": "Sefton",
+ "version": 1,
+ "place": {
+  "lat": 53.4783,
+  "lon": -3.0437,
+  "beach": "Crosby Beach",
+  "faces": 239,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1325&TILECOL=2013&I=45&J=73",
+  "lat": 53.47297,
+  "lon": -3.06061,
+  "faces": 239,
+  "left": "SE",
+  "right": "NW",
+  "vmax": 0.26,
+  "axis": 137,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.5,
+  "right": 0.3
+ },
+ "gauge": {
+  "name": "Liverpool",
+  "km": 4,
+  "model_minus_measured": -15
+ },
+ "slack": [
+  {
+   "to": "SE",
+   "after_hw": -5.68,
+   "earliest": -6.3,
+   "latest": -5.4,
+   "text": "HW-5h41"
+  },
+  {
+   "to": "NW",
+   "after_hw": -0.72,
+   "earliest": -0.95,
+   "latest": -0.47,
+   "text": "HW-0h43"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "SE": -24,
+    "NW": -1
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "no match",
+   "minutes": null
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Picked Crosby Beach. The coastline looks WSW (239°) close in and WSW (249°) over 2km."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.3km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs SE and NW, 12° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 83% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "At the Liverpool tide gauge (4km away) the model's high water is 15 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 5 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "look",
+   "text": "Slack water at the 2 nearest cells is within 46 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-24T12:40:04Z",
+ "stamp": "1624a4ba29f6"
+}

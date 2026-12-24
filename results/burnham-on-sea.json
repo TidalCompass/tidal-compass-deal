@@ -1,0 +1,123 @@
+{
+ "key": "burnham-on-sea",
+ "name": "Burnham-on-Sea",
+ "area": "Somerset",
+ "version": 1,
+ "place": {
+  "lat": 51.2497,
+  "lon": -3.0094,
+  "beach": "Berrow Sands",
+  "faces": 223,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1366&TILECOL=2013&I=133&J=214",
+  "lat": 51.24324,
+  "lon": -3.0303,
+  "faces": 223,
+  "left": "ENE",
+  "right": "WSW",
+  "vmax": 0.62,
+  "axis": 61,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.2,
+  "right": 1.1
+ },
+ "gauge": {
+  "name": "Hinkley Point",
+  "km": 10,
+  "model_minus_measured": 6
+ },
+ "slack": [
+  {
+   "to": "ENE",
+   "after_hw": -5.59,
+   "earliest": -5.8,
+   "latest": -5.48,
+   "text": "HW-5h35"
+  },
+  {
+   "to": "WSW",
+   "after_hw": 0.54,
+   "earliest": 0.42,
+   "latest": 0.68,
+   "text": "HW+0h32"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "ENE": 25,
+    "WSW": 26
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "ENE": 47,
+    "WSW": 54
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Picked Berrow Sands. The coastline looks SW (223°) close in and WSW (243°) over 2km."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.6km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "fail",
+   "text": "The stream runs ENE and WSW, 72° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 95% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Hinkley Point tide gauge (10km away) the model's high water is 6 min later than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 7 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "stopped",
+ "at": "2026-12-24T13:06:51Z",
+ "stamp": "06c8451d4bfc"
+}
