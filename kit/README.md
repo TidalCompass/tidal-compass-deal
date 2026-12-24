@@ -38,3 +38,13 @@ logos and pictures belong to their owners.
 
 The app counts how often each profile is opened and each shop link tapped (`countKit` in `app.js`), by brand `name`. The counts
 go through a Google Form to the Google Sheet "Kit Store taps". Renaming a brand here starts a new count under the new name.
+
+## USA and Canada (hidden)
+
+`brands-na.json` holds what US and Canadian users will see. It loads only when the US and Canadian beaches are on (`NA_LIVE` in
+`app.js`, or `?na=1` on one phone), and so does the "Brands sold in" menu. `shops` gives brands from `brands.json` their own US (`US`) or
+Canadian (`CA`) shop. `brands` are the extra ones that aren't listed for the UK and Ireland.
+
+A brand is in only for a country its own website shows it sells in, checked on 24 December 2026. If the site just had the country in a
+menu, or didn't say, it's left out; the private Google Sheet lists those to check. Brands show there with their name, our own words and a shop
+link. No logos, photos, products or reviews until the brand says yes: US courts can award damages for each picture.
