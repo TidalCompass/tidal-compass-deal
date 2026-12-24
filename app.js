@@ -42,8 +42,8 @@ const BEACHES = {
     slackNote: "Slack water at Brighton is worked out from high water (HW): about HW+4h40, when the stream turns east, and HW-1h20, when it turns west. That's the average of the forecast models and published guides that agree to within about 30 minutes. It hasn't been checked with local people yet.",
     map: {"w":4000,"up":0.66,"d":"M2200 75L2135 66L2136 79L2026 67L2027 75L2019 77L1911 74L1911 81L1885 85L1703 76L1681 85L1604 80L1564 90L1494 81L1494 91L1483 96L1455 100L1256 93L1186 80L1186 88L1169 87L1071 72L1066 88L1040 87L950 72L696 50L611 54L481 37L469 45L437 47L193 33L-143 -10L-150 26L-295 29L-308 9L-308 63L-359 70L-710 46L-892 20L-1302 -24L-1503 -57L-1516 -55L-1517 -43L-1566 -42L-1910 -84L-2200 -130L-2200 760L2200 760Z","b":"M-2144 -49L-2145 -37L-1596 43L-1532 29L-1518 24L-1516 15L-1495 17L-1437 37L-1385 45L-1355 68L-1300 73L-1252 54L-1163 78L-886 105L-648 121L-643 117L-615 124L-460 104L-449 103L-443 114L-344 108L-336 89L-338 68L-752 42L-1512 -56L-1514 -43L-1536 -40L-1840 -74L-2200 -129L-2200 -61ZM-301 28L-293 95L-276 97L-155 60L-150 26ZM2156 45L2102 54L1907 51L1907 57L1861 63L1778 64L1691 54L1691 63L1586 59L1586 71L1549 75L1491 66L1396 100L1073 78L1069 91L949 72L475 35L474 42L439 42L83 27L-135 -6L-145 44L-126 52L-127 64L-35 69L-11 76L-12 85L8 87L11 72L23 66L34 73L34 89L76 85L115 95L148 86L152 96L162 87L213 98L219 88L256 87L291 74L343 95L361 94L362 76L380 77L378 95L642 103L706 96L805 111L838 107L957 129L1007 123L1084 131L1147 130L1147 120L1340 114L1690 114L2200 99L2200 49Z","pier":"M-315 92L-326 40L-321 38L-324 -20L-339 -70L-341 -87L-335 -88L-348 -145L-343 -201L-358 -232L-362 -272L-344 -275L-325 -304L-336 -393L-361 -417L-413 -410L-431 -383L-420 -293L-396 -268L-376 -271L-371 -230L-379 -196L-360 -138L-353 5L-339 43L-334 87L-340 94ZM759 -183L754 -169L751 -183L731 -185L730 -169L724 -183L711 -184L706 -113L712 -108L720 -110L715 -117L721 -123L737 -112L767 -109L771 -178Z","lm":[[-361,-417,"Brighton Palace Pier","pier","l"],[731,-185,"West Pier (ruin)","pier"]]} },
   "calshot": { key: "calshot", name: "Calshot", place: "Calshot Beach", area: "Hampshire", label: "Calshot, Hampshire, UK", zone: "Europe/London", lat: 50.81433, lon: -1.30906, faces: 127,
-    streams: false, streamsUnsure: true, rule: false, vmax: 0.38, left: "east", right: "west", curSign: 1, bigTide: true, tide: [-3, 0.951], cd: 3.26, uk: true, km: 0.5, springs: "about 4 metres", rip: false,
-    model: "Met Office", models: "ukmo_seamless,best_match", cache: "tc-calshot-v2", cell: "TILEROW=1374&TILECOL=2033&I=43&J=165",
+    streams: false, streamsUnsure: true, rule: false, vmax: 0.38, left: "east", right: "west", curSign: 1, bigTide: true, tide: [-3, 0.951, -48], cd: 3.26, uk: true, km: 0.5, springs: "about 4 metres", rip: false,
+    model: "Met Office", models: "ukmo_seamless,best_match", cache: "tc-calshot-v3", cell: "TILEROW=1374&TILECOL=2033&I=43&J=165",
     phy: "NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy-", lvl: "ssh_anfc_1.5km-2D_PT1H-i_202511/zos", lvl15: "ssh_anfc_1.5km-2D_PT15M-i_202511/zos", cur: "cur_anfc_1.5km-2D_PT1H-i_202511/uo",
     wav: "NWSHELF_ANALYSISFORECAST_WAV_004_014/cmems_mod_nws_wav_anfc_1.5km_PT1H-i_202511/",
     shore: null, shoreK: 1, shoreWarn: "",
@@ -351,7 +351,10 @@ const pool = async (items, n, fn) => { const out = new Array(items.length); let 
 const moVals = (v, ts) => pool(ts, 10, t => fetch(moUrl(v, t)).then(r => (r.ok ? r.json() : null)).then(j => num(j?.features?.[0]?.properties?.value)).catch(() => null));
 // Corrections from measured tide gauges (24 Dec 2026): BEACH.tide = [minutes the real tide runs later than the model, how big it is
 // against the model's]. The model runs 20 to 40 minutes early along parts of the North Sea, and its range is a few percent too big in places.
+// In the Solent high water is a long stand, sometimes with two highs, and the model puts its peak late in the stand: there a third number
+// takes the place of the first for high water only, so the time shown is the main high of the tide tables and the Portsmouth gauge.
 const LATE = (BEACH.tide?.[0] ?? 0) * 60000, SIZE = BEACH.tide?.[1] ?? 1;
+const LATE_HW = (BEACH.tide?.[2] ?? BEACH.tide?.[0] ?? 0) * 60000;
 const moSeries = async (v, from, to, every = 1) => { const ts = []; for (let t = from; t <= to; t += every * HOUR) ts.push(t);
   const vals = await moVals(v, ts);
   return ts.map((t, k) => ({ t: t + LATE, h: vals[k] == null ? null : v === "zos" ? vals[k] * SIZE : vals[k] })).filter(p => p.h != null); };
@@ -376,11 +379,11 @@ const sharpen = async (tt, old = []) => {
   const keep = tt.map(p => old.find(o => o.q && o.k === p.k && Math.abs(o.t - p.t) < 90 * 60000) ?? null), todo = tt.filter((p, i) => !keep[i]);
   const ts = todo.flatMap(p => { const c = Math.round((p.t - LATE) / Q) * Q; return [-2, -1, 0, 1, 2].map(k => c + k * Q); }), vals = ts.length ? await moVals("zos15", ts) : [];
   let j = 0;
-  return tt.map((p, i) => { if (keep[i]) return keep[i]; const v = vals.slice(j * 5, j * 5 + 5), t0 = ts[j * 5]; j++;
-    if (v.some(x => x == null)) return p;
-    const m = v.indexOf(p.k > 0 ? Math.max(...v) : Math.min(...v)); if (m < 1 || m > 3) return p;
+  return tt.map((p, i) => { if (keep[i]) return keep[i]; const rough = p.k > 0 ? { ...p, t: p.t - LATE + LATE_HW } : p; const v = vals.slice(j * 5, j * 5 + 5), t0 = ts[j * 5]; j++;
+    if (v.some(x => x == null)) return rough;
+    const m = v.indexOf(p.k > 0 ? Math.max(...v) : Math.min(...v)); if (m < 1 || m > 3) return rough;
     const a = v[m - 1], b = v[m], c = v[m + 1], bend = a - 2 * b + c, x = bend ? (a - c) / (2 * bend) : 0;
-    return { t: Math.round(t0 + (m + x) * Q) + LATE, h: (b - (a - c) * x / 4) * SIZE, k: p.k, q: 1 }; }); };
+    return { t: Math.round(t0 + (m + x) * Q) + (p.k > 0 ? LATE_HW : LATE), h: (b - (a - c) * x / 4) * SIZE, k: p.k, q: 1 }; }); };
 
 let D = null; // the loaded forecast
 const CACHE = BEACH.cache; // bump when the stored data changes shape
