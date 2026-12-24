@@ -74,7 +74,7 @@
 {"key": "cleveleys", "name": "Cleveleys", "nation": "England", "area": "Lancashire", "lat": 53.841, "lon": -3.0559, "faces": 276, "faces_wide": 275, "sea": 0.52},
 {"key": "fleetwood", "name": "Fleetwood", "nation": "England", "area": "Lancashire", "lat": 53.841, "lon": -3.0559, "faces": 276, "faces_wide": 275, "sea": 0.52},
 {"key": "heysham", "name": "Heysham", "nation": "England", "area": "Lancashire", "beach": "Half Moon Bay", "lat": 54.0411, "lon": -2.9056, "faces": 286, "faces_wide": 300, "sea": 0.46},
-{"key": "lytham-st-annes", "name": "Lytham St Annes", "nation": "England", "area": "Lancashire", "lat": 53.7884, "lon": -3.0589, "faces": 270, "faces_wide": 270, "sea": 0.53},
+{"key": "lytham-st-annes", "name": "Lytham St Annes", "nation": "England", "area": "Lancashire", "beach": "St Annes beach", "lat": 53.752, "lon": -3.04, "faces": 230, "faces_wide": 230, "place_ok": "Moved 23 Dec 2026 from Blackpool South Shore (53.7884,-3.0589) to the beach by St Annes Pier.", "sea": 0.53},
 {"key": "morecambe", "name": "Morecambe", "nation": "England", "area": "Lancashire", "beach": "Mallows Bay", "lat": 54.0736, "lon": -2.8669, "faces": 339, "faces_wide": 331, "sea": 0.52},
 {"key": "chapel-st-leonards", "name": "Chapel St Leonards", "nation": "England", "area": "Lincolnshire", "lat": 53.2288, "lon": 0.3391, "faces": 91, "faces_wide": 82, "sea": 0.49},
 {"key": "mablethorpe", "name": "Mablethorpe", "nation": "England", "area": "Lincolnshire", "lat": 53.3429, "lon": 0.2652, "faces": 66, "faces_wide": 67, "sea": 0.5},

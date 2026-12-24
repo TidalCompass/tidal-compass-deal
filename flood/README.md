@@ -1,6 +1,6 @@
-# Flood Tide places
+# Rising Tide places (the folder keeps its first name, flood)
 
-Where the "Warning Flood Tide" screen can appear: every bay up to 5km across, everywhere with "Bay" in its name, and every
+Where the "Warning Rising Tide" screen can appear: every bay up to 5km across, everywhere with "Bay" in its name, and every
 stretch of coast with cliffs, in the UK, Ireland and the Channel Islands (William, 23 Dec 2026; rulebook T5).
 
 - `<floor(lat*2)>_<floor(lon*2)>.json` = one half-degree square. Each entry is one stretch of shoreline (the high water
@@ -15,3 +15,23 @@ stretch of coast with cliffs, in the UK, Ireland and the Channel Islands (Willia
 
 Data © OpenStreetMap contributors, via Overture Maps. These files are available under the Open Database Licence (ODbL).
 Contains OS data © Crown copyright and database right 2026 (OS Open Names, Open Government Licence).
+
+# Flood Tide (storm surge): surge.json
+
+PREVIEW, off for everyone until William approves it: `?surge=1` turns it on for that phone, `?surge=0` off, `?surge=test` shows an example.
+For the UK beaches only. The "Warning Flood Tide" screen (William, 24 Dec 2026; rulebook T6) appears for the selected beach when either
+
+1. an Environment Agency **flood warning or severe flood warning** (not a flood alert) is in force in one of the beach's `areas`, or
+2. from 3 hours before high water to 2 hours after, **all four** line up: high water at or above `tide`, air pressure under 1000mb at some
+   point in the 3 hours before, waves at or above `wave`, and an average of 11kn or more of wind straight onto the shore.
+
+- `tide` = the high water (m above mean sea, Open-Meteo sea level) that 1 predicted high water in 10 beats; `wave` = the typical wave height (m,
+  Met Office) that 1 hour in 10 beats; `areas` = Environment Agency coastal and tidal flood warning areas within 6km (England only).
+- Tested on 10 English beaches, 2015 to September 2026, with ERA5 weather and waves against every coastal flood alert and warning. The combination comes
+  up about 1 day a year per beach; 54% of those days had an official alert or warning out; it catches only 16% of the official warning days, so the
+  official warning leads. With "extremely low" pressure (under 980mb) and the top 5% of tides it never fired. Any strong spring tide alone would
+  be 26 days a year. At Deal, floods mostly come with an offshore wind (a surge down the North Sea), which the combination can't see.
+- Wales, Scotland, Northern Ireland, Ireland and the US: no official warnings in the app yet (key, permission or data still needed).
+- Rebuild: `pip install numpy utide shapely && python3 surge.py`, a few minutes, whenever a beach is added.
+
+Uses Environment Agency flood and river level data from the real-time data API (Beta), Open Government Licence v3.

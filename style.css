@@ -164,6 +164,8 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 
 /* Planning Assistant */
 .plan { margin: 18px 0 24px; }
+.sea-overview { margin-bottom: 0; }
+.sea-text p { margin: 0; font-size: 15px; line-height: 1.5; }
 .plan-title { font-size: 22px; font-weight: 700; margin: 0 0 10px; }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin: 0 -4px 8px; padding-left: 4px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
@@ -244,8 +246,11 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .coach-review { background: #FFFFFF73; border-radius: 12px; padding: 8px 12px; margin: 0 0 6px !important; }
 .coach-links { display: flex; gap: 8px; flex-wrap: wrap; }
 .coach-links span { padding: 8px 14px; border-radius: 18px; background: var(--swell); color: var(--stream); font-weight: 600; font-size: 14px; opacity: .7; }
+.coach-links a { padding: 8px 14px; border-radius: 18px; background: var(--swell); color: var(--stream); font-weight: 600; font-size: 14px; text-decoration: none; }
 .chips[hidden] { display: none; }
-.kit-shop { display: inline-flex; align-items: center; }
+.kit-shop { display: inline-flex; align-items: center; text-decoration: none; }
+.coach-txt .kit-name { font-size: 22px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; margin-bottom: 3px; overflow-wrap: anywhere; }
+.kit-c0 { color: var(--swell); } .kit-c1 { color: #0B6E99; } .kit-c2 { color: var(--accent); } .kit-c3 { color: #0A6B66; }
 /* In-app review pop-up (preview) */
 .rev-pick { flex-wrap: wrap; overflow: visible; }
 .primary:disabled { opacity: .4; cursor: default; }
@@ -305,11 +310,15 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .plan-card .nowarn { color: var(--ink2); margin: 0 0 8px; line-height: 1.4; }
 .disc-note { border-top: 1px solid #20243F1F; padding-top: 8px; margin-top: 4px; }
 
-/* Flood Tide warning (?flood=1): fills the screen, X or OK closes it */
+/* Warning screens (Rising Tide, Water Quality): fill the screen, X or OK closes them */
 .flood { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; overflow-y: auto; padding: calc(env(safe-area-inset-top) + 84px) 24px calc(env(safe-area-inset-bottom) + 24px); background: #B9534A; color: #fff; text-align: center; }
 .flood:focus { outline: none; }
 .flood[hidden] { display: none; }
-.flood h2 { margin: auto 0 16px; font-size: clamp(36px, 11vw, 60px); line-height: 1.15; }
+#floodIcons { display: flex; justify-content: center; gap: 28px; margin: auto 0 14px; }
+#floodIcons svg { width: 104px; height: 104px; stroke-width: 3; stroke-linejoin: round; }
+#floodIcons .fill { fill: #fff; stroke: none; }
+#floodIcons .hole { fill: #B9534A; stroke: none; }
+.flood h2 { margin: 0 0 16px; font-size: clamp(36px, 11vw, 60px); line-height: 1.15; }
 .flood h2 b, .flood h2 span { display: block; }
 .flood h2 b { font-weight: 900; }
 .flood h2 span { font-weight: 600; }
@@ -317,6 +326,9 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 #floodOk { flex: none; width: 100%; max-width: 420px; min-height: 56px; margin-bottom: auto; border: 0; border-radius: 14px; background: var(--ground); color: var(--ink); font: inherit; font-size: 20px; font-weight: 700; cursor: pointer; }
 #floodX { position: absolute; top: calc(env(safe-area-inset-top) + 14px); right: 14px; width: 60px; height: 60px; border: 0; border-radius: 50%; background: #FFFFFF2E; padding: 15px; cursor: pointer; }
 .flood svg { display: block; width: 30px; height: 30px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; }
+.flood h3 { margin: 0 0 6px; font-size: 25px; font-weight: 600; line-height: 1.2; }
+.flood.many p { margin-bottom: 22px; font-size: 17px; }
+.flood.many #floodIcons svg { width: 84px; height: 84px; }
 .flood button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
 /* William (23 Dec 2026): an X at the top right of every pop-up, always in reach. */
@@ -327,3 +339,15 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .survey-banner .x-close svg { width: 18px; height: 18px; }
 .map-strip[hidden] { display: none; }
 .coach-map svg { display: block; width: 100%; height: auto; }
+/* Water quality test tube (William, 24 Dec 2026): bottom left, mirroring the share button; the words beside it keep the year with the rating */
+.tube-btn { position: absolute; left: 10px; bottom: 10px; height: 38px; display: flex; align-items: center; gap: 7px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; z-index: 2; text-align: left; }
+.tube-btn[hidden] { display: none; }
+.tube-ic { position: relative; width: 34px; height: 38px; display: flex; align-items: center; justify-content: center; }   /* no circle: just the tube (William, 24 Dec 2026) */
+.scene .tube-btn svg { position: static; inset: auto; width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transform: rotate(14deg); }
+.scene .tube-btn .tube-water { fill: #3FA9D6; stroke: none; }
+.scene .tube-btn .tube-water.pale { opacity: .45; }
+.tube-tx small { max-width: 150px; }
+.tube-dot { position: absolute; right: -3px; top: -1px; width: 12px; height: 12px; border-radius: 50%; background: #E0A100; border: 2px solid #fff; }
+.tube-tx { display: flex; flex-direction: column; line-height: 1.2; font-size: 13px; }
+.tube-tx b { text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.tube-tx small { font-size: 11px; margin-top: 2px; }

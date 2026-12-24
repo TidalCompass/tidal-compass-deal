@@ -1,0 +1,28 @@
+# Saves a small copy of Scottish Water's live storm overflow reports every hour, because phones can't read their server directly.
+# Runs in GitHub's cloud (free for a public repository). The copy goes to the "water-live" branch, which only ever holds the latest one.
+name: Scottish overflow reports
+on:
+  schedule:
+    - cron: "47 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["water/scotland.py", ".github/workflows/water.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: water-live
+jobs:
+  scotland:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 water/scotland.py "$RUNNER_TEMP/scotland.json"
+      - name: Save the latest copy
+        run: |
+          git config user.name "Water quality"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan water-live && git rm -rfq .
+          cp "$RUNNER_TEMP/scotland.json" . && git add scotland.json
+          git commit -qm "Latest Scottish overflow reports" && git push -f origin HEAD:water-live
