@@ -1,0 +1,123 @@
+{
+ "key": "south-shields",
+ "name": "South Shields",
+ "area": "South Tyneside",
+ "version": 1,
+ "place": {
+  "lat": 54.9987,
+  "lon": -1.4106,
+  "beach": "Herd Sand",
+  "faces": 62,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1295&TILECOL=2032&I=35&J=142",
+  "lat": 55.0,
+  "lon": -1.39394,
+  "faces": 62,
+  "left": "NNW",
+  "right": "SSE",
+  "vmax": 0.58,
+  "axis": 333,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.1,
+  "right": 1.1
+ },
+ "gauge": {
+  "name": "North Shields",
+  "km": 2,
+  "model_minus_measured": -23
+ },
+ "slack": [
+  {
+   "to": "NNW",
+   "after_hw": 2.3,
+   "earliest": 2.12,
+   "latest": 2.6,
+   "text": "HW+2h18"
+  },
+  {
+   "to": "SSE",
+   "after_hw": -3.85,
+   "earliest": -4.02,
+   "latest": -3.63,
+   "text": "HW-3h51"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "NNW": 11,
+    "SSE": 14
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "NNW": 49,
+    "SSE": 55
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Picked Herd Sand. The coastline looks ENE (62°) close in and NE (40°) over 2km."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.1km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs NNW and SSE, 1° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 95% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "At the North Shields tide gauge (2km away) the model's high water is 23 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 3 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 22 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-24T14:09:34Z",
+ "stamp": "e28b9c707ec4"
+}
