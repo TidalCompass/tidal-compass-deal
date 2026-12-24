@@ -3,13 +3,13 @@ import Foundation
 import FoundationNetworking
 #endif
 
-// Flood Tide warning (William, 23 Dec 2026; rulebook T5). Ported from the web app (app.js: inFloodPlace, floodLevel, floodRising).
+// Rising Tide warning (William, 23 Dec 2026; called Flood Tide until 24 Dec; rulebook T5). Ported from the web app (app.js: inFloodPlace, floodLevel, floodRising).
 // In any bay or by cliffs (UK, Ireland, Channel Islands), while the tide there is rising (from low water to high water),
-// a gentle red screen says "Warning Flood Tide". Places: the repo's flood/ tiles (OpenStreetMap via Overture, ODbL).
+// a gentle red screen says "Warning Rising Tide". Places: the repo's flood/ tiles (OpenStreetMap via Overture, ODbL).
 
 public enum FloodWarning {
     public static let title = "Warning"
-    public static let subtitle = "Flood Tide"
+    public static let subtitle = "Rising Tide"   // called Flood Tide until 24 Dec 2026 (William; web v=202)
     public static let text = text(at: nil)
     /// Where the phone is: "on this beach". For a place picked in the app: "at Portland Bill".
     public static func text(at place: String?) -> String {
@@ -21,7 +21,7 @@ public enum FloodWarning {
     public static let quiet: TimeInterval = 6.5 * 3600
 }
 
-/// One half-degree tile of Flood Tide places: stretches of high water line, sea on the LEFT.
+/// One half-degree tile of Rising Tide places: stretches of high water line, sea on the LEFT.
 public struct FloodTile: Sendable {
     /// Each line as points (lat, lon) in degrees.
     public let lines: [[(lat: Double, lon: Double)]]

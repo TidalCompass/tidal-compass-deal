@@ -71,7 +71,7 @@ struct ContentView: View {
     private var floodToggle: some View {
         Toggle(isOn: $floodAlerts) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Flood Tide alerts").bold()
+                Text("Rising Tide alerts").bold()
                 Text("Warns you in bays and by cliffs while the tide is rising, even with the app closed. Needs your location set to Always. Your location stays on your phone.")
                     .font(.footnote)
             }

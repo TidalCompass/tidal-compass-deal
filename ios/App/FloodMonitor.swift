@@ -4,12 +4,12 @@ import UserNotifications
 import UIKit
 import ForecastKit
 
-/// Flood Tide alerts with the app closed (William, 23 Dec 2026; rulebook T5).
+/// Rising Tide alerts with the app closed (William, 23 Dec 2026; rulebook T5).
 ///
 /// iOS lets an app watch at most 20 areas at once, but there are thousands of bays and cliff stretches. So:
 /// - the 19 nearest place spots are watched as 700m circles (600m seaward of the high water line + some slack),
 /// - the 20th circle surrounds the phone; leaving it (or a significant location change) re-picks the nearest 19.
-/// On entering a place: if the tide there is rising (low water to high water), a "Warning Flood Tide" notification now;
+/// On entering a place: if the tide there is rising (low water to high water), a "Warning Rising Tide" notification now;
 /// if it's falling, one is timed for the next low water and cancelled if the phone leaves first.
 /// Needs "Always" location for iOS to wake the app. Location stays on the phone; only a spot rounded to about 1.5km
 /// is sent to the Met Office model (Copernicus) to read the tide there.
@@ -201,7 +201,7 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
     }
 }
 
-/// Shows the warning when a Flood Tide notification is tapped, and lets one show while the app is open.
+/// Shows the warning when a Rising Tide notification is tapped, and lets one show while the app is open.
 final class FloodNotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
     static let shared = FloodNotificationDelegate()
 
