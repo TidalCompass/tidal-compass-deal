@@ -1824,11 +1824,11 @@ function planAt(a, T) {
     const xr = Math.round(x * 10) / 10;   // compare what people see (1.04 shows as 1.0m, so it's still "up to 1m")
     if (xr <= 1.0) add(0, `Waves up to ${metres(x)}: ${bodyHigh(x)}${x >= 0.5 ? ". Be careful getting in and out: if the waves break on a steep bank there's a risk of getting knocked over" : ""}`, "i");
     else add(xr > 1.8 ? 2 : 1, `Waves up to ${metres(x)}: ${a === "sup" ? "hard to stay standing, and the board can hit you in the shallows" : a === "kayak" ? "a risk of capsizing, especially getting in and out through the breaking waves" : a === "sail" ? "harder to keep the boat flat, launch, land and recover after a capsize" : "a risk of being knocked over, hard getting in and out"}${xr > 1.8 ? ", and stronger rip currents" : ""}`); }
-  else if (x != null && ENTRY[a] && a !== "dive") {   // diving has its own wave lines (24 Dec 2026) const p = hr.p ?? 6, shore = BEACH.shoreK ?? 1;
+  else if (x != null && ENTRY[a] && a !== "dive" && a !== "surf") {   // diving has its own wave lines (24 Dec 2026) const p = hr.p ?? 6, shore = BEACH.shoreK ?? 1;
     const e = x * (p >= 10 ? 1.3 : p >= 8 ? 1.15 : 1) * shore, l = band(e, ...ENTRY[a]), how = a === "swim" || a === "dive" ? "getting in and out" : "launching and landing";
     add(l, l === 0 ? `Entry and exit: small waves at the shore (up to ${metres(x)})` : `Waves up to ${metres(x)}${hr.p != null && p >= 8 ? ` with ${[8, 11, 18].includes(Math.round(p)) ? "an" : "a"} ${Math.round(p)}s period` : ""}: ${l === 1 ? "harder" : "difficult"} ${how}${BEACH.shoreWarn ?? ""}`); }
   // Long-period swell for swimming and paddleboarding (William, 24 Dec 2026): an i of its own from 12s, shown even beside a wave warning.
-  const SW = a === "swim" || a === "sup" || a === "kayak" || a === "sail" || a === "dive";   // diving too (24 Dec 2026)   // lines carried over from swimming to paddleboarding and kayaking (24 Dec 2026)
+  const SW = a === "swim" || a === "sup" || a === "kayak" || a === "sail" || a === "dive" || a === "surf";   // diving too (24 Dec 2026)   // lines carried over from swimming to paddleboarding and kayaking (24 Dec 2026)
   if (SW && x != null && hr.p != null && hr.p >= 12) add(0, `Long gaps between waves (${Math.round(hr.p)}s): powerful, with bigger sets after a calm spell`, "i");
   // Swimming (William, 24 Dec 2026): thunderstorms a warning, strong sun (UV 6+) an i.
   if (SW && hr.code != null && hr.code >= 95) add(2, "Thunderstorms: lightning is dangerous in and near the water");
@@ -1869,13 +1869,16 @@ function planAt(a, T) {
     if (S && stg !== 0 && sk >= 0.93) add(0, `The stream is running ${sdir}: it will carry you along the beach, and it's harder to paddle back against`, "i");
     if (BEACH.race) { const rc = raceAt(T); if (rc && rc.lv >= 1) add(2, `${BEACH.race} ${RACE_WORDS[rc.lv]}: overfalls and fast, rough water`); }
   } else if (a === "surf") {
-    // Bigger waves are the point here, so the rating is how demanding the surf is, not whether there is any.
-    if (x != null) { const l = x < 1 ? 0 : x < 1.8 ? 1 : 2; add(l, x < 0.3 ? `Flat: little or no surf (up to ${metres(x)})` : x < 1 ? `Small waves, up to ${metres(x)}` : x < 1.8 ? `Waves up to ${metres(x)}: a solid size` : `Waves up to ${metres(x)}: big, heavy surf`); }
-    if (hr.p != null) { const p = Math.round(hr.p); add(p >= 12 ? 1 : -1, p < 7 ? `${p}s period: short, weak wind swell` : p < 12 ? `${p}s period: medium swell` : `${p}s period: powerful groundswell, bigger sets`, p >= 12); }
-    if (rel === "offshore") { const l = band(k, 20, 32); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: hard to paddle into waves, and it blows you out` : `Offshore wind ${kn(k)}kn: clean, smooth waves`); }
-    else if (rel === "onshore") { const l = band(k, 12, 26); add(l, l ? `${W[0].toUpperCase() + W.slice(1)}: messy, choppy waves` : `Light ${W}`); }
-    else { const l = band(k, 15, 28); add(inf(l), l ? `${W[0].toUpperCase() + W.slice(1)}: bumpy, uneven waves` : `Light ${W}`); }
-    if (S && sk >= 2) add(1, `${S[0].toUpperCase() + S.slice(1)}: you'll drift along the beach`, true);
+    // Surfing (William, 24 Dec 2026), every beach: surfers go looking for waves, so waves are an i up to 1.8m and a warning over it.
+    if (x != null) { const xr = Math.round(x * 10) / 10;
+      if (xr > 1.8) add(2, `Waves up to ${metres(x)}: overhead, powerful waves and stronger rip currents`);
+      else add(0, `Waves up to ${metres(x)}: ${xr < 0.5 ? "ankle or knee high" : xr <= 1.0 ? "up to waist high" : "up to about head high"}`, "i"); }
+    // Wind by Beaufort force of the average wind: offshore F3 i, F4+ warning; onshore and cross-shore F3-F5 i, F6+ warning.
+    const F = bft(hr.k);
+    if (rel === "offshore") { if (F >= 4) add(1, `Offshore wind, F${F}: hard to paddle into waves, and it blows you out`); else if (F === 3) add(0, "Offshore wind, F3: cleaner waves, and it pushes you away from the beach", "i"); }
+    else if (rel === "onshore") { if (F >= 6) add(1, `Onshore wind, F${F}: strong wind and very rough waves`); else if (F >= 3) add(0, `Onshore wind, F${F}: messy waves`, "i"); }
+    else { if (F >= 6) add(1, `Cross-shore wind, F${F}: strong wind, and it pushes you along the beach`); else if (F >= 3) add(0, `Cross-shore wind, F${F}: bumpy, uneven waves`, "i"); }
+    if (S && stg !== 0 && sk >= 0.93) add(0, `${S[0].toUpperCase() + S.slice(1)}: it will carry you along the beach`, "i");   // the swimming rule
   } else if (a === "sail") {
     // Dinghy sailing (William, 24 Dec 2026), every beach, by Beaufort force of the average wind. Dinghies need wind, so warnings start
     // later than for paddlers; offshore a force earlier than the other directions. Gusts F6+ a warning. F0-F1: you drift with the stream.
