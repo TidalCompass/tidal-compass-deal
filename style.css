@@ -254,7 +254,8 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .back-strip { position: sticky; top: calc(8px + env(safe-area-inset-top)); z-index: 5; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--swell); color: var(--stream); font-size: 17px; font-weight: 600; text-align: left; cursor: pointer; }
 .back-strip svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 /* Brand profile: the name in our own colours, where a coach has a photo */
-.kit-hero { display: flex; align-items: center; justify-content: center; min-height: 130px; padding: 20px 16px; border-radius: 16px; background: #FFFFFFB3; text-align: center; }
+.kit-hero { display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; min-height: 130px; padding: 20px 16px; border-radius: 16px; background: #FFFFFFB3; text-align: center; }
+.kit-price { padding: 5px 14px; border-radius: 16px; background: var(--swell); color: #fff; font-size: 15px; font-weight: 600; } .kit-price b { color: var(--ground); letter-spacing: 1px; } .kit-price i { font-style: normal; opacity: .4; letter-spacing: 1px; }
 .kit-hero .kit-name { margin: 0; font-size: 34px; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .coach-txt .kit-name { font-size: 22px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; margin-bottom: 3px; overflow-wrap: anywhere; }
 .kit-c0 { color: var(--swell); } .kit-c1 { color: #0B6E99; } .kit-c2 { color: var(--accent); } .kit-c3 { color: #0A6B66; }

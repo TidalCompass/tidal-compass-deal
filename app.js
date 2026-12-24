@@ -2750,8 +2750,12 @@ const KIT_NOTE = `<p class="draft">Tidal Compass doesn't sell kit or earn from w
 // A brand's profile page (William, 24 Dec 2026: "just like the coaches do"). Facts only, from the kit brand sheet: what
 // they sell, where the brand is from, how it's sold here, its own website. The name in our colours stands in for a logo or photo.
 // William took off the "no brand has paid" note (list too), "Listed under" and "Is this your brand?" (24 Dec 2026).
+// Price point, 1 to 4 (William, 24 Dec 2026): what the brand's main kit costs next to the same kind of kit from others.
+const KIT_PRICE = ["Budget", "Mid-range", "High-end", "Premium"];
+const kitPrice = b => b.price ? `<span class="kit-price" role="img" aria-label="Price: ${KIT_PRICE[b.price - 1]}, ${b.price} out of 4"><b>${"£".repeat(b.price)}</b><i>${"£".repeat(4 - b.price)}</i> ${KIT_PRICE[b.price - 1]}</span>` : "";
 const kitProfile = (b, colour) => `${backStrip("kitBack", "Kit Store")}` +
-  `<div class="kit-hero"><h2 class="kit-name kit-c${colour}">${esc(b.name)}</h2></div>` +
+  `<div class="kit-hero"><h2 class="kit-name kit-c${colour}">${esc(b.name)}</h2>${kitPrice(b)}</div>` +
+  (b.about ? `<h3>About ${esc(b.name)}</h3><p>${esc(b.about)}</p>` : "") +
   `<h3>What they sell</h3><p>${esc(b.what)}</p>` +
   `<div class="coach-links"><a href="${esc(b.url)}" target="_blank" rel="noopener">Shop on their website</a></div>` +
   (b.from ? `<h3>Where they're from</h3><p>${esc(b.from)}</p>` : "") +
