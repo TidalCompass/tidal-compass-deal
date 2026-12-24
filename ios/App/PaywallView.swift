@@ -34,9 +34,9 @@ struct PaywallView: View {
                 HStack {
                     Button("Restore purchases") { Task { await store.restore(); if store.isSubscribed { dismiss() } } }
                     Spacer()
-                    // TODO before submission: real Terms of Use and Privacy Policy pages.
-                    Link("Terms", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
-                    Link("Privacy", destination: URL(string: "https://tidalcompass.github.io/tidal-compass-deal/")!)
+                    // The same pages as the first-open agreement (Legal); they must be live before App Review.
+                    Link("Terms", destination: Legal.terms)
+                    Link("Privacy", destination: Legal.privacy)
                 }
                 .font(.footnote)
                 Spacer()

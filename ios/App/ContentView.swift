@@ -21,7 +21,8 @@ struct ContentView: View {
     @State private var seaSense = false
     @State private var water = false
     @State private var waterShut: (() -> Void)?
-    @State private var showSafety = !UserDefaults.standard.bool(forKey: "seenSafety")
+    @State private var showSafety = Legal.agreed && !UserDefaults.standard.bool(forKey: "seenSafety")
+    @State private var showTerms = !Legal.agreed
 
     var body: some View {
         ScrollView {
@@ -76,6 +77,10 @@ struct ContentView: View {
         .onAppear { openNearest() }
         .sheet(isPresented: $paywall) { PaywallView() }
         .fullScreenCover(isPresented: $seaSense) { SeaSenseView() }
+        // Terms first, then the safety notice (which starts the visit count and the location question).
+        .fullScreenCover(isPresented: $showTerms, onDismiss: { if !UserDefaults.standard.bool(forKey: "seenSafety") { showSafety = true } }) {
+            AgreementView { showTerms = false }
+        }
         .sheet(isPresented: $water) { if let f = store.forecast { WaterQualityView(forecast: f).presentationDetents([.medium, .large]) } }
         .sheet(isPresented: $picker) { BeachPicker(current: store.beach) { key in Task { await store.select(key) } } }
         .fullScreenCover(isPresented: Binding(get: { !warnings.isEmpty }, set: { if !$0 { warnings = [] } })) {
@@ -420,6 +425,8 @@ struct SafetyView: View {
                 }
                 .tint(Theme.navy)
                 .onChange(of: units) { _, v in UserDefaults.standard.set(v, forKey: "tc-units"); ForecastStore.applyUnits(store?.forecast) }
+                Link("Terms of use", destination: Legal.terms).bold()
+                Link("Privacy policy", destination: Legal.privacy).bold()
                 Toggle("Count my visits", isOn: $countOn).tint(Theme.navy).onChange(of: countOn) { _, v in Counts.on = v }
                 Button { dismiss() } label: {
                     Text("OK").bold().frame(maxWidth: .infinity).padding(.vertical, 12)
