@@ -18,7 +18,7 @@
   "faces": 184,
   "left": "ENE",
   "right": "WSW",
-  "vmax": 0.48,
+  "vmax": 0.47,
   "axis": 58,
   "streams": true
  },
@@ -34,17 +34,17 @@
  "slack": [
   {
    "to": "ENE",
-   "after_hw": -5.56,
-   "earliest": -6.59,
-   "latest": -4.98,
-   "text": "HW-5h34"
+   "after_hw": -5.6,
+   "earliest": -6.74,
+   "latest": -5.03,
+   "text": "HW-5h36"
   },
   {
    "to": "WSW",
-   "after_hw": -0.51,
-   "earliest": -1.12,
-   "latest": -0.15,
-   "text": "HW-0h31"
+   "after_hw": -0.49,
+   "earliest": -0.98,
+   "latest": 0.0,
+   "text": "HW-0h29"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "ENE": -32,
-    "WSW": -55
+    "ENE": -35,
+    "WSW": -54
    }
   },
   {
@@ -65,8 +65,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "ENE": -8,
-    "WSW": -27
+    "ENE": -10,
+    "WSW": -28
    }
   }
  ],
@@ -74,7 +74,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked the town beach (no name on the map). The coastline looks S (184°) close in and SSE (166°) over 2km."
+   "text": "Looks S (184°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -109,7 +109,7 @@
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 22 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 20 min of this one."
   },
   {
    "name": "Slack water double-checked",
@@ -118,6 +118,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-23T18:40:28Z",
- "stamp": "cdda45f01d8b"
+ "at": "2026-12-24T20:26:14Z",
+ "stamp": "a197c2ea2da9"
 }

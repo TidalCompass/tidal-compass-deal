@@ -18,12 +18,12 @@
   "faces": 172,
   "left": "ENE",
   "right": "WSW",
-  "vmax": 0.55,
+  "vmax": 0.54,
   "axis": 64,
   "streams": true
  },
  "speed": {
-  "left": 1.1,
+  "left": 1.0,
   "right": 0.7
  },
  "gauge": {
@@ -34,17 +34,17 @@
  "slack": [
   {
    "to": "ENE",
-   "after_hw": -5.92,
-   "earliest": -6.87,
-   "latest": -5.38,
-   "text": "HW-5h55"
+   "after_hw": -5.96,
+   "earliest": -7.04,
+   "latest": -5.47,
+   "text": "HW-5h58"
   },
   {
    "to": "WSW",
-   "after_hw": -0.72,
-   "earliest": -1.15,
-   "latest": -0.42,
-   "text": "HW-0h43"
+   "after_hw": -0.7,
+   "earliest": -1.05,
+   "latest": -0.32,
+   "text": "HW-0h42"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "ENE": -30,
-    "WSW": -43
+    "ENE": -32,
+    "WSW": -42
    }
   },
   {
@@ -65,7 +65,7 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "ENE": 3,
+    "ENE": 1,
     "WSW": 10
    }
   }
@@ -74,7 +74,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked the town beach (no name on the map). The coastline looks S (172°) close in and SSE (168°) over 2km."
+   "text": "Looks S (172°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -89,7 +89,7 @@
   {
    "name": "Regular tide",
    "state": "pass",
-   "text": "The regular tide explains 92% of the stream; the rest is weather."
+   "text": "The regular tide explains 91% of the stream; the rest is weather."
   },
   {
    "name": "High water v measured",
@@ -104,7 +104,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 4 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -118,6 +118,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-23T18:15:07Z",
- "stamp": "c3cae3088f50"
+ "at": "2026-12-24T20:51:09Z",
+ "stamp": "fdd4671574a1"
 }

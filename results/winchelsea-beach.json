@@ -34,17 +34,17 @@
  "slack": [
   {
    "to": "NE",
-   "after_hw": -4.66,
+   "after_hw": -4.62,
    "earliest": -6.07,
    "latest": -3.85,
-   "text": "HW-4h39"
+   "text": "HW-4h37"
   },
   {
    "to": "SW",
-   "after_hw": 1.07,
-   "earliest": -0.87,
-   "latest": 2.15,
-   "text": "HW+1h04"
+   "after_hw": 1.13,
+   "earliest": -0.92,
+   "latest": 2.18,
+   "text": "HW+1h08"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "NE": -1,
-    "SW": -15
+    "NE": 1,
+    "SW": -13
    }
   },
   {
@@ -65,8 +65,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "NE": 5,
-    "SW": -10
+    "NE": 6,
+    "SW": -11
    }
   }
  ],
@@ -74,7 +74,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked the town beach (no name on the map). The coastline looks SE (140°) close in and SE (142°) over 2km."
+   "text": "Looks SE (140°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -104,12 +104,12 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 6 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "look",
-   "text": "Slack water at the 2 nearest cells is within 64 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 58 min of this one."
   },
   {
    "name": "Slack water double-checked",
@@ -118,6 +118,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-23T19:47:15Z",
- "stamp": "232401b35077"
+ "at": "2026-12-24T20:12:23Z",
+ "stamp": "b676983ee3d8"
 }
