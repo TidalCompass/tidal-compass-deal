@@ -205,10 +205,10 @@ if (window.TC_BEACH && !BEACHES[window.TC_BEACH]) {   // its file didn't arrive:
   document.getElementById("status").classList.add("fail"); document.getElementById("statusText").textContent = "Can't load this beach right now. Check your signal and open the app again.";
   document.getElementById("status").hidden = false; throw new Error("No beach file for " + window.TC_BEACH); }
 // Every beach as { key, label, lat, lon }: from the list once it's here (the two beaches abroad come last), else the ones in this file.
-// The US and Canada (William, 24 Dec 2026) stay hidden until insurance there is confirmed: NA_OPEN = true opens them to everyone (their own
+// The US and Canada (William, 24 Dec 2026) stay hidden until insurance there is confirmed: NA_LIVE = true opens them to everyone (their own
 // pages must exist first). Until then ?na=1 shows them on that phone only (remembered; ?na=0 turns it off), at one preview address,
 // /tidal-compass-na/?beach=<key>.
-const NA_OPEN = false, NA_SEEN = NA_OPEN || (() => { const v = new URLSearchParams(location.search).get("na");
+const NA_LIVE = false, NA_SEEN = NA_LIVE || (() => { const v = new URLSearchParams(location.search).get("na");
   try { if (v === "1") localStorage.setItem("tc-na", "1"); if (v === "0") localStorage.removeItem("tc-na"); return !!localStorage.getItem("tc-na"); } catch { return v === "1"; } })(), NA_KEYS = new Set();
 const LIST = { all: Object.values(BEACHES), ready: null };
 LIST.ready = new Promise(ok => { const el = document.createElement("script"), v = document.currentScript?.src.match(/\?.*/)?.[0] ?? ""; el.src = "beaches/list.js" + v; el.onload = el.onerror = () => {
@@ -223,7 +223,7 @@ LIST.ready = new Promise(ok => { const el = document.createElement("script"), v 
 // Each beach has its own address (William, 23 Dec 2026): tidalcompass.github.io/tidal-compass-<beach>, e.g. tidal-compass-wrightsville.
 // Those pages live in the tidalcompass.github.io repository: each is a tiny page that loads this app with window.TC_BEACH set.
 // Deal keeps /tidal-compass-deal/ (and always shows Deal there). Old ?beach= links are sent to that beach's own page.
-const LIVE_SITE = location.hostname === "tidalcompass.github.io", PAGE = k => (k === "deal" ? "/tidal-compass-deal/" : !NA_OPEN && NA_KEYS.has(k) ? `/tidal-compass-na/?beach=${k}` : `/tidal-compass-${k}/`);
+const LIVE_SITE = location.hostname === "tidalcompass.github.io", PAGE = k => (k === "deal" ? "/tidal-compass-deal/" : !NA_LIVE && NA_KEYS.has(k) ? `/tidal-compass-na/?beach=${k}` : `/tidal-compass-${k}/`);
 // Moving on to another beach's page before this visit was counted: arrive there as a fresh opening (no referrer), so countVisit counts it once.
 const leaveUncounted = () => { if (window.TC_COUNTED) return; window.TC_MOVING = true; document.head.insertAdjacentHTML("beforeend", '<meta name="referrer" content="no-referrer">'); };
 const BEACH = (() => { const q = new URLSearchParams(location.search).get("beach"), fixed = BEACHES[window.TC_BEACH] ? window.TC_BEACH : null;

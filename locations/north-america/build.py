@@ -132,6 +132,6 @@ if __name__ == "__main__":
     n = [x[0] for x in out].index("nags-head") + 1
     out.insert(n, ["wrightsville", "Wrightsville Beach, North Carolina, USA", 34.2128, -77.7893])
     with open(f"{APP}/beaches/list-na.js", "w") as f:
-        f.write("// US and Canadian beaches, clockwise from Maine: key, label, position. Hidden: loaded only when NA_OPEN is true in app.js, or with ?na=1.\n"
+        f.write("// US and Canadian beaches, clockwise from Maine: key, label, position. Hidden: loaded only when NA_LIVE is true in app.js, or with ?na=1.\n"
                 "// Built by locations/north-america/build.py.\nwindow.TC_LIST_NA = [\n" + ",\n".join("  " + json.dumps(x, ensure_ascii=False) for x in out) + "\n];\n")
     print(len(out) - 1, "built")

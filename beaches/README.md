@@ -21,7 +21,7 @@ Maps are drawn from OpenStreetMap data (ODbL) via Overture Maps. Don't edit the 
 
 `country: "US"` or `"CA"` picks the North American settings in `app.js` (without it, the UK and Ireland ones). They are built by
 `locations/north-america/build.py` and hidden until insurance there is confirmed: they are in `list-na.js`, not `list.js`, and the app loads that
-list only when `NA_OPEN` is true in `app.js`, or on a phone that has opened the app with `?na=1`. Extra fields:
+list only when `NA_LIVE` is true in `app.js`, or on a phone that has opened the app with `?na=1`. Extra fields:
 
 - `units`: `"imperial"` shows feet, °F, miles, and mph beside the knots. Only what's shown changes; the rules stay in metric.
 - `noaa` and `station`: the NOAA tide station. About half give only high and low water, so the app draws the curve between them.
@@ -31,4 +31,4 @@ list only when `NA_OPEN` is true in `app.js`, or on a phone that has opened the 
 - `tides`: `"once"` (Gulf of Mexico, one tide a day) or `"uneven"` (one high much higher than the other) changes the wording.
 - `almostNone` or `streamsUnsure`: no stream times are shown at any of these beaches, because only one model covers them.
 
-To open them: make each beach's own page, set `NA_OPEN` to true, and take `hidden` out of the files.
+To open them: make each beach's own page, set `NA_LIVE` to true, and take `hidden` out of the files.

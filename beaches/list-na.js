@@ -1,4 +1,4 @@
-// US and Canadian beaches, clockwise from Maine: key, label, position. Hidden: loaded only when NA_OPEN is true in app.js, or with ?na=1.
+// US and Canadian beaches, clockwise from Maine: key, label, position. Hidden: loaded only when NA_LIVE is true in app.js, or with ?na=1.
 // Built by locations/north-america/build.py.
 window.TC_LIST_NA = [
   ["old-orchard-beach", "Old Orchard Beach, Maine, USA", 43.5168, -70.3716],
