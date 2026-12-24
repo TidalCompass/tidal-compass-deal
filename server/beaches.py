@@ -285,6 +285,23 @@ def _entries():
             continue
         e = json.loads(text[text.index("{", text.index("window.TC_ENTRY")):text.rindex("}") + 1])
         streams = bool(e.get("streams"))
+        if e.get("country") in ("US", "CA"):
+            # North America (24 Dec 2026, PR 121): tides from NOAA (station `noaa`, heights above MLLW, the US chart datum) or,
+            # in Canada, from TICON-4 tidal constants (`harm`, CC BY 4.0; never the CHS API, whose licence bans commercial use),
+            # with `level` the average level above chart datum. Waves from the global model, every 3 hours. No streams.
+            out[e["key"]] = {
+                "name": e["name"], "area": e.get("area", ""), "county": e["label"].split(", ")[-2], "country": "USA" if e["country"] == "US" else "CA",
+                "label": e["label"], "zone": e["zone"], "lat": e["lat"], "lon": e["lon"], "faces": e["faces"],
+                "streams": False, "left": None, "right": None, "cd": 0, "noaa": e.get("noaa"), "harm": e.get("harm"),
+                "mean_level": e.get("level") or 0, "station": e.get("station"),
+                "weather_models": e.get("models", "best_match,gfs_seamless"), "vis_model": None,
+                "cell": e["cell"], "phy": None, "level": None, "level15": None, "current": None, "wav": GLO_WAV, "wave_step": 3,
+                "no_streams": e.get("noStreams"), "streams_unsure": bool(e.get("streamsUnsure")),
+                "units": e.get("units"), "emergency": e.get("emergency"),
+                "big_tide": e.get("bigTide", True), "rip": bool(e.get("rip")), "acts": e.get("acts"),
+                "acts_note": e.get("actsNote"), "not_surf": e.get("notSurf"),
+            }
+            continue
         out[e["key"]] = {
             "name": e["name"], "area": e.get("area", ""), "county": e.get("area") or e["label"].split(", ")[0], "country": e["label"].split(", ")[-1], "label": e["label"],
             "zone": e.get("zone", "Europe/London"), "lat": e["lat"], "lon": e["lon"], "faces": e["faces"],

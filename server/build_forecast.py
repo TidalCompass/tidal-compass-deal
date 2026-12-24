@@ -54,6 +54,11 @@ US_CREDITS = [
     "Waves: Copernicus global wave model. Generated using E.U. Copernicus Marine Service Information.",
     "Weather, wind, water temperature: Open-Meteo.com (CC BY 4.0).",
 ]
+CA_CREDITS = [
+    "Tide: worked out from the tidal constants of a nearby gauge, TICON-4 (Hart-Davis et al., CC BY 4.0), heights above chart datum.",
+    "Waves: Copernicus global wave model. Generated using E.U. Copernicus Marine Service Information.",
+    "Weather, wind, water temperature: Open-Meteo.com (CC BY 4.0).",
+]
 EMERGENCY = {"UK": "call 999 and ask for the Coastguard", "Ireland": "call 112 or 999 and ask for the Coast Guard", "ES": "call 112", "USA": "call 911 and ask for the Coast Guard",
              "CA": "call 911, or the Canadian Coast Guard on VHF 16 or *16 from a mobile"}
 # Units per beach (agreed with the web app's US/Canada thread, 24 Dec 2026): beaches/<key>.js `units`; default imperial for the US only.
@@ -167,13 +172,57 @@ def noaa_tides(station: str, start: int, end: int):
     ymd = lambda t: datetime.fromtimestamp(t, timezone.utc).strftime("%Y%m%d")
     q = f"{NOAA}&station={station}&begin_date={ymd(start)}&end_date={ymd(end + DAY)}&interval="
     hourly, hilo = get_json(q + "h"), get_json(q + "hilo")
-    if not hourly or not hilo or "predictions" not in hourly or "predictions" not in hilo:
+    if not hilo or "predictions" not in hilo:
         return None
     t_of = lambda x: int(datetime.strptime(x, "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc).timestamp())
-    level = [(t_of(p["t"]), float(p["v"])) for p in hourly["predictions"] if p.get("v") not in ("", None)]
+    level = [(t_of(p["t"]), float(p["v"])) for p in (hourly or {}).get("predictions", []) if p.get("v") not in ("", None)]
     tt = [{"t": t_of(p["t"]), "h": float(p["v"]), "k": 1 if p["type"] == "H" else -1}
           for p in hilo["predictions"] if p.get("v") not in ("", None)]
+    if len(level) < 20:
+        level = half_waves(tt)   # about half of NOAA's stations give only highs and lows (web `between`)
     return [(t, h) for t, h in level if start <= t <= end], tt
+
+
+def half_waves(tt: list[dict]) -> list[tuple[int, float]]:
+    """Hourly heights between highs and lows as the usual tide-table curve: a smooth half wave from each to the next."""
+    out = []
+    if len(tt) < 2:
+        return out
+    t, i = -(-tt[0]["t"] // HOUR) * HOUR, 1
+    while t <= tt[-1]["t"]:
+        while tt[i]["t"] < t:
+            i += 1
+        a, b = tt[i - 1], tt[i]
+        out.append((t, (a["h"] + b["h"]) / 2 + (a["h"] - b["h"]) / 2 * math.cos(math.pi * (t - a["t"]) / (b["t"] - a["t"]))))
+        t += HOUR
+    return out
+
+
+# ---------- Canada: tide from tidal constants (TICON-4, CC BY 4.0; web harmAt / harmTides) ----------
+HARM_0 = int(datetime(2027, 10, 1, tzinfo=timezone.utc).timestamp())
+
+
+def harm_at(b: dict, t: int) -> float:
+    """Each row: [degrees an hour, metres, degrees at HARM_0, metres a year it grows]; plus the average level above chart datum."""
+    yrs, hrs = (t - HARM_0) / (8766 * HOUR), (t - HARM_0) / HOUR
+    return b["mean_level"] + sum((a + g * yrs) * math.cos(math.radians(p + w * hrs)) for w, a, p, g in b["harm"])
+
+
+def harm_tides(b: dict, start: int, end: int):
+    """Hourly heights, and highs and lows found every 15 minutes with a parabola through the turn (as the web app)."""
+    q = HOUR // 4
+    level = [(t, harm_at(b, t)) for t in range(start, end + 1, HOUR)]
+    tt, t, a, c0 = [], start + q, harm_at(b, start), None
+    bb = harm_at(b, t)
+    while t < end:
+        c = harm_at(b, t + q)
+        k = 1 if bb > a and bb >= c else -1 if bb < a and bb <= c else 0
+        if k:
+            bend = a - 2 * bb + c
+            x = (a - c) / (2 * bend) if bend else 0
+            tt.append({"t": round(t + x * q), "h": bb - (a - c) * x / 4, "k": k})
+        a, bb, t = bb, c, t + q
+    return level, tt
 
 
 # ---------- Open-Meteo ----------
@@ -217,8 +266,8 @@ def build(key: str, pool: ThreadPoolExecutor) -> dict:
 
     # Tide: NOAA predictions for US beaches, else Met Office / Copernicus sea level hourly. Stream hourly.
     # Waves 2-hourly to +40h then 3-hourly (as the web app does); the global wave model only every 3 hours.
-    noaa = noaa_tides(b["noaa"], start, end) if b.get("noaa") else None
-    if b.get("noaa"):
+    noaa = noaa_tides(b["noaa"], start, end) if b.get("noaa") else harm_tides(b, start, end) if b.get("harm") else None
+    if b.get("noaa") or b.get("harm"):
         level = noaa[0] if noaa else []
     else:
         level = series(pool, b, b["phy"] + b["level"], start, end)
@@ -346,7 +395,7 @@ def build(key: str, pool: ThreadPoolExecutor) -> dict:
         "levelDatum": "chart datum" if cd is not None and (noaa or not b.get("noaa")) else "model mean sea level",
         "generatedAt": iso(now),
         "missing": missing,   # sources that could not be reached this run; the app says so rather than guessing
-        "tidesSource": ("noaa" if noaa else "metoffice") if len(mo_turns) >= 3 else "openmeteo",
+        "tidesSource": (("ticon" if b.get("harm") else "noaa") if noaa else "metoffice") if len(mo_turns) >= 3 else "openmeteo",
         # Emergency wording by country (web app SOS): UK/Ireland 999 Coastguard, Spain 112, USA 911 Coast Guard.
         "emergency": b.get("emergency") or EMERGENCY.get(b["country"], EMERGENCY["UK"]),
         "units": b.get("units") or ("imperial" if b["country"] in IMPERIAL else "metric"),
@@ -357,7 +406,7 @@ def build(key: str, pool: ThreadPoolExecutor) -> dict:
         "seaLevelHighs": [{"t": iso(p["t"]), "heightM": round(p["h"], 2)} for p in om_turns if p["k"] > 0 and p["t"] >= start],
         "tidalCoefficient": [{"date": d, "value": v} for d, v in coefficients(om_turns, zone, days).items()],
         "hours": rows,
-        "credits": US_CREDITS if b.get("noaa") else CREDITS,
+        "credits": US_CREDITS if b.get("noaa") else CA_CREDITS if b.get("harm") else CREDITS,
     }
 
 
