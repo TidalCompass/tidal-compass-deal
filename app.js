@@ -805,7 +805,7 @@ function drawScene(T) {
   Object.assign(tb.style, { left: M + "px", width: Math.round(w / 2 - M - 6) + "px", height: "auto", fontSize: FS + "px" });
   tb.style.top = Math.round(Math.max(tTop, h - M - tb.offsetHeight)) + "px";   // fits its lines; as far from the bottom as the Streams box is from the top
   $("shareBtn").style.bottom = ""; }
-  $("soundBtn").style.bottom = $("shareBtn").style.bottom;
+  $("soundBtn").style.bottom = $("tubeBtn").style.bottom = $("shareBtn").style.bottom;
   sndSet(hr);   // the wind and sea sounds follow the time being shown
   Object.assign($("windHit").style, { left: cx - R - 6 + "px", top: midY - R - 6 + "px", width: 2 * R + 12 + "px", height: 2 * R + 12 + "px" });
   Object.assign($("swellHit").style, { left: sx0 + "px", top: sy + "px", width: sw + "px", height: sh + "px" });
@@ -2229,6 +2229,109 @@ $("shareBtn").addEventListener("click", async () => {
     (can ? `<button type="button" class="primary" id="shareGo">Share…</button>` : `<a class="primary share-dl" href="${url}" download="tidal-compass-${BEACH.key}.png">Save picture</a>`);
   $("shareGo")?.addEventListener("click", () => navigator.share({ files: [file], text }).catch(() => {}));
 });
+// ---------- Water quality: the test tube, bottom left of the scene (William, 24 Dec 2026) ----------
+// PREVIEW: shows with ?wq=1 (remembered per phone); ?wq=0 hides it again.
+// Two separate things, never mixed: (1) the official yearly rating, always shown with its year, from samples taken in the bathing
+// season; (2) live storm overflow reports from the water company, all year. Neither is a measurement of today's water, and the
+// pop-up says so. Beaches with no official rating say so; a neighbour's rating is only ever shown under the neighbour's name.
+const WQ_ON = (() => { const q = new URLSearchParams(location.search).get("wq"); try { if (q === "1") localStorage.setItem("tc-wq", "1"); if (q === "0") localStorage.removeItem("tc-wq"); return localStorage.getItem("tc-wq") === "1"; } catch { return q === "1"; } })();
+// r = rating (null = this beach has none), at = the official sampling place, yr = the season it was published after, near = nearest rated beaches.
+// England: gov.uk "Bathing water classifications 2026"; Wales: gov.wales "2026 bathing water classifications"; Scotland: SEPA
+// classifications, which SEPA labels 2027 (set at the end of 2026, for the next season); Catalonia: Agència Catalana de l'Aigua. Update every December.
+const WQ_EA = ["Environment Agency", "https://environment.data.gov.uk/bwq/profiles/"], WQ_SEPA = ["SEPA", "https://bathingwaters.sepa.org.uk/"];
+const WQ = {
+  deal: { r: "Good", yr: 2026, at: "Deal Castle", src: WQ_EA, co: "southern" },
+  brighton: { r: "Excellent", yr: 2026, at: "Brighton Central", src: WQ_EA, co: "southern" },
+  calshot: { r: "Excellent", yr: 2026, at: "Calshot", src: WQ_EA, co: "southern" },
+  portland: { r: null, src: WQ_EA, co: "wessex" },
+  wembury: { r: "Good", yr: 2026, at: "Wembury", src: WQ_EA, co: "southwest" },
+  ilfracombe: { r: null, near: "The nearest beach with a rating is Hele, Ilfracombe: Good (2026).", src: WQ_EA, co: "southwest" },
+  manorbier: { r: "Excellent", yr: 2026, at: "Manorbier", src: ["Natural Resources Wales", "https://environment.data.gov.uk/wales/bathing-waters/profiles/"], co: "welsh" },
+  "lytham-st-annes": { r: "Sufficient", yr: 2026, at: "St Annes", src: WQ_EA, co: "united" },
+  "dunnet-bay": { r: "Excellent", yr: 2027, at: "Dunnet", src: WQ_SEPA, co: "scottish" },
+  lerwick: { r: null, src: WQ_SEPA, co: "scottish" },
+  bamburgh: { r: "Excellent", yr: 2026, at: "Bamburgh Castle", src: WQ_EA, co: "northumbrian" },
+  "south-shields": { r: "Excellent", yr: 2026, at: "South Shields", src: WQ_EA, co: "northumbrian" },
+  margate: { r: "Good", yr: 2026, at: "Walpole Bay, Margate", src: WQ_EA, co: "southern" },
+  llanca: { r: "Excellent", yr: 2025, at: "Platja de Grifeu", src: ["Agència Catalana de l'Aigua", "https://platgescat.aca.gencat.cat/platgescat/"] },
+  wrightsville: { r: null, us: true, src: ["North Carolina Recreational Water Quality Program", "https://www.deq.nc.gov/recreational-water-quality"] },
+}[BEACH.key];
+const WQ_LEVEL = { Excellent: 1, Good: 0.75, Sufficient: 0.5, Poor: 0.25 };   // how full the tube is; one colour, so it never reads as a safe/unsafe light
+// Live storm overflow feeds: each company's own near real-time "Storm Overflow Activity" service (CC BY 4.0, readable from the phone).
+// Not here: Welsh Water (its feed states no licence) and Scottish Water (its server can't be read from a web page; needs our own server).
+const WQ_FEED = {
+  southern: ["Southern Water", "https://services-eu1.arcgis.com/6qJmARkS2dt2IjVA/arcgis/rest/services/SouthernWater_StormOverflowActivity_PROD_view/FeatureServer/0"],
+  southwest: ["South West Water", "https://services-eu1.arcgis.com/OMdMOtfhATJPcHe3/arcgis/rest/services/NEH_outlets_PROD/FeatureServer/0"],
+  wessex: ["Wessex Water", "https://services.arcgis.com/3SZ6e0uCvPROr4mS/arcgis/rest/services/Wessex_Water_Storm_Overflow_Activity/FeatureServer/0"],
+  united: ["United Utilities", "https://services5.arcgis.com/5eoLvR0f8HKb7HWP/arcgis/rest/services/United_Utilities_Storm_Overflow_Activity/FeatureServer/0"],
+  northumbrian: ["Northumbrian Water", "https://services-eu1.arcgis.com/MSNNjkZ51iVh8yBj/arcgis/rest/services/Northumbrian_Water_Storm_Overflow_Activity_2_view/FeatureServer/0"],
+};
+const WQ_OTHER = { welsh: ["Welsh Water", "https://corporate.dwrcymru.com/en/community/environment/storm-overflow-map"], scottish: ["Scottish Water", "https://www.scottishwater.co.uk/Your-Home/Your-Waste-Water/Overflows/Live-Overflow-Map"] };
+const WQ_KM = 3, WQ_RECENT = 48 * HOUR, WQ_STUCK = 3 * DAY, WQ_OLD = 6 * HOUR;
+let wqLive = null;   // { at, list } or { at, err }
+// One overflow, in the words we may use: "now", "recent" (ended within 48 h), "none", "offline", or "unsure" when the feed contradicts
+// itself: Brighton's has said "releasing" since 28 Sep 2026 without one update since (found 24 Dec 2026), so an old, un-updated "now" isn't trusted.
+function wqState(o, now) {
+  if (o.status === 1) return now - (o.start ?? o.since ?? 0) > WQ_STUCK && now - (o.upd ?? 0) > DAY ? "unsure" : "now";
+  if (o.status === 0) return o.end && o.end <= now + HOUR && now - o.end < WQ_RECENT ? "recent" : "none";
+  return "offline";
+}
+async function loadWq() {
+  const f = WQ_FEED[WQ?.co]; if (!WQ_ON || !f || (wqLive && Date.now() - wqLive.at < 10 * 60000)) return;
+  const get = async p => { const r = await fetch(`${f[1]}/query?` + new URLSearchParams({ f: "json", ...p }), { signal: AbortSignal.timeout?.(20000) }), j = await r.json(); if (!r.ok || j.error) throw new Error("overflow feed"); return j.features; };
+  const low = a => Object.fromEntries(Object.entries(a).map(([k, v]) => [k.toLowerCase(), v]));
+  const la = BEACH.lat, lo = BEACH.key === "deal" ? 1.404 : BEACH.lon;   // Deal's forecast point is about 1km out at sea: measure from the beach
+  try {
+    const [near, newest] = await Promise.all([
+      get({ where: "1=1", geometry: `${lo},${la}`, geometryType: "esriGeometryPoint", inSR: 4326, outSR: 4326, distance: WQ_KM * 1000, units: "esriSRUnit_Meter", outFields: "*" }),
+      get({ where: "1=1", outStatistics: JSON.stringify([{ statisticType: "max", onStatisticField: "LastUpdated", outStatisticFieldName: "newest" }]) })]);
+    const top = low(newest[0].attributes).newest, now = Date.now();
+    if (!top || now - top > WQ_OLD) throw new Error("overflow feed out of date");
+    wqLive = { at: now, list: near.map(x => { const a = low(x.attributes);
+      const o = { status: a.status, since: a.statusstart, start: a.latesteventstart, end: a.latesteventend, upd: a.lastupdated, km: Math.hypot((x.geometry.y - la) * 111.2, (x.geometry.x - lo) * 111.2 * Math.cos(la * Math.PI / 180)) };
+      return { ...o, state: wqState(o, now) }; }).sort((a, b) => a.km - b.km) };
+  } catch (e) { console.warn("overflows", e); wqLive = { at: Date.now() - 8 * 60000, err: true }; }   // try again in 2 minutes
+  drawTube();
+}
+const wqAlert = () => !!wqLive?.list?.some(o => o.state === "now" || o.state === "recent");
+// The tube: water level = the yearly rating; an empty dashed tube = no rating; amber dot = an overflow nearby released in the last 48 hours.
+function drawTube() {
+  const b = $("tubeBtn"); b.hidden = !WQ_ON || !WQ; if (b.hidden) return;
+  const lv = WQ_LEVEL[WQ.r], top = 5, bot = 20.2, y = lv ? bot - (bot - top - 1.5) * lv : 0, al = wqAlert();
+  b.innerHTML = `<span class="tube-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${lv ? `<clipPath id="tubeClip"><path d="M8.5 3v14a3.5 3.5 0 0 0 7 0V3z"/></clipPath><rect x="8" y="${y.toFixed(1)}" width="8" height="${(21 - y).toFixed(1)}" clip-path="url(#tubeClip)" class="tube-water"/>` : ""}<path d="M7 3h10M8.5 3v14a3.5 3.5 0 0 0 7 0V3"${lv ? "" : ' stroke-dasharray="2.6 2.6"'}/></svg>${al ? `<i class="tube-dot"></i>` : ""}</span>` +
+    `<span class="tube-tx"><b>${WQ.r ?? "No rating"}</b>${WQ.r ? `<small>${WQ.yr} rating</small>` : ""}</span>`;
+  b.setAttribute("aria-label", `Water quality: ${WQ.r ? `${WQ.r}, official ${WQ.yr} rating` : "no official rating"}${al ? ". Storm overflow release nearby in the last 48 hours" : ""}`);
+}
+const wqWhen = t => `${F_DAY.format(new Date(t))}, ${clock(t)}`, wqKm = k => k < 0.5 ? "less than 500m away" : `about ${k.toFixed(1)}km away`;
+const wqLink = ([n, u], t) => `<a href="${u}" target="_blank" rel="noopener">${t ?? n}</a>`;
+function wqOverflowHTML() {
+  const f = WQ_FEED[WQ.co], o = WQ_OTHER[WQ.co];
+  if (o) return `<p>Live overflow reports aren't in the app for this beach yet. See ${wqLink(o, `${o[0]}'s live map`)}.</p>`;
+  if (!f) return `<p>We haven't found a live report of sewage releases for this beach.</p>`;
+  if (!wqLive) return `<p>Checking ${f[0]}'s live reports…</p>`;
+  if (wqLive.err) return `<p>${f[0]}'s live reports can't be reached right now, so we can't say whether there has been a release.</p>`;
+  const L = wqLive.list, by = s => L.filter(x => x.state === s), out = [];
+  for (const x of by("now")) out.push(`<p class="warn"><b>Releasing now</b>, ${wqKm(x.km)}${x.start ? `, since ${wqWhen(x.start)}` : ""}.</p>`);
+  for (const x of by("recent")) out.push(`<p class="warn"><b>Released in the last 48 hours</b>, ${wqKm(x.km)}. It ended ${wqWhen(x.end)}.</p>`);
+  const quiet = by("none").length, off = by("offline").length;
+  if (!L.length) out.push(`<p>${f[0]} lists no storm overflows within ${WQ_KM}km of this beach.</p>`);
+  else if (quiet) out.push(`<p>${out.length ? `${quiet} other overflow${quiet > 1 ? "s" : ""}` : quiet > 1 ? `${quiet} overflows` : "1 overflow"} within ${WQ_KM}km: no release reported in the last 48 hours.</p>`);
+  for (const x of by("unsure")) out.push(`<p>One overflow, ${wqKm(x.km)}, has been listed as releasing since ${wqWhen(x.start ?? x.since)}, but that report hasn't been updated since ${wqWhen(x.upd)}. We can't tell whether it's right.</p>`);
+  if (off) out.push(`<p>${off} overflow monitor${off > 1 ? "s aren't" : " isn't"} reporting, so we can't say whether there has been a release there.</p>`);
+  return out.join("") + `<p class="when">From ${f[0]}, checked ${clock(wqLive.at)}. Reports come from automatic monitors: they can be wrong or late, and don't say how much was released.</p>`;
+}
+function openWater() {
+  const body = () => {
+    const rate = WQ.r ? `<p><b>${WQ.r}</b>, the official ${WQ.yr} rating for ${esc(WQ.at)}.</p><p>This is a rating for the year, not a reading of today's water. It's worked out from samples taken over up to four bathing seasons.</p><p class="when">Excellent, Good, Sufficient or Poor. Source: ${wqLink(WQ.src)}.</p>`
+      : WQ.us ? `<p>The US doesn't give beaches a yearly rating. North Carolina tests the water here and posts advisories, weekly from April to September and less often in winter. They aren't in the app yet: see ${wqLink(WQ.src, "the state's latest results")}.</p>`
+      : `<p><b>No official rating.</b> ${esc(BEACH.place)} isn't on the official list of bathing waters, so its water isn't given a yearly rating. That doesn't tell you whether the water is clean.</p>${WQ.near ? `<p>${WQ.near}</p>` : ""}<p class="when">Source: ${wqLink(WQ.src)}.</p>`;
+    $("sheetBody").innerHTML = `<h3>Yearly rating</h3>${rate}` + (WQ.us ? "" : `<h3>Sewage releases nearby</h3>` + (BEACH.uk || WQ.co ? `<p>Storm overflows can release rainwater mixed with untreated sewage after heavy rain.</p>` : "") + wqOverflowHTML()) +
+      `<p class="when disc-note">Nobody measures the water here live. Pollution can also come from rivers, streams, farmland and streets, most often after heavy rain, so no reported release doesn't mean clean water.</p>`; };
+  $("sheetTitle").textContent = "Water quality"; body(); $("sheet").hidden = false; $("sheetClose").focus({ preventScroll: true });
+  loadWq().then(() => { if (!$("sheet").hidden && $("sheetTitle").textContent === "Water quality") body(); });
+}
+$("tubeBtn").addEventListener("click", openWater); drawTube(); loadWq();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) loadWq(); });
 // ---------- SeaScan: point the camera at the sea and get a reading of it (William, 20 Dec 2026) ----------
 // The photo goes to the SeaScan server (seascan/worker.js), which reads it with Claude next to this forecast.
 // Until that server is set up (SEASCAN_URL empty), the sheet shows what the forecast says to look for instead.
@@ -2688,6 +2791,8 @@ const ABOUT_PAGE2 = `<img class="about-photo" src="img/william.jpg" width="640" 
 // Removed from the menu: Add to Home Screen, Learn to read the sea (lessons still open from "Learn more" in each scene pop-up).
 const MENU2 = (() => { const q = new URLSearchParams(location.search).get("menu"); try { if (q === "v1") localStorage.setItem("tc-menu", "1"); if (q === "v2") localStorage.removeItem("tc-menu"); return localStorage.getItem("tc-menu") !== "1"; } catch { return q !== "v1"; } })();
 if (MENU2) $("menu").querySelectorAll("[data-menu]").forEach(b => { b.hidden = !["founder", "datasafety", "fbhub"].includes(b.dataset.menu); });
+// Water quality credits (the licences ask for them): only while the test tube shows.
+if (WQ_ON && WQ) INFO.data[1] = INFO.data[1].replace('<p id="infoUpdated">', () => `<p><b>Water quality:</b> ${WQ.us ? `not rated; see the ${wqLink(WQ.src)}.` : `official yearly bathing water ratings from ${wqLink(WQ.src)}${WQ.src === WQ_EA || WQ.co === "welsh" ? ". Contains public sector information licensed under the Open Government Licence v3.0" : ""}.`}${WQ_FEED[WQ.co] ? ` Live storm overflow reports: ${WQ_FEED[WQ.co][0]} Storm Overflow Activity (CC BY 4.0), summarised by Tidal Compass.` : ""}</p>` + '<p id="infoUpdated">');
 function showDataSafety() {
   $("sheetTitle").textContent = "Data & safety";
   const disc = [...$("disclaimer").querySelectorAll(".sheet-card > p:not(.install-tip)")].map(p => p.outerHTML).join("");
