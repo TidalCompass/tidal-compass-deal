@@ -1827,9 +1827,12 @@ function planAt(a, T) {
   if (a === "swim") {
     // In the water the wind barely moves you (the stream does); it changes the sea state.
     // Offshore wind keeps the water by the beach flat (William): easier for swimming; only a very strong one is a note of caution.
-    if (rel === "offshore") add(k < 50 ? 0 : 1, k < 50 ? `${W[0].toUpperCase() + W.slice(1)}: the water by the beach stays flat` : `Strong ${W}: flat by the beach, rough further out`);
-    else if (rel === "onshore") { const l = band(k, 20, 32); add(l, l ? `Choppy: ${W}` : `Light ${W}`); }
-    else { const l = band(k, 25, 38); add(inf(l), l ? `${W[0].toUpperCase() + W.slice(1)}: a choppier sea` : `Light ${W}`); }
+    // Wind for swimming (William, 24 Dec 2026): the same on every beach, by Beaufort force of the average wind (gusts not used here).
+    // Onshore or cross-shore: F4 an i, F5+ a warning. Offshore: F5-F6 an i, F7+ a warning. F3 and below: nothing.
+    const F = bft(hr.k), Rel = rel[0].toUpperCase() + rel.slice(1);
+    if (rel === "offshore") { if (F >= 7) add(1, `Strong offshore wind, F${F}: flat by the beach, rough further out`); else if (F >= 5) add(0, `Offshore wind, F${F}: flat by the beach, rougher further out`, "i"); }
+    else if (F >= 5) add(1, `${Rel} wind, F${F}: rough and choppy, with waves breaking over your face`);
+    else if (F === 4) add(0, `${Rel} wind, F${F}: choppy`, "i");
     if (x != null && x >= 1.2) add(band(x, 1.5, 2.2) || 1, `Waves up to ${metres(x)}: a rough sea to swim in`);   // out in the water; getting in and out is rated above
     if (S) { const l = band(sk, 1.5, 2.8); add(st.v < 0.15 ? l : inf(l), l ? `${S[0].toUpperCase() + S.slice(1)}: it carries you along the beach` : S[0].toUpperCase() + S.slice(1), true); }
   } else if (a === "sup") {
