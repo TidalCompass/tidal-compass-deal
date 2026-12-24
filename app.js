@@ -1824,11 +1824,11 @@ function planAt(a, T) {
     const xr = Math.round(x * 10) / 10;   // compare what people see (1.04 shows as 1.0m, so it's still "up to 1m")
     if (xr <= 1.0) add(0, `Waves up to ${metres(x)}: ${bodyHigh(x)}${x >= 0.5 ? ". Be careful getting in and out: if the waves break on a steep bank there's a risk of getting knocked over" : ""}`, "i");
     else add(xr > 1.8 ? 2 : 1, `Waves up to ${metres(x)}: ${a === "sup" ? "hard to stay standing, and the board can hit you in the shallows" : a === "kayak" ? "a risk of capsizing, especially getting in and out through the breaking waves" : a === "sail" ? "harder to keep the boat flat, launch, land and recover after a capsize" : "a risk of being knocked over, hard getting in and out"}${xr > 1.8 ? ", and stronger rip currents" : ""}`); }
-  else if (x != null && ENTRY[a]) { const p = hr.p ?? 6, shore = BEACH.shoreK ?? 1;
+  else if (x != null && ENTRY[a] && a !== "dive") {   // diving has its own wave lines (24 Dec 2026) const p = hr.p ?? 6, shore = BEACH.shoreK ?? 1;
     const e = x * (p >= 10 ? 1.3 : p >= 8 ? 1.15 : 1) * shore, l = band(e, ...ENTRY[a]), how = a === "swim" || a === "dive" ? "getting in and out" : "launching and landing";
     add(l, l === 0 ? `Entry and exit: small waves at the shore (up to ${metres(x)})` : `Waves up to ${metres(x)}${hr.p != null && p >= 8 ? ` with ${[8, 11, 18].includes(Math.round(p)) ? "an" : "a"} ${Math.round(p)}s period` : ""}: ${l === 1 ? "harder" : "difficult"} ${how}${BEACH.shoreWarn ?? ""}`); }
   // Long-period swell for swimming and paddleboarding (William, 24 Dec 2026): an i of its own from 12s, shown even beside a wave warning.
-  const SW = a === "swim" || a === "sup" || a === "kayak" || a === "sail";   // lines carried over from swimming to paddleboarding and kayaking (24 Dec 2026)
+  const SW = a === "swim" || a === "sup" || a === "kayak" || a === "sail" || a === "dive";   // diving too (24 Dec 2026)   // lines carried over from swimming to paddleboarding and kayaking (24 Dec 2026)
   if (SW && x != null && hr.p != null && hr.p >= 12) add(0, `Long gaps between waves (${Math.round(hr.p)}s): powerful, with bigger sets after a calm spell`, "i");
   // Swimming (William, 24 Dec 2026): thunderstorms a warning, strong sun (UV 6+) an i.
   if (SW && hr.code != null && hr.code >= 95) add(2, "Thunderstorms: lightning is dangerous in and near the water");
@@ -1897,10 +1897,17 @@ function planAt(a, T) {
     if (x != null) add(band(x, 1.5, 2.5), `Waves up to ${metres(x)}${hr.p != null ? `, ${Math.round(hr.p)}s period` : ""}`);
     add(-1, "Model stream speeds at the race are lower than pilots report; slack times shift with the weather");
   } else if (a === "dive") {
-    if (x != null) { const l = band(x, 0.8, 1.2); add(l, l ? `Waves up to ${metres(x)}: surge underwater, and it stirs up the bottom` : `Small waves, up to ${metres(x)}`); }
-    if (rel === "onshore") { const l = band(k, 20, 30); add(l, l ? `Choppy: ${W}` : `Light ${W}`); } else add(cross ? inf(k >= 35 ? 1 : 0) : k >= 35 ? 1 : 0, `${W[0].toUpperCase() + W.slice(1)}`);
-    if (st) { const l = sk < 1 ? 0 : sk < 2 ? 1 : 2; add(l, l === 0 ? `Near slack water: the stream is at its weakest` : `${S[0].toUpperCase() + S.slice(1)}: ${l === 1 ? "you drift with it" : "strong for diving"}`, l === 1); }
-    if (BEACH.race) add(-1, `Strong streams off the Bill: around slack water they ease for only a short time`);
+    // Diving (William, 24 Dec 2026), every beach. Waves: an i from 0.5m, a warning over 1m (rips over 1.8m).
+    if (x != null) { const xr = Math.round(x * 10) / 10;
+      if (xr > 1.0) add(xr > 1.8 ? 2 : 1, `Waves up to ${metres(x)}: strong surge underwater, and a risk of being knocked over getting in and out${xr > 1.8 ? ", and stronger rip currents" : ""}`);
+      else if (xr >= 0.5) add(0, `Waves up to ${metres(x)}: surge underwater, and it stirs up the bottom`, "i"); }
+    // Wind by Beaufort force of the average wind: onshore F3 i, F4+ warning; cross-shore or offshore F4 i, F5+ warning.
+    const F = bft(hr.k), Rel = rel[0].toUpperCase() + rel.slice(1);
+    if (rel === "onshore") { if (F >= 4) add(1, `Onshore wind, F${F}: rough on the surface, and hard to get in and out`); else if (F === 3) add(0, "Onshore wind, F3: choppy getting in and out", "i"); }
+    else { if (F >= 5) add(1, `${Rel} wind, F${F}: a rough surface to come up to${rel === "offshore" ? ", and it pushes you out to sea on the surface" : ""}`); else if (F === 4) add(0, `${Rel} wind, F4: choppy on the surface`, "i"); }
+    // Streams (William, 24 Dec 2026): divers are the exception, a warning around maximum speed ("at max speed" stage, or any stage
+    // over about 1 knot = 1.85km/h); an i from about 0.5 knots (0.93km/h); nothing below that. Speeds stay behind the scenes (P15).
+    if (S && stg !== 0 && sk >= 0.93) { if (stg === 2 || sk >= 1.85) add(2, `The stream is running ${sdir}, ${STAGE[stg]}: too strong for most divers to swim against`); else add(0, `The stream is running ${sdir}: you'll drift with it`, "i"); }
     add(-1, "Underwater visibility isn't forecast");
   }
   if (a === "walk" || a === "fish") {
