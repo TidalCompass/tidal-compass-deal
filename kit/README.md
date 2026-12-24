@@ -22,6 +22,10 @@ There are no reviews on the profiles (William took them off on 24 December 2026)
 brand's own website. Never save a picture in this repository: it is public and keeps old versions, so it couldn't be fully taken down.
 `logoDark` puts a white logo on a navy tile, `heroPos` says which part of the main photo to keep in view, and `shopFit` shows whole
 products instead of cropping them. Each `shop` item has `img`, `name`, `price` and `url`.
+
+`review` adds the Reviews section at the bottom: `text` (one short quote, word for word), `name` (first name only), `of` (the product),
+`score` and `count` (the shop's own average for that product; leave out if not shown) and `url` (the page the review is on). Only from
+the brand's own website, never Trustpilot or Google, and nothing by or about a child. No reviews there = no `review`, no section.
 None of the brands has been asked yet (24 December 2026). If one objects, delete those four fields (or set `"hidden": true` to
 take the whole brand down). Patagonia, Suunto, Vivobarefoot and Rip Curl ask for written permission first, so they get no pictures.
 
