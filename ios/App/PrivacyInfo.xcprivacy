@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Privacy manifest (required by Apple). The app collects no personal data and does no tracking.
-     It uses UserDefaults (chosen beach, safety notice seen), which Apple asks apps to declare. -->
+<!-- Privacy manifest (required by Apple). No tracking and nothing linked to a person. The one thing collected is the
+     visitor counts (Counts.swift): totals of visits, beaches, pages and Kit Store brand taps, with no id, which Apple
+     calls "Product Interaction", not linked to identity, used for analytics. The App Store privacy answers must match.
+     It uses UserDefaults (chosen beach, safety notice seen, last day counted), which Apple asks apps to declare. -->
 <plist version="1.0">
 <dict>
 	<key>NSPrivacyTracking</key>
@@ -9,7 +11,20 @@
 	<key>NSPrivacyTrackingDomains</key>
 	<array/>
 	<key>NSPrivacyCollectedDataTypes</key>
-	<array/>
+	<array>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeProductInteraction</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSPrivacyAccessedAPITypes</key>
 	<array>
 		<dict>

@@ -35,15 +35,27 @@ final class NearestBeach: NSObject, CLLocationManagerDelegate {
         manager.requestLocation()
     }
 
+    /// One fix for Coach Finder's "Sort by distance from me" (asks for When In Use if it hasn't been asked yet).
+    /// Like the web app, the position stays on the phone.
+    func position(_ completion: @escaping (CLLocationCoordinate2D) -> Void) {
+        manager.delegate = self
+        coord = completion
+        manager.desiredAccuracy = kCLLocationAccuracyKilometer
+        if manager.authorizationStatus == .notDetermined { manager.requestWhenInUseAuthorization() }
+        manager.requestLocation()
+    }
+    private var coord: ((CLLocationCoordinate2D) -> Void)?
+
     nonisolated func locationManager(_ m: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let c = locations.last?.coordinate else { return }
         Task { @MainActor in
-            if let b = Beaches.nearest(to: c.latitude, c.longitude, in: Self.list) { done?(b.key) }
+            if let f = coord { coord = nil; f(c) }
+            if let d = done, let b = Beaches.nearest(to: c.latitude, c.longitude, in: Self.list) { d(b.key) }
             done = nil
         }
     }
 
     nonisolated func locationManager(_ m: CLLocationManager, didFailWithError error: Error) {
-        Task { @MainActor in done = nil }   // keep the last beach
+        Task { @MainActor in done = nil; coord = nil }   // keep the last beach
     }
 }

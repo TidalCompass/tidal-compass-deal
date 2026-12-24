@@ -54,8 +54,14 @@ struct ContentView: View {
         .background(Theme.tideSchoolYellow.ignoresSafeArea())
         .refreshable { await store.refresh() }
         .task { await store.refresh() }
+        // A beach counts once its forecast has been on screen for 5 seconds (web countBeach), so being moved on to the
+        // nearest beach doesn't count two.
+        .task(id: store.beach) {
+            try? await Task.sleep(for: .seconds(5))
+            if !Task.isCancelled, let n = store.forecast?.name { Counts.count("Beach", n) }
+        }
         .onChange(of: phase) { old, p in
-            if p == .active { shown = Date(); Task { await store.refresh(); await checkSurge() } }
+            if p == .active { shown = Date(); if !showSafety { Counts.visit() }; Task { await store.refresh(); await checkSurge() } }
             if old == .background, p != .background { openNearest() }   // opened again after being away
         }
         .onAppear { openNearest() }
@@ -69,7 +75,7 @@ struct ContentView: View {
         .sheet(item: $explain) { e in
             if let f = store.forecast { ExplainView(text: text(e, f), caveat: caveat(e, f)).presentationDetents([.medium]) }
         }
-        .sheet(isPresented: $showSafety, onDismiss: { UserDefaults.standard.set(true, forKey: "seenSafety"); NearestBeach.shared.askPermission { key in Task { await store.select(key) } } }) {
+        .sheet(isPresented: $showSafety, onDismiss: { UserDefaults.standard.set(true, forKey: "seenSafety"); Counts.visit(); NearestBeach.shared.askPermission { key in Task { await store.select(key) } } }) {
             SafetyView(emergency: store.forecast?.emergencyLine, streamsLine: store.forecast.flatMap(SafetyView.streamsLine)).presentationDetents([.medium, .large])
         }
     }
@@ -356,6 +362,7 @@ struct SafetyView: View {
     var emergency: String? = nil
     /// The beach's tidal stream accuracy note (or why none are shown), as in the web app's Data & safety page.
     var streamsLine: String? = nil
+    @State private var countOn = Counts.on
 
     static func streamsLine(_ f: Forecast) -> String? {
         if f.streams == nil { return f.noStreams.map { "Tidal streams: \($0)" } }
@@ -370,6 +377,10 @@ struct SafetyView: View {
                 Text("Tidal Compass shows forecast conditions. It never tells you to go or not to go. Check conditions on the beach and decide for yourself.")
                 if let s = streamsLine { Text(s).font(.subheadline) }
                 if let e = emergency { Text(e).bold() }   // by country (web app SOS)
+                Text("Visitor counts").font(.headline)
+                Text(Counts.note)
+                Text(Counts.noteMore).font(.subheadline)
+                Toggle("Count my visits", isOn: $countOn).tint(Theme.navy).onChange(of: countOn) { _, v in Counts.on = v }
                 Button { dismiss() } label: {
                     Text("OK").bold().frame(maxWidth: .infinity).padding(.vertical, 12)
                         .background(Theme.navy, in: RoundedRectangle(cornerRadius: 12)).foregroundStyle(.white)
