@@ -1935,7 +1935,7 @@ function surgeTide(lim, now) {
   return p.length && on.length && hs.length && Math.min(...p) < SURGE_HPA && on.reduce((a, b) => a + b, 0) / on.length >= SURGE_KN && Math.max(...hs) >= lim.wave ? hw : null; }
 async function surgeWarn() {
   if (!SURGE) return null;
-  surgeLimits ??= await fetch("flood/surge.json?v=1").then(r => r.ok ? r.json() : Promise.reject(r.status));
+  surgeLimits ??= await fetch("flood/surge.json?v=2").then(r => r.ok ? r.json() : Promise.reject(r.status));
   const lim = surgeLimits[BEACH.key], now = Date.now(); if (!lim && SURGE !== "test") return null;
   const key = "tc-warn-surge-" + BEACH.key, risk = where => `There is a risk that waves and high water can come over the coast ${where} ${BEACH.name}. Stay safe: don't get caught by the waves.`;
   let id, text;
