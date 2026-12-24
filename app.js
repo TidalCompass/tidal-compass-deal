@@ -2775,7 +2775,7 @@ function countKit(brand, what) {
   // keepalive = still sent when the tap leaves the app. A count that can't be sent is dropped, never shown as an error.
   fetch(`https://docs.google.com/forms/d/e/${KIT_COUNT.form}/formResponse`, { method: "POST", mode: "no-cors", credentials: "omit", keepalive: true, body }).catch(() => {});
 }
-const KIT_NOTE = `<p class="draft">Tidal Compass doesn't sell kit or earn from what you buy. Brand names, logos and pictures belong to their owners.</p>`;
+const KIT_OWNERS = `<h3>Kit Store brands</h3><p>Brand names, logos and pictures belong to their owners.</p>`;   // on the Data & safety page only; William took the small print off the Kit Store (24 Dec 2026)
 // A brand's profile page (William, 24 Dec 2026: "just like the coaches do"). Facts only, from the kit brand sheet: what
 // they sell, where the brand is from, how it's sold here, its own website. The name in our colours stands in for a logo or photo.
 // William took off the "no brand has paid" note (list too), "Listed under" and "Is this your brand?" (24 Dec 2026).
@@ -2789,7 +2789,7 @@ const KIT_SEA = `<svg class="kp-sea" viewBox="0 0 400 260" preserveAspectRatio="
 const kitHost = url => new URL(url).hostname.replace(/^www\./, "");
 const kitProfile = (b, colour) => { const n = esc(b.name), img = (src, alt, cls = "") => `<img${cls && ` class="${cls}"`} src="${esc(src)}" alt="${esc(alt)}" referrerpolicy="no-referrer">`;
   return `${backStrip("kitBack", "Kit Store")}<article class="kp">` +
-  (b.hero ? `<header class="kp-top photo">${img(b.hero, `${b.name} kit in use`, "kp-hero")}${b.logo ? img(b.logo, `${b.name} logo`, "kp-logo") : ""}</header>` +
+  (b.hero ? `<header class="kp-top photo">${img(b.hero, `${b.name} kit in use`, "kp-hero")}${b.logo ? img(b.logo, `${b.name} logo`, b.logoDark ? "kp-logo dark" : "kp-logo") : ""}</header>` +
       `<div class="kp-title"><h2 class="kit-name kit-c${colour}">${n}</h2><p>${esc(b.what)}</p></div>`
     : `<header class="kp-top kp-c${colour}">${KIT_SEA}<div class="kp-title"><h2 class="kit-name">${n}</h2><p>${esc(b.what)}</p></div></header>`) +
   (b.from ? `<p class="kp-from">From ${esc(b.from).replace(/^(UK|US|USA|Netherlands|Czech Republic)\b/, "the $1")}</p>` : "") +
@@ -2800,7 +2800,7 @@ const kitProfile = (b, colour) => { const n = esc(b.name), img = (src, alt, cls 
   (b.shop ? `<section><h3>From their shop</h3><div class="kp-kit">${b.shop.map(k => `<a href="${esc(k.url || b.url)}" target="_blank" rel="noopener">${img(k.img, "")}<b>${esc(k.name)}</b><span>${esc(k.price)}</span></a>`).join("")}</div></section>` : "") +
   (b.review ? `<section class="kp-review"><h3>Tidal Compass Review</h3><p>${esc(b.review)}</p></section>` : "") +   // nothing else under this heading (William)
   (b.uk ? `<section><h3>Buying in the UK and Ireland</h3><p>${esc(b.uk)}</p></section>` : "") +
-  KIT_NOTE + `</article>`; };
+  `</article>`; };
 const kitSlug = name => name.toLowerCase().replace(/&/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 // ?brand=<name-in-lower-case> opens that brand's profile, for the link in its email. Pages opened this way ask search engines not to list them.
 let kitLink = KIT_LIVE ? new URLSearchParams(location.search).get("brand") : null;
@@ -2832,7 +2832,7 @@ function renderKit() {
   const inCat = c => list.filter(b => b.cats?.[kitAct]?.includes(c)), cats = KIT_CATS[kitAct].filter(c => inCat(c).length);
   if (!cats.includes(kitCat)) kitCat = null;
   const card = (b, i, feat) => `<div class="coach-item${feat ? " feat" : ""}">${feat ? '<span class="coach-feat">Featured (paid)</span>' : ""}` +
-    (b.logo ? `<img class="kit-logo" src="${esc(b.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "") +
+    (b.logo ? `<img class="kit-logo${b.logoDark ? " dark" : ""}" src="${esc(b.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "") +
     `<div class="coach-txt"><b class="kit-name kit-c${i % 4}">${esc(b.name)}</b><span>${esc(b.what)}</span></div><button type="button" class="coach-profile" data-brand="${esc(b.name)}" data-colour="${i % 4}" aria-label="Profile: ${esc(b.name)}">Profile</button></div>`;
   // No "All" button (William, 24 Dec 2026): everything shows at first, and tapping the chosen category again shows everything.
   const chip = c => `<button type="button" class="chip${c === kitCat ? " on" : ""}" data-cat="${esc(c)}" aria-pressed="${c === kitCat}">${esc(c)}</button>`;
@@ -2841,7 +2841,7 @@ function renderKit() {
     (cats.length ? (kitCat ? [kitCat] : cats).map(c => `<h2 class="kit-cat">${esc(c)}</h2>` + inCat(c).map((b, i) => card(b, i)).join("")).join("")
       : list.map((b, i) => card(b, i)).join("") || `<p>No ${esc(kitWord())} brands listed yet.</p>`) +
     (kitAct === "beach" ? `<p>Some beaches don't allow barbecues, fires or overnight camping, so check the local rules first.</p>` : "") +
-    KIT_NOTE + (REVIEWS_PREVIEW ? `<button type="button" class="learn-more" id="kitRev">Preview the review pop-up</button>` : "");
+    (REVIEWS_PREVIEW ? `<button type="button" class="learn-more" id="kitRev">Preview the review pop-up</button>` : "");
   $("kitCard").querySelectorAll("[data-brand]").forEach(b => b.addEventListener("click", () => { kitY = scrollY; kitOpen = b.dataset.brand; kitColour = +b.dataset.colour; renderKit(); scrollTo(0, 0); countKit(kitOpen, "Profile"); }));
   $("kitCard").querySelectorAll("[data-cat]").forEach(b => b.addEventListener("click", () => { const x = b.parentElement.scrollLeft; kitCat = b.dataset.cat === kitCat ? null : b.dataset.cat; renderKit(); $("kitCard").querySelector(".kit-cats").scrollLeft = x; }));
   $("kitRev")?.addEventListener("click", () => openReviewPrompt("kit"));
@@ -3127,7 +3127,7 @@ loadWq();
 function showDataSafety() {
   $("sheetTitle").textContent = "Data & safety";
   const disc = [...$("disclaimer").querySelectorAll(".sheet-card > p:not(.install-tip)")].map(p => p.outerHTML).join("");
-  $("sheetBody").innerHTML = `<h3>Safety</h3>${disc}<h3>Data sources</h3>${INFO.data[1]}${TAB_OPEN.kit ? KIT_COUNT_NOTE : ""}`;
+  $("sheetBody").innerHTML = `<h3>Safety</h3>${disc}<h3>Data sources</h3>${INFO.data[1]}${TAB_OPEN.kit ? KIT_COUNT_NOTE + KIT_OWNERS : ""}`;
   $("infoUpdated").textContent = $("updated").textContent;
   $("sheet").hidden = false; $("sheetClose").focus({ preventScroll: true }); for (let e = $("sheetBody"); e && e !== document.body; e = e.parentElement) e.scrollTop = 0;
 }

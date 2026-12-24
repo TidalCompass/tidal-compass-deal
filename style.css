@@ -279,6 +279,7 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .kp-kit img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; filter: brightness(.96); margin-bottom: 8px; } .kp-kit b { font-weight: 600; } .kp-kit span { margin-top: 2px; color: var(--ink2); }
 .kp > .kp-review { margin: 0; padding: 26px 20px 28px; background: var(--swell); color: #fff; } .kp-review h3 { color: var(--ground); font-size: 24px; } .kp section.kp-review p { font-size: 18px; }
 .kp .draft { font-size: 13px; }
+.kp-logo.dark, .kit-logo.dark { background: var(--swell); }
 .kit-logo { flex: none; width: 60px; height: 60px; padding: 5px; border-radius: 14px; background: #fff; object-fit: contain; }
 .coach-txt .kit-name { font-size: 22px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; margin-bottom: 3px; overflow-wrap: anywhere; }
 .kit-c0 { color: var(--swell); } .kit-c1 { color: #0B6E99; } .kit-c2 { color: var(--accent); } .kit-c3 { color: #0A6B66; }
