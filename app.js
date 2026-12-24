@@ -208,6 +208,8 @@ const moUrl = (v, t) => (WAVES.includes(v) ? WAV + v : MO + (v === "vo" ? BEACH.
 
 const C = { ink: "#20243F", sand: "#E9C686", stream: "#9FE4FF", swell: "#0C285A", tide: "#FFFFFF", wind: "#FFD700", accent: "#12459C" };
 const num = v => (typeof v === "number" && isFinite(v) ? v : null);
+// The largest waves against an adult standing in the water (same scale as the "what you should see" text).
+const bodyHigh = x => x < 0.3 ? "ankle high at most" : x < 0.6 ? "about knee high" : "about waist high";
 // Old comparison links (?swell=A/B/C, ?v=) quietly go back to the plain address.
 { const q = new URLSearchParams(location.search); if (q.has("swell") || q.has("v")) { q.delete("swell"); q.delete("v"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } }
 const $ = id => document.getElementById(id);
@@ -1800,7 +1802,7 @@ function planAt(a, T) {
   const rel = off <= 50 ? "onshore" : off >= 112 ? "offshore" : "cross-shore", W = `${off >= 112 && off < 150 ? "cross-offshore" : rel} wind ${kn(k)}${kn(g) > kn(k) ? "-" + kn(g) : ""}kn`;
   const st = streamAt(T), sk = st ? sKmh(st) : null, sdir = st ? sDir(st.north) : "";
   // pw: strong or powerful but not dangerous in itself (William, 21 Dec): Risk Awareness lists it with an i, not a warning.
-  const x = hr.x, P = [], add = (lv, txt, pw) => P.push(pw ? [lv, txt, 1] : [lv, txt]);
+  const x = hr.x, P = [], add = (lv, txt, pw) => P.push(pw ? [lv, txt, pw === "i" ? 2 : 1] : [lv, txt]);   // pw "i": an i line even at level 0 (not a warning, not counted)
   const band = (v, a1, a2) => v < a1 ? 0 : v < a2 ? 1 : 2;
   const wvt = isWindOverTide(hr, st);   // same test as the sea state and the pop-ups
   // William (21 Dec, preview ?collide=1): cross-shore wind and a stream running along the shore aren't dangerous in themselves:
@@ -1813,8 +1815,11 @@ function planAt(a, T) {
   // for each activity, in metres of the largest waves after those effects.
   // Raised 21 Dec 2026 (William: no warnings in gentle conditions); was swim 0.5/1.0, sup 0.3/0.6, kayak and sail 0.4/0.8, dive 0.3/0.6, surf 1.2/2.0.
   const ENTRY = { swim: [1.0, 1.6], sup: [0.9, 1.3], kayak: [0.9, 1.4], sail: [0.9, 1.4], dive: [0.9, 1.3], surf: [1.5, 2.5] };
-  if (x != null && ENTRY[a]) { const p = hr.p ?? 6, shore = BEACH.shoreK ?? 1;
-    const e = x * (p >= 10 ? 1.3 : p >= 8 ? 1.15 : 1) * shore, l = band(e, ...ENTRY[a]), how = a === "swim" || a === "dive" ? "getting in and out" : "launching and landing";
+  // Swimming (William, 24 Dec 2026): only waves over 1m get a warning; up to 1m is an "i" comparing the largest waves with an adult's body,
+  // plus William's own words on steep beaches (Deal, Brighton) about getting knocked over getting in and out.
+  if (x != null && a === "swim" && x <= 1.0) add(0, `Waves up to ${metres(x)}: ${bodyHigh(x)}${/steep/.test(BEACH.shore ?? "") && x >= 0.3 ? ". Be careful getting in and out: where waves break on a steep bank there's a risk of getting knocked over" : ""}`, "i");
+  else if (x != null && ENTRY[a]) { const p = hr.p ?? 6, shore = BEACH.shoreK ?? 1;
+    const e = x * (p >= 10 ? 1.3 : p >= 8 ? 1.15 : 1) * shore, l = a === "swim" ? Math.max(1, band(e, ...ENTRY[a])) : band(e, ...ENTRY[a]), how = a === "swim" || a === "dive" ? "getting in and out" : "launching and landing";
     add(l, l === 0 ? `Entry and exit: small waves at the shore (up to ${metres(x)})` : `Waves up to ${metres(x)}${hr.p != null && p >= 8 ? ` with ${[8, 11, 18].includes(Math.round(p)) ? "an" : "a"} ${Math.round(p)}s period` : ""}: ${l === 1 ? "harder" : "difficult"} ${how}${BEACH.shoreWarn ?? ""}`); }
   if (a === "swim") {
     // In the water the wind barely moves you (the stream does); it changes the sea state.
@@ -1939,7 +1944,7 @@ const elOf = t => /^(Wind against tide|Wind over tide)/.test(t) ? ["wind", "stre
 const lc = t => t[0].toLowerCase() + t.slice(1), headOf = t => { const i = t.indexOf(": "); return i < 0 ? [t, null] : [t.slice(0, i), t.slice(i + 2)]; };
 const joinAnd = a => a.join("; ");   // details often hold commas, so a semicolon keeps them apart
 function mergeWarn(P) {
-  const W = P.map((p, i) => ({ lv: p[0], t: p[1], pw: !!p[2], i, el: elOf(p[1]) })), ws = W.filter(w => w.lv >= 1 && !w.pw), up = {};
+  const W = P.map((p, i) => ({ lv: p[0], t: p[1], pw: !!p[2], gi: p[2] === 2, i, el: elOf(p[1]) })), ws = W.filter(w => w.lv >= 1 && !w.pw), up = {};
   const find = e => (up[e] ??= e) === e ? e : (up[e] = find(up[e]));
   for (const w of ws) for (const e of w.el.slice(1)) up[find(e)] = find(w.el[0]);
   const groups = new Map();
@@ -1955,7 +1960,7 @@ function mergeWarn(P) {
     return [Math.max(...g.map(w => w.lv)), ds.length ? `${head}: ${joinAnd(ds)}` : head, Math.min(...g.map(w => w.i)), new Set(g.flatMap(w => w.el))];
   }).sort((a, b) => b[0] - a[0] || a[2] - b[2]);
   const used = new Set(out.flatMap(o => [...o[3]]));
-  return { warn: out.map(o => [o[0], o[1]]), info: W.filter(w => w.lv >= 1 && w.pw && !w.el.some(e => used.has(e))).map(w => [w.lv, w.t, 1]) };
+  return { warn: out.map(o => [o[0], o[1]]), info: W.filter(w => (w.lv >= 1 || w.gi) && w.pw && !w.el.some(e => used.has(e))).map(w => [w.lv, w.t, 1]) };
 }
 const warnsAt = (a, T) => { const r = planAt(a, T); return r ? mergeWarn(r.P).warn : null; };
 // Strong or powerful, not dangerous in itself: shown with an i under the warnings, never counted as a warning.
