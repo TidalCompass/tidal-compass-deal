@@ -1910,9 +1910,9 @@ function planAt(a, T) {
   for (const h of hits) { if (a === "swim" && h[0] === "wind" && h[1] === "swell") continue;   // William (24 Dec 2026): no wind-against-swell line for swimming
     if (a === "swim" && h[1] === "stream") add(0, h[0] === "wind" ? "Wind against the stream: a short, steep, choppy sea" : "Swell against the stream: steeper waves", "i"); else add(2, h[2]); }
   if (wvt && a !== "boat" && a !== "walk" && a !== "fish" && !hits.some(h => h[0] === "wind" && h[1] === "stream")) { if (a === "swim") add(0, "Wind against the stream: a short, steep, choppy sea", "i"); else add(1, `Wind over tide: wind against the stream makes a short, steep, choppy sea`); }
-  if (hr.vis != null) { const km = hr.vis / 1000; if (km < 2) add(km < 1 ? 2 : 1, km < 1 ? "Fog: you can't see or be seen" : `Poor visibility, ${km.toFixed(1)}km`); }
+  if (hr.vis != null) { const km = hr.vis / 1000; if (km < 1) add(2, "Fog: you can't see or be seen"); else if (km < 2) { if (a === "swim") add(0, `Poor visibility, ${km.toFixed(1)}km`, "i"); else add(1, `Poor visibility, ${km.toFixed(1)}km`); } }   // swimming 1-2km = i (William, 24 Dec 2026)
   { const rr = ripRisk(hr); if (rr && a !== "sail" && a !== "boat" && a !== "walk" && a !== "fish") add(rr === "likely" && a === "swim" ? 2 : 1, `Rip currents ${rr} with this swell`); }
-  if (hr.day === 0) add(a === "swim" || a === "boat" || a === "walk" || a === "fish" ? 1 : 2, "It's dark");
+  if (hr.day === 0) add(a === "swim" || a === "boat" || a === "walk" || a === "fish" ? 1 : 2, a === "swim" ? "It's dark: you're hard to see, and it's hard to find your way back" : "It's dark");
   // Cold water (21 Dec 2026): a warning below 10°C; 10-15°C is an i line (true all winter, so not counted as a warning). Was a warning below 15°C.
   // William (23 Dec): for diving, going in is the point, so say what divers usually wear at that temperature instead (a fact, not advice).
   const DIVE_WEAR = c => c < 10 ? "divers usually wear a drysuit with hood and gloves" : c < 15 ? "divers usually wear a drysuit, or a 7mm semi-dry with hood, gloves and boots"
