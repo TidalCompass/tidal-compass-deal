@@ -24,7 +24,7 @@
  },
  "speed": {
   "left": 0.9,
-  "right": 0.9
+  "right": 1.0
  },
  "gauge": {
   "name": "Portsmouth",
@@ -35,16 +35,16 @@
   {
    "to": "ENE",
    "after_hw": 4.52,
-   "earliest": 4.15,
-   "latest": 4.8,
+   "earliest": 4.22,
+   "latest": 4.82,
    "text": "HW+4h31"
   },
   {
    "to": "WSW",
-   "after_hw": -1.84,
-   "earliest": -2.1,
-   "latest": -1.65,
-   "text": "HW-1h50"
+   "after_hw": -1.85,
+   "earliest": -2.08,
+   "latest": -1.63,
+   "text": "HW-1h51"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "ENE": 20,
-    "WSW": 2
+    "ENE": 19,
+    "WSW": 3
    }
   },
   {
@@ -66,7 +66,17 @@
    "verdict": "roughly",
    "minutes": {
     "ENE": 23,
-    "WSW": 44
+    "WSW": 43
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, off Littlehampton",
+   "link": "https://api.eoceanic.com/sailing/harbours/512/resources",
+   "verdict": "roughly",
+   "minutes": {
+    "WSW": -35,
+    "ENE": 17
    }
   }
  ],
@@ -74,7 +84,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked the town beach (no name on the map). The coastline looks SSE (156°) close in and SSE (166°) over 2km."
+   "text": "Looks SSE (156°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -104,7 +114,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 13 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 14 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -114,10 +124,10 @@
   {
    "name": "Slack water double-checked",
    "state": "look",
-   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "text": "1 of 3 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T18:17:17Z",
- "stamp": "691e658d5dff"
+ "at": "2026-12-24T22:26:58Z",
+ "stamp": "fe61dd3bac39"
 }

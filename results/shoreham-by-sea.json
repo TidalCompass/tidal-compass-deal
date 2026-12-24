@@ -29,22 +29,22 @@
  "gauge": {
   "name": "Newhaven",
   "km": 26,
-  "model_minus_measured": 0
+  "model_minus_measured": -1
  },
  "slack": [
   {
    "to": "ENE",
-   "after_hw": 4.73,
-   "earliest": 4.42,
-   "latest": 4.93,
-   "text": "HW+4h44"
+   "after_hw": 4.8,
+   "earliest": 4.55,
+   "latest": 5.1,
+   "text": "HW+4h48"
   },
   {
    "to": "WSW",
-   "after_hw": -1.61,
-   "earliest": -1.83,
-   "latest": -1.43,
-   "text": "HW-1h36"
+   "after_hw": -1.58,
+   "earliest": -1.82,
+   "latest": -1.37,
+   "text": "HW-1h35"
   }
  ],
  "basis": "the model's high water here",
@@ -56,7 +56,7 @@
    "verdict": "disagrees",
    "minutes": {
     "ENE": 72,
-    "WSW": 27
+    "WSW": 25
    }
   },
   {
@@ -65,8 +65,37 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "ENE": 33,
+    "ENE": 34,
     "WSW": 48
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, off Shoreham",
+   "link": "https://api.eoceanic.com/sailing/harbours/511/resources",
+   "verdict": "roughly",
+   "minutes": {
+    "WSW": 18,
+    "ENE": -35
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Visit My Harbour, off Shoreham",
+   "link": "https://visitmyharbour.com/harbours/channel-east/shoreham/expanded.asp",
+   "verdict": "roughly",
+   "minutes": {
+    "WSW": 26,
+    "ENE": 37
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Oyster Diving, Widewater shore dive",
+   "link": "https://oysterdiving.com/blog/widewater-shore-dive-in-shoreham/",
+   "verdict": "agrees",
+   "minutes": {
+    "WSW": 26
    }
   }
  ],
@@ -74,7 +103,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Lancing Beach. The coastline looks SSE (168°) close in and SSE (161°) over 2km."
+   "text": "Looks SSE (168°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -89,12 +118,12 @@
   {
    "name": "Regular tide",
    "state": "pass",
-   "text": "The regular tide explains 95% of the stream; the rest is weather."
+   "text": "The regular tide explains 96% of the stream; the rest is weather."
   },
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Newhaven tide gauge (26km away) the model's high water is 0 min later than measured, over 54 tides."
+   "text": "At the Newhaven tide gauge (26km away) the model's high water is 1 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,20 +133,20 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 4 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 10 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 9 min of this one."
   },
   {
    "name": "Slack water double-checked",
    "state": "look",
-   "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "text": "1 of 5 other sources agree with the model within 30 minutes on both turns. Needs one more source that agrees."
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T18:57:55Z",
- "stamp": "a9044240ac9c"
+ "at": "2026-12-24T21:59:47Z",
+ "stamp": "51e2f07cc625"
 }

@@ -29,22 +29,22 @@
  "gauge": {
   "name": "Portsmouth",
   "km": 41,
-  "model_minus_measured": 5
+  "model_minus_measured": 4
  },
  "slack": [
   {
    "to": "ENE",
-   "after_hw": 4.83,
-   "earliest": 4.45,
-   "latest": 5.12,
-   "text": "HW+4h50"
+   "after_hw": 4.87,
+   "earliest": 4.5,
+   "latest": 5.1,
+   "text": "HW+4h52"
   },
   {
    "to": "WSW",
-   "after_hw": -1.52,
-   "earliest": -1.78,
-   "latest": -1.3,
-   "text": "HW-1h31"
+   "after_hw": -1.48,
+   "earliest": -1.77,
+   "latest": -1.27,
+   "text": "HW-1h29"
   }
  ],
  "basis": "the model's high water here",
@@ -55,7 +55,7 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "ENE": 13,
+    "ENE": 12,
     "WSW": 3
    }
   },
@@ -65,8 +65,18 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "ENE": 10,
-    "WSW": 21
+    "ENE": 8,
+    "WSW": 22
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, off Littlehampton",
+   "link": "https://api.eoceanic.com/sailing/harbours/512/resources",
+   "verdict": "roughly",
+   "minutes": {
+    "WSW": -16,
+    "ENE": 38
    }
   }
  ],
@@ -74,7 +84,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Littlehampton East Beach. The coastline looks S (183°) close in and S (177°) over 2km."
+   "text": "Looks S (183°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -94,7 +104,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Portsmouth tide gauge (41km away) the model's high water is 5 min later than measured, over 54 tides."
+   "text": "At the Portsmouth tide gauge (41km away) the model's high water is 4 min later than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -114,10 +124,10 @@
   {
    "name": "Slack water double-checked",
    "state": "look",
-   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "text": "2 of 3 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T18:31:08Z",
- "stamp": "b08f2b5abbe2"
+ "at": "2026-12-24T22:13:43Z",
+ "stamp": "42298a18ec0c"
 }
