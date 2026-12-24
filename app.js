@@ -240,10 +240,11 @@ const NEAR = (() => { let on = false;
 // Stream times not confirmed (24 Dec 2026): there is a stream here but the sources don't agree on when it turns. The strip and its pop-up
 // say so plainly, and nothing in the app may suggest there's no stream.
 const UNSURE = !BEACH.streams && !!BEACH.streamsUnsure;
+const NOSTREAM = !BEACH.streams && !UNSURE && !!BEACH.uk && !!BEACH.noStreams;   // almost no tidal stream here: the strip says so
 const ZONE = BEACH.zone, LANG = "en-GB", HOUR = 3600000, DAY = 86400000, AHEAD = 24, SPAN = 5 * DAY;   // William (23 Dec): the forecast covers the next 5 days
 const SPOT = { lat: BEACH.lat, lon: BEACH.lon };
-// Emergency number by country: 999 and the Coastguard in the UK, 112 in Spain, 911 and the Coast Guard in the USA.
-const SOS = BEACH.zone.startsWith("America/") ? "call <b>911</b> and ask for the <b>Coast Guard</b>" : BEACH.zone === "Europe/Madrid" ? "call <b>112</b>" : "call <b>999</b> and ask for the <b>Coastguard</b>";
+// Emergency number by country: 999 and the Coastguard in the UK, 112 or 999 and the Coast Guard in Ireland, 112 in Spain, 911 and the Coast Guard in the USA.
+const SOS = BEACH.zone.startsWith("America/") ? "call <b>911</b> and ask for the <b>Coast Guard</b>" : BEACH.zone === "Europe/Madrid" ? "call <b>112</b>" : /, Ireland$/.test(BEACH.label) ? "call <b>112</b> or <b>999</b> and ask for the <b>Coast Guard</b>" : "call <b>999</b> and ask for the <b>Coastguard</b>";
 // Bearings are drawn as if the beach faced east (as at Deal); ROT turns them for a beach facing another way.
 const ROT = BEACH.faces - 90;
 // Tidal streams run along the shore: st.north = flowing to your LEFT as you look out to sea (north at Deal, east at Portland).
@@ -541,7 +542,7 @@ function drawScene(T) {
   const hr = hourAt(T), td = tideAt(T), rad = d => d * Math.PI / 180;
   let st = streamAt(T); const q = new URLSearchParams(location.search); if (BEACH.streams && q.has("streamv")) st = { v: +q.get("streamv"), north: q.get("dir") !== "s", turn: T + 3 * HOUR }; // for design checks
   const sea = seaState(hr, st);
-  const M = 8, stripH = Math.round(Math.max(38, h * 0.1)), topH = BEACH.streams || UNSURE ? stripH : 0, race = raceAt(T), rip = race ? null : ripRisk(hr), ripH = Math.round(stripH * 0.72), ripTop = M + (topH ? topH + 6 : 0), top = rip || race ? ripTop + ripH : M + topH;   // the Streams strip (and the rip warning under it)
+  const M = 8, stripH = Math.round(Math.max(38, h * 0.1)), topH = BEACH.streams || UNSURE || NOSTREAM ? stripH : 0, race = raceAt(T), rip = race ? null : ripRisk(hr), ripH = Math.round(stripH * 0.72), ripTop = M + (topH ? topH + 6 : 0), top = rip || race ? ripTop + ripH : M + topH;   // the Streams strip (and the rip warning under it)
   const bend = Math.min(9, h * 0.025), base = h * (EYES ? 0.67 : 0.7), shore = base - 8 * (1 - (td?.full ?? 0.5)); // the waterline: lower as the tide comes in
   const yAt = x => shore + bend * Math.sin(Math.PI * x / w * 1.4 - 0.5);
   const curve = Array.from({ length: 25 }, (_, i) => [i * w / 24, yAt(i * w / 24)]);
@@ -855,7 +856,7 @@ function drawScene(T) {
   svg.setAttribute("aria-label", "Sea at " + BEACH.place + ": " + (sea ? sea[1] : "no forecast") + ".");
 
   // The Streams strip across the top, and the Tide box filling the left half of the beach.
-  const ss = $("streamStrip"); ss.hidden = !BEACH.streams && !UNSURE; ss.innerHTML = UNSURE ? "<b>Streams</b> <span>times not confirmed here yet</span>" : streamHTML(st, T);
+  const ss = $("streamStrip"); ss.hidden = !BEACH.streams && !UNSURE && !NOSTREAM; ss.innerHTML = NOSTREAM ? "<b>Streams</b> <span>almost none at this beach</span>" : UNSURE ? "<b>Streams</b> <span>times not confirmed here yet</span>" : streamHTML(st, T);
   Object.assign(ss.style, { left: M + "px", right: M + "px", top: M + "px", height: topH + "px", fontSize: FS + "px" });
   const rs = $("ripStrip"); rs.hidden = !rip;
   if (rip) { rs.innerHTML = `<b>Rip currents</b> <span>${rip} with this swell</span>`; Object.assign(rs.style, { left: M + "px", right: M + "px", top: ripTop + "px", height: ripH + "px", fontSize: FS + "px" }); }
@@ -1594,8 +1595,8 @@ function mapIcons(T, px, ax, ay) {
 const LESSONS = {
   streams: ["Tidal streams", [
     ["What it is", BEACH.rule ? "The tide doesn't only rise and fall: it also moves water along the coast. At Deal the stream runs north for about six hours, from 2 hours before high water to 4 hours after, then south until 2 hours before the next high water."
-      : `The tide doesn't only rise and fall: it also moves water along the coast. ${UNSURE ? "The stream usually runs one way along the coast, then the other, turning about every six hours." : `At ${BEACH.name} the stream runs ${LEFT}, then ${RIGHT}, turning about every six hours.`}${BEACH.race ? ` Off the end of the Bill it speeds up and forms ${BEACH.race}.` : ""}`],
-    ["How it shows here", UNSURE ? `Stream times aren't confirmed at ${BEACH.name} yet, so no arrows are shown. Where they are, light blue arrows on the sea point the way the stream flows.` : `Light blue arrows lie flat on the sea: left for ${LEFT}, right for ${RIGHT}. The longer and bolder they are, the faster the stream. The strip at the top says which way it flows and when it next turns."`],
+      : `The tide doesn't only rise and fall: it also moves water along the coast. ${UNSURE || NOSTREAM ? "The stream usually runs one way along the coast, then the other, turning about every six hours." : `At ${BEACH.name} the stream runs ${LEFT}, then ${RIGHT}, turning about every six hours.`}${BEACH.race ? ` Off the end of the Bill it speeds up and forms ${BEACH.race}.` : ""}`],
+    ["How it shows here", NOSTREAM ? `There's almost no stream at ${BEACH.name}, so no arrows are shown. At beaches with one, light blue arrows on the sea point the way the stream flows.` : UNSURE ? `Stream times aren't confirmed at ${BEACH.name} yet, so no arrows are shown. Where they are, light blue arrows on the sea point the way the stream flows.` : `Light blue arrows lie flat on the sea: left for ${LEFT}, right for ${RIGHT}. The longer and bolder they are, the faster the stream. The strip at the top says which way it flows and when it next turns."`],
     ["What to look out for", `It's strongest in the middle of each run and around strong spring tides${BEACH.rule ? ", especially going north at Deal" : ""}. That's faster than most people can swim or paddle for long. Head out against the stream first, so it brings you home. Slack water times are for calm weather: wind can move them by up to an hour, later when it blows with the stream and sooner when it blows against it.`],
     ["How it combines", "Stream against the wind, or against the swell, makes the sea short, steep and choppy."]]],
   wind: ["Wind", [
@@ -1698,7 +1699,10 @@ const READ = {
     `<h3>How to spot one</h3><p>Look for a darker, calmer-looking channel between the breaking waves, where fewer waves break. Sometimes there's foam, seaweed or sandy water drifting out to sea. Rips are often strongest around low tide, and next to groynes, piers and rocks.</p>`,
     `<h3>If you're caught in one</h3><p>Don't fight it by heading straight back to the beach. If you're on a board, stay with it. <b>Float to live</b>: lean back, keep calm and get your breath back. Then move parallel to the beach until you're out of it, and head back in. Raise your hand and shout for help.</p>`,
     `<p>${BEACH.zone.startsWith("America/") ? "Lifeguards fly warning flags at their stands." : "Lifeguards mark the areas they watch with red and yellow flags."} In an emergency ${SOS}.</p>`]; },
-  streams(T) { if (UNSURE) return [`<p><b>Stream times aren't confirmed for ${esc(BEACH.name)} yet.</b> There is a tidal stream here, but the sources we checked don't agree on when it turns, so the app doesn't show a direction or a slack water time.</p>`,
+  streams(T) { if (NOSTREAM) return [`<p><b>There's almost no tidal stream at ${esc(BEACH.name)}.</b> The forecast models show hardly any movement along the beach, so there are no arrows and no slack water times.</p>`,
+      `<p>The water can still move: wind and breaking waves can set up a current, and the stream can be stronger further out and around headlands.</p>`,
+      `<p>The tide, wind and swell on this page aren't affected.</p>`];
+    if (UNSURE) return [`<p><b>Stream times aren't confirmed for ${esc(BEACH.name)} yet.</b> ${esc(BEACH.noStreams.replace(/^not shown\. /, ""))} So the app doesn't show a direction or a slack water time.</p>`,
       `<p>Don't read this as slack water: the stream can still be running. Local sailing, rowing and swimming clubs, harbour offices and lifeguards know how it behaves close in.</p>`,
       `<p><b>Tip:</b> the stream is usually weaker in the shallow water close to the shore, and stronger further out in deeper water.</p>`,
       `<p>The tide, wind and swell on this page aren't affected.</p>`];
