@@ -9,6 +9,9 @@
 Each brand has a profile page made from its line: `what`, `from` (where the brand is from) and `uk` (how it's
 sold here, for brands from elsewhere). `from` and `uk` can be left out when not known. Facts only, taken from the kit brand sheet.
 
+`about` is a short description in our own words, from facts on the brand's own website. `price` is 1 (budget) to 4 (premium),
+from the brand's real prices next to similar kit. Leave either out when it isn't known.
+
 Shown to everyone since 24 December 2026. To hide the list again, set `KIT_LIVE` to `false` in `app.js`. No brand here has agreed to or paid for a listing, so none may have `"featured": true`.
 
 No logos: each brand's name is written in Tidal Compass colours (`.kit-name` in `style.css`), never in the brand's own
