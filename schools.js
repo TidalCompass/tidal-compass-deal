@@ -12,12 +12,15 @@ window.SeaSense = (() => {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   // Three parts, in William's order (24 Dec 2026): the problem and what Sea Sense does (his words), how it works, the form.
   // Figure (William, 24 Dec 2026): the RNLI says "aided", which includes first aid and lost children, so the page says helped, not rescued. Update it yearly.
-  const PROBLEM = `<header class="ss-top"><p class="ss-name">Sea Sense Programme</p>
-    <h1 id="schoolsTitle">Most of us grow up without learning how the sea works</h1>
-    <p class="ss-fig"><b>36,213</b> <strong>people were helped by RNLI lifeguards on our beaches in 2025.</strong> <a href="https://rnli.org/support-us/how-your-support-helps/the-difference-you-make" target="_blank" rel="noopener">Source: RNLI</a></p>
-    <p>That's why we created the Sea Sense Programme: to keep people safe in the sea.</p>
-    <button type="button" class="ss-go" id="ssGo">Sign up a school</button>
-    <svg class="ss-sea" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#1C5A93" d="M0 24q50-24 100 0t100 0 100 0 100 0v66H0z"/><path fill="#3D93C4" d="M0 48q40-18 80 0t80 0 80 0 80 0 80 0v42H0z"/><path fill="#9FE4FF" d="M0 70q50-14 100 0t100 0 100 0 100 0v20H0z"/></svg></header>`;
+  // Three quick steps (William, 24 Dec 2026): people aren't taught (white), how many need help (yellow number), what we do about it (yellow block).
+  // "Can help prevent": the RNLI gives no figure for how many of these are avoidable, so the page doesn't say "most".
+  const PROBLEM = `<header class="ss-top"><h1 id="schoolsTitle">Most of us are never taught how the sea works</h1>
+    <p class="ss-fig"><b>36,213</b> people needed help from <a href="https://rnli.org/support-us/how-your-support-helps/the-difference-you-make" target="_blank" rel="noopener" aria-label="RNLI lifeguards (source: RNLI website)">RNLI lifeguards</a> on our beaches in 2025.</p>
+    <p class="ss-turn">Education can help prevent this.</p>
+    <svg class="ss-sea" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#1C5A93" d="M0 24q50-24 100 0t100 0 100 0 100 0v66H0z"/><path fill="#3D93C4" d="M0 48q40-18 80 0t80 0 80 0 80 0 80 0v42H0z"/><path fill="#FFD700" d="M0 70q50-14 100 0t100 0 100 0 100 0v20H0z"/></svg></header>
+    <section class="ss-fix"><h2>That's why we teach Sea Sense in schools</h2>
+    <p>Children learn to read the sea and stay safe. It's free for schools.</p>
+    <button type="button" class="ss-go" id="ssGo">Sign up a school</button></section>`;
   // From the Sea Sense Feedback Form, 26 Apr to 14 Oct 2026: 21 answers, less William's own = 20 school staff, 19 "Excellent" (95%).
   // It's staff, not schools (13 of 14 schools). Quotes are word for word, from people who gave one for sharing; role only, no names or schools.
   const QUOTES = [["This was essential learning for children living in a community by the sea.", "Headteacher"],
