@@ -3082,6 +3082,10 @@ function showView(v) {
 $("tabbar").addEventListener("click", e => { const t = e.target.closest("[data-view]"); if (t) showView(t.dataset.view); });
 if (SEASCAN) $("tabCamera").hidden = false;
 // Navy bar at the very top of the 3D Forecast (William, 24 Dec 2026).
+// "Bring Sea Sense to your school", for families, at the end of a UK forecast (Sea Sense runs in the UK). SAMPLE until William approves it: ?schoolask=1 shows it.
+const SCHOOL_ASK = false;
+$("schoolAsk").hidden = !(SCHOOLS && /, UK$/.test(BEACH.label) && (SCHOOL_ASK || new URLSearchParams(location.search).has("schoolask")));
+$("schoolAskGo").addEventListener("click", () => { showView("schools"); scrollTo(0, 0); });
 $("schoolsBar").hidden = !SCHOOLS; $("schoolsBar").addEventListener("click", () => showView("schools"));
 // ---------- Beach search (beta: the checked beaches) ----------
 // Picking another beach reloads the page for it (?beach=), and it's remembered for next time.

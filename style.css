@@ -407,6 +407,13 @@ img.coach-pic { aspect-ratio: 4 / 3; object-fit: cover; }
 .ss-bar svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--stream); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 360px) { .ss-bar { font-size: 15px; } }
 .ss-bar:focus-visible { outline: 3px solid var(--stream); outline-offset: -4px; }
+.school-ask { position: relative; margin: 22px 0 24px; padding: 20px 18px 50px; border-radius: 16px; background: var(--swell); color: #fff; overflow: hidden; }
+.school-ask[hidden] { display: none; }
+.school-ask h2 { margin: 0 0 6px; font-size: 24px; font-weight: 800; line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; }
+.school-ask p { margin: 0 0 14px; font-size: 16px; line-height: 1.45; }
+.school-ask button { width: 100%; min-height: 48px; border: 0; border-radius: 12px; background: var(--ground); color: var(--ink); font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
+.school-ask button:focus-visible { outline: 3px solid var(--stream); outline-offset: 2px; }
+.school-ask svg { position: absolute; left: 0; bottom: -1px; width: 100%; height: 34px; }
 .ss { display: flex; flex-direction: column; gap: 24px; margin: 12px -16px 0; background: #fff; border-radius: 22px; overflow: hidden; }
 .ss > section { margin: 0 20px; }
 .ss-top { position: relative; padding: 20px 20px 62px; background: var(--swell); color: #fff; }

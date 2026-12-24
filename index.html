@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=154">
+<link rel="stylesheet" href="style.css?v=155">
 </head>
 <body>
 <button type="button" class="ss-bar" id="schoolsBar" hidden>Sign up to the Sea Sense Programme<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -103,6 +103,13 @@
     <h2 class="plan-title" id="planTitle">Risk Awareness</h2>
     <div class="chips" id="actChips" role="group" aria-label="Activity"></div>
     <div class="plan-card" id="planCard" aria-live="polite"></div>
+  </section>
+
+  <section class="school-ask" id="schoolAsk" aria-labelledby="schoolAskTitle" hidden>
+    <svg viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true"><path fill="#1C5A93" d="M0 16q50-20 100 0t100 0 100 0 100 0v28H0z"/><path fill="#3D93C4" d="M0 30q40-14 80 0t80 0 80 0 80 0 80 0v14H0z"/></svg>
+    <h2 id="schoolAskTitle">Bring Sea Sense to your school</h2>
+    <p>A local coach shows children how the tides, winds and waves work. It's free for schools, and every family gets a year of the full app.</p>
+    <button type="button" id="schoolAskGo">Sign up your school</button>
   </section>
 
   <section class="plan" id="launch" aria-labelledby="launchTitle" hidden>
@@ -222,6 +229,6 @@
 <script src="schools.js?v=20"></script>
 <!-- Tests only: on the live site each beach's own page loads its file (beaches/<key>.js) before the app. -->
 <script>if (location.hostname !== "tidalcompass.github.io" && !window.TC_ENTRY) { let k = window.TC_BEACH || new URLSearchParams(location.search).get("beach"); try { k = k || localStorage.getItem("tc-beach"); } catch {} if (/^[a-z0-9-]+$/.test(k || "")) document.write('<script src="beaches/' + k + '.js?v=279"><\/script>'); }</script>
-<script src="app.js?v=281"></script>
+<script src="app.js?v=282"></script>
 </body>
 </html>
