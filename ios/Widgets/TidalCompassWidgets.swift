@@ -52,7 +52,7 @@ struct NowWidgetView: View {
                 }
                 if let h = f.conditions(at: entry.date) {
                     if let k = h.windKmh, let d = h.windFromDeg { line("Wind", "\(Units.compass(d)) \(Units.knots(fromKmh: k))") }
-                    if let x = h.waveMaxM { line("Swell", "<" + Units.metres(x) + (h.wavePeriodS.map { " @" + Units.seconds($0) } ?? "")) }   // same as the Swell badge: "<1.5m @6s" (< = up to, William 24 Dec)
+                    if let x = h.waveMaxM { line("Swell", "<" + Units.waves(x) + (h.wavePeriodS.map { " @" + Units.seconds($0) } ?? "")) }   // same as the Swell badge: "<1.5m @6s" (< = up to, William 24 Dec)
                 }
             }
             .font(.caption)

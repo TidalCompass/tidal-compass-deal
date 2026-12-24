@@ -280,7 +280,7 @@ struct ContentView: View {
     // Just the numbers, "<1.5m" then "@6s": "<" = up to (William, 24 Dec 2026; was "1.5m"); the explanation says what they mean.
     private func swellLines(_ h: HourlyConditions?) -> [String] {
         guard let x = h?.waveMaxM else { return ["–"] }
-        return ["<" + Units.metres(x)] + (h?.wavePeriodS.map { ["@" + Units.seconds($0)] } ?? [])
+        return ["<" + Units.waves(x)] + (h?.wavePeriodS.map { ["@" + Units.seconds($0)] } ?? [])
     }
 
     private func windText(_ f: Forecast) -> String {
@@ -294,10 +294,10 @@ struct ContentView: View {
 
     private func swellText(_ f: Forecast) -> String {
         guard let h = f.conditions(at: shown), let x = h.waveMaxM else { return "No wave forecast for this time." }
-        var t = "The Swell badge reads \(swellLines(h).joined(separator: " ")), where < means \"up to\": the largest waves you're likely to meet are up to \(Units.metres(x)) high"
+        var t = "The Swell badge reads \(swellLines(h).joined(separator: " ")), where < means \"up to\": the largest waves you're likely to meet are up to \(Units.waves(x)) high"
         if let p = h.wavePeriodS { t += ", and a wave arrives every \(Int(p.rounded())) seconds (the period)" }
         t += "."
-        if let typ = h.waveSigM { t += " Most waves are around \(Units.metres(typ)), but every so often a bigger one comes through. Plan for the biggest, not the average." }
+        if let typ = h.waveSigM { t += " Most waves are around \(Units.typicalWaves(typ)), but every so often a bigger one comes through. Plan for the biggest, not the average." }
         if let pd = h.wavePeriodS {
             // Same as the web app (v=166): deep-water spacing 1.56 T²; swell (group) speed 0.78 T m/s.
             let p = pd.rounded()

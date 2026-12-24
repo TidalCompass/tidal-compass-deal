@@ -19,6 +19,11 @@ public enum Units {
         let ft = m * 3.28084
         return ft < 10 ? String(format: "%.1fft", ft) : "\(Int(ft.rounded()))ft"
     }
+    /// Swell and wave heights are in FEET in every country (William, 24 Dec 2026: "all swell in the app should be in ft");
+    /// tide heights, distances and temperatures keep the beach's own units. Same rounding as the web app: the largest waves
+    /// round up (a 1.04m wave reads "4ft"), never below 1ft; `typicalWaves` rounds to the nearest foot.
+    public static func waves(_ m: Double) -> String { "\(max(1, Int((m * 3.28084 - 0.16).rounded(.up))))ft" }
+    public static func typicalWaves(_ m: Double) -> String { "\(max(1, Int((m * 3.28084).rounded())))ft" }
     public static func seconds(_ s: Double) -> String { "\(Int(s.rounded()))s" }
     public static func kmh(_ v: Double) -> String { imperial ? "\(Int((v / 1.609344).rounded()))mph" : "\(Int(v.rounded()))km/h" }
 

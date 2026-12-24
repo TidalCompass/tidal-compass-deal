@@ -95,10 +95,10 @@ public extension Forecast {
             out.append(("wind", "stream", "Wind against tide: \(kn)kn wind blowing into the stream running \(streamDirection(s)) piles up a short, steep, breaking sea"))
         }
         if let s, let sTo, let swTo, s.strength >= 0.5, x >= 1, apart(swTo, sTo) >= 135 {
-            out.append(("swell", "stream", "Swell against tide: waves up to \(Units.metres(x)) running into the stream stand up steep and break"))
+            out.append(("swell", "stream", "Swell against tide: waves up to \(Units.waves(x)) running into the stream stand up steep and break"))
         }
         if let swTo, w >= 29, x >= 1, apart(wTo, swTo) >= 135 {
-            out.append(("wind", "swell", "Wind against swell: a \(kn)kn wind blowing into waves up to \(Units.metres(x)) makes them steep and dumping"))
+            out.append(("wind", "swell", "Wind against swell: a \(kn)kn wind blowing into waves up to \(Units.waves(x)) makes them steep and dumping"))
         }
         return out
     }
@@ -132,7 +132,7 @@ public extension Forecast {
         // Waves: the same heights for swimming, paddleboarding, kayaking and dinghy sailing, each in its own words.
         if let x, let xr, [.swim, .sup, .kayak, .sail].contains(a) {
             if xr <= 1.0 {
-                i("Waves up to \(Units.metres(x)): \(Self.bodyHigh(x))" + (x >= 0.5 ? ". Be careful getting in and out: if the waves break on a steep bank there's a risk of getting knocked over" : ""))
+                i("Waves up to \(Units.waves(x)): \(Self.bodyHigh(x))" + (x >= 0.5 ? ". Be careful getting in and out: if the waves break on a steep bank there's a risk of getting knocked over" : ""))
             } else {
                 let how: String
                 switch a {
@@ -141,7 +141,7 @@ public extension Forecast {
                 case .sail: how = "harder to keep the boat flat, launch, land and recover after a capsize"
                 default: how = "a risk of being knocked over, hard getting in and out"
                 }
-                add(xr > 1.8 ? 2 : 1, "Waves up to \(Units.metres(x)): \(how)" + (xr > 1.8 ? ", and stronger rip currents" : ""))
+                add(xr > 1.8 ? 2 : 1, "Waves up to \(Units.waves(x)): \(how)" + (xr > 1.8 ? ", and stronger rip currents" : ""))
             }
         }
         if a.inWater {
@@ -157,7 +157,7 @@ public extension Forecast {
                 else if F >= 5 { i("Offshore wind, F\(F): flat by the beach, rougher further out") }
             } else if F >= 5 { add(1, "\(Rel) wind, F\(F): rough and choppy, with waves breaking over your face") }
             else if F == 4 { i("\(Rel) wind, F\(F): choppy") }
-            if let x, x >= 1.2 { add(x < 1.5 ? 1 : x < 2.2 ? 1 : 2, "Waves up to \(Units.metres(x)): a rough sea to swim in") }
+            if let x, x >= 1.2 { add(x < 1.5 ? 1 : x < 2.2 ? 1 : 2, "Waves up to \(Units.waves(x)): a rough sea to swim in") }
             if running, let S { i("\(cap(S)): it will carry you along the beach") }
         case .sup:
             if rel == "offshore" {
@@ -183,8 +183,8 @@ public extension Forecast {
             if running { i("The stream is running \(sdir): it will carry you along the beach, and it's harder to paddle back against") }
         case .surf:
             if let x, let xr {
-                if xr > 1.8 { add(2, "Waves up to \(Units.metres(x)): overhead, powerful waves and stronger rip currents") }
-                else { i("Waves up to \(Units.metres(x)): " + (xr < 0.5 ? "ankle or knee high" : xr <= 1.0 ? "up to waist high" : "up to about head high")) }
+                if xr > 1.8 { add(2, "Waves up to \(Units.waves(x)): overhead, powerful waves and stronger rip currents") }
+                else { i("Waves up to \(Units.waves(x)): " + (xr < 0.5 ? "ankle or knee high" : xr <= 1.0 ? "up to waist high" : "up to about head high")) }
             }
             if rel == "offshore" {
                 if F >= 4 { add(1, "Offshore wind, F\(F): hard to paddle into waves, and it blows you out") }
@@ -209,8 +209,8 @@ public extension Forecast {
             if running { i("The stream is running \(sdir): it will carry you along the beach, and it's harder to sail back against") }
         case .dive:
             if let x, let xr {
-                if xr > 1.0 { add(xr > 1.8 ? 2 : 1, "Waves up to \(Units.metres(x)): strong surge underwater, and a risk of being knocked over getting in and out" + (xr > 1.8 ? ", and stronger rip currents" : "")) }
-                else if xr >= 0.5 { i("Waves up to \(Units.metres(x)): surge underwater, and it stirs up the bottom") }
+                if xr > 1.0 { add(xr > 1.8 ? 2 : 1, "Waves up to \(Units.waves(x)): strong surge underwater, and a risk of being knocked over getting in and out" + (xr > 1.8 ? ", and stronger rip currents" : "")) }
+                else if xr >= 0.5 { i("Waves up to \(Units.waves(x)): surge underwater, and it stirs up the bottom") }
             }
             if rel == "onshore" {
                 if F >= 4 { add(1, "Onshore wind, F\(F): rough on the surface, and hard to get in and out") } else if F == 3 { i("Onshore wind, F3: choppy getting in and out") }
@@ -230,8 +230,8 @@ public extension Forecast {
                 if F >= 7 { add(1, "Wind, F\(F): strong enough to push you off balance") } else if F == 6 { i("Wind, F6: blustery, with sand and spray blowing about") }
             }
             if let x, let xr {
-                if xr > 1.0 { add(1, "Waves up to \(Units.metres(x)): waves can surge up the beach or wash over low rocks and ledges") }
-                else if a == .fish, xr >= 0.5 { i("Waves up to \(Units.metres(x)): waves running up the beach") }
+                if xr > 1.0 { add(1, "Waves up to \(Units.waves(x)): waves can surge up the beach or wash over low rocks and ledges") }
+                else if a == .fish, xr >= 0.5 { i("Waves up to \(Units.waves(x)): waves running up the beach") }
                 if xr > 1.0, let p = h.wavePeriodS, p >= 12 { add(1, "Now and then a wave can run much further up the beach, without warning") }
             }
             if hasBigTide, let td = tide(at: date), td.rising {

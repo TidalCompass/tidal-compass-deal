@@ -24,7 +24,7 @@ final class RiskAwarenessTests: XCTestCase {
         let f = try beach([["windKmh": 20 * 1.852, "windFromDeg": 90, "waveMaxM": 1.2, "wavePeriodS": 6, "waterC": 11]])
         let c = try XCTUnwrap(f.riskCard(.swim, at: t0))
         XCTAssertEqual(c.warnings.map(\.text), [
-            "Waves up to 1.2m: a risk of being knocked over, hard getting in and out; a rough sea to swim in",
+            "Waves up to 4ft: a risk of being knocked over, hard getting in and out; a rough sea to swim in",
             "Onshore wind, F5: rough and choppy, with waves breaking over your face",
         ])
         XCTAssertEqual(c.info, ["Cold water, 11°C: without a wetsuit, cold water shock hits in the first minute, and arms and legs can weaken within 10 minutes (depending on the individual)"])
@@ -34,11 +34,11 @@ final class RiskAwarenessTests: XCTestCase {
         let f = try beach([["windKmh": 5 * 1.852, "windFromDeg": 270, "waveMaxM": 0.2, "wavePeriodS": 4, "waterC": 16]])
         let c = try XCTUnwrap(f.riskCard(.swim, at: t0))
         XCTAssertEqual(c.warnings, [])
-        XCTAssertEqual(c.info, ["Waves up to 0.2m: ankle high at most"])
+        XCTAssertEqual(c.info, ["Waves up to 1ft: ankle high at most"])
         // 1.04m shows as 1.0m, so it is still "up to 1m" (an i, with the getting in and out line).
         let g = try beach([["windKmh": 5 * 1.852, "windFromDeg": 270, "waveMaxM": 1.04]])
         XCTAssertEqual(try XCTUnwrap(g.riskCard(.swim, at: t0)).info,
-                       ["Waves up to 1.0m: about waist high. Be careful getting in and out: if the waves break on a steep bank there's a risk of getting knocked over"])
+                       ["Waves up to 4ft: about waist high. Be careful getting in and out: if the waves break on a steep bank there's a risk of getting knocked over"])
     }
 
     func testPaddleboardOffshoreAndGusts() throws {
@@ -96,35 +96,35 @@ final class RiskAwarenessTests: XCTestCase {
     func testMatchesWebApp() throws {
         let cases: [(Activity, [String: Any], [String], [String])] = [
             (.swim, ["windKmh": 20 * 1.852, "windFromDeg": 90, "waveMaxM": 1.2, "wavePeriodS": 6, "waterC": 11, "isDay": 1],
-             ["Waves up to 1.2m: a risk of being knocked over, hard getting in and out; a rough sea to swim in", "Onshore wind, F5: rough and choppy, with waves breaking over your face"],
+             ["Waves up to 4ft: a risk of being knocked over, hard getting in and out; a rough sea to swim in", "Onshore wind, F5: rough and choppy, with waves breaking over your face"],
              ["Cold water, 11°C: without a wetsuit, cold water shock hits in the first minute, and arms and legs can weaken within 10 minutes (depending on the individual)"]),
             (.swim, ["windKmh": 5 * 1.852, "windFromDeg": 270, "waveMaxM": 0.2, "wavePeriodS": 4, "waterC": 16, "isDay": 1],
              [],
-             ["Waves up to 0.2m: ankle high at most"]),
+             ["Waves up to 1ft: ankle high at most"]),
             (.swim, ["windKmh": 5 * 1.852, "windFromDeg": 270, "waveMaxM": 1.04, "isDay": 1],
              [],
-             ["Waves up to 1.0m: about waist high. Be careful getting in and out: if the waves break on a steep bank there's a risk of getting knocked over"]),
+             ["Waves up to 4ft: about waist high. Be careful getting in and out: if the waves break on a steep bank there's a risk of getting knocked over"]),
             (.sup, ["windKmh": 5 * 1.852, "gustKmh": 18 * 1.852, "windFromDeg": 270, "waveMaxM": 0.3, "isDay": 1],
              ["Offshore wind, F2: it blows you out to sea and is hard to paddle back against; gusts to 18kn can knock you off balance"],
-             ["Waves up to 0.3m: about knee high"]),
+             ["Waves up to 1ft: about knee high"]),
             (.walk, ["windKmh": 2, "windFromDeg": 0, "isDay": 0, "visibilityKm": 0.5, "weatherCode": 95],
              ["Thunderstorms: lightning on an open beach or headland", "Fog: you can't see or be seen", "It's dark"],
              []),
             (.dive, ["windKmh": 15 * 1.852, "windFromDeg": 200, "waveMaxM": 0.7, "wavePeriodS": 13, "waterC": 9, "uv": 7, "isDay": 1],
              ["Cold water, 9°C: divers usually wear a drysuit with hood and gloves"],
-             ["Long gaps between waves (13s): powerful, with bigger sets after a calm spell", "Strong sun, UV 7: skin burns quickly", "Waves up to 0.7m: surge underwater, and it stirs up the bottom", "Cross-shore wind, F4: choppy on the surface"]),
+             ["Long gaps between waves (13s): powerful, with bigger sets after a calm spell", "Strong sun, UV 7: skin burns quickly", "Waves up to 3ft: surge underwater, and it stirs up the bottom", "Cross-shore wind, F4: choppy on the surface"]),
             (.kayak, ["windKmh": 12 * 1.852, "gustKmh": 26 * 1.852, "windFromDeg": 90, "waveMaxM": 1.9, "wavePeriodS": 9, "waterC": 13, "isDay": 1],
-             ["Waves up to 1.9m: a risk of capsizing, especially getting in and out through the breaking waves, and stronger rip currents", "Onshore wind, F4: rough and tiring; gusts to 26kn"],
+             ["Waves up to 7ft: a risk of capsizing, especially getting in and out through the breaking waves, and stronger rip currents", "Onshore wind, F4: rough and tiring; gusts to 26kn"],
              ["Cold water, 13°C: without a wetsuit, cold water shock hits in the first minute, and arms and legs can weaken within 10 minutes (depending on the individual)"]),
             (.sail, ["windKmh": 1 * 1.852, "windFromDeg": 90, "waveMaxM": 0.4, "isDay": 1, "visibilityKm": 1.5],
              [],
-             ["Waves up to 0.4m: about knee high", "Very light wind: you may drift with the stream", "Poor visibility, 1.5km"]),
+             ["Waves up to 2ft: about knee high", "Very light wind: you may drift with the stream", "Poor visibility, 1.5km"]),
             (.fish, ["windKmh": 19 * 1.852, "windFromDeg": 180, "waveMaxM": 1.3, "wavePeriodS": 12, "airC": 30, "isDay": 1],
-             ["Waves up to 1.3m: waves can surge up the beach or wash over low rocks and ledges", "Now and then a wave can run much further up the beach, without warning"],
+             ["Waves up to 5ft: waves can surge up the beach or wash over low rocks and ledges", "Now and then a wave can run much further up the beach, without warning"],
              ["Wind, F5: hard to cast", "Hot, 30°C: little shade on a beach"]),
             (.surf, ["windKmh": 9 * 1.852, "windFromDeg": 270, "waveMaxM": 1.5, "isDay": 1],
              [],
-             ["Waves up to 1.5m: up to about head high", "Offshore wind, F3: cleaner waves, and it pushes you away from the beach"]),
+             ["Waves up to 5ft: up to about head high", "Offshore wind, F3: cleaner waves, and it pushes you away from the beach"]),
         ]
         for (a, h, warn, info) in cases {
             let c = try XCTUnwrap(try beach([h]).riskCard(a, at: t0))
