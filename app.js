@@ -2654,12 +2654,10 @@ function renderCoach() {
 // Same pattern as Coach Finder: pick an activity, then one card per brand selling kit for it, A to Z.
 // Brands pay to be featured (about £100 a month, sales plan): a paid card is pinned at the top and labelled
 // "Featured (paid)"; links go straight to the brand's own website (no affiliate links), and nothing claims to keep you safe.
-// PREVIEW, only with ?kit=1 (remembered; ?kit=0 turns it off). Everyone else sees "coming soon" and downloads none of this.
-// The brands are real (William, 24 Dec 2026: "all the brands we have featured") but none has agreed to or paid for a
-// listing, so none may be "featured". No logos: each name is written in our own colours (William, 24 Dec 2026).
-// The list lives in kit/brands.json (see kit/README.md).
-const KIT_PREVIEW = (() => { const q = new URLSearchParams(location.search).get("kit");
-  try { if (q === "1") localStorage.setItem("tc-kit", "1"); if (q === "0") localStorage.removeItem("tc-kit"); return !!localStorage.getItem("tc-kit"); } catch { return q === "1"; } })();
+// LIVE for everyone since 24 Dec 2026 (William: "start populating the brands and coaches into the app").
+// The brands are real but none has agreed to or paid for a listing, so none may be "featured". No logos: each name is
+// written in our own colours (William, 24 Dec 2026). The list lives in kit/brands.json (see kit/README.md).
+const KIT_LIVE = true;   // false = everyone sees "Coming soon" and no brand data is downloaded
 // Beach Life (William, 24 Dec 2026) is a Kit Store tab only: barbecues, camping, cool boxes, shelters, picnics, games.
 // It isn't an activity, so it stays out of ACTS (Risk Awareness, Coach Finder).
 const KIT_ACTS = { ...ACTS, beach: "Beach Life" };
@@ -2679,22 +2677,22 @@ function loadKit() {
 }
 function renderKit() {
   if (!KIT_ACTS[kitAct]) kitAct = Object.keys(KIT_ACTS)[0];
-  $("kitSub").textContent = KIT_PREVIEW ? `A list of brands selling ${kitWord()} kit, A to Z` : "Brands selling kit for your activity";
-  $("kitChips").innerHTML = Object.entries(KIT_PREVIEW ? KIT_ACTS : ACTS).map(([k, n]) => `<button type="button" class="chip${k === kitAct ? " on" : ""}" data-act="${k}" aria-pressed="${k === kitAct}">${n}</button>`).join("");
+  $("kitSub").textContent = KIT_LIVE ? `A list of brands selling ${kitWord()} kit, A to Z` : "Brands selling kit for your activity";
+  $("kitChips").innerHTML = Object.entries(KIT_LIVE ? KIT_ACTS : ACTS).map(([k, n]) => `<button type="button" class="chip${k === kitAct ? " on" : ""}" data-act="${k}" aria-pressed="${k === kitAct}">${n}</button>`).join("");
   $("kitChips").querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => { kitAct = b.dataset.act; renderKit(); }));
-  if (!KIT_PREVIEW) { $("kitCard").className = "plan-card coach-card";
+  if (!KIT_LIVE) { $("kitCard").className = "plan-card coach-card";
     $("kitCard").innerHTML = `<h3>Coming soon</h3><p>Brands that make and sell kit for swimming, paddling, sailing, diving and surfing, all in one place, with links straight to their own shops.</p>` +
       `<h3>Are you a brand?</h3><p>You'll be able to ask to be listed here before the app launches.</p><p class="draft">Preview for the beta: no brands yet.</p>`; return; }
   $("kitCard").className = "coach-list";
   if (!kitBrands) { $("kitCard").innerHTML = `<p>Loading brands…</p>`; loadKit(); return; }
   const all = kitList(), f = all.find(b => b.featured);
   const list = f ? [f, ...all.filter(b => b !== f)] : all;
-  $("kitCard").innerHTML = `<p class="coach-sample">Preview: these are real brands, but none has agreed to or paid for a listing yet.</p>` + (list.map((b, i) =>
+  $("kitCard").innerHTML = `<p class="coach-sample">No brand has paid to be on this list. Being listed doesn't mean a brand is connected with Tidal Compass.</p>` + (list.map((b, i) =>
     `<div class="coach-item${b.featured && i === 0 ? " feat" : ""}">${b.featured && i === 0 ? '<span class="coach-feat">Featured (paid)</span>' : ""}` +
     `<div class="coach-txt"><b class="kit-name kit-c${i % 4}">${esc(b.name)}</b><span>${esc(b.what)}</span></div><a class="coach-profile kit-shop" href="${esc(b.url)}" target="_blank" rel="noopener" aria-label="Shop: ${esc(b.name)}'s own website">Shop</a></div>`).join("")
       || `<p>No ${esc(kitWord())} brands listed yet.</p>`) +
     (kitAct === "beach" ? `<p>Some beaches don't allow barbecues, fires or overnight camping, so check the local rules first.</p>` : "") +
-    `<p class="draft">Shop opens the brand's own website. Tidal Compass doesn't sell kit or earn from what you buy. Brand names belong to their owners, and being listed doesn't mean a brand is connected with Tidal Compass.</p>` +
+    `<p class="draft">Shop opens the brand's own website. Tidal Compass doesn't sell kit or earn from what you buy. Brand names belong to their owners.</p>` +
     (REVIEWS_PREVIEW ? `<button type="button" class="learn-more" id="kitRev">Preview the review pop-up</button>` : "");
   $("kitRev")?.addEventListener("click", () => openReviewPrompt("kit"));
 }

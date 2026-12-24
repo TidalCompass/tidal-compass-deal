@@ -144,7 +144,6 @@
   {"name": "Trespass", "acts": ["walk"], "what": "Outdoor clothing and footwear", "url": "https://www.trespass.com"},
   {"name": "Tronixpro", "acts": ["fish"], "what": "Sea fishing rods, reels and luggage", "url": "https://tronixpro.com"},
   {"name": "Two Bare Feet", "acts": ["sup", "surf", "swim"], "what": "Wetsuits, paddleboards and changing robes", "url": "https://www.twobarefeet.co.uk"},
-  {"name": "Typhoon International", "acts": ["sail", "fish", "kayak", "sup"], "what": "Drysuits, wetsuits and buoyancy aids", "url": "https://typhoon-int.co.uk"},
   {"name": "Uber Games", "acts": ["beach"], "what": "Outdoor games", "url": "https://ubergames.co.uk"},
   {"name": "Ultrasun", "acts": ["beach"], "what": "Sunscreen", "url": "https://www.ultrasun.co.uk"},
   {"name": "Valley Sea Kayaks", "acts": ["kayak"], "what": "Sea kayaks", "url": "https://valleyseakayaks.com"},
