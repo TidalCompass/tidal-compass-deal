@@ -17,6 +17,14 @@ final class ForecastStore {
 
     init() { forecast = client.cached(beach) }
 
+    /// Switch beach (picker, or the nearest one when the app opens) and load it.
+    func select(_ key: String) async {
+        guard key != beach else { return }
+        beach = key
+        forecast = client.cached(key)
+        await refresh()
+    }
+
     func refresh() async {
         loading = true
         defer { loading = false }

@@ -170,3 +170,14 @@ final class SurgeTests: XCTestCase {
         XCTAssertNil(try deal(pressure: 995, kn: 14).surgeHighWater(lim, now: t0.addingTimeInterval(-4 * 3600)))   // too early
     }
 }
+
+final class NearestBeachTests: XCTestCase {
+    func testNearest() {
+        let list = [BeachListing(key: "deal", name: "Deal", label: "Deal, Kent, UK", lat: 51.22, lon: 1.42),
+                    BeachListing(key: "st-margarets-bay", name: "St Margaret's Bay", label: "St Margaret's Bay, Kent, UK", lat: 51.1511, lon: 1.3861),
+                    BeachListing(key: "sandwich-bay", name: "Sandwich Bay", label: "Sandwich Bay, Kent, UK", lat: 51.2662, lon: 1.3902)]
+        XCTAssertEqual(Beaches.nearest(to: 51.16, 1.39, in: list)?.key, "st-margarets-bay")   // Kingsdown
+        XCTAssertEqual(Beaches.nearest(to: 51.23, 1.41, in: list)?.key, "deal")
+        XCTAssertEqual(Beaches.nearest(to: 51.3, 1.36, in: list)?.key, "sandwich-bay")
+    }
+}

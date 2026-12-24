@@ -1,0 +1,121 @@
+[
+{
+"key": "deal",
+"name": "Deal",
+"label": "Deal, Kent, UK",
+"lat": 51.22,
+"lon": 1.42
+},
+{
+"key": "st-margarets-bay",
+"name": "St Margaret's Bay",
+"label": "St Margaret's Bay, Kent, UK",
+"lat": 51.1511,
+"lon": 1.3861
+},
+{
+"key": "brighton",
+"name": "Brighton",
+"label": "Brighton, East Sussex, UK",
+"lat": 50.8189,
+"lon": -0.1413
+},
+{
+"key": "calshot",
+"name": "Calshot",
+"label": "Calshot, Hampshire, UK",
+"lat": 50.81433,
+"lon": -1.30906
+},
+{
+"key": "portland",
+"name": "Portland Bill",
+"label": "Portland Bill, Dorset, UK",
+"lat": 50.5132,
+"lon": -2.4566
+},
+{
+"key": "wembury",
+"name": "Wembury",
+"label": "Wembury, Devon, UK",
+"lat": 50.3177,
+"lon": -4.085
+},
+{
+"key": "ilfracombe",
+"name": "Ilfracombe",
+"label": "Ilfracombe, Devon, UK",
+"lat": 51.2109,
+"lon": -4.1217
+},
+{
+"key": "manorbier",
+"name": "Manorbier",
+"label": "Manorbier, Pembrokeshire, UK",
+"lat": 51.6426,
+"lon": -4.8054
+},
+{
+"key": "lytham-st-annes",
+"name": "Lytham St Annes",
+"label": "Lytham St Annes, Lancashire, UK",
+"lat": 53.752,
+"lon": -3.04
+},
+{
+"key": "dunnet-bay",
+"name": "Dunnet Bay",
+"label": "Dunnet Bay, Caithness, UK",
+"lat": 58.6048,
+"lon": -3.3568
+},
+{
+"key": "lerwick",
+"name": "Lerwick",
+"label": "Lerwick, Shetland, UK",
+"lat": 60.14096,
+"lon": -1.1676
+},
+{
+"key": "bamburgh",
+"name": "Bamburgh",
+"label": "Bamburgh, Northumberland, UK",
+"lat": 55.6104,
+"lon": -1.7068
+},
+{
+"key": "south-shields",
+"name": "South Shields",
+"label": "South Shields, Tyne and Wear, UK",
+"lat": 54.9987,
+"lon": -1.4106
+},
+{
+"key": "margate",
+"name": "Margate",
+"label": "Margate, Kent, UK",
+"lat": 51.3926,
+"lon": 1.3979
+},
+{
+"key": "sandwich-bay",
+"name": "Sandwich Bay",
+"label": "Sandwich Bay, Kent, UK",
+"lat": 51.2662,
+"lon": 1.3902
+},
+{
+"key": "llanca",
+"name": "Llançà",
+"label": "Llançà, Girona, ES",
+"lat": 42.3812,
+"lon": 3.1557
+},
+{
+"key": "wrightsville",
+"name": "Wrightsville Beach",
+"label": "Wrightsville Beach, North Carolina, USA",
+"lat": 34.2128,
+"lon": -77.7893
+}
+]

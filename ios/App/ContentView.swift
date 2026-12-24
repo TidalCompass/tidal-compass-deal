@@ -45,7 +45,11 @@ struct ContentView: View {
         .background(Theme.tideSchoolYellow.ignoresSafeArea())
         .refreshable { await store.refresh() }
         .task { await store.refresh() }
-        .onChange(of: phase) { _, p in if p == .active { shown = Date(); Task { await store.refresh(); await checkSurge() } } }
+        .onChange(of: phase) { old, p in
+            if p == .active { shown = Date(); Task { await store.refresh(); await checkSurge() } }
+            if old == .background, p != .background { openNearest() }   // opened again after being away
+        }
+        .onAppear { openNearest() }
         .sheet(isPresented: $paywall) { PaywallView() }
         .fullScreenCover(isPresented: Binding(get: { !warnings.isEmpty }, set: { if !$0 { warnings = [] } })) {
             FloodWarningView(items: warnings) { surgeShut(); surgeShut = {} }
@@ -55,7 +59,7 @@ struct ContentView: View {
         .sheet(item: $explain) { e in
             if let f = store.forecast { ExplainView(text: text(e, f), caveat: caveat(e, f)).presentationDetents([.medium]) }
         }
-        .sheet(isPresented: $showSafety, onDismiss: { UserDefaults.standard.set(true, forKey: "seenSafety") }) {
+        .sheet(isPresented: $showSafety, onDismiss: { UserDefaults.standard.set(true, forKey: "seenSafety"); NearestBeach.shared.askPermission { key in Task { await store.select(key) } } }) {
             SafetyView(emergency: store.forecast?.emergencyLine, streamsLine: store.forecast.flatMap(SafetyView.streamsLine)).presentationDetents([.medium, .large])
         }
     }
@@ -71,6 +75,11 @@ struct ContentView: View {
                (r as? HTTPURLResponse)?.statusCode == 200, let t = try? FloodTile(json: d) { tiles.append(t) }
         }
         if FloodPlaces.contains(lat: lat, lon: lon, in: tiles) { floodShownFor = f.beach; show(.init(kind: .rising, text: FloodWarning.text(at: f.name))) }
+    }
+
+    /// Once each time the app is opened: the beach nearest the phone, if location is allowed (web NEAR, v=226).
+    private func openNearest() {
+        NearestBeach.shared.pick { key in Task { await store.select(key) } }
     }
 
     /// A warning that comes while the screen is open joins it, so nobody closes a stack of screens.
