@@ -416,7 +416,6 @@ img.coach-pic { aspect-ratio: 4 / 3; object-fit: cover; }
 .ss-form .fb-label { margin: 6px 0 4px; font-size: 16px; } .ss-form .fb-topics button { min-height: 44px; }
 .ss-form :is(input, textarea, summary, h3):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; } .ss-form h3:focus { outline: none; }
 .ss section .ss-note { font-size: 14px; color: var(--ink2); line-height: 1.4; } .ss-form .primary + .ss-note { margin-top: 10px; }
-.ss-form .rev-check { min-height: 44px; align-items: center; font-size: 16px; }
 .ss-priv summary { min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } .ss section .ss-priv p { font-size: 15px; } .ss-priv a { color: var(--accent); }
 .ss-go { display: block; width: 100%; min-height: 50px; margin-top: 12px; border: 0; border-radius: 12px; background: var(--swell); color: #fff; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; } .ss-go:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .ss section .ss-pct { display: flex; align-items: center; gap: 14px; font-weight: 600; line-height: 1.3; } .ss-pct b { flex: none; font-size: 56px; font-weight: 800; line-height: 1.05; letter-spacing: -.02em; }

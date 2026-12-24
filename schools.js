@@ -1,5 +1,5 @@
 // ---------- Sea Sense for schools (William, 24 Dec 2026) ----------
-// Tide School's Sea Sense programme inside the app: what it is, and a short form for adults to register interest on behalf
+// Tide School's Sea Sense programme inside the app: what it is, and a short form to register interest on behalf
 // of a school. The totals per school show funders the demand. LIVE since 24 Dec 2026 (William).
 // Answers go to a Google Form and private Sheet in William's account. Empty SCHOOL_FORM.form = sample, nothing is sent.
 // Not in the app: names of schools already in the programme, sponsors, or anyone's contact details (they stay in William's sheets).
@@ -7,7 +7,7 @@ window.SeaSense = (() => {
   // Google Form ids (public form id + entry ids), the same free method as the beta feedback. Empty = sample, nothing is sent.
   const SCHOOL_FORM = { form: "1FAIpQLSc92Khghe6Kb1l10ayXbYdWrfow1eHtu5Eke7_LZ06QBb2neQ", who: "entry.1281159529", school: "entry.1354822166", town: "entry.573168574", contact: "entry.1089680147", comments: "entry.1394405476" };
   // Saved as plain text; the answers sheet counts "School staff" separately, so keep that wording.
-  const WHO = ["Parent or carer", "School staff", "Someone else"], STAFF = "School staff";
+  const WHO = ["Parent or carer", "Student", "School staff", "Someone else"], STAFF = "School staff", STUDENT = "Student";
   const LINK = "https://tidalcompass.github.io/tidal-compass-deal/?schools";
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   // Three parts, in William's order (24 Dec 2026): the problem and what Sea Sense does (his words), how it works, the form.
@@ -39,7 +39,7 @@ window.SeaSense = (() => {
     <p>This is knowledge that stays for life.</p></section>
     ${PROOF}`;
   const PRIVACY = `<details class="ss-priv"><summary>How your details are used</summary>
-    <p>Tide School CIC runs Sea Sense and holds what you send, in Google Forms and Sheets. We use the school contact email and any comments only to arrange the Sea Sense day. We also show funders how many people want it at each school. They see school names and totals, never email addresses or comments.</p>
+    <p>Tide School CIC runs Sea Sense and holds what you send, in Google Forms and Sheets. Students can sign up their school too: we don't ask for your name or your own email. We use the school contact email and any comments only to arrange the Sea Sense day. We also show funders how many people want it at each school. They see school names and totals, never email addresses or comments.</p>
     <p>To see or delete your details, email <a href="mailto:enquiries@tidalcompass.com">enquiries@tidalcompass.com</a>.</p></details>`;
   // One short paragraph, then the form (William, 24 Dec 2026: simpler than numbered steps).
   const book = (school, town) => `<section class="ss-form" id="ssBook"><h2>Get booked in</h2>
@@ -51,8 +51,7 @@ window.SeaSense = (() => {
     <label class="fb-label" for="ssSchool">School</label><input id="ssSchool" type="text" maxlength="120" autocomplete="off" autocapitalize="words" value="${esc(school)}">
     <label class="fb-label" for="ssTown">Town or village</label><input id="ssTown" type="text" maxlength="80" autocomplete="off" autocapitalize="words" value="${esc(town)}">
     <label class="fb-label" for="ssContact">School contact email</label><p class="ss-note" id="ssContactN"></p><input id="ssContact" type="email" maxlength="200" autocomplete="off" inputmode="email" aria-describedby="ssContactN">
-    <label class="fb-label" for="ssComments">Additional comments (optional)</label><p class="ss-note" id="ssCommentsN">Please don't include children's names.</p><textarea id="ssComments" rows="3" maxlength="600" aria-describedby="ssCommentsN"></textarea>
-    <label class="rev-check"><input type="checkbox" id="ssAdult"> I'm 18 or over</label>
+    <label class="fb-label" for="ssComments">Additional comments (optional)</label><p class="ss-note" id="ssCommentsN">Please don't include names or personal details.</p><textarea id="ssComments" rows="3" maxlength="600" aria-describedby="ssCommentsN"></textarea>
     <p class="fb-msg" id="ssMsg" role="alert"></p>
     <button type="button" class="primary" id="ssSend">Sign up</button>
     <p class="ss-note">This registers interest. It doesn't commit the school to anything.</p>${PRIVACY}</div>`;
@@ -84,15 +83,16 @@ window.SeaSense = (() => {
   }
   function wire(root) {
     const $ = id => root.querySelector("#" + id), who = () => $("ssWho").querySelector('[aria-pressed="true"]')?.textContent || "";
-    // Everyone gives a school contact (William, 24 Dec 2026: essential, to book the day in). Nobody is asked for a personal email.
-    const label = () => { $("ssContactN").textContent = who() === STAFF ? "Your school email, so we can book in the Sea Sense day with you." : "A member of staff or the school office, so we can book in the Sea Sense day. The office email is usually on the school's website."; };
+    // Everyone gives a school contact (William, 24 Dec 2026: essential, to book the day in). Nobody is asked for their own name or personal email, so students can fill it in too (William: no age tick).
+    const label = () => { $("ssContactN").textContent = who() === STAFF ? "Your school email, so we can book in the Sea Sense day with you."
+        : who() === STUDENT ? "The school office's email, not your own. It's usually on the school's website." : "A member of staff or the school office, so we can book in the Sea Sense day. The office email is usually on the school's website."; };
     label();
     $("ssWho").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { $("ssWho").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); label(); }));
     $("ssSend").addEventListener("click", async () => {
       const a = { who: who(), school: $("ssSchool").value.trim(), town: $("ssTown").value.trim(), contact: $("ssContact").value.trim(), comments: $("ssComments").value.trim() };
       const bad = !a.who ? ["ssWho", "Please choose who you are."] : !a.school ? ["ssSchool", "Please add the school's name."] : !a.town ? ["ssTown", "Please add the town or village."]
         : !a.contact ? ["ssContact", "Please add a contact email for the school."] : !$("ssContact").checkValidity() ? ["ssContact", "Please check the school's email address."]
-        : !$("ssAdult").checked ? ["ssAdult", "This form is for adults. Please tick the box if you're 18 or over."] : null;
+        : null;
       if (bad) { $("ssMsg").textContent = bad[1]; ($(bad[0]).matches("div") ? $(bad[0]).querySelector("button") : $(bad[0])).focus(); return; }
       $("ssSend").disabled = true; $("ssMsg").textContent = "Sending…";
       try { thanks(root, a, await send(a)); } catch { $("ssMsg").textContent = "Couldn't send. Check your signal and try again."; $("ssSend").disabled = false; }
