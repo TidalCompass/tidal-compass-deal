@@ -1,5 +1,5 @@
 :root {
-  --ground: #FFD700; --ink: #20243F; --ink2: #20243FD9; --accent: #12459C;
+  --ground: #FFD700; --ink: #20243F; --ink2: #20243FD9; --accent: #12459C; --fav: #F07800;
   --sand: #E9C686; --stream: #9FE4FF; --swell: #0C285A; --tide: #FFFFFF; --wind: #FFD700;
   color-scheme: light;
 }
@@ -47,14 +47,14 @@ button { font: inherit; color: inherit; }
 .results { list-style: none; margin: 0 0 8px; padding: 0; }
 .results button { width: 100%; display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 8px 12px; border: 0; border-radius: 12px; background: #FFFFFF99; text-align: left; cursor: pointer; margin-bottom: 6px; }
 .results small { font-size: 13px; color: var(--ink2); }
-/* The favourites star sits inside the location box, at its right end (William, 24 Dec 2026): the box's own thin line when off, filled with
-   the background yellow when on. The box reaches a little into the free space left of the weather, so names aren't cut shorter. */
+/* The favourites star sits inside the location box, at its right end (William, 24 Dec 2026): the box's own thin line when off, solid orange
+   when on (background yellow wasn't clear enough), the same as in the menu. The box reaches a little into the free space left of the weather, so names aren't cut shorter. */
 .search-row { position: relative; margin-right: -30px; z-index: 1; }
 .search-row .search { padding: 0 42px 0 10px; gap: 6px; }
 @media (max-width: 359px) { .search-row { margin-right: -20px; } }
 #favBtn { position: absolute; top: 0; right: 0; width: 44px; height: 44px; padding: 10px; border: 0; background: none; cursor: pointer; }
 #favBtn svg { width: 24px; height: 24px; display: block; fill: none; stroke: #20243F33; stroke-width: 1.5; stroke-linejoin: round; }
-#favBtn.on svg { fill: var(--ground); }
+#favBtn.on svg { fill: var(--fav); stroke: var(--fav); }
 #favBtn:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; border-radius: 12px; }
 /* Find a beach: the menu rows and the star beside each beach */
 #finder .sheet-card { min-height: 80vh; }
@@ -70,7 +70,7 @@ button { font: inherit; color: inherit; }
 .beach-row { display: flex; background: #FFFFFF99; border-radius: 12px; margin-bottom: 6px; }
 .beach-row button { background: none; margin: 0; }
 .results .star { flex: none; width: 48px; padding: 0; justify-content: center; }
-.star.on svg { fill: var(--ink); }
+.star.on svg { fill: var(--fav); stroke: var(--fav); }
 .results .clear { justify-content: center; background: none; text-decoration: underline; }
 .results button:focus-visible, #finderBack:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 .wx { display: flex; align-items: center; gap: 8px; min-height: 44px; }
