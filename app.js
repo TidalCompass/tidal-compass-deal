@@ -2850,8 +2850,8 @@ const kitProfile = (b, colour) => { const n = esc(b.name), img = (src, alt, cls 
 const kitSlug = name => name.toLowerCase().replace(/&/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 // ?brand=<name-in-lower-case> opens that brand's profile, for the link in its email. Pages opened this way ask search engines not to list them.
 let kitLink = KIT_LIVE ? new URLSearchParams(location.search).get("brand") : null;
-// Sea Sense for schools (schools.js): preview with ?schools=1 (remembered on that phone; =0 turns it off). SCHOOLS_LIVE = true opens it to everyone.
-const SCHOOLS_LIVE = false, SCHOOLS = SCHOOLS_LIVE || tabPreview("schools"), schoolsLink = SCHOOLS && new URLSearchParams(location.search).has("schools");
+// Sea Sense for schools (schools.js): LIVE for everyone since 24 Dec 2026 (William). ?schools opens its page. SCHOOLS_LIVE = false hides it again.
+const SCHOOLS_LIVE = true, SCHOOLS = SCHOOLS_LIVE || tabPreview("schools"), schoolsLink = SCHOOLS && new URLSearchParams(location.search).has("schools");
 let brandVisit = !!kitLink || !!coachLink || schoolsLink;   // came from that link: the first-open notice waits until they open the forecast
 if (kitLink) document.head.insertAdjacentHTML("beforeend", `<meta name="robots" content="noindex">`);
 function kitPicFail(b, el) {

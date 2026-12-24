@@ -393,7 +393,7 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 img.coach-pic { aspect-ratio: 4 / 3; object-fit: cover; }
 .coach-area { display: block; width: 100%; height: auto; }
 
-/* Sea Sense for schools (schools.js; preview with ?schools=1) */
+/* Sea Sense for schools (schools.js) */
 .ss-bar { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: calc(44px + env(safe-area-inset-top)); border: 0; background: var(--swell); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer;
   padding: env(safe-area-inset-top) calc(env(safe-area-inset-right) + 12px) 0 calc(env(safe-area-inset-left) + 12px); }
 .ss-bar[hidden] { display: none; } .ss-bar:not([hidden]) + #app { padding-top: 6px; }   /* the bar clears the status bar itself */

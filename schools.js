@@ -1,14 +1,14 @@
 // ---------- Sea Sense for schools (William, 24 Dec 2026) ----------
 // Tide School's Sea Sense programme inside the app: what it is, and a short form for adults to register interest on behalf
-// of a school. The totals per school show funders the demand. PREVIEW ONLY with ?schools=1 until William says it can go live:
-// SCHOOL_FORM is empty, so nothing is sent or stored.
+// of a school. The totals per school show funders the demand. LIVE since 24 Dec 2026 (William).
+// Answers go to a Google Form and private Sheet in William's account. Empty SCHOOL_FORM.form = sample, nothing is sent.
 // Not in the app: names of schools already in the programme, sponsors, or anyone's contact details (they stay in William's sheets).
 window.SeaSense = (() => {
   // Google Form ids (public form id + entry ids), the same free method as the beta feedback. Empty = sample, nothing is sent.
-  const SCHOOL_FORM = { form: "", who: "", school: "", town: "", email: "" };
-  // Must match the form's choices word for word, or Google drops the answer.
+  const SCHOOL_FORM = { form: "1FAIpQLSc92Khghe6Kb1l10ayXbYdWrfow1eHtu5Eke7_LZ06QBb2neQ", who: "entry.1281159529", school: "entry.1354822166", town: "entry.573168574", email: "entry.923252398" };
+  // Saved as plain text; the answers sheet counts "School staff" separately, so keep that wording.
   const WHO = ["Parent or carer", "School staff", "Someone else"], STAFF = "School staff";
-  const LINK = "https://tidalcompass.github.io/tidal-compass-deal/?schools=1";
+  const LINK = "https://tidalcompass.github.io/tidal-compass-deal/?schools";
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   // Three parts, in William's order (24 Dec 2026): the problem and what Sea Sense does (his words), how it works, the form.
   // Figure (William, 24 Dec 2026): the RNLI says "aided", which includes first aid and lost children, so the page says helped, not rescued. Update it yearly.
