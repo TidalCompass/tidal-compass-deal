@@ -1723,9 +1723,9 @@ const FACT_READ = {
     return [`<p>Visibility is about <b>${shown}km</b> right now, which is ${band[0]}. ${band[1]}</p>`,
       `<p>From a boat, a head in the water or a low kayak is hard to spot even on a clear day. Bright colours, a bright hat or a tow float make you much easier to see, and tell someone on the shore where you're going.</p>`]; },
 };
-// ---------- Flood Tide warning (William, 23 Dec 2026; rulebook T5) ----------
-// When the phone is in a bay or by cliffs, or a location like that is selected, and the tide there is rising, a gentle red screen says "Warning Flood Tide"; X or OK closes it.
-// LIVE for all since v=174 (William, 23 Dec); ?flood=0 turns it off (remembered per phone), ?flood=1 back on; ?at=51.165,1.4015 pretends the phone is there.
+// ---------- Warning screens: Rising Tide and Water Quality (William, 23 and 24 Dec 2026; rulebook T5, Q8) ----------
+// Rising Tide (called Flood Tide until 24 Dec): when the phone is in a bay or by cliffs, or a location like that is selected, and the tide there is rising, a gentle red screen says "Warning Rising Tide"; X or OK closes it.
+// LIVE for all since v=174 (William, 23 Dec); ?flood=0 turns Rising Tide off (remembered per phone), ?flood=1 back on; ?at=51.165,1.4015 pretends the phone is there.
 // Places: flood/ (see its README). The location is compared with them on the phone; only in one of them is a spot rounded to about
 // 1.5km used to ask the Met Office model for the tide there. A web app can only do any of this while it's open on the screen.
 const FLOOD = (() => { const q = new URLSearchParams(location.search).get("flood"); try { if (q === "0") localStorage.setItem("tc-flood", "0"); if (q === "1") localStorage.removeItem("tc-flood"); return localStorage.getItem("tc-flood") !== "0"; } catch { return q !== "0"; } })();
@@ -1757,31 +1757,62 @@ async function floodRising(lat, lon) {
     // Which way the sea level is going this minute, from a curve through the three readings around it (so low water isn't rounded to 15 minutes).
     return a != null && d != null && (d - a) / 2 + (Date.now() - now) / Q * (a - 2 * b + d) > 0; }
   return false; }
-let floodPos = null, floodBusy = false, floodAt = 0, floodNow = null; const floodShut = [];   // floodShut: where and when it was closed, so the same tide doesn't warn twice in one place
-const floodText = $("floodText").textContent;
-async function floodCheck() {
-  if (!FLOOD || floodBusy || document.hidden || !$("disclaimer").hidden || !$("flood").hidden || Date.now() - floodAt < 60000) return;
+let floodPos = null, floodBusy = false, floodAt = 0; const floodShut = [];   // floodShut: where and when it was closed, so the same tide doesn't warn twice in one place
+// Is the phone, or the location selected in the app, in a place that gets cut off while the tide there is rising?
+async function risingWarn() {
+  if (!FLOOD) return null;
   // Where the phone is, then the location selected in the app (William, 23 Dec: selecting a cut-off location warns too).
   const spots = [...(floodPos ? [[...floodPos, null]] : []), [SPOT.lat, SPOT.lon, 0, BEACH.name]];
-  floodBusy = true; let again = false;
-  try { for (const [lat, lon, acc, name] of spots) {
-      if (floodShut.some(f => Date.now() - f.t < 6.5 * HOUR && Math.hypot((lat - f.lat) * 111, (lon - f.lon) * 111 * Math.cos(lat * Math.PI / 180)) < 1)) continue;
-      if (!(await inFloodPlace(lat, lon, acc) && await floodRising(lat, lon))) continue;
-      floodShut.push(floodNow = { lat, lon, t: Date.now() });
-      $("floodText").textContent = name ? floodText.replace("on this beach", "at " + name) : floodText;
-      $("flood").hidden = false; $("flood").focus(); break; }
-    floodAt = Date.now(); again = floodPos && spots.length === 1; }   // the phone's position came in meanwhile
-  catch (e) { console.warn("flood", e); }   // no signal: tried again within a minute
-  finally { floodBusy = false; }
-  if (again) { floodAt = 0; floodCheck(); } }
+  for (const [lat, lon, acc, name] of spots) {
+    if (floodShut.some(f => Date.now() - f.t < 6.5 * HOUR && Math.hypot((lat - f.lat) * 111, (lon - f.lon) * 111 * Math.cos(lat * Math.PI / 180)) < 1)) continue;
+    if (!(await inFloodPlace(lat, lon, acc) && await floodRising(lat, lon))) continue;
+    return { kind: "rising", text: `The tide is rising. There is a risk that you can get cut off ${name ? "at " + name : "on this beach"}, with no way out. Stay safe: don't get cut off by the tide.`,
+      shut: () => floodShut.push({ lat, lon, t: Date.now() }) }; }
+  return null; }
+// Water Quality (William, 24 Dec): the Risk Awareness line (wqRisk, rulebook Q5) for the selected beach, now. So it doesn't nag: once closed
+// it stays away for a day unless another release starts, or a week when the only reason is the yearly Poor rating.
+async function waterWarn() {
+  if (!WQ_ON) return null;
+  await loadWq().catch(() => {});
+  const text = wqRisk(Date.now()); if (!text) return null;
+  const out = wqLive?.list?.filter(o => o.state === "now" || o.state === "recent") ?? [], adv = wqLive?.points?.some(p => p.on);
+  const id = out.length ? Math.max(...out.map(o => o.start ?? o.since ?? o.end ?? 0)) : adv ? 1 : 0, key = "tc-warn-water-" + BEACH.key;
+  try { const was = JSON.parse(localStorage.getItem(key)); if (was && id <= was.id && Date.now() - was.t < (id ? DAY : 7 * DAY)) return null; } catch {}
+  return { kind: "water", text: text + ".", shut: () => { try { localStorage.setItem(key, JSON.stringify({ id, t: Date.now() })); } catch {} } }; }
+// One screen for all of them (William, 24 Dec 2026: a name and an icon each): the icons side by side at the top, "Warning", then each name with
+// its words, and one OK. A warning that arrives while the screen is open joins it, so nobody closes a stack of screens.
+const WARN = {
+  rising: ["Rising Tide", `<path class="fill" d="M64 3h-9l-4 9 2 7-6 9 2 7-4 10h19z"/><circle class="fill" cx="22" cy="12" r="4.2"/><path d="M22 19v12M22 21l-8-8M22 21l8-8M22 31l-4.5 9M22 31l4.5 9"/><path class="fill" d="M9 47c2-6 7-7 13-7s11 1 13 7z"/><path d="M3 51c4.8-4 9.7-4 14.5 0s9.7 4 14.5 0 9.7-4 14.5 0 9.7 4 14.5 0M3 60c4.8-4 9.7-4 14.5 0s9.7 4 14.5 0 9.7-4 14.5 0 9.7 4 14.5 0"/>`],
+  water: ["Water Quality", `<path d="M22 6h20M25 6v41a7 7 0 0 0 14 0V6"/><path class="fill" d="M25 29c2.3-2 4.7-2 7 0s4.7 2 7 0v18a7 7 0 0 1-14 0z"/><circle class="hole" cx="30" cy="38" r="1.8"/><circle class="hole" cx="34.5" cy="45" r="2.2"/>`],
+};
+let warnOn = [];
+function warnShow(list) {
+  warnOn = [...warnOn, ...list].sort((a, b) => Object.keys(WARN).indexOf(a.kind) - Object.keys(WARN).indexOf(b.kind));
+  const one = warnOn.length === 1, name = w => WARN[w.kind][0];
+  $("floodIcons").innerHTML = warnOn.map(w => `<svg viewBox="0 0 64 64" aria-hidden="true">${WARN[w.kind][1]}</svg>`).join("");
+  $("floodTitle").innerHTML = `<b>Warning</b>${one ? ` <span>${name(warnOn[0])}</span>` : ""}`;
+  $("floodText").innerHTML = warnOn.map(w => (one ? "" : `<h3>${name(w)}</h3>`) + `<p>${esc(w.text)}</p>`).join("");
+  $("flood").classList.toggle("many", !one);
+  if ($("flood").hidden) { $("flood").hidden = false; $("flood").focus(); } }
+async function floodCheck() {
+  if (floodBusy || document.hidden || !$("disclaimer").hidden || Date.now() - floodAt < 60000) return;
+  floodBusy = true; const had = !!floodPos;
+  // Both are looked up together, so they arrive on one screen; a slow answer doesn't hold back the other for more than 6 seconds.
+  const jobs = Object.entries({ rising: risingWarn, water: waterWarn }).filter(([k]) => !warnOn.some(w => w.kind === k)).map(([, f]) => f().catch(e => { console.warn("warning", e); return null; }));   // no signal: tried again within a minute
+  const late = new Promise(r => setTimeout(r, 6000, null));
+  const add = l => { l = l.filter(w => w && !warnOn.some(x => x.kind === w.kind)); if (l.length) warnShow(l); };
+  add(await Promise.all(jobs.map(j => Promise.race([j, late])))); add(await Promise.all(jobs));
+  floodBusy = false; floodAt = Date.now();
+  if (floodPos && !had) { floodAt = 0; floodCheck(); } }   // the phone's position came in meanwhile
 let floodWatch = null;
-function floodStart() { if (!FLOOD || floodWatch != null || !$("disclaimer").hidden) return;
+function floodStart() { if (floodWatch != null || !$("disclaimer").hidden) return;
+  if (!FLOOD) { floodWatch = -1; return floodCheck(); }
   const at = new URLSearchParams(location.search).get("at")?.split(",").map(Number);
   if (at?.length === 2 && at.every(isFinite)) { floodPos = [...at, 10]; floodWatch = -1; return floodCheck(); }
   floodCheck();   // the selected location, without waiting for the phone's own
   floodWatch = navigator.geolocation?.watchPosition(p => { if (!floodPos) floodAt = 0; floodPos = [p.coords.latitude, p.coords.longitude, p.coords.accuracy]; floodCheck(); }, () => { floodPos = null; }, { enableHighAccuracy: true, maximumAge: 30000 }) ?? null; }
-for (const id of ["floodX", "floodOk"]) $(id).addEventListener("click", () => { $("flood").hidden = true; if (floodNow) floodNow.t = Date.now(); });
-if (FLOOD) { $("floodNote").hidden = false; setInterval(floodCheck, 60000); document.addEventListener("visibilitychange", floodCheck); }
+for (const id of ["floodX", "floodOk"]) $(id).addEventListener("click", () => { $("flood").hidden = true; for (const w of warnOn) w.shut(); warnOn = []; });
+$("floodNote").hidden = !FLOOD; setInterval(floodCheck, 60000); document.addEventListener("visibilitychange", floodCheck);
 // ---------- Planning Assistant (draft rules for William to check: safety-critical) ----------
 // Pick an activity; each hour is rated from the wind (and which way it blows against the beach), waves, tidal stream,
 // visibility and daylight. Level 0 = easier, 1 = moderate, 2 = challenging conditions; -1 = a note that doesn't change the rating.
@@ -1925,7 +1956,7 @@ function planAt(a, T) {
       else if (a === "fish" && xr >= 0.5) add(0, `Waves up to ${metres(x)}: waves running up the beach`, "i");
       // Long-period swell with waves over 1m: the odd wave runs much further up (a warning).
       if (xr > 1.0 && hr.p != null && hr.p >= 12) add(1, "Now and then a wave can run much further up the beach, without warning"); }
-    // Rising tide: an i on every beach with a real tide (the Flood Tide screen covers the places people get cut off).
+    // Rising tide: an i on every beach with a real tide (the Rising Tide screen covers the places people get cut off).
     const td = tideAt(T);
     if (BEACH.bigTide && td && td.rising) add(0, `Tide rising, high at ${clock(td.next.t)}: rocks, sandbars and paths under cliffs can be cut off well before high water`, "i");
     // Heat 28°C an i, 32°C+ a warning; strong sun an i; thunderstorms a warning.
@@ -2771,22 +2802,22 @@ const INFO = {
     ${BEACH.streams ? "" : `<p><b>Tidal streams:</b> ${BEACH.noStreams}</p>`}
     <p><b>Wind, weather, UV, pressure and visibility:</b> Met Office UKV (2 km) and global models, contains Met Office data licensed under CC BY-SA 4.0, via <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). <b>Water temperature</b>, and waves when the Met Office wave model can't be reached: Open-Meteo.</p>
     <p><b>Sun and moon times:</b> worked out on your phone, using formulas from SunCalc by Vladimir Agafonkin (BSD licence).</p>
-    <p><b>Map:</b> coastline, beaches and landmarks © OpenStreetMap contributors (ODbL), via Overture Maps.${FLOOD ? " Flood Tide places also contain OS data © Crown copyright and database right 2026." : ""}</p>
+    <p><b>Map:</b> coastline, beaches and landmarks © OpenStreetMap contributors (ODbL), via Overture Maps.${FLOOD ? " Rising Tide places also contain OS data © Crown copyright and database right 2026." : ""}</p>
     <p><b>Accuracy:</b> ${BEACH.slackNote ? BEACH.slackNote + " " : ""}Heights are above chart datum, set from the average level at the nearest standard port, so they can be out by about 0.3m; the forecast includes the effect of the weather, which tide tables leave out. Waves are the largest you're likely to meet (the Met Office's maximum wave height); close in at the beach they're often smaller. Water temperature is the day's lowest reading. ${BEACH.name} is new in the beta and hasn't been checked against local knowledge yet.</p>
     <p id="infoUpdated"></p>` : BEACH.race ? `<p><b>Tide, tidal streams and waves:</b> Met Office North-West Shelf ocean and wave models (1.5 km), for the sea in Portland Race, about 1.8km south of the Bill. Generated using E.U. Copernicus Marine Service Information. The stream is the model's east-west current there; there is no local rule.</p>
     <p><b>Wind, weather, UV, pressure and visibility:</b> Met Office UKV (2 km) and global models, contains Met Office data licensed under CC BY-SA 4.0, via <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). <b>Water temperature</b>, and waves when the Met Office wave model can't be reached: Open-Meteo.</p>
     <p><b>Sun and moon times:</b> worked out on your phone, using formulas from SunCalc by Vladimir Agafonkin (BSD licence).</p>
-    <p><b>Map:</b> coastline, beaches and landmarks © OpenStreetMap contributors (ODbL), via Overture Maps.${FLOOD ? " Flood Tide places also contain OS data © Crown copyright and database right 2026." : ""}</p>
+    <p><b>Map:</b> coastline, beaches and landmarks © OpenStreetMap contributors (ODbL), via Overture Maps.${FLOOD ? " Rising Tide places also contain OS data © Crown copyright and database right 2026." : ""}</p>
     <p><b>Accuracy:</b> the model's stream turns at the race agreed with published passage guides to within about 30 minutes (checked 19 to 21 Dec 2026), but its stream is much weaker than pilots report at strong springs, because its 1.5km grid smooths the race out. The race rating is a rule of thumb from the model. Heights are above chart datum, set from the Admiralty Portland tide table (checked 20 Dec 2026): the model's high and low waters come about 30 minutes early, and its tide range is about 0.5m bigger than the table's, because the forecast point is out at the race, not in Portland Harbour. Portland Bill is new in the beta and hasn't been checked against local knowledge yet.</p>
     <p id="infoUpdated"></p>` : !BEACH.streams ? `<p><b>Sea level and waves:</b> Copernicus Mediterranean Sea physics and wave models (4.2 km), for the sea about 5km off Grifeu beach, Llançà. Generated using E.U. Copernicus Marine Service Information. There are no tidal streams worth showing here.</p>
     <p><b>Wind, weather, UV and pressure:</b> Open-Meteo.com best-match weather models (CC BY 4.0). <b>Visibility:</b> NOAA GFS via Open-Meteo, because the local model's visibility reads far too low on clear mornings here. <b>Water temperature</b>, and waves when the wave model can't be reached: Open-Meteo.</p>
     <p><b>Sun and moon times:</b> worked out on your phone, using formulas from SunCalc by Vladimir Agafonkin (BSD licence).</p>
-    <p><b>Map:</b> coastline and beaches © OpenStreetMap contributors (ODbL), via Overture Maps.${FLOOD ? " Flood Tide places also contain OS data © Crown copyright and database right 2026." : ""}</p>
+    <p><b>Map:</b> coastline and beaches © OpenStreetMap contributors (ODbL), via Overture Maps.${FLOOD ? " Rising Tide places also contain OS data © Crown copyright and database right 2026." : ""}</p>
     <p><b>Accuracy:</b> the tide here is only about 10 to 20cm, so sea level is shown in centimetres above or below its average over the forecast, and it includes the effect of the weather. Waves are the largest you're likely to meet (the model's maximum wave height); close in at the beach they're often smaller. Water temperature is the day's lowest reading. Llançà is new in the beta and hasn't been checked against local knowledge yet.</p>
     <p id="infoUpdated"></p>` : `<p><b>Tide, tidal streams and waves:</b> Met Office North-West Shelf ocean and wave models (1.5 km), for the sea just off Deal beach. Generated using E.U. Copernicus Marine Service Information. Stream direction and turns follow the local rule for Deal (north from 2 hours before high water to 4 hours after, then south); strength comes from the model.</p>
     <p><b>Wind, weather, UV, pressure and visibility:</b> Met Office UKV (2 km) and global models, contains Met Office data licensed under CC BY-SA 4.0, via <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). <b>Water temperature</b>, and waves when the Met Office wave model can't be reached: Open-Meteo.</p>
     <p><b>Sun and moon times:</b> worked out on your phone, using formulas from SunCalc by Vladimir Agafonkin (BSD licence).</p>
-    <p><b>Map:</b> coastline and beaches © OpenStreetMap contributors (ODbL), via Overture Maps.${FLOOD ? " Flood Tide places also contain OS data © Crown copyright and database right 2026." : ""}</p>
+    <p><b>Map:</b> coastline and beaches © OpenStreetMap contributors (ODbL), via Overture Maps.${FLOOD ? " Rising Tide places also contain OS data © Crown copyright and database right 2026." : ""}</p>
     <p><b>Accuracy:</b> tide times are usually within about 15 minutes of the Deal tide table and heights within about 0.3m; the forecast includes the effect of the weather, which tide tables leave out. Heights are above chart datum, as in tide tables. Waves are the largest you're likely to meet (the Met Office's maximum wave height); close in at the beach they're often smaller than this. Water temperature is the day's lowest reading, because models run warm near the coast.</p>
     <p id="infoUpdated"></p>`],
   install: ["Add to Home Screen", `<p>Open this page in Safari on your iPhone, then:</p><ol><li>Tap the <b>Share</b> button (the square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol><p>Tidal Compass then opens full screen from its own icon.</p>`],

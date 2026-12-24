@@ -1,6 +1,6 @@
-# Flood Tide places
+# Rising Tide places (the folder keeps its first name, flood)
 
-Where the "Warning Flood Tide" screen can appear: every bay up to 5km across, everywhere with "Bay" in its name, and every
+Where the "Warning Rising Tide" screen can appear: every bay up to 5km across, everywhere with "Bay" in its name, and every
 stretch of coast with cliffs, in the UK, Ireland and the Channel Islands (William, 23 Dec 2026; rulebook T5).
 
 - `<floor(lat*2)>_<floor(lon*2)>.json` = one half-degree square. Each entry is one stretch of shoreline (the high water
