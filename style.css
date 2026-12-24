@@ -254,6 +254,7 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 /* "Back to Kit Store" / "Back to Coach Finder" strip on a profile (William, 24 Dec 2026); stays at the top while scrolling */
 .back-strip { position: sticky; top: calc(8px + env(safe-area-inset-top)); z-index: 5; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--swell); color: var(--stream); font-size: 17px; font-weight: 600; text-align: left; cursor: pointer; }
 .back-strip::before { content: ""; position: absolute; left: -12px; right: -12px; bottom: 100%; height: calc(12px + env(safe-area-inset-top)); background: var(--ground); pointer-events: none; }   /* hides text scrolling past above the strip */
+.coach-list h3.coach-h { margin: 16px 0 6px; font-size: 20px; }
 .coach-about { font-size: 17px; line-height: 1.45; }
 .coach-links a.coach-web { padding: 13px 30px; border-radius: 26px; font-size: 18px; }
 .back-strip svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
