@@ -16,3 +16,6 @@ Shown to everyone since 24 December 2026. To hide the list again, set `KIT_LIVE`
 
 No logos: each brand's name is written in Tidal Compass colours (`.kit-name` in `style.css`), never in the brand's own
 style. Don't add a logo without the brand's written permission. The names are trademarks of their owners.
+
+The app counts how often each profile is opened and each shop link tapped (`countKit` in `app.js`), by brand `name`. The counts
+go through a Google Form to the Google Sheet "Kit Store taps". Renaming a brand here starts a new count under the new name.

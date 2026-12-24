@@ -2746,6 +2746,20 @@ function loadKit() {
       $("kitRetry").addEventListener("click", renderKit); })
     .finally(() => { kitLoading = false; });
 }
+// Counts how often each brand's profile is opened and its Shop button tapped (William, 24 Dec 2026), so brands can be shown
+// real figures later. Totals only: sends the brand, which of the two, and the tab; nothing about the person, nothing kept on
+// the phone. One count per brand per opening of the app, so going back and forth doesn't inflate it. Goes to a Google Form,
+// like the beta feedback; the totals are in its Google Sheet. Only the live site counts, never tests or automated browsers.
+const KIT_COUNT = { form: "1FAIpQLSd0X_yyneHycUN-eXuJftfrQ4ZY7MkqXjqkOaNbznlRY4onPw", brand: "entry.57245186", what: "entry.369209308", tab: "entry.1525966688" };
+const KIT_COUNT_NOTE = `<h3>Kit Store counts</h3><p>The app counts how many times each brand's profile is opened and its shop link is tapped. It doesn't record who you are. The counts are kept in a Google Sheet.</p>`;   // on the Data & safety page
+const kitCounted = new Set();
+function countKit(brand, what) {
+  if (!LIVE_SITE || navigator.webdriver || kitCounted.has(what + brand)) return;
+  kitCounted.add(what + brand);
+  const body = new URLSearchParams({ [KIT_COUNT.brand]: brand, [KIT_COUNT.what]: what, [KIT_COUNT.tab]: KIT_ACTS[kitAct] });
+  // keepalive = still sent when the tap leaves the app. A count that can't be sent is dropped, never shown as an error.
+  fetch(`https://docs.google.com/forms/d/e/${KIT_COUNT.form}/formResponse`, { method: "POST", mode: "no-cors", credentials: "omit", keepalive: true, body }).catch(() => {});
+}
 const KIT_NOTE = `<p class="draft">Tidal Compass doesn't sell kit or earn from what you buy. Brand names belong to their owners.</p>`;
 // A brand's profile page (William, 24 Dec 2026: "just like the coaches do"). Facts only, from the kit brand sheet: what
 // they sell, where the brand is from, how it's sold here, its own website. The name in our colours stands in for a logo or photo.
@@ -2757,7 +2771,7 @@ const kitProfile = (b, colour) => `${backStrip("kitBack", "Kit Store")}` +
   `<div class="kit-hero"><h2 class="kit-name kit-c${colour}">${esc(b.name)}</h2>${kitPrice(b)}</div>` +
   (b.about ? `<h3>About ${esc(b.name)}</h3><p>${esc(b.about)}</p>` : "") +
   `<h3>What they sell</h3><p>${esc(b.what)}</p>` +
-  `<div class="coach-links"><a href="${esc(b.url)}" target="_blank" rel="noopener">Shop on their website</a></div>` +
+  `<div class="coach-links"><a id="kitShop" href="${esc(b.url)}" target="_blank" rel="noopener">Shop on their website</a></div>` +
   (b.from ? `<h3>Where they're from</h3><p>${esc(b.from)}</p>` : "") +
   (b.uk ? `<h3>Buying in the UK and Ireland</h3><p>${esc(b.uk)}</p>` : "") +
   KIT_NOTE;
@@ -2775,6 +2789,7 @@ function renderKit() {
   const list = kitList(), f = list.find(b => b.featured);
   const open = list.find(b => b.name === kitOpen);
   if (open) { $("kitCard").innerHTML = kitProfile(open, kitColour);
+    $("kitShop").addEventListener("click", () => countKit(open.name, "Shop"));
     $("kitBack").addEventListener("click", () => { const y = kitY; kitOpen = null; renderKit(); scrollTo(0, y);
       const on = $("kitCard").querySelector(".kit-cats .on"); if (on && kitCat) on.parentElement.scrollLeft = on.offsetLeft - on.parentElement.offsetLeft - 60; });
     return; }
@@ -2790,7 +2805,7 @@ function renderKit() {
       : list.map((b, i) => card(b, i)).join("") || `<p>No ${esc(kitWord())} brands listed yet.</p>`) +
     (kitAct === "beach" ? `<p>Some beaches don't allow barbecues, fires or overnight camping, so check the local rules first.</p>` : "") +
     KIT_NOTE + (REVIEWS_PREVIEW ? `<button type="button" class="learn-more" id="kitRev">Preview the review pop-up</button>` : "");
-  $("kitCard").querySelectorAll("[data-brand]").forEach(b => b.addEventListener("click", () => { kitY = scrollY; kitOpen = b.dataset.brand; kitColour = +b.dataset.colour; renderKit(); scrollTo(0, 0); }));
+  $("kitCard").querySelectorAll("[data-brand]").forEach(b => b.addEventListener("click", () => { kitY = scrollY; kitOpen = b.dataset.brand; kitColour = +b.dataset.colour; renderKit(); scrollTo(0, 0); countKit(kitOpen, "Profile"); }));
   $("kitCard").querySelectorAll("[data-cat]").forEach(b => b.addEventListener("click", () => { const x = b.parentElement.scrollLeft; kitCat = b.dataset.cat === kitCat ? null : b.dataset.cat; renderKit(); $("kitCard").querySelector(".kit-cats").scrollLeft = x; }));
   $("kitRev")?.addEventListener("click", () => openReviewPrompt("kit"));
 }
@@ -3074,7 +3089,7 @@ loadWq();
 function showDataSafety() {
   $("sheetTitle").textContent = "Data & safety";
   const disc = [...$("disclaimer").querySelectorAll(".sheet-card > p:not(.install-tip)")].map(p => p.outerHTML).join("");
-  $("sheetBody").innerHTML = `<h3>Safety</h3>${disc}<h3>Data sources</h3>${INFO.data[1]}`;
+  $("sheetBody").innerHTML = `<h3>Safety</h3>${disc}<h3>Data sources</h3>${INFO.data[1]}${KIT_LIVE ? KIT_COUNT_NOTE : ""}`;
   $("infoUpdated").textContent = $("updated").textContent;
   $("sheet").hidden = false; $("sheetClose").focus({ preventScroll: true }); for (let e = $("sheetBody"); e && e !== document.body; e = e.parentElement) e.scrollTop = 0;
 }
