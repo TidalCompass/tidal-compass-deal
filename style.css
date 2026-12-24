@@ -262,7 +262,7 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .kp-top { position: relative; margin: 0; min-height: 300px; display: flex; align-items: flex-start; color: #fff; }
 .kp-top.photo { display: block; min-height: 0; margin-bottom: 22px; }
 .kp-hero { display: block; width: 100%; height: min(112vw, 480px); object-fit: cover; object-position: 50% 30%; }
-.kp-logo { position: absolute; left: 20px; bottom: -34px; width: 92px; height: 92px; border-radius: 20px; background: #fff; border: 4px solid #fff; box-shadow: 0 6px 20px #0C285A40; object-fit: contain; }
+.kp-logo { position: absolute; left: 20px; bottom: -34px; width: 92px; height: 92px; border-radius: 20px; padding: 6px; background: #fff; box-shadow: 0 6px 20px #0C285A40; object-fit: contain; }
 .kp-title p { margin: 6px 0 0; font-size: 18px; line-height: 1.35; } .kp-title .kit-name { margin: 0; font-size: 38px; font-weight: 800; line-height: 1.05; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .kp-top .kp-title { position: relative; padding: 30px 20px 130px; } .kp-top .kit-name { font-size: 44px; }
 .kp-sea { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -279,6 +279,7 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .kp-kit img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; filter: brightness(.96); margin-bottom: 8px; } .kp-kit b { font-weight: 600; } .kp-kit span { margin-top: 2px; color: var(--ink2); }
 .kp > .kp-review { margin: 0; padding: 26px 20px 28px; background: var(--swell); color: #fff; } .kp-review h3 { color: var(--ground); font-size: 24px; } .kp section.kp-review p { font-size: 18px; }
 .kp .draft { font-size: 13px; }
+.kit-logo { flex: none; width: 60px; height: 60px; padding: 5px; border-radius: 14px; background: #fff; object-fit: contain; }
 .coach-txt .kit-name { font-size: 22px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; margin-bottom: 3px; overflow-wrap: anywhere; }
 .kit-c0 { color: var(--swell); } .kit-c1 { color: #0B6E99; } .kit-c2 { color: var(--accent); } .kit-c3 { color: #0A6B66; }
 /* In-app review pop-up (preview) */
