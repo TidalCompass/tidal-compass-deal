@@ -3,9 +3,7 @@
 name: iOS build
 on:
   push:
-    paths: ["ios/**", ".github/workflows/ios-build.yml"]
-  pull_request:
-    paths: ["ios/**", ".github/workflows/ios-build.yml"]
+    paths: ["ios/**", ".github/workflows/ios-build.yml", "app.js", "index.html", "style.css", "beaches/**"]
   workflow_dispatch:
 concurrency:
   group: ios-build-${{ github.ref }}
