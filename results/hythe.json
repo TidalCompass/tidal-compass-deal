@@ -1,0 +1,123 @@
+{
+ "key": "hythe",
+ "name": "Hythe",
+ "area": "Kent",
+ "version": 1,
+ "place": {
+  "lat": 51.0696,
+  "lon": 1.1097,
+  "beach": "Seabrook Beach",
+  "faces": 169,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1370&TILECOL=2060&I=193&J=6",
+  "lat": 51.06757,
+  "lon": 1.12121,
+  "faces": 169,
+  "left": "ENE",
+  "right": "WSW",
+  "vmax": 0.49,
+  "axis": 69,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.0,
+  "right": 0.9
+ },
+ "gauge": {
+  "name": "Dover",
+  "km": 16,
+  "model_minus_measured": 1
+ },
+ "slack": [
+  {
+   "to": "ENE",
+   "after_hw": -1.93,
+   "earliest": -2.7,
+   "latest": -1.38,
+   "text": "HW-1h56"
+  },
+  {
+   "to": "WSW",
+   "after_hw": 4.14,
+   "earliest": 3.53,
+   "latest": 4.85,
+   "text": "HW+4h08"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "ENE": 24,
+    "WSW": 39
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "ENE": 29,
+    "WSW": 11
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Picked Seabrook Beach. The coastline looks S (169°) close in and S (169°) over 2km."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.8km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs ENE and WSW, 10° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 90% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Dover tide gauge (16km away) the model's high water is 1 min later than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 0 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-24T00:47:06Z",
+ "stamp": "262a27764ba6"
+}
