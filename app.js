@@ -190,6 +190,8 @@ const BEACHES = {
 // Those pages live in the tidalcompass.github.io repository: each is a tiny page that loads this app with window.TC_BEACH set.
 // Deal keeps /tidal-compass-deal/ (and always shows Deal there). Old ?beach= links are sent to that beach's own page.
 const LIVE_SITE = location.hostname === "tidalcompass.github.io", PAGE = k => (k === "deal" ? "/tidal-compass-deal/" : `/tidal-compass-${k}/`);
+// Moving on to another beach's page before this visit was counted: arrive there as a fresh opening (no referrer), so countVisit counts it once.
+const leaveUncounted = () => { if (window.TC_COUNTED) return; window.TC_MOVING = true; document.head.insertAdjacentHTML("beforeend", '<meta name="referrer" content="no-referrer">'); };
 const BEACH = (() => { const q = new URLSearchParams(location.search).get("beach"), fixed = BEACHES[window.TC_BEACH] ? window.TC_BEACH : null;
   let k = fixed ?? (q && BEACHES[q] ? q : null);
   // On the live site the address decides the beach (the Deal address shows Deal); elsewhere (tests) the last one picked.
@@ -198,7 +200,7 @@ const BEACH = (() => { const q = new URLSearchParams(location.search).get("beach
   // Since 24 Dec 2026 (William) the app opens on the beach nearest the phone (NEAR below); without the phone's position, the last beach picked.
   try { if (k) localStorage.setItem("tc-beach", k); else k = localStorage.getItem("tc-beach"); } catch {}
   k = BEACHES[k] ? k : "deal";
-  if (LIVE_SITE && !fixed && k !== "deal") { const u = new URLSearchParams(location.search); u.delete("beach"); location.replace(PAGE(k) + (u.toString() ? "?" + u : "")); }
+  if (LIVE_SITE && !fixed && k !== "deal") { const u = new URLSearchParams(location.search); u.delete("beach"); leaveUncounted(); location.replace(PAGE(k) + (u.toString() ? "?" + u : "")); }
   return BEACHES[k]; })();
 // Nearest beach (William, 24 Dec 2026): each time the app is opened (once per visit, sessionStorage), it moves to the beach nearest
 // the phone. Worked out on the phone; the position is never sent anywhere. Not when the address names a beach (a beach's own page or
@@ -212,7 +214,7 @@ const NEAR = (() => { let on = false;
     const k = Object.values(BEACHES).reduce((a, b) => (km(b) < km(a) ? b : a)).key;
     if (k === BEACH.key) return;
     try { localStorage.setItem("tc-beach", k); } catch {}
-    if (LIVE_SITE) location.replace(PAGE(k) + location.search); else { const u = new URLSearchParams(location.search); u.set("beach", k); location.replace(location.pathname + "?" + u); } };
+    if (LIVE_SITE) { leaveUncounted(); location.replace(PAGE(k) + location.search); } else { const u = new URLSearchParams(location.search); u.set("beach", k); location.replace(location.pathname + "?" + u); } };
   if (on) navigator.permissions?.query({ name: "geolocation" }).then(p => { if (p.state === "granted") navigator.geolocation.getCurrentPosition(q => go(q.coords.latitude, q.coords.longitude), () => {}, { maximumAge: 600000, timeout: 8000 }); }).catch(() => {});
   return { go, get on() { return on; } }; })();
 const ZONE = BEACH.zone, LANG = "en-GB", HOUR = 3600000, DAY = 86400000, AHEAD = 24, SPAN = 5 * DAY;   // William (23 Dec): the forecast covers the next 5 days
@@ -2806,19 +2808,58 @@ function loadKit() {
       $("kitRetry").addEventListener("click", renderKit); })
     .finally(() => { kitLoading = false; });
 }
+// ---------- Private visitor count (William, 24 Dec 2026) ----------
+// Totals only, sent to a Google Form (its private Sheet is "App visits"): how many open the app each day, how many come back,
+// which beaches and which pages. No id is ever made or sent, and each count is its own line with nothing linking it to another.
+// UK (PECR as changed by the Data (Use and Access) Act 2025): keeping something on the phone for statistics needs clear information
+// and an easy way to say no, so it starts only once the first-open notice explaining it is closed, and Data & safety has the switch.
+// Ireland and the rest of the EU still need consent for that, so outside the UK nothing is kept and a visit counts as "Not known".
+const TALLY = { form: "1FAIpQLSdorxDB33BT-JzHFMAmzMtphjw0_lmwtaSmo1-peNiHO3a2fA", kind: "entry.1867798972", which: "entry.323388151" };
+const DISC_VERSION = "2";   // raise it when the first-open notice changes enough that everyone should see it again (2 = visitor count added)
+const COUNT_UK = Intl.DateTimeFormat().resolvedOptions().timeZone === "Europe/London";
+const countOff = () => { try { return localStorage.getItem("tc-count") === "off"; } catch { return false; } };
+// Only the live site counts, never tests, automated browsers or anyone who has switched it off (William's own phone too).
+const canCount = () => LIVE_SITE && !navigator.webdriver && !countOff();
+// keepalive = still sent when the tap leaves the app. A count that can't be sent is dropped, never shown as an error.
+const sendCount = (form, fields) => { fetch(`https://docs.google.com/forms/d/e/${form}/formResponse`, { method: "POST", mode: "no-cors", credentials: "omit", keepalive: true, body: new URLSearchParams(fields) }).catch(() => {}); };
+const tallied = new Set();
+function tally(kind, which) {   // once per loading of the page
+  if (!canCount() || tallied.has(kind + which)) return;
+  tallied.add(kind + which); sendCount(TALLY.form, { [TALLY.kind]: kind, [TALLY.which]: which });
+}
+// One visit per phone per day. The phone keeps only the last day counted and 1 or 2 (been once, been back); neither is sent.
+let visitDay = null;
+function countVisit() {
+  const today = new Date().toLocaleDateString("en-CA");
+  if (!canCount() || visitDay === today || window.TC_MOVING) return;
+  const first = visitDay === null; visitDay = today; window.TC_COUNTED = true;
+  let which = "Not known";
+  if (COUNT_UK) try {
+    const [day, n] = (localStorage.getItem("tc-visit") || "").split(" ");
+    if (day === today) return;
+    which = !day ? "New" : n === "1" ? "First return" : "Regular";
+    localStorage.setItem("tc-visit", `${today} ${day ? 2 : 1}`);
+  } catch {}
+  // Nothing kept: a reload, or moving here from another beach's page, is the same visit.
+  if (which === "Not known" && first && (document.referrer.startsWith(location.origin + "/") || performance.getEntriesByType("navigation")[0]?.type === "reload")) return;
+  sendCount(TALLY.form, { [TALLY.kind]: "Visit", [TALLY.which]: which });
+}
+// A beach counts once its forecast has been on screen for 5 seconds, so being moved on to the nearest beach doesn't count two.
+const countBeach = () => setTimeout(() => { if (!$("app").hidden && !document.hidden) tally("Beach", BEACH.name); }, 5000);
+const COUNT_NOTE = () => `<h3>Visitor counts</h3><p>To help us improve the app, it counts how many people open it each day, how many come back, and which beaches, pages and Kit Store brands they open. It doesn't record who you are. Brands may be shown their own totals.</p>` +
+  `<p>In the UK, your phone remembers the last day you opened the app and whether you'd been before, so returning visits can be counted. That stays on your phone. Outside the UK, nothing is kept on your phone for this. The counts go through Google Forms into our private Google Sheet.</p>` +
+  `<label class="rev-check"><input type="checkbox" id="countOn"${countOff() ? "" : " checked"}> Count my visits</label>`;
+const wireCount = () => $("countOn").addEventListener("change", e => { try { if (e.target.checked) localStorage.removeItem("tc-count"); else { localStorage.setItem("tc-count", "off"); localStorage.removeItem("tc-visit"); } } catch {} });
 // Counts how often each brand's profile is opened and its Shop button tapped (William, 24 Dec 2026), so brands can be shown
 // real figures later. Totals only: sends the brand, which of the two, and the tab; nothing about the person, nothing kept on
 // the phone. One count per brand per opening of the app, so going back and forth doesn't inflate it. Goes to a Google Form,
-// like the beta feedback; the totals are in its Google Sheet. Only the live site counts, never tests or automated browsers.
+// like the beta feedback; the totals are in its Google Sheet, "Kit Store taps". Who is left out: canCount above.
 const KIT_COUNT = { form: "1FAIpQLSd0X_yyneHycUN-eXuJftfrQ4ZY7MkqXjqkOaNbznlRY4onPw", brand: "entry.57245186", what: "entry.369209308", tab: "entry.1525966688" };
-const KIT_COUNT_NOTE = `<h3>Kit Store counts</h3><p>The app counts how many times each brand's profile is opened and its shop link is tapped. It doesn't record who you are. The counts are kept in a Google Sheet.</p>`;   // on the Data & safety page
 const kitCounted = new Set();
 function countKit(brand, what) {
-  if (!TAB_OPEN.kit || !LIVE_SITE || navigator.webdriver || kitCounted.has(what + brand)) return;
+  if (!TAB_OPEN.kit || !canCount() || kitCounted.has(what + brand)) return;
   kitCounted.add(what + brand);
-  const body = new URLSearchParams({ [KIT_COUNT.brand]: brand, [KIT_COUNT.what]: what, [KIT_COUNT.tab]: KIT_ACTS[kitAct] });
-  // keepalive = still sent when the tap leaves the app. A count that can't be sent is dropped, never shown as an error.
-  fetch(`https://docs.google.com/forms/d/e/${KIT_COUNT.form}/formResponse`, { method: "POST", mode: "no-cors", credentials: "omit", keepalive: true, body }).catch(() => {});
+  sendCount(KIT_COUNT.form, { [KIT_COUNT.brand]: brand, [KIT_COUNT.what]: what, [KIT_COUNT.tab]: KIT_ACTS[kitAct] });
 }
 // William took "Is this you?" off coach profiles (24 Dec 2026); coaches are named people, so the way to be taken off lives here.
 const COACH_OWNERS = `<h3>Coach Finder</h3><p>Listings show information, photos and reviews from each coach's own website. Coach maps: land outlines © OpenStreetMap contributors (ODbL); place names from GeoNames (CC BY 4.0). Any coach can ask for their listing to be changed or taken down through Feedback in the menu, and we'll do it straight away.</p>`;
@@ -2931,12 +2972,13 @@ function showView(v) {
   if (v === "camera") { openSeaScan(); return; }
   $("app").hidden = v !== "forecast"; $("coachView").hidden = v !== "coach"; $("kitView").hidden = v !== "kit"; $("schoolsView").hidden = v !== "schools"; $("schoolsBar").hidden = !SCHOOLS || v !== "forecast";
   document.querySelectorAll("#tabbar .tab").forEach(t => { const on = t.dataset.view === v; t.classList.toggle("on", on); if (on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current"); });
+  if (v === "forecast") countBeach(); else tally("Page", { coach: "Coach Finder", kit: "Kit Store", schools: "Sea Sense" }[v]);
   if (v === "coach") renderCoach();
   else if (v === "kit") renderKit();
   else if (v === "schools") { const q = new URLSearchParams(location.search);
     SeaSense.render($("schoolsView"), { back: backStrip("schoolsBack", "3D Forecast"), school: q.get("school") || "", town: q.get("town") || "" });
     $("schoolsBack").addEventListener("click", () => showView("forecast")); }
-  else if (brandVisit) { brandVisit = false; let seen = null; try { seen = localStorage.getItem("tc-disclaimer"); } catch {} if (!seen) showDisc(); else floodStart(); }
+  else if (brandVisit) { brandVisit = false; let seen = null; try { seen = localStorage.getItem("tc-disclaimer"); } catch {} if (seen !== DISC_VERSION) showDisc(); else floodStart(); }
   if (v === "forecast") dispatchEvent(new Event("resize"));   // the scene and map redraw at their real size once visible again
   scrollTo(0, 0);
 }
@@ -3034,7 +3076,7 @@ $("sheet").addEventListener("click", e => { if (e.target.id === "sheet") $("shee
 const showDisc = () => { if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) $("installTip").hidden = true; $("disclaimer").hidden = false; $("discOk").focus({ preventScroll: true });
   // Open at the top, so the notice is read from its start (focusing the button used to scroll it to the bottom).
   $("disclaimer").scrollTop = 0; $("disclaimer").querySelectorAll("*").forEach(el => { if (el.scrollTop) el.scrollTop = 0; }); };
-$("discOk").addEventListener("click", () => { $("disclaimer").hidden = true; try { localStorage.setItem("tc-disclaimer", "1"); } catch {} floodStart(); });
+$("discOk").addEventListener("click", () => { $("disclaimer").hidden = true; try { localStorage.setItem("tc-disclaimer", DISC_VERSION); } catch {} countVisit(); floodStart(); });
 // The menu (top left): the less-used pages.
 const INFO = {
   data: ["Data sources", BEACH.noaa ? `<p><b>Tide:</b> NOAA tide predictions for station 8658163, Wrightsville Beach (Johnnie Mercer's Pier), from the NOAA Center for Operational Oceanographic Products and Services. Heights are above Mean Lower Low Water (MLLW), the chart datum used on US charts. If NOAA can't be reached, sea level comes from Open-Meteo.</p>
@@ -3182,8 +3224,9 @@ function wqCredit() {
 loadWq();
 function showDataSafety() {
   $("sheetTitle").textContent = "Data & safety";
-  const disc = [...$("disclaimer").querySelectorAll(".sheet-card > p:not(.install-tip)")].map(p => p.outerHTML).join("");
-  $("sheetBody").innerHTML = `<h3>Safety</h3>${disc}<h3>Data sources</h3>${INFO.data[1]}${TAB_OPEN.kit ? KIT_COUNT_NOTE + KIT_OWNERS : ""}${TAB_OPEN.coaches ? COACH_OWNERS : ""}`;
+  const disc = [...$("disclaimer").querySelectorAll(".sheet-card > p:not(.install-tip, #countNote)")].map(p => p.outerHTML).join("");
+  $("sheetBody").innerHTML = `<h3>Safety</h3>${disc}<h3>Data sources</h3>${INFO.data[1]}${TAB_OPEN.kit ? KIT_OWNERS : ""}${TAB_OPEN.coaches ? COACH_OWNERS : ""}${COUNT_NOTE()}`;
+  wireCount();
   $("infoUpdated").textContent = $("updated").textContent;
   $("sheet").hidden = false; $("sheetClose").focus({ preventScroll: true }); for (let e = $("sheetBody"); e && e !== document.body; e = e.parentElement) e.scrollTop = 0;
 }
@@ -3217,6 +3260,8 @@ addEventListener("keydown", e => { if (e.key === "Escape") { $("sheet").hidden =
 new ResizeObserver(() => render()).observe($("scene"));
 // Refresh when the app comes back to the front and the data is over 30 minutes old; redraw each minute.
 document.addEventListener("visibilitychange", () => { if (!document.hidden && (!D || Date.now() - D.at > 30 * 60000)) refresh(); });
+// An app left open in the background since yesterday counts as today's visit when it comes back.
+document.addEventListener("visibilitychange", () => { if (!document.hidden && visitDay) countVisit(); });
 setInterval(() => { if (!document.hidden) render(); }, 60000);
 
 let seen = null; try { seen = localStorage.getItem("tc-disclaimer"); } catch {}
@@ -3229,7 +3274,9 @@ let seen = null; try { seen = localStorage.getItem("tc-disclaimer"); } catch {}
     addX(card, () => { if (sh.id === "disclaimer") $("discOk").click(); else if (sh.id === "finder") $("finderClose").click(); else if (sh.id === "sheet") $("sheetClose").click(); else sh.hidden = true; }); });
   addX($("survey"), () => $("svLater").click()); }
 $("discSos").innerHTML = `In an emergency ${SOS}.`;
-if (schoolsLink) showView("schools"); else if (coachLink) showView("coach"); else if (brandVisit) showView("kit"); else if (!seen) showDisc(); else floodStart();
+if (schoolsLink) showView("schools"); else if (coachLink) showView("coach"); else if (brandVisit) showView("kit"); else if (seen !== DISC_VERSION) showDisc(); else floodStart();
+if (seen === DISC_VERSION) countVisit();   // otherwise once the notice is closed
+countBeach();
 D = restore();
 if (D) { render(); if (Date.now() - D.at <= 30 * 60000) extend().then(render).catch(() => {}); }
 if (!D || Date.now() - D.at > 30 * 60000) refresh();
