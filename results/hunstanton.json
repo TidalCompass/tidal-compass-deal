@@ -1,0 +1,123 @@
+{
+ "key": "hunstanton",
+ "name": "Hunstanton",
+ "area": "Norfolk",
+ "version": 1,
+ "place": {
+  "lat": 52.9399,
+  "lon": 0.4859,
+  "beach": "Hunstanton Beach",
+  "faces": 286,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1335&TILECOL=2053&I=132&J=11",
+  "lat": 52.95946,
+  "lon": 0.48485,
+  "faces": 286,
+  "left": "SW",
+  "right": "NE",
+  "vmax": 0.9,
+  "axis": 228,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.7,
+  "right": 1.4
+ },
+ "gauge": {
+  "name": "Cromer",
+  "km": 55,
+  "model_minus_measured": -6
+ },
+ "slack": [
+  {
+   "to": "SW",
+   "after_hw": -6.05,
+   "earliest": -6.64,
+   "latest": -5.68,
+   "text": "HW-6h03"
+  },
+  {
+   "to": "NE",
+   "after_hw": -0.46,
+   "earliest": -0.65,
+   "latest": -0.37,
+   "text": "HW-0h27"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "SW": -38,
+    "NE": -26
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "SW": 37,
+    "NE": 48
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Picked Hunstanton Beach. The coastline looks WNW (286°) close in and WNW (294°) over 2km."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 2.2km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs SW and NE, 32° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 97% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "At the Cromer tide gauge (55km away) the model's high water is 6 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 13 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-24T07:02:48Z",
+ "stamp": "df1f86f5aba8"
+}
