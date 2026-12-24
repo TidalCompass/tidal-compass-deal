@@ -1,0 +1,123 @@
+{
+ "key": "brixham",
+ "name": "Brixham",
+ "area": "Torbay",
+ "version": 1,
+ "place": {
+  "lat": 50.3863,
+  "lon": -3.5037,
+  "beach": "St Mary's Bay",
+  "faces": 78,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1382&TILECOL=2008&I=89&J=43",
+  "lat": 50.39189,
+  "lon": -3.48485,
+  "faces": 78,
+  "left": "N",
+  "right": "S",
+  "vmax": 0.45,
+  "axis": 11,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.9,
+  "right": 0.8
+ },
+ "gauge": {
+  "name": "Plymouth",
+  "km": 48,
+  "model_minus_measured": -21
+ },
+ "slack": [
+  {
+   "to": "N",
+   "after_hw": -2.52,
+   "earliest": -2.9,
+   "latest": -1.97,
+   "text": "HW-2h31"
+  },
+  {
+   "to": "S",
+   "after_hw": 3.47,
+   "earliest": 2.8,
+   "latest": 4.48,
+   "text": "HW+3h28"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "N": -10,
+    "S": -16
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "N": 10,
+    "S": -18
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "look",
+   "text": "Picked St Mary's Bay. The coastline looks ENE (78°) close in and ESE (111°) over 2km. The beach is tucked in, so the position needs a person to look."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.5km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs N and S, 23° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 92% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "At the Plymouth tide gauge (48km away) the model's high water is 21 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 5 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 10 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-24T17:26:20Z",
+ "stamp": "5bf8a5d93b30"
+}

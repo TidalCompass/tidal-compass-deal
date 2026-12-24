@@ -1,0 +1,123 @@
+{
+ "key": "torquay",
+ "name": "Torquay",
+ "area": "Torbay",
+ "version": 1,
+ "place": {
+  "lat": 50.4584,
+  "lon": -3.5067,
+  "beach": "Meadfoot Beach",
+  "faces": 145,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1380&TILECOL=2008&I=1&J=247",
+  "lat": 50.45946,
+  "lon": -3.51515,
+  "faces": 145,
+  "left": "NNE",
+  "right": "SSW",
+  "vmax": 0.36,
+  "axis": 28,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.7,
+  "right": 0.7
+ },
+ "gauge": {
+  "name": "Plymouth",
+  "km": 49,
+  "model_minus_measured": -21
+ },
+ "slack": [
+  {
+   "to": "NNE",
+   "after_hw": -2.17,
+   "earliest": -2.48,
+   "latest": -1.62,
+   "text": "HW-2h10"
+  },
+  {
+   "to": "SSW",
+   "after_hw": 4.14,
+   "earliest": 3.68,
+   "latest": 4.85,
+   "text": "HW+4h08"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "NNE": 22,
+    "SSW": 25
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "NNE": 34,
+    "SSW": 22
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Picked Meadfoot Beach. The coastline looks SE (145°) close in and SSE (162°) over 2km."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.6km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs NNE and SSW, 27° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 82% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "At the Plymouth tide gauge (49km away) the model's high water is 21 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 10 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "look",
+   "text": "Slack water at the 2 nearest cells is within 56 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-24T17:44:07Z",
+ "stamp": "7565cf14d29d"
+}

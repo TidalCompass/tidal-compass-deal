@@ -1,0 +1,49 @@
+{
+ "key": "paignton",
+ "name": "Paignton",
+ "area": "Torbay",
+ "version": 1,
+ "place": {
+  "lat": 50.4367,
+  "lon": -3.5587,
+  "beach": "Paignton Sands",
+  "faces": 98,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1381&TILECOL=2007&I=169&J=114",
+  "lat": 50.43243,
+  "lon": -3.54545,
+  "faces": 98,
+  "left": "NE",
+  "right": "SW",
+  "vmax": 0.06,
+  "axis": 51,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.1,
+  "right": 0.1
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Picked Paignton Sands. The coastline looks E (98°) close in and E (98°) over 2km."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.1km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "look",
+   "text": "Strongest tidal stream is only 0.12kn (0.30kn in a second model), but the second model is stronger."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-24T17:30:46Z",
+ "stamp": "4cc7a031258d"
+}
