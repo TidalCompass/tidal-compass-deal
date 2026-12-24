@@ -1820,15 +1820,15 @@ function planAt(a, T) {
   // under 0.5m an i (body height); 0.5-1m an i plus getting in and out; over 1m a warning; over 1.8m adds stronger rip currents.
   // Sources and the height conversion (an estimate): rulebook "Getting in and out".
   // Paddleboarding (William, 24 Dec 2026): the same heights as swimming; its own warning words.
-  if (x != null && (a === "swim" || a === "sup" || a === "kayak")) {   // kayaking too (William, 24 Dec 2026)
+  if (x != null && (a === "swim" || a === "sup" || a === "kayak" || a === "sail")) {   // kayaking and dinghy sailing too (William, 24 Dec 2026)
     const xr = Math.round(x * 10) / 10;   // compare what people see (1.04 shows as 1.0m, so it's still "up to 1m")
     if (xr <= 1.0) add(0, `Waves up to ${metres(x)}: ${bodyHigh(x)}${x >= 0.5 ? ". Be careful getting in and out: if the waves break on a steep bank there's a risk of getting knocked over" : ""}`, "i");
-    else add(xr > 1.8 ? 2 : 1, `Waves up to ${metres(x)}: ${a === "sup" ? "hard to stay standing, and the board can hit you in the shallows" : a === "kayak" ? "a risk of capsizing, especially getting in and out through the breaking waves" : "a risk of being knocked over, hard getting in and out"}${xr > 1.8 ? ", and stronger rip currents" : ""}`); }
+    else add(xr > 1.8 ? 2 : 1, `Waves up to ${metres(x)}: ${a === "sup" ? "hard to stay standing, and the board can hit you in the shallows" : a === "kayak" ? "a risk of capsizing, especially getting in and out through the breaking waves" : a === "sail" ? "harder to keep the boat flat, launch, land and recover after a capsize" : "a risk of being knocked over, hard getting in and out"}${xr > 1.8 ? ", and stronger rip currents" : ""}`); }
   else if (x != null && ENTRY[a]) { const p = hr.p ?? 6, shore = BEACH.shoreK ?? 1;
     const e = x * (p >= 10 ? 1.3 : p >= 8 ? 1.15 : 1) * shore, l = band(e, ...ENTRY[a]), how = a === "swim" || a === "dive" ? "getting in and out" : "launching and landing";
     add(l, l === 0 ? `Entry and exit: small waves at the shore (up to ${metres(x)})` : `Waves up to ${metres(x)}${hr.p != null && p >= 8 ? ` with ${[8, 11, 18].includes(Math.round(p)) ? "an" : "a"} ${Math.round(p)}s period` : ""}: ${l === 1 ? "harder" : "difficult"} ${how}${BEACH.shoreWarn ?? ""}`); }
   // Long-period swell for swimming and paddleboarding (William, 24 Dec 2026): an i of its own from 12s, shown even beside a wave warning.
-  const SW = a === "swim" || a === "sup" || a === "kayak";   // lines carried over from swimming to paddleboarding and kayaking (24 Dec 2026)
+  const SW = a === "swim" || a === "sup" || a === "kayak" || a === "sail";   // lines carried over from swimming to paddleboarding and kayaking (24 Dec 2026)
   if (SW && x != null && hr.p != null && hr.p >= 12) add(0, `Long gaps between waves (${Math.round(hr.p)}s): powerful, with bigger sets after a calm spell`, "i");
   // Swimming (William, 24 Dec 2026): thunderstorms a warning, strong sun (UV 6+) an i.
   if (SW && hr.code != null && hr.code >= 95) add(2, "Thunderstorms: lightning is dangerous in and near the water");
@@ -1877,15 +1877,16 @@ function planAt(a, T) {
     else { const l = band(k, 15, 28); add(inf(l), l ? `${W[0].toUpperCase() + W.slice(1)}: bumpy, uneven waves` : `Light ${W}`); }
     if (S && sk >= 2) add(1, `${S[0].toUpperCase() + S.slice(1)}: you'll drift along the beach`, true);
   } else if (a === "sail") {
-    add(k < 6 ? -1 : k < 25 ? 0 : k < 37 ? 1 : 2, k < 6 ? `Very light wind, ${kn(k)}kn` : k < 25 ? `Good sailing breeze, ${kn(k)}kn` : k < 37 ? `Fresh to strong wind, ${kn(k)}kn: powerful and tiring` : `Strong wind, ${kn(k)}kn`);
-    if (g >= 45) add(2, `Gusts to ${kn(g)}kn`); else if (g - k >= 15 && g >= 30) add(1, `Gusts to ${kn(g)}kn`);
-    if (rel === "offshore" && k >= 12) add(1, `Offshore wind: shifty near the beach and stronger further out, and a capsized boat drifts out to sea`);
-    // Swell and waves: out on the water, and at the shore when launching and landing (not with an offshore wind).
-    if (x != null) { const p = hr.p != null ? Math.round(hr.p) : null, l = band(x, 1.0, 1.8);
-      add(l, `Waves up to ${metres(x)}${p != null ? `, ${p}s period` : ""}: ${x < 1.0 ? "a small swell" : x < 1.8 ? "a lively sea, harder to keep the boat flat and to recover after a capsize" : "big waves, hard to sail through and to recover after a capsize"}${p != null && p < 6 && x >= 1.0 ? ", short and steep" : ""}`);
-      if (st && st.v >= 0.4 && x >= 1.0 && ((hr.d != null && Math.cos((hr.d - ROT) * Math.PI / 180) > 0.25 && st.north) || (hr.d != null && Math.cos((hr.d - ROT) * Math.PI / 180) < -0.25 && !st.north)))   // d = where waves come from
-        { if (!hits.some(h => h[0] === "swell" && h[1] === "stream")) add(1, `Waves running against the tidal stream: steeper, quicker-breaking waves`); } }
-    if (S) add(sk >= 2 ? 1 : -1, S[0].toUpperCase() + S.slice(1), true);
+    // Dinghy sailing (William, 24 Dec 2026), every beach, by Beaufort force of the average wind. Dinghies need wind, so warnings start
+    // later than for paddlers; offshore a force earlier than the other directions. Gusts F6+ a warning. F0-F1: you drift with the stream.
+    const F = bft(hr.k);
+    if (F <= 1) add(0, "Very light wind: you may drift with the stream", "i");
+    else if (rel === "offshore") { if (F >= 4) add(2, `Offshore wind, F${F}: stronger further out, and a capsized boat drifts out to sea`); else if (F === 3) add(0, "Offshore wind, F3: it pushes you away from the beach", "i"); }
+    else if (rel === "onshore") { if (F >= 5) add(1, `Onshore wind, F${F}: powerful and tiring, and it pushes you onto the beach`); else if (F === 4) add(0, "Onshore wind, F4: a fresh breeze", "i"); }
+    else { if (F >= 5) add(1, `Cross-shore wind, F${F}: powerful and tiring`); else if (F === 4) add(0, "Cross-shore wind, F4: a fresh breeze", "i"); }
+    if (hr.g != null && bft(hr.g) >= 6) add(1, `Gusts to ${kn(g)}kn: sudden gusts can capsize you`);
+    if (S && stg !== 0 && sk >= 0.93) add(0, `The stream is running ${sdir}: it will carry you along the beach, and it's harder to sail back against`, "i");
+    if (BEACH.race) { const rc = raceAt(T); if (rc && rc.lv >= 1) add(2, `${BEACH.race} ${RACE_WORDS[rc.lv]}: overfalls and fast, rough water`); }
   } else if (a === "boat") {
     // Boats at a tide race: the race sets the rating (likely calmest near slack, roughest with a hard stream against wind or swell).
     const rc = raceAt(T);
