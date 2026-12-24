@@ -4,7 +4,7 @@
 `acts` says which tabs a brand appears under. `beach` is the Beach Life tab, which exists only in the Kit Store.
 
 `"hidden": true` keeps a brand on file without showing it. Since 24 December 2026 only a short first list is
-shown. To bring a brand back, take out its `hidden`.
+shown. To bring a brand back, take out its `hidden`. Adding `?drafts=1` to the app's address shows the hidden ones too, to check a page first.
 
 `cats` says which one category a brand sits under in each tab, for example `"surf": "Boards"`: what it's best known for there.
 A brand shows only once per tab. The name must match `KIT_CATS` in `app.js`, which also sets the order, with two or three

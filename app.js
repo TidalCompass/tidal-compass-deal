@@ -2776,6 +2776,7 @@ const KIT_CATS = {
   fish: ["Rods, tackle & kayaks", "Clothing & boots", "Accessories"],
   kite: ["Kites & boards"],
   beach: ["Barbecues & camping", "Shelters & games", "Clothing & accessories"] };
+const KIT_DRAFTS = new URLSearchParams(location.search).has("drafts");   // ?drafts=1 also shows the hidden brands, to check a new page before it goes in the store
 const kitWord = () => kitAct === "beach" ? "Beach Life" : KIT_ACTS[kitAct].toLowerCase();
 let kitAct = act, kitOpen = null, kitY = 0, kitColour = 0;   // kitOpen = the brand whose profile is showing; kitY = where the list was scrolled to
 let kitBrands = null, kitLoading = false;
@@ -2786,7 +2787,7 @@ function loadKit() {
   if (kitLoading) return;
   kitLoading = true;
   fetch("kit/brands.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(d => { kitBrands = d.filter(b => !b.hidden); renderKit(); })   // hidden = kept on file, not shown: for now a short first list (24 Dec 2026)
+    .then(d => { kitBrands = d.filter(b => !b.hidden || KIT_DRAFTS); renderKit(); })   // hidden = kept on file, not shown: for now a short first list (24 Dec 2026)
     .catch(() => { $("kitCard").innerHTML = `<p>The brands didn't load. Check your connection.</p><button type="button" class="learn-more" id="kitRetry">Try again</button>`;
       $("kitRetry").addEventListener("click", renderKit); })
     .finally(() => { kitLoading = false; });
@@ -2829,7 +2830,7 @@ const kitProfile = (b, colour) => { const n = esc(b.name), img = (src, alt, cls 
   `<div class="kp-buy">${b.price ? `<p class="kp-price">${kitPrice(b)}</p>` : ""}<a class="kp-shop" id="kitShop" href="${esc(b.url)}" target="_blank" rel="noopener"><span>Shop at ${esc(kitHost(b.url))}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div>` +
   (b.about ? `<section class="kp-about"><h3>About ${n}</h3><p>${esc(b.about)}</p></section>` : "") +
   (b.pics ? `<div class="kp-pics" tabindex="0" role="group" aria-label="Pictures from ${n}">${b.pics.map((u, i) => img(u, `${b.name} picture ${i + 1}`)).join("")}</div>` : "") +
-  (b.shop ? `<section><h3>From their shop</h3><div class="kp-kit${b.shopFit ? " fit" : ""}">${b.shop.map(k => `<a href="${esc(k.url || b.url)}" target="_blank" rel="noopener">${img(k.img, "")}<b>${esc(k.name)}</b><span>${esc(k.price)}</span></a>`).join("")}</div></section>` : "") +
+  (b.shop ? `<section><h3>From their shop</h3><div class="kp-kit${b.shopFit ? " fit" : ""}">${b.shop.map(k => `<a href="${esc(k.url || b.url)}" target="_blank" rel="noopener">${img(k.img, "")}<b>${esc(k.name)}</b>${k.price ? `<span>${esc(k.price)}</span>` : ""}</a>`).join("")}</div></section>` : "") +
   (b.uk ? `<section><h3>Buying in the UK and Ireland</h3><p>${esc(b.uk)}</p></section>` : "") +
   `</article>`; };
 const kitSlug = name => name.toLowerCase().replace(/&/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
