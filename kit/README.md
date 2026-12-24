@@ -6,8 +6,9 @@
 `"hidden": true` keeps a brand on file without showing it. Since 24 December 2026 only a short first list is
 shown. To bring a brand back, take out its `hidden`.
 
-`cats` says which categories a brand sits under in each tab, for example `"surf": ["Boards", "Wetsuits"]`. A name must match
-`KIT_CATS` in `app.js`, which also sets the order. Every tab a brand is in needs at least one category.
+`cats` says which one category a brand sits under in each tab, for example `"surf": "Boards"`: what it's best known for there.
+A brand shows only once per tab. The name must match `KIT_CATS` in `app.js`, which also sets the order, with two or three
+categories per tab. Every tab a brand is in needs one.
 
 Each brand has a profile page made from its line: `what`, `from` (where the brand is from) and `uk` (how it's
 sold here, for brands from elsewhere). `from` and `uk` can be left out when not known. Facts only, taken from the kit brand sheet.
@@ -15,11 +16,12 @@ sold here, for brands from elsewhere). `from` and `uk` can be left out when not 
 `about` is a short description in our own words, from facts on the brand's own website. `price` is 1 (budget) to 4 (premium),
 from the brand's real prices next to similar kit. Leave either out when it isn't known.
 
-`review` is the "Tidal Compass Review": the main themes of published reviews, good and bad, in our own words. It must not read as if
-we tried the kit. Sources and dates are kept in the project files, not shown. Leave it out when there are too few reviews.
+There are no reviews on the profiles (William took them off on 24 December 2026).
 
 `hero`, `logo`, `pics` and `shop` add a brand's logo, photos and products to its profile. They are web addresses of pictures on the
 brand's own website. Never save a picture in this repository: it is public and keeps old versions, so it couldn't be fully taken down.
+`logoDark` puts a white logo on a navy tile, `heroPos` says which part of the main photo to keep in view, and `shopFit` shows whole
+products instead of cropping them. Each `shop` item has `img`, `name`, `price` and `url`.
 None of the brands has been asked yet (24 December 2026). If one objects, delete those four fields (or set `"hidden": true` to
 take the whole brand down). Patagonia, Suunto, Vivobarefoot and Rip Curl ask for written permission first, so they get no pictures.
 
