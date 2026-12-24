@@ -2660,6 +2660,10 @@ function renderCoach() {
 // The list lives in kit/brands.json (see kit/README.md).
 const KIT_PREVIEW = (() => { const q = new URLSearchParams(location.search).get("kit");
   try { if (q === "1") localStorage.setItem("tc-kit", "1"); if (q === "0") localStorage.removeItem("tc-kit"); return !!localStorage.getItem("tc-kit"); } catch { return q === "1"; } })();
+// Beach Life (William, 24 Dec 2026) is a Kit Store tab only: barbecues, camping, cool boxes, shelters, picnics, games.
+// It isn't an activity, so it stays out of ACTS (Risk Awareness, Coach Finder).
+const KIT_ACTS = { ...ACTS, beach: "Beach Life" };
+const kitWord = () => kitAct === "beach" ? "Beach Life" : KIT_ACTS[kitAct].toLowerCase();
 let kitAct = act;
 let kitBrands = null, kitLoading = false;
 const byName = (a, b) => a.name.localeCompare(b.name, "en-GB");
@@ -2674,9 +2678,9 @@ function loadKit() {
     .finally(() => { kitLoading = false; });
 }
 function renderKit() {
-  if (!ACTS[kitAct]) kitAct = Object.keys(ACTS)[0];
-  $("kitSub").textContent = KIT_PREVIEW ? `A list of brands selling ${ACTS[kitAct].toLowerCase()} kit, A to Z` : "Brands selling kit for your activity";
-  $("kitChips").innerHTML = Object.entries(ACTS).map(([k, n]) => `<button type="button" class="chip${k === kitAct ? " on" : ""}" data-act="${k}" aria-pressed="${k === kitAct}">${n}</button>`).join("");
+  if (!KIT_ACTS[kitAct]) kitAct = Object.keys(KIT_ACTS)[0];
+  $("kitSub").textContent = KIT_PREVIEW ? `A list of brands selling ${kitWord()} kit, A to Z` : "Brands selling kit for your activity";
+  $("kitChips").innerHTML = Object.entries(KIT_PREVIEW ? KIT_ACTS : ACTS).map(([k, n]) => `<button type="button" class="chip${k === kitAct ? " on" : ""}" data-act="${k}" aria-pressed="${k === kitAct}">${n}</button>`).join("");
   $("kitChips").querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => { kitAct = b.dataset.act; renderKit(); }));
   if (!KIT_PREVIEW) { $("kitCard").className = "plan-card coach-card";
     $("kitCard").innerHTML = `<h3>Coming soon</h3><p>Brands that make and sell kit for swimming, paddling, sailing, diving and surfing, all in one place, with links straight to their own shops.</p>` +
@@ -2688,7 +2692,8 @@ function renderKit() {
   $("kitCard").innerHTML = `<p class="coach-sample">Preview: these are real brands, but none has agreed to or paid for a listing yet.</p>` + (list.map((b, i) =>
     `<div class="coach-item${b.featured && i === 0 ? " feat" : ""}">${b.featured && i === 0 ? '<span class="coach-feat">Featured (paid)</span>' : ""}` +
     `<div class="coach-txt"><b class="kit-name kit-c${i % 4}">${esc(b.name)}</b><span>${esc(b.what)}</span></div><a class="coach-profile kit-shop" href="${esc(b.url)}" target="_blank" rel="noopener" aria-label="Shop: ${esc(b.name)}'s own website">Shop</a></div>`).join("")
-      || `<p>No ${esc(ACTS[kitAct].toLowerCase())} brands listed yet.</p>`) +
+      || `<p>No ${esc(kitWord())} brands listed yet.</p>`) +
+    (kitAct === "beach" ? `<p>Some beaches don't allow barbecues, fires or overnight camping, so check the local rules first.</p>` : "") +
     `<p class="draft">Shop opens the brand's own website. Tidal Compass doesn't sell kit or earn from what you buy. Brand names belong to their owners, and being listed doesn't mean a brand is connected with Tidal Compass.</p>` +
     (REVIEWS_PREVIEW ? `<button type="button" class="learn-more" id="kitRev">Preview the review pop-up</button>` : "");
   $("kitRev")?.addEventListener("click", () => openReviewPrompt("kit"));
@@ -2704,7 +2709,7 @@ const REVIEW_RULES = `<h3>How reviews are checked</h3><p>Anyone can leave a revi
 function openReviewPrompt(kind) {
   const list = kind === "kit" ? kitList().map(b => b.name)
     : SAMPLE_COACHES.filter(c => c.claimed && c.acts.includes(coachAct)).sort((a, b) => a.name.localeCompare(b.name, "en-GB")).map(c => c.name);
-  const actName = ACTS[kind === "kit" ? kitAct : coachAct].toLowerCase(), picked = new Set();
+  const actName = kind === "kit" ? kitWord() : ACTS[coachAct].toLowerCase(), picked = new Set();
   $("sheetTitle").textContent = "Quick review";
   const step1 = () => { $("sheetBody").innerHTML = `<p>${kind === "kit" ? `Have you used ${actName} kit from any of these brands?` : `Have you had a ${actName} session with any of these coaches?`} Pick any you'd like to review.</p>` +
       `<div class="chips rev-pick">${list.map((n, i) => `<button type="button" class="chip${picked.has(i) ? " on" : ""}" data-i="${i}" aria-pressed="${picked.has(i)}">${esc(n)}</button>`).join("")}</div>` +
