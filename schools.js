@@ -10,18 +10,19 @@ window.SeaSense = (() => {
   const WHO = ["Parent or carer", "School staff", "Someone else"], STAFF = "School staff";
   const LINK = "https://tidalcompass.github.io/tidal-compass-deal/?schools=1";
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  // Three parts, in William's order (24 Dec 2026): the problem, how it works, the form.
-  // The figure is quoted from the RNLI's Lifeguard Annual Report 2024: funders read this page, so keep its year and source beside it.
+  // Three parts, in William's order (24 Dec 2026): the problem and what Sea Sense does (his words), how it works, the form.
   const PROBLEM = `<header class="ss-top"><p class="ss-name">Sea Sense Programme</p>
-    <h1 id="schoolsTitle">Children learn to swim, but not how the sea works</h1>
-    <p>Tides, tidal streams, wind, waves and rip currents can catch anyone out. Swimming lessons rarely cover them.</p>
-    <p class="ss-fig"><b>9,136</b> children and teenagers were helped by RNLI lifeguards in 2024. <a href="https://supporttool.rnli.org/-/media/rnli/downloads/what_we_do/lifeguard_annual_report_2024.pdf" target="_blank" rel="noopener">Source: RNLI</a></p>
+    <h1 id="schoolsTitle">Most of us grow up without learning how the sea works</h1>
+    <p>Teachers in schools aren't trained to teach the specific knowledge required to stay safe in the complex marine environment.</p>
     <svg class="ss-sea" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#1C5A93" d="M0 24q50-24 100 0t100 0 100 0 100 0v66H0z"/><path fill="#3D93C4" d="M0 48q40-18 80 0t80 0 80 0 80 0 80 0v42H0z"/><path fill="#9FE4FF" d="M0 70q50-14 100 0t100 0 100 0 100 0v20H0z"/></svg></header>`;
-  const HOW = `<section><h2>How it works</h2><ol class="ss-steps">
+  const HOW = `<section><p>This is where <b>Tide School's Sea Sense Programme</b> comes in. Our coaches are watersports professionals with detailed local knowledge. They go into schools and teach students the essentials of <b>tides</b>, <b>waves</b>, <b>winds</b> and <b>currents</b>.</p>
+    <p>This is knowledge that stays for life. And best of all, it costs schools nothing!</p>
+    <p class="ss-free"><b>It's completely free</b>, paid for by local grants and sponsors.</p></section>
+    <section><h2>How it works</h2><ol class="ss-steps">
       <li><b>You sign up a school.</b> Anyone can, and every sign-up helps show funders the demand.</li>
-      <li><b>Sponsors and grants pay.</b> It's free for the school.</li>
+      <li><b>We find the funding.</b> Then we contact the school to agree a date.</li>
       <li><b>A local coach runs a Sea Sense Day.</b> It's in the hall or playground, so no child goes in the water.</li></ol>
-    <p class="ss-free"><b>Free for every family:</b> a digital Book of Tides and a year of the full 3D Beach Forecast iPhone app.</p></section>`;
+    <p class="ss-extra"><b>Every family also gets, free:</b> a digital Book of Tides and a year of the full 3D Beach Forecast iPhone app.</p></section>`;
   const PRIVACY = `<details class="ss-priv"><summary>How your details are used</summary>
     <p>Tide School CIC runs Sea Sense and holds what you send, in Google Forms. It's used only to arrange Sea Sense and to show funders how many people want it at each school. Funders see school names and totals, never your name or email address.</p>
     <p>To see or delete your details, email <a href="mailto:enquiries@tidalcompass.com">enquiries@tidalcompass.com</a>.</p></details>`;

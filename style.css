@@ -266,6 +266,7 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .kp-top.photo { display: block; min-height: 0; margin-bottom: 22px; }
 .kp-hero { display: block; width: 100%; height: min(112vw, 480px); object-fit: cover; object-position: 50% 30%; }
 .kp-logo { position: absolute; left: 20px; bottom: -34px; width: 92px; height: 92px; border-radius: 20px; padding: 6px; background: #fff; box-shadow: 0 6px 20px #0C285A40; object-fit: contain; }
+.kp-top:not(.photo):has(.kp-logo) { margin-bottom: 22px; }
 .kp-title p { margin: 6px 0 0; font-size: 18px; line-height: 1.35; } .kp-title .kit-name { margin: 0; font-size: 38px; font-weight: 800; line-height: 1.05; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .kp-top .kp-title { position: relative; padding: 30px 20px 130px; } .kp-top .kit-name { font-size: 44px; }
 .kp-sea { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -404,11 +405,11 @@ img.coach-pic { aspect-ratio: 4 / 3; object-fit: cover; }
 .ss-top { position: relative; padding: 26px 20px 104px; background: var(--swell); color: #fff; }
 .ss-top h1 { margin: 0; font-size: 34px; font-weight: 800; line-height: 1.08; letter-spacing: -.02em; color: var(--ground); text-wrap: balance; } .ss-top p { margin: 14px 0 0; font-size: 17px; line-height: 1.45; }
 .ss-top .ss-name { margin: 0 0 8px; font-weight: 600; color: var(--stream); }
-.ss-fig b { display: block; font-size: 48px; font-weight: 800; line-height: 1.05; letter-spacing: -.02em; } .ss-fig a { display: inline-block; padding: 4px 0; font-size: 14px; color: var(--stream); }
 .ss-sea { position: absolute; left: 0; bottom: -1px; width: 100%; height: 76px; }
 .ss h2 { margin: 0 0 8px; font-size: 22px; font-weight: 700; line-height: 1.2; } .ss section p { margin: 0 0 10px; font-size: 17px; line-height: 1.5; }
 .ss-steps { margin: 0; padding: 0; list-style: none; font-size: 17px; line-height: 1.4; }
-.ss section .ss-free { margin: 6px 0 0; padding: 14px 16px; border-radius: 14px; background: var(--ground); }
+.ss section .ss-extra { margin: 6px 0 0; }
+.ss section .ss-free { margin: 14px 0 0; padding: 14px 16px; border-radius: 14px; background: var(--ground); }
 .ss-steps { counter-reset: s; } .ss-steps li { counter-increment: s; position: relative; padding: 0 0 14px 44px; min-height: 44px; }
 .ss-steps li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 30px; height: 30px; border-radius: 50%; background: var(--stream); font-weight: 700; display: grid; place-items: center; }
 .ss > .ss-form { margin: 0; padding: 24px 20px; background: #E4F6FF; scroll-margin-top: 72px; }
