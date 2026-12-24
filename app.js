@@ -2736,10 +2736,11 @@ let kitAct = act, kitOpen = null, kitY = 0, kitCat = null, kitColour = 0;   // k
 let kitBrands = null, kitLoading = false;
 const byName = (a, b) => a.name.localeCompare(b.name, "en-GB");
 const kitList = () => (kitBrands || []).filter(b => b.acts.includes(kitAct)).sort(byName);
+// no-cache = always ask the site if the list has changed: an older saved copy has no categories (seen on an iPhone, 24 Dec 2026).
 function loadKit() {
   if (kitLoading) return;
   kitLoading = true;
-  fetch("kit/brands.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  fetch("kit/brands.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(d => { kitBrands = d; renderKit(); })
     .catch(() => { $("kitCard").innerHTML = `<p>The brands didn't load. Check your connection.</p><button type="button" class="learn-more" id="kitRetry">Try again</button>`;
       $("kitRetry").addEventListener("click", renderKit); })
@@ -2777,15 +2778,16 @@ function renderKit() {
   if (!cats.includes(kitCat)) kitCat = null;
   const card = (b, i, feat) => `<div class="coach-item${feat ? " feat" : ""}">${feat ? '<span class="coach-feat">Featured (paid)</span>' : ""}` +
     `<div class="coach-txt"><b class="kit-name kit-c${i % 4}">${esc(b.name)}</b><span>${esc(b.what)}</span></div><button type="button" class="coach-profile" data-brand="${esc(b.name)}" data-colour="${i % 4}" aria-label="Profile: ${esc(b.name)}">Profile</button></div>`;
-  const chip = (c, n) => `<button type="button" class="chip${c === kitCat ? " on" : ""}" data-cat="${esc(c ?? "")}" aria-pressed="${c === kitCat}">${esc(n)}</button>`;
-  $("kitCard").innerHTML = `<div class="chips kit-cats" role="group" aria-label="Category">${chip(null, "All")}${cats.map(c => chip(c, c)).join("")}</div>` +
+  // No "All" button (William, 24 Dec 2026): everything shows at first, and tapping the chosen category again shows everything.
+  const chip = c => `<button type="button" class="chip${c === kitCat ? " on" : ""}" data-cat="${esc(c)}" aria-pressed="${c === kitCat}">${esc(c)}</button>`;
+  $("kitCard").innerHTML = `<div class="chips kit-cats" role="group" aria-label="Category">${cats.map(c => chip(c)).join("")}</div>` +
     (f ? card(f, 0, true) : "") +
     (cats.length ? (kitCat ? [kitCat] : cats).map(c => `<h2 class="kit-cat">${esc(c)}</h2>` + inCat(c).map((b, i) => card(b, i)).join("")).join("")
       : list.map((b, i) => card(b, i)).join("") || `<p>No ${esc(kitWord())} brands listed yet.</p>`) +
     (kitAct === "beach" ? `<p>Some beaches don't allow barbecues, fires or overnight camping, so check the local rules first.</p>` : "") +
     KIT_NOTE + (REVIEWS_PREVIEW ? `<button type="button" class="learn-more" id="kitRev">Preview the review pop-up</button>` : "");
   $("kitCard").querySelectorAll("[data-brand]").forEach(b => b.addEventListener("click", () => { kitY = scrollY; kitOpen = b.dataset.brand; kitColour = +b.dataset.colour; renderKit(); scrollTo(0, 0); }));
-  $("kitCard").querySelectorAll("[data-cat]").forEach(b => b.addEventListener("click", () => { const x = b.parentElement.scrollLeft; kitCat = b.dataset.cat || null; renderKit(); $("kitCard").querySelector(".kit-cats").scrollLeft = x; }));
+  $("kitCard").querySelectorAll("[data-cat]").forEach(b => b.addEventListener("click", () => { const x = b.parentElement.scrollLeft; kitCat = b.dataset.cat === kitCat ? null : b.dataset.cat; renderKit(); $("kitCard").querySelector(".kit-cats").scrollLeft = x; }));
   $("kitRev")?.addEventListener("click", () => openReviewPrompt("kit"));
 }
 // ---------- In-app reviews (William's idea, 20 Dec 2026): PREVIEW only, ?reviews=1 ----------
