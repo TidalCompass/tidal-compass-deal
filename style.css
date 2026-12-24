@@ -47,6 +47,23 @@ button { font: inherit; color: inherit; }
 .results { list-style: none; margin: 0 0 8px; padding: 0; }
 .results button { width: 100%; display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 8px 12px; border: 0; border-radius: 12px; background: #FFFFFF99; text-align: left; cursor: pointer; margin-bottom: 6px; }
 .results small { font-size: 13px; color: var(--ink2); }
+/* Find a beach: the menu rows and the star beside each beach */
+#finder .sheet-card { min-height: 80vh; }
+.finder-head { display: flex; align-items: center; gap: 4px; margin-bottom: 12px; }
+.finder-head h2 { margin: 0; outline: none; }
+#finderBack { flex: none; width: 44px; height: 44px; margin: -8px 0 -8px -12px; padding: 10px; border: 0; background: none; cursor: pointer; }
+#finderBack[hidden] { display: none; }
+#finderBack svg, .results svg { width: 24px; height: 24px; flex: none; display: block; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.results button { gap: 12px; }
+.results button span { flex: 1; }
+.results button small { flex: none; white-space: nowrap; }
+.results svg.go { width: 18px; height: 18px; }
+.beach-row { display: flex; background: #FFFFFF99; border-radius: 12px; margin-bottom: 6px; }
+.beach-row button { background: none; margin: 0; }
+.results .star { flex: none; width: 48px; padding: 0; justify-content: center; }
+.star.on svg { fill: var(--ink); }
+.results .clear { justify-content: center; background: none; text-decoration: underline; }
+.results button:focus-visible, #finderBack:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 .wx { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .wx-icon svg { width: 32px; height: 32px; display: block; }
 .air { font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }

@@ -2952,7 +2952,8 @@ function countVisit() {
 }
 // A beach counts once its forecast has been on screen for 5 seconds, so being moved on to the nearest beach doesn't count two.
 const countBeach = () => setTimeout(() => { if (!$("app").hidden && !document.hidden) tally("Beach", BEACH.name); }, 5000);
-const COUNT_NOTE = () => `<h3>Visitor counts</h3><p>To help us improve the app, it counts how many people open it each day, how many come back, and which beaches, pages and Kit Store brands they open. It doesn't record who you are. Brands may be shown their own totals.</p>` +
+const COUNT_NOTE = () => `<h3>Favourites and recent beaches</h3><p>The beaches you star and the last ones you looked at are kept on your phone so you can find them again. They aren't sent to us. To remove them, tap the location at the top of the app: tap a star again, or Clear recent beaches.</p>` +
+  `<h3>Visitor counts</h3><p>To help us improve the app, it counts how many people open it each day, how many come back, and which beaches, pages and Kit Store brands they open. It doesn't record who you are. Brands may be shown their own totals.</p>` +
   `<p>In the UK, your phone remembers the last day you opened the app and whether you'd been before, so returning visits can be counted. That stays on your phone. Outside the UK, nothing is kept on your phone for this. The counts go through Google Forms into our private Google Sheet.</p>` +
   `<label class="rev-check"><input type="checkbox" id="countOn"${countOff() ? "" : " checked"}> Count my visits</label>`;
 const wireCount = () => $("countOn").addEventListener("change", e => { try { if (e.target.checked) localStorage.removeItem("tc-count"); else { localStorage.setItem("tc-count", "off"); localStorage.removeItem("tc-visit"); } } catch {} });
@@ -3092,19 +3093,84 @@ $("tabbar").addEventListener("click", e => { const t = e.target.closest("[data-v
 if (SEASCAN) $("tabCamera").hidden = false;
 // Navy bar at the very top of the 3D Forecast (William, 24 Dec 2026).
 $("schoolsBar").hidden = !SCHOOLS; $("schoolsBar").addEventListener("click", () => showView("schools"));
-// ---------- Beach search (beta: the checked beaches) ----------
-// Picking another beach reloads the page for it (?beach=), and it's remembered for next time.
+// ---------- Find a beach: a menu, then lists (William, 24 Dec 2026) ----------
+// Tapping the location opens a menu: Favourites, Closest beaches, Recent beaches, Country or region. Typing searches every beach.
+// Favourites and recent beaches are kept on this phone only (tc-fav, tc-recent: beach keys, newest first).
+// Picking another beach opens its page, and it's remembered for next time.
+const keep = { get: k => { try { const l = JSON.parse(localStorage.getItem(k)); return Array.isArray(l) ? l : []; } catch { return []; } }, set: (k, l) => { try { localStorage.setItem(k, JSON.stringify(l)); } catch {} } };
+const RECENT_MAX = 10, CLOSE_MAX = 10;
+const addRecent = k => keep.set("tc-recent", [k, ...keep.get("tc-recent").filter(x => x !== k)].slice(0, RECENT_MAX + 1));   // one more than shown: the beach on screen isn't listed
+// Like countBeach: only once it has been on screen for 5 seconds, so being moved on to the nearest beach doesn't list two.
+setTimeout(() => { if (!document.hidden && !window.TC_MOVING) addRecent(BEACH.key); }, 5000);
+const plain = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+// Country and region from the label ("Keel, Achill, County Mayo, Ireland"): the last part is the country and the one before it the region.
+// UK counties are sorted into nations here: a new Scottish, Welsh or Northern Irish county must be added, or it shows under England.
+const NATIONS = { Scotland: ["South Ayrshire", "North Ayrshire", "Argyll and Bute", "Outer Hebrides", "Highland", "Caithness", "Shetland", "Orkney", "Moray", "Aberdeenshire", "Angus", "Dundee", "Fife", "Midlothian", "East Lothian", "Scottish Borders"],
+  Wales: ["Vale of Glamorgan", "Bridgend", "Neath Port Talbot", "West Glamorgan", "Swansea", "Carmarthenshire", "Pembrokeshire", "Ceredigion", "Gwynedd", "Anglesey", "Conwy", "Denbighshire"],
+  "Northern Ireland": ["County Londonderry", "County Antrim", "County Down"] };
+const COUNTRIES = ["England", "Scotland", "Wales", "Northern Ireland", "Ireland", "Isle of Man", "Channel Islands", "Spain", "USA", "Canada"];
+const whereIs = b => { const p = b.label.split(", "), last = p.at(-1), region = p.length > 2 ? p.at(-2) : null;
+  if (last === "UK") return { country: Object.keys(NATIONS).find(n => NATIONS[n].includes(region)) ?? "England", region };
+  if (["Jersey", "Guernsey", "Alderney", "Sark", "Herm"].includes(last)) return { country: "Channel Islands", region: last };
+  return { country: last === "ES" ? "Spain" : last, region }; };
+const FIND_ICON = { fav: '<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>', near: '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  recent: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.4 2"/>', place: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/>', next: '<path d="M9 5l7 7-7 7"/>', back: '<path d="M15 5l-7 7 7 7"/>' };
+const findSvg = (k, cls = "") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${FIND_ICON[k]}</svg>`;
+// find: which list is open ({ v: null } is the menu). pos: where the phone is, only after "Closest beaches" is tapped; never sent or kept.
+let find = { v: null }, findPos = null, findTry = 0;
+const beachRow = (b, note) => { const on = keep.get("tc-fav").includes(b.key), here = b.key === BEACH.key;
+  return `<li class="beach-row"><button type="button" data-beach="${b.key}"><span>${esc(b.label)}</span><small>${note ?? (here ? "Selected" : "")}</small></button>` +
+    `<button type="button" class="star${on ? " on" : ""}" data-star="${b.key}" aria-pressed="${on}" aria-label="${esc(b.label.split(", ")[0])}: favourite">${findSvg("fav")}</button></li>`; };
+const menuRow = (attr, label, note, icon) => `<li><button type="button" ${attr}>${icon ? findSvg(icon) : ""}<span>${esc(label)}</span><small>${note}</small>${findSvg("next", "go")}</button></li>`;
+function findLocate() {
+  const id = ++findTry, at = new URLSearchParams(location.search).get("at")?.split(",").map(Number), done = (pos, err) => { if (id !== findTry) return; findPos = pos; find.err = err; if (find.v === "near") listBeaches(); };
+  if (at?.length === 2 && at.every(isFinite)) return done(at);   // tests, as in floodStart
+  if (!navigator.geolocation) return done(null, "none");
+  navigator.geolocation.getCurrentPosition(p => done([p.coords.latitude, p.coords.longitude]), e => done(null, e.code === 1 ? "denied" : "none"), { maximumAge: 60000, timeout: 15000 }); }
 function listBeaches() {
-  const q = $("finderInput").value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const hits = LIST.all.filter(b => !q || (b.label + " " + (b.place ?? "") + " " + b.key).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(q));
-  $("finderList").innerHTML = hits.map(b => `<li><button type="button" data-beach="${b.key}"><span>${esc(b.label)}</span><small>${b.key === BEACH.key ? "Selected" : ""}</small></button></li>`).join("");
-  $("finderNote").textContent = hits.length ? "Listed clockwise around the coast. Type a name or county to find a beach."
-    : "That beach isn't in the beta yet. More beaches are coming once they're checked.";
-  $("finderList").querySelectorAll("[data-beach]").forEach(b => b.addEventListener("click", () => { $("finder").hidden = true; const k = b.dataset.beach;
-    if (k === BEACH.key) return; try { localStorage.setItem("tc-beach", k); } catch {}
-    if (LIVE_SITE) { location.href = PAGE(k); return; }
-    const u = new URLSearchParams(location.search); u.set("beach", k); location.href = location.pathname + "?" + u; }));
+  const q = plain($("finderInput").value.trim()), by = k => LIST.all.find(b => b.key === k), rows = l => l.map(b => beachRow(b)).join("");
+  let title = "Find a beach", html = "", note = "", back = !q && find.v;
+  if (q) { const hits = LIST.all.filter(b => plain(`${b.label} ${b.place ?? ""} ${b.key} ${whereIs(b).country}`).includes(q));
+    html = rows(hits); note = hits.length ? "" : "That beach isn't in the beta yet. More beaches are coming once they're checked."; }
+  else if (!find.v) { const n = keep.get("tc-fav").filter(by).length, here = by(BEACH.key) ?? BEACH;
+    html = beachRow(here) + menuRow('data-find="fav"', "Favourites", n || "", "fav") + menuRow('data-find="near"', "Closest beaches", "", "near")
+      + menuRow('data-find="recent"', "Recent beaches", "", "recent") + menuRow('data-find="place"', "Country or region", "", "place"); }
+  else if (find.v === "fav") { title = "Favourites"; const l = keep.get("tc-fav").map(by).filter(Boolean); html = rows(l);
+    note = l.length ? "Tap a star to take a beach off this list." : "No favourites yet. Tap the star beside any beach to add it here."; }
+  else if (find.v === "recent") { title = "Recent beaches"; const l = keep.get("tc-recent").filter(k => k !== BEACH.key).map(by).filter(Boolean).slice(0, RECENT_MAX);
+    html = rows(l) + (l.length ? '<li><button type="button" class="clear" data-clear>Clear recent beaches</button></li>' : ""); note = l.length ? "" : "No other beaches yet. The ones you look at will be listed here."; }
+  else if (find.v === "near") { title = "Closest beaches";
+    if (findPos) { const [lat, lon] = findPos, rad = Math.PI / 180, km = b => 12742 * Math.asin(Math.sqrt(Math.sin((b.lat - lat) * rad / 2) ** 2 + Math.cos(lat * rad) * Math.cos(b.lat * rad) * Math.sin((b.lon - lon) * rad / 2) ** 2));
+      html = LIST.all.map(b => [km(b), b]).sort((a, b) => a[0] - b[0]).slice(0, CLOSE_MAX).map(([d, b]) => beachRow(b, kmText(d))).join("");
+      note = "Distances are in a straight line, so the journey may be longer. Your location stays on your phone."; }
+    else if (find.err) { html = '<li><button type="button" class="clear" data-again>Try again</button></li>';
+      note = find.err === "denied" ? "Your phone isn't sharing its location with this app. On an iPhone, open Settings, Privacy & Security, Location Services, Safari Websites, and choose While Using the App." : "Your phone couldn't find its location. Try again, or choose a country or region instead."; }
+    else note = "Finding the beaches closest to you…"; }
+  else if (find.v === "place") { const all = LIST.all.map(b => ({ b, ...whereIs(b) })), count = l => l.length + (l.length === 1 ? " beach" : " beaches");
+    if (!find.country) { title = "Country or region"; const has = [...new Set([...COUNTRIES, ...all.map(x => x.country)])].filter(c => all.some(x => x.country === c));
+      html = has.map(c => menuRow(`data-country="${esc(c)}"`, c, count(all.filter(x => x.country === c)))).join(""); }
+    else { const l = all.filter(x => x.country === find.country), regions = [...new Set(l.map(x => x.region))]; title = find.region ?? find.country;
+      if (find.region || regions.length < 2) html = rows(l.filter(x => !find.region || x.region === find.region).map(x => x.b));
+      else html = regions.map(r => menuRow(`data-region="${esc(r)}"`, r, count(l.filter(x => x.region === r)))).join("");
+      note = "Listed clockwise around the coast."; } }
+  $("finderTitle").textContent = title; $("finderBack").hidden = !back; $("finderList").innerHTML = html; $("finderNote").textContent = note; $("finderNote").hidden = !note;
 }
+const findGo = to => { find = to; listBeaches(); $("finder").firstElementChild.scrollTop = 0; $("finderTitle").focus({ preventScroll: true }); };
+function pickBeach(k) { $("finder").hidden = true;
+  if (k === BEACH.key) return; addRecent(BEACH.key); try { localStorage.setItem("tc-beach", k); } catch {}
+  if (LIVE_SITE) { location.href = PAGE(k); return; }
+  const u = new URLSearchParams(location.search); u.set("beach", k); location.href = location.pathname + "?" + u; }
+$("finderList").addEventListener("click", e => { const b = e.target.closest("button"), d = b?.dataset; if (!d) return;
+  if (d.beach) pickBeach(d.beach);
+  else if (d.star) { const l = keep.get("tc-fav"), on = !l.includes(d.star); keep.set("tc-fav", on ? [...l, d.star] : l.filter(k => k !== d.star));
+    // In Favourites the row stays until you leave, so a star tapped by mistake can be tapped again.
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); if (!find.v && !$("finderInput").value.trim()) { listBeaches(); $("finderList").querySelector("[data-star]").focus(); } }
+  else if (d.find) { findGo({ v: d.find }); if (d.find === "near") findLocate(); }
+  else if (d.country) findGo({ v: "place", country: d.country });
+  else if (d.region) findGo({ ...find, region: d.region });
+  else if ("clear" in d) { keep.set("tc-recent", []); listBeaches(); }
+  else if ("again" in d) { find.err = null; listBeaches(); findLocate(); } });
+$("finderBack").addEventListener("click", () => findGo(find.region ? { v: "place", country: find.country } : find.country ? { v: "place" } : { v: null }));
 // The page shows the chosen beach's name.
 $("placeName").textContent = BEACH.name; $("searchBtn").setAttribute("aria-label", `Location: ${BEACH.name}. Search for a beach`);
 $("scene").setAttribute("aria-label", "Sea at " + BEACH.place); document.title = "Tidal Compass · " + BEACH.name;
@@ -3112,7 +3178,7 @@ $("scene").setAttribute("aria-label", "Sea at " + BEACH.place); document.title =
 // If nothing has arrived after a minute, say so instead of leaving "loading" on screen.
 const loadFail = msg => { if (D) return; $("status").classList.add("fail"); $("statusText").textContent = msg; $("status").hidden = false; };
 setTimeout(() => loadFail("The forecast hasn't arrived. Check your signal and open the app again."), 60000);
-$("searchBtn").addEventListener("click", () => { $("finderInput").value = ""; listBeaches(); $("finder").hidden = false; $("finderInput").focus(); });
+$("searchBtn").addEventListener("click", () => { $("finderInput").value = ""; $("finder").hidden = false; findGo({ v: null }); });   // no keyboard until the search box is tapped: it would cover the menu
 $("finderInput").addEventListener("input", listBeaches);
 LIST.ready.then(() => { if (!$("finder").hidden) listBeaches(); });
 $("finderClose").addEventListener("click", () => { $("finder").hidden = true; });
