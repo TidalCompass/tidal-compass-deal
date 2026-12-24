@@ -2691,9 +2691,14 @@ const SAMPLE_COACHES = [...SEA_SENSE];
 // Everyone else from the coach sheet with their own website (William, 24 Dec 2026), added in groups, Kent first then clockwise.
 // Kept in coaches/coaches.json so the app stays small; off: true on a line takes that coach down straight away.
 let coachesMore = false;
-fetch("coaches/coaches.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : []).then(d => {
+// US and Canadian coaches (William, 24 Dec 2026) are in their own file and hidden until those countries are switched on.
+// ?na=1 shows them on that phone (remembered; ?na=0 turns it off). No photos or reviews until the coach gives permission.
+const NA_OPEN = false;   // true = the US and Canada are open to everyone
+const coachFile = f => fetch("coaches/" + f, { cache: "no-cache" }).then(r => r.ok ? r.json() : []).then(d => {
   SAMPLE_COACHES.push(...d.filter(c => !c.off && c.lat != null).map(c => ({ ...c, claimed: false })));
-}).catch(() => {}).finally(() => { coachesMore = true; if ($("coachView") && !$("coachView").hidden) renderCoach(); });
+}).catch(() => {});
+Promise.all(["coaches.json", ...(NA_OPEN || tabPreview("na") ? ["coaches-na.json"] : [])].map(coachFile))
+  .finally(() => { coachesMore = true; if ($("coachView") && !$("coachView").hidden) renderCoach(); });
 const BIO = { swim: "open water swimming, from first dips to longer sea swims", sup: "paddleboarding, from first strokes to sea trips", kayak: "sea kayaking, from sheltered bays to coastal journeys",
   sail: "dinghy sailing, from first sails to racing", dive: "scuba diving, from try-dives to advanced courses", surf: "surfing, from foam boards to green waves", boat: "powerboat handling and passage planning",
   walk: "guided coastal walks, from rock pools to cliff paths", fish: "sea angling, from first casts off the beach to rock and boat fishing" };
