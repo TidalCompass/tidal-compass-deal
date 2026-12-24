@@ -905,7 +905,7 @@
 {
 "key": "swansea",
 "name": "Swansea",
-"label": "Swansea, UK",
+"label": "Swansea, West Glamorgan, UK",
 "lat": 51.6131,
 "lon": -3.945
 },
@@ -1626,7 +1626,7 @@
 {
 "key": "aberdeen",
 "name": "Aberdeen",
-"label": "Aberdeen, UK",
+"label": "Aberdeen, Aberdeenshire, UK",
 "lat": 57.1507,
 "lon": -2.077
 },
@@ -1738,7 +1738,7 @@
 {
 "key": "edinburgh",
 "name": "Edinburgh",
-"label": "Edinburgh, UK",
+"label": "Edinburgh, Midlothian, UK",
 "lat": 55.9551,
 "lon": -3.11
 },
@@ -2284,7 +2284,7 @@
 {
 "key": "dublin",
 "name": "Dublin",
-"label": "Dublin, Ireland",
+"label": "Dublin, County Dublin, Ireland",
 "lat": 53.3294,
 "lon": -6.2085
 },

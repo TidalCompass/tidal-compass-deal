@@ -13,7 +13,8 @@ for (const k of args) { const b = B[k]; if (!b) throw Error("no beach " + k);
   process.stdout.write(`    ${JSON.stringify(k)}: {
         "name": ${py(b.name)}, "area": ${py(b.area)}, "county": ${py(county)}, "country": ${py(country)}, "zone": ${py(b.zone)}, "lat": ${b.lat}, "lon": ${b.lon}, "faces": ${b.faces},
         "streams": ${py(b.streams)}, "left": ${py(b.left)}, "right": ${py(b.right)}, "cd": ${py(b.cd)},
-        "full_ms": ${py(b.vmax)}, "rule": None, "cur_sign": ${py(b.curSign ?? 1)},
+        "full_ms": ${py(b.vmax)}, "rule": ${b.streams && b.clock ? '"clock"' : "None"}, "clock": ${py(b.clock ?? null)}, "cur_sign": ${py(b.curSign ?? 1)},
+        "tide_fix": ${py(b.tide ?? null)},
         "weather_models": ${py(b.models)}, "vis_model": ${py(b.visModel ?? null)},
         "cell": ${py(b.cell)},
         "phy": NWS_PHY, "level": ${py(b.lvl)},

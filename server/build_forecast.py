@@ -288,10 +288,13 @@ def build(key: str, pool: ThreadPoolExecutor) -> dict:
         if len(mo_turns) >= 3 and b["level15"]:
             mo_turns = sharpen(pool, b, mo_turns)
     # Measured-gauge correction (web LATE, SIZE): the real tide runs `late` minutes after the model and is `size` times as big.
-    late, size = (b.get("tide_fix") or [0, 1])
-    if (late or size != 1) and not noaa:
+    # A third number (Solent, web LATE_HW, 24 Dec 2026) takes the place of `late` for high water only.
+    fix = list(b.get("tide_fix") or [0, 1])
+    late, size = fix[0] or 0, fix[1] if len(fix) > 1 and fix[1] is not None else 1
+    late_hw = fix[2] if len(fix) > 2 and fix[2] is not None else late
+    if (late or late_hw or size != 1) and not noaa:
         level = [(t + late * 60, h * size) for t, h in level]
-        mo_turns = [{**p, "t": p["t"] + late * 60, "h": p["h"] * size} for p in mo_turns]
+        mo_turns = [{**p, "t": p["t"] + (late_hw if p["k"] > 0 else late) * 60, "h": p["h"] * size} for p in mo_turns]
     if not level:
         missing.append("tide")
     if b["streams"] and not stream:
