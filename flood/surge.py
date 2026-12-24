@@ -35,8 +35,10 @@ def get(url):
 
 def beaches():
     for f in sorted((HERE.parent / "beaches").glob("*.js")):   # beaches kept in their own file
-        if f.name != "list.js":
+        if not f.name.startswith("list"):
             b = json.loads(re.search(r"TC_ENTRY = (.*);", f.read_text())[1])
+            if b.get("country") in ("US", "CA"):   # outside the Met Office wave model
+                continue
             yield b["key"], b["lat"], b["lon"], b["cell"], "NWSHELF_ANALYSISFORECAST_WAV_004_014/cmems_mod_nws_wav_anfc_1.5km_PT1H-i_202511/"
     src = (HERE.parent / "app.js").read_text()
     for m in re.finditer(r'key: "([\w-]+)", name:.*?lat: ([\d.-]+), lon: ([\d.-]+)(.*?)cell: "([^"]+)"(.*?)wav: "([^"]+)"', src, re.S):
