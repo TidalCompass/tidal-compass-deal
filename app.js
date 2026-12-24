@@ -1815,11 +1815,14 @@ function planAt(a, T) {
   // for each activity, in metres of the largest waves after those effects.
   // Raised 21 Dec 2026 (William: no warnings in gentle conditions); was swim 0.5/1.0, sup 0.3/0.6, kayak and sail 0.4/0.8, dive 0.3/0.6, surf 1.2/2.0.
   const ENTRY = { swim: [1.0, 1.6], sup: [0.9, 1.3], kayak: [0.9, 1.4], sail: [0.9, 1.4], dive: [0.9, 1.3], surf: [1.5, 2.5] };
-  // Swimming (William, 24 Dec 2026): only waves over 1m get a warning; up to 1m is an "i" comparing the largest waves with an adult's body,
-  // plus William's own words on steep beaches (Deal, Brighton) about getting knocked over getting in and out.
-  if (x != null && a === "swim" && x <= 1.0) add(0, `Waves up to ${metres(x)}: ${bodyHigh(x)}${/steep/.test(BEACH.shore ?? "") && x >= 0.3 ? ". Be careful getting in and out: where waves break on a steep bank there's a risk of getting knocked over" : ""}`, "i");
+  // Swimming (William, 24 Dec 2026): the same rule on every beach (no shore or period effects), on the largest waves:
+  // under 0.5m an i (body height); 0.5-1m an i plus getting in and out; over 1m a warning; over 1.8m adds stronger rip currents.
+  // Sources and the height conversion (an estimate): rulebook "Getting in and out".
+  if (x != null && a === "swim") {
+    if (x <= 1.0) add(0, `Waves up to ${metres(x)}: ${bodyHigh(x)}${x >= 0.5 ? ". Be careful getting in and out: if the waves break on a steep bank there's a risk of getting knocked over" : ""}`, "i");
+    else add(x > 1.8 ? 2 : 1, `Waves up to ${metres(x)}: a risk of being knocked over, hard getting in and out${x > 1.8 ? ", and stronger rip currents" : ""}`); }
   else if (x != null && ENTRY[a]) { const p = hr.p ?? 6, shore = BEACH.shoreK ?? 1;
-    const e = x * (p >= 10 ? 1.3 : p >= 8 ? 1.15 : 1) * shore, l = a === "swim" ? Math.max(1, band(e, ...ENTRY[a])) : band(e, ...ENTRY[a]), how = a === "swim" || a === "dive" ? "getting in and out" : "launching and landing";
+    const e = x * (p >= 10 ? 1.3 : p >= 8 ? 1.15 : 1) * shore, l = band(e, ...ENTRY[a]), how = a === "swim" || a === "dive" ? "getting in and out" : "launching and landing";
     add(l, l === 0 ? `Entry and exit: small waves at the shore (up to ${metres(x)})` : `Waves up to ${metres(x)}${hr.p != null && p >= 8 ? ` with ${[8, 11, 18].includes(Math.round(p)) ? "an" : "a"} ${Math.round(p)}s period` : ""}: ${l === 1 ? "harder" : "difficult"} ${how}${BEACH.shoreWarn ?? ""}`); }
   if (a === "swim") {
     // In the water the wind barely moves you (the stream does); it changes the sea state.
