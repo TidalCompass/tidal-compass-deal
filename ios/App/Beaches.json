@@ -14,6 +14,76 @@
 "lon": 1.3861
 },
 {
+"key": "dover",
+"name": "Dover",
+"label": "Dover, Kent, UK",
+"lat": 51.1135,
+"lon": 1.3043
+},
+{
+"key": "folkestone",
+"name": "Folkestone",
+"label": "Folkestone, Kent, UK",
+"lat": 51.0763,
+"lon": 1.184
+},
+{
+"key": "hythe",
+"name": "Hythe",
+"label": "Hythe, Kent, UK",
+"lat": 51.0696,
+"lon": 1.1097
+},
+{
+"key": "camber-sands",
+"name": "Camber Sands",
+"label": "Camber Sands, East Sussex, UK",
+"lat": 50.9333,
+"lon": 0.7874
+},
+{
+"key": "winchelsea-beach",
+"name": "Winchelsea Beach",
+"label": "Winchelsea Beach, East Sussex, UK",
+"lat": 50.9131,
+"lon": 0.7292
+},
+{
+"key": "hastings",
+"name": "Hastings",
+"label": "Hastings, East Sussex, UK",
+"lat": 50.8539,
+"lon": 0.5862
+},
+{
+"key": "st-leonards-on-sea",
+"name": "St Leonards-on-Sea",
+"label": "St Leonards-on-Sea, East Sussex, UK",
+"lat": 50.8428,
+"lon": 0.5029
+},
+{
+"key": "bexhill-on-sea",
+"name": "Bexhill-on-Sea",
+"label": "Bexhill-on-Sea, East Sussex, UK",
+"lat": 50.8365,
+"lon": 0.4716
+},
+{
+"key": "eastbourne",
+"name": "Eastbourne",
+"label": "Eastbourne, East Sussex, UK",
+"lat": 50.7623,
+"lon": 0.288
+},
+{
+"key": "seaford",
+"name": "Seaford",
+"label": "Seaford, East Sussex, UK",
+"lat": 50.7692,
+"lon": 0.0985
+},
+{
 "key": "brighton",
 "name": "Brighton",
 "label": "Brighton, East Sussex, UK",
@@ -24,8 +94,8 @@
 "key": "calshot",
 "name": "Calshot",
 "label": "Calshot, Hampshire, UK",
-"lat": 50.81433,
-"lon": -1.30906
+"lat": 50.8143,
+"lon": -1.3091
 },
 {
 "key": "portland",
@@ -73,7 +143,7 @@
 "key": "lerwick",
 "name": "Lerwick",
 "label": "Lerwick, Shetland, UK",
-"lat": 60.14096,
+"lat": 60.141,
 "lon": -1.1676
 },
 {

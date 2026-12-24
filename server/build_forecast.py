@@ -235,6 +235,11 @@ def build(key: str, pool: ThreadPoolExecutor) -> dict:
         mo_turns = turns(level) if len(level) > 20 else []
         if len(mo_turns) >= 3 and b["level15"]:
             mo_turns = sharpen(pool, b, mo_turns)
+    # Measured-gauge correction (web LATE, SIZE): the real tide runs `late` minutes after the model and is `size` times as big.
+    late, size = (b.get("tide_fix") or [0, 1])
+    if (late or size != 1) and not noaa:
+        level = [(t + late * 60, h * size) for t, h in level]
+        mo_turns = [{**p, "t": p["t"] + late * 60, "h": p["h"] * size} for p in mo_turns]
     if not level:
         missing.append("tide")
     if b["streams"] and not stream:
@@ -275,7 +280,13 @@ def build(key: str, pool: ThreadPoolExecutor) -> dict:
                 "waveFromDeg": num(m["wave_direction"][n]), "swellM": num(m["swell_wave_height"][n])}
         om_turns = turns([(t, num(h)) for t, h in zip(m["time"], m["sea_level_height_msl"]) if num(h) is not None])
 
-    level_at = dict(level)
+    def level_at_hour(t):
+        """Sea level at an exact hour, eased between the (possibly shifted) model points."""
+        for (ta, a), (tb, c) in zip(level, level[1:]):
+            if ta <= t <= tb:
+                return a + (c - a) * (t - ta) / ((tb - ta) or 1)
+        return None
+    level_at = {t: level_at_hour(t) for t in range(start, end + 1, HOUR)}
     # + = flowing to your LEFT as you look out to sea (curSign in app.js: -1 where left is west or south).
     sign = b.get("cur_sign", 1)
     stream_at = {t: v * sign for t, v in stream}
@@ -317,6 +328,8 @@ def build(key: str, pool: ThreadPoolExecutor) -> dict:
         # Stream along the shore: + = towards `left` (as you look out to sea); fullMs = top speed at strong springs;
         # rule = the beach's local stream rule (direction and turn times), which wins over the model's direction.
         "streams": {"left": b["left"], "right": b["right"], "fullMs": b["full_ms"], "rule": b["rule"],
+                    # rule "clock": [hours after HW when it turns to your left, and to your right] (web BEACH.clock)
+                    "clock": b.get("clock"),
                     "note": b.get("slack_note")} if b["streams"] else None,
         # Risk Awareness (web planAt, v=199): a real tide (not Llançà), surf rip currents, the activities offered here
         # (null = all), a note shown under the card, and the surf line (no beach has surf reports yet).
@@ -324,6 +337,8 @@ def build(key: str, pool: ThreadPoolExecutor) -> dict:
         "actsNote": b.get("acts_note"), "notSurf": b.get("not_surf"),
         # Why no streams are shown (Dunnet Bay, Lerwick); the app shows it in Data & safety.
         "noStreams": None if b["streams"] else b.get("no_streams"),
+        # A stream runs here but its times aren't confirmed: say so, with no direction or slack time (web UNSURE).
+        "streamsUnsure": (not b["streams"]) and b.get("streams_unsure", False),
         # Heights above chart datum only when they really are (a US beach whose NOAA tides failed falls back to Open-Meteo levels).
         "levelDatum": "chart datum" if cd is not None and (noaa or not b.get("noaa")) else "model mean sea level",
         "generatedAt": iso(now),

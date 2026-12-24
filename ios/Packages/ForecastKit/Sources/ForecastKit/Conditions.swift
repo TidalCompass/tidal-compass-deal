@@ -61,7 +61,7 @@ public extension Forecast {
             let s = min(1, max(0, share))
             return StreamState(towardsLeft: left, strength: s, speedKmh: s * sides.fullMs * 3.6, slackAt: turn)
         }
-        if sides.rule == "deal", let r = dealRule(at: date) {
+        if sides.rule == "deal" || sides.rule == "clock", let r = dealRule(at: date) {
             if inFlow {
                 let (_, v) = modelAt()
                 if (v > 0) == r.left { return state(r.left, abs(v) / sides.fullMs, r.turn) }
@@ -85,16 +85,20 @@ public extension Forecast {
     /// Hours after high water when Deal's stream turns south (William, 23 Dec 2026).
     static let dealTurnSouth = 4.0
 
+    /// The same shape for beaches with their own clock (web ruleStream, 24 Dec 2026): `streams.clock` = [A, S], hours after high
+    /// water when it turns to your left (A, negative = before HW) and to your right (S). Deal = [-2, 4].
     func dealRule(at date: Date) -> (left: Bool, share: Double, turn: Date)? {
-        let hw = tides.filter { $0.type == .high }
-        guard let i = hw.lastIndex(where: { $0.t.addingTimeInterval(-2 * hour) <= date }) else { return nil }
-        let x = date.timeIntervalSince(hw[i].t) / hour
-        let cycle = i + 1 < hw.count ? hw[i + 1].t.timeIntervalSince(hw[i].t) / hour : 12.42
-        let end = cycle - 2
+        let own = streams?.rule == "clock" ? streams?.clock : nil
+        let (a, south) = own.map { $0.count == 2 ? ($0[0], $0[1]) : (-2, Self.dealTurnSouth) } ?? (-2, Self.dealTurnSouth)
+        var hw = tides.filter { $0.type == .high }.map(\.t)
+        if own != nil, let first = hw.first { hw.insert(first.addingTimeInterval(-12.42 * hour), at: 0) }
+        guard let i = hw.lastIndex(where: { $0.addingTimeInterval(a * hour) <= date }) else { return nil }
+        let x = date.timeIntervalSince(hw[i]) / hour
+        let cycle = i + 1 < hw.count ? hw[i + 1].timeIntervalSince(hw[i]) / hour : 12.42
+        let end = cycle + a
         if x >= end { return nil }
-        let south = Self.dealTurnSouth
-        let v = x < south ? sin(.pi * (x + 2) / (south + 2)) : sin(.pi * (x - south) / (end - south))
-        return (x < south, min(1, max(0, v)), hw[i].t.addingTimeInterval((x < south ? south : end) * hour))
+        let v = x < south ? sin(.pi * (x - a) / (south - a)) : sin(.pi * (x - south) / (end - south))
+        return (x < south, min(1, max(0, v)), hw[i].addingTimeInterval((x < south ? south : end) * hour))
     }
 
     /// Local calendar day key ("2026-12-21") for a moment, in the beach's time zone.

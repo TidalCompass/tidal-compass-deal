@@ -31,6 +31,8 @@ public struct Forecast: Codable, Sendable, Equatable {
     public let emergency: String?
     /// Why no tidal streams are shown at a beach without them (Dunnet Bay, Lerwick; web app noStreams). Optional.
     public let noStreams: String?
+    /// A stream runs here but its times aren't confirmed: say so, with no direction or slack time (web UNSURE). Optional.
+    public let streamsUnsure: Bool?
     /// Risk Awareness inputs (web app v=199). All optional: older files lack them.
     /// A real tide here (false at Llançà, where it moves only a few centimetres).
     public let bigTide: Bool?
@@ -67,6 +69,8 @@ public struct StreamSides: Codable, Sendable, Equatable {
     public let fullMs: Double
     /// The beach's local stream rule, which wins over the model's direction ("deal"), or nil.
     public let rule: String?
+    /// rule "clock": [hours after high water when it turns to your left, and to your right] (web BEACH.clock, e.g. Dover [-2.09, 3.99]).
+    public let clock: [Double]?
     /// How well the slack water times have been checked here (web app slackNote), shown in Data & safety. Optional.
     public let note: String?
 }

@@ -181,3 +181,18 @@ final class NearestBeachTests: XCTestCase {
         XCTAssertEqual(Beaches.nearest(to: 51.3, 1.36, in: list)?.key, "sandwich-bay")
     }
 }
+
+final class ClockRuleTests: XCTestCase {
+    /// Dover's own clock (beaches/dover.js): turns north-east at HW-2.09h and south-west at HW+3.99h.
+    func testDoverClock() throws {
+        let url = try XCTUnwrap(Bundle.module.url(forResource: "dover", withExtension: "json", subdirectory: "Fixtures"))
+        let f = try Forecast.decode(Data(contentsOf: url))
+        XCTAssertEqual(f.streams?.rule, "clock")
+        let hw = try XCTUnwrap(f.tides.first { $0.type == .high && $0.t > f.hours[10].t })
+        let a = try XCTUnwrap(f.stream(at: hw.t.addingTimeInterval(3600)))
+        XCTAssertTrue(a.towardsLeft)   // north-east after HW
+        XCTAssertEqual(a.slackAt.timeIntervalSince(hw.t) / 3600, 3.99, accuracy: 0.01)
+        let b = try XCTUnwrap(f.stream(at: hw.t.addingTimeInterval(5 * 3600)))
+        XCTAssertFalse(b.towardsLeft)  // south-west
+    }
+}

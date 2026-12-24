@@ -17,6 +17,7 @@ struct ContentView: View {
     @State private var surgeBeach: String?   // the beach Flood Tide covers, so its data credit shows
     @State private var floodAlerts = UserDefaults.standard.bool(forKey: FloodMonitor.enabledKey)
     @State private var floodShownFor: String?   // the beach whose rising tide already warned this session
+    @State private var picker = false
     @State private var showSafety = !UserDefaults.standard.bool(forKey: "seenSafety")
 
     var body: some View {
@@ -59,6 +60,7 @@ struct ContentView: View {
         }
         .onAppear { openNearest() }
         .sheet(isPresented: $paywall) { PaywallView() }
+        .sheet(isPresented: $picker) { BeachPicker(current: store.beach) { key in Task { await store.select(key) } } }
         .fullScreenCover(isPresented: Binding(get: { !warnings.isEmpty }, set: { if !$0 { warnings = [] } })) {
             FloodWarningView(items: warnings) { surgeShut(); surgeShut = {} }
         }
@@ -130,7 +132,14 @@ struct ContentView: View {
         let h = f.conditions(at: shown)
         return VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
-                Text(f.name).font(.title.bold())
+                // Tap the place to search for another beach (as the web app's search box).
+                Button { picker = true } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "magnifyingglass").font(.headline)
+                        Text(f.name).font(.title.bold())
+                    }
+                }
+                .accessibilityLabel("Location: \(f.name). Search for a beach")
                 Spacer()
                 if let c = h?.airC { Text(Units.celsius(c)).font(.title.bold()) }
             }

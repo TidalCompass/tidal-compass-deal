@@ -269,3 +269,41 @@ BEACHES = {
         "not_surf": "Wrightsville Beach is a well-known surf beach, but surf reports aren't in the beta yet.",
     },
 }
+
+
+# ---------- Beaches in their own files (web app, since 24 Dec 2026) ----------
+# Each beach added after the first 17 is beaches/<key>.js in the repo root, `window.TC_ENTRY = {...}` (see beaches/README.md),
+# on top of the web app's UK_BEACH defaults. Read here so the server always has every beach the web app has.
+def _entries():
+    import json
+    import pathlib
+    folder = pathlib.Path(__file__).resolve().parent.parent / "beaches"
+    out = {}
+    for f in sorted(folder.glob("*.js")) if folder.is_dir() else []:
+        text = f.read_text(encoding="utf-8")
+        if "window.TC_ENTRY" not in text:
+            continue
+        e = json.loads(text[text.index("{", text.index("window.TC_ENTRY")):text.rindex("}") + 1])
+        streams = bool(e.get("streams"))
+        out[e["key"]] = {
+            "name": e["name"], "area": e.get("area", ""), "county": e["label"].split(", ")[1], "country": e["label"].split(", ")[2],
+            "zone": e.get("zone", "Europe/London"), "lat": e["lat"], "lon": e["lon"], "faces": e["faces"],
+            "streams": streams, "left": e.get("left"), "right": e.get("right"), "cd": e.get("cd"),
+            "full_ms": e.get("vmax", 0.9), "rule": "clock" if streams and e.get("clock") else None, "clock": e.get("clock"),
+            "cur_sign": e.get("curSign", 1),
+            # [minutes the real tide runs later than the model, how big it is against the model's] (web LATE, SIZE)
+            "tide_fix": e.get("tide"),
+            "weather_models": e.get("models", "ukmo_seamless,best_match"), "vis_model": e.get("visModel"),
+            "cell": e["cell"], "phy": NWS_PHY, "level": "ssh_anfc_1.5km-2D_PT1H-i_202511/zos",
+            "level15": "ssh_anfc_1.5km-2D_PT15M-i_202511/zos",
+            "current": f"cur_anfc_1.5km-2D_PT1H-i_202511/{e.get('cur', 'uo')}" if streams else None,
+            "wav": NWS_WAV,
+            "slack_note": e.get("slackNote"), "no_streams": e.get("noStreams"), "streams_unsure": bool(e.get("streamsUnsure")),
+            "big_tide": e.get("bigTide", True), "rip": bool(e.get("rip")), "acts": e.get("acts"),
+            "acts_note": e.get("actsNote"), "not_surf": e.get("notSurf"),
+        }
+    return out
+
+
+for _k, _v in _entries().items():
+    BEACHES.setdefault(_k, _v)

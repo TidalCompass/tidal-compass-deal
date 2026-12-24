@@ -25,10 +25,27 @@ for m in re.finditer(r'key: "([\w-]+)"', src[start:]):
         continue
     obj, _ = dec.raw_decode(src, j + len("map: "))
     maps[key] = {k: obj[k] for k in ("w", "up", "d", "b", "pier", "lm") if k in obj}
-# The beach list too (key, name, label, position), for opening on the beach nearest the phone (web NEAR, v=226).
+# Beaches in their own files (beaches/<key>.js, window.TC_ENTRY) have their maps there.
+for f in sorted((root / "beaches").glob("*.js")):
+    t = f.read_text()
+    if "window.TC_ENTRY" in t:
+        e = json.loads(t[t.index("{", t.index("window.TC_ENTRY")):t.rindex("}") + 1])
+        if "map" in e and e["key"] not in maps:
+            maps[e["key"]] = {k: e["map"][k] for k in ("w", "up", "d", "b", "pier", "lm") if k in e["map"]}
+# The beach list (key, name, label, position), for the beach picker and the nearest beach: beaches/list.js (every beach,
+# clockwise), else the BEACHES table.
 beaches = []
-for m in re.finditer(r'\n  "?([\w-]+)"?: \{ key: "([\w-]+)", name: "([^"]+)",.*?label: "([^"]+)",.*?lat: ([-\d.]+), lon: ([-\d.]+)', src[start:src.index("\n};", start)]):
-    beaches.append({"key": m.group(2), "name": m.group(3), "label": m.group(4), "lat": float(m.group(5)), "lon": float(m.group(6))})
+lst = root / "beaches/list.js"
+if lst.exists():
+    t = lst.read_text()
+    for key, label, lat, lon in json.loads(t[t.index("["):t.rindex("]") + 1]):
+        beaches.append({"key": key, "name": label.split(", ")[0], "label": label, "lat": lat, "lon": lon})
+# ...plus any beach in the BEACHES table the list doesn't have yet.
+have = {b["key"] for b in beaches}
+if True:
+    for m in re.finditer(r'\n  "?([\w-]+)"?: \{ key: "([\w-]+)", name: "([^"]+)",.*?label: "([^"]+)",.*?lat: ([-\d.]+), lon: ([-\d.]+)', src[start:src.index("\n};", start)]):
+        if m.group(2) not in have:
+            beaches.append({"key": m.group(2), "name": m.group(3), "label": m.group(4), "lat": float(m.group(5)), "lon": float(m.group(6))})
 (root / "ios/App/Beaches.json").write_text(json.dumps(beaches, ensure_ascii=False, indent=0))
 print(f"{len(beaches)} beaches -> ios/App/Beaches.json")
 out = root / "ios/App/Maps.json"
