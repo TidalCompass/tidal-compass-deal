@@ -2650,7 +2650,13 @@ const SEA_SENSE = [
   { id: 10, town: "Gorran Haven", lat: 50.2425, lon: -4.7880, name: "Aly Swims Cornwall", org: "Aly", acts: ["swim"], url: "https://www.alyswimscornwall.co.uk/", photo: "https://www.alyswimscornwall.co.uk/wp-content/uploads/2025/04/IMG_6680-e1744816203128.webp", hero: "https://www.alyswimscornwall.co.uk/wp-content/uploads/2025/04/blob-b1ea3f1.webp", pics: ["https://www.alyswimscornwall.co.uk/wp-content/uploads/2025/04/IMG_1270.webp"], bio: "Coached wild sea swimming from Gorran Haven, where Aly swims every day, along the Roseland coast of south Cornwall. Aly and Spence run three-day coached swim breaks with four in-water sessions, plus private and group swims, mixing coaching with time to explore the coast and enjoy the sea.", addr: "Swims start from Gorran Haven, Cornwall.", map: {"w":340,"h":160,"km":32,"d":"M195.7 4.9L196.9 13.8L189.1 11.2L181.8 17.6L173.7 30.9L177.8 37.1L173.1 41.5L174.1 48.1L170.7 48.1L174.7 48.4L171.7 57.2L187.2 63.4L182.9 64.2L184.7 67.9L172.4 76.6L170.6 82.1L175.5 85.6L162.8 93.8L162.0 107.1L157.1 108.1L149.2 94.2L131.5 92.3L129.7 86.5L123.3 89.5L113.7 87.7L105.2 93.4L103.3 101.1L98.1 101.7L88.8 114.6L83.6 115.7L82.1 124.0L77.5 124.4L77.1 129.7L71.3 134.6L68.9 135.5L67.5 127.7L60.4 122.3L48.6 123.6L33.9 139.3L34.3 147.4L29.7 147.1L30.1 160.0L14.4 160.0L14.8 159.0L17.6 156.7L18.3 154.2L12.4 159.4L13.3 154.6L11.3 144.4L12.1 160.0L-0.0 160.0L-0.0 100.7L2.7 98.2L5.8 104.4L22.5 97.5L23.7 90.8L15.0 99.3L-0.0 97.9L-0.0 83.1L0.5 81.9L-0.0 81.6L-0.0 73.2L1.8 72.2L2.3 61.7L9.0 43.1L13.3 39.0L7.1 43.6L-0.0 59.6L-0.0 0.0L188.9 0.0L195.7 4.9ZM0.9 69.4L-0.0 69.7L-0.0 67.9L0.9 69.4Z","t":[[44,21,"Probus"]]} },
 ].filter(c => !c.off)   // off: true on a coach's line takes their listing down straight away
   .map(c => ({ ...c, claimed: false, lat: c.lat ?? BEACHES[c.B]?.lat, lon: c.lon ?? BEACHES[c.B]?.lon })).filter(c => c.lat != null);
-const SAMPLE_COACHES = SEA_SENSE;
+const SAMPLE_COACHES = [...SEA_SENSE];
+// Everyone else from the coach sheet with their own website (William, 24 Dec 2026), added in groups, Kent first then clockwise.
+// Kept in coaches/coaches.json so the app stays small; off: true on a line takes that coach down straight away.
+let coachesMore = false;
+fetch("coaches/coaches.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : []).then(d => {
+  SAMPLE_COACHES.push(...d.filter(c => !c.off && c.lat != null).map(c => ({ ...c, claimed: false })));
+}).catch(() => {}).finally(() => { coachesMore = true; if ($("coachView") && !$("coachView").hidden) renderCoach(); });
 const BIO = { swim: "open water swimming, from first dips to longer sea swims", sup: "paddleboarding, from first strokes to sea trips", kayak: "sea kayaking, from sheltered bays to coastal journeys",
   sail: "dinghy sailing, from first sails to racing", dive: "scuba diving, from try-dives to advanced courses", surf: "surfing, from foam boards to green waves", boat: "powerboat handling and passage planning",
   walk: "guided coastal walks, from rock pools to cliff paths", fish: "sea angling, from first casts off the beach to rock and boat fishing" };
@@ -2722,7 +2728,7 @@ function renderCoach() {
   $("coachCard").className = "coach-list";
   const banner = "";   // preview line taken out (William, 24 Dec 2026)
   if (coachLink) { const slug = n => n.toLowerCase().replace(/&/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    const l = SAMPLE_COACHES.find(x => slug(x.name) === coachLink); coachLink = null;
+    const l = SAMPLE_COACHES.find(x => slug(x.name) === coachLink); if (l || coachesMore) coachLink = null;
     if (l) { coachAct = l.acts[0]; coachOpen = l.id; renderCoach(); return; } }
   if (coachOpen) { const c = SAMPLE_COACHES.find(x => x.id === coachOpen), km = coachKm(c);
     const back = backStrip("coachBack", "Coach Finder");
