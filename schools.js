@@ -21,7 +21,7 @@ window.SeaSense = (() => {
       <li><b>A Sea Sense Day</b> with a local coach</li>
       <li><b>The Book of Tides</b>, a digital copy for every family</li>
       <li><b>A Sea Sense pack</b> before each of the six school holidays for a year</li>
-      <li class="new"><b>3D Beach Forecast</b>, this app, free for every family for a year</li></ul></section>
+      <li class="new"><b>3D Beach Forecast</b>, the full iPhone app, free for every family for a year</li></ul></section>
     <section><h2>How it works</h2><ol class="ss-steps">
       <li><b>You register a school.</b> Anyone can: parents, carers, teachers or neighbours.</li>
       <li><b>We show funders the demand.</b> Local sponsors and grants pay, so it's free for the school.</li>
