@@ -1,0 +1,47 @@
+# Checks the next beaches in locations/queue.json every hour, in GitHub's cloud (free for a public repository).
+# Results go to the "location-checks" branch, so the app's own branch is never touched. Progress page: /locations/
+name: Location checks
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: Beach key to check now (leave empty for the next in the queue)
+        required: false
+  push:
+    branches: [main]
+    paths: ["locations/**", ".github/workflows/locations.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: location-checks
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r locations/requirements.txt
+      - run: python locations/test_tides.py
+      - name: Fetch earlier results
+        run: |
+          git config user.name "Location checker"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code origin location-checks; then
+            git fetch origin location-checks && git worktree add results-branch FETCH_HEAD && cd results-branch && git checkout -B location-checks
+          else
+            git worktree add --detach results-branch && cd results-branch && git checkout --orphan location-checks && git rm -rfq .
+          fi
+      - name: Check beaches
+        env:
+          ONLY: ${{ inputs.only }}
+        run: python locations/check.py --out results-branch/results --minutes 48 ${ONLY:+--only "$ONLY"}
+      - name: Save results
+        if: always()
+        run: |
+          cd results-branch && git add results
+          git diff --cached --quiet || { git commit -qm "Location checks" && git push origin HEAD:location-checks; }

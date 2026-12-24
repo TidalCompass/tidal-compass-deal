@@ -1,0 +1,28 @@
+// Every beach in the app, clockwise round each island: key, label, position. Built by build.py.
+window.TC_LIST = [
+  ["deal", "Deal, Kent, UK", 51.22, 1.42],
+  ["st-margarets-bay", "St Margaret's Bay, Kent, UK", 51.1511, 1.3861],
+  ["dover", "Dover, Kent, UK", 51.1135, 1.3043],
+  ["folkestone", "Folkestone, Kent, UK", 51.0763, 1.184],
+  ["hythe", "Hythe, Kent, UK", 51.0696, 1.1097],
+  ["camber-sands", "Camber Sands, East Sussex, UK", 50.9333, 0.7874],
+  ["winchelsea-beach", "Winchelsea Beach, East Sussex, UK", 50.9131, 0.7292],
+  ["hastings", "Hastings, East Sussex, UK", 50.8539, 0.5862],
+  ["st-leonards-on-sea", "St Leonards-on-Sea, East Sussex, UK", 50.8428, 0.5029],
+  ["bexhill-on-sea", "Bexhill-on-Sea, East Sussex, UK", 50.8365, 0.4716],
+  ["eastbourne", "Eastbourne, East Sussex, UK", 50.7623, 0.288],
+  ["seaford", "Seaford, East Sussex, UK", 50.7692, 0.0985],
+  ["brighton", "Brighton, East Sussex, UK", 50.8189, -0.1413],
+  ["calshot", "Calshot, Hampshire, UK", 50.8143, -1.3091],
+  ["portland", "Portland Bill, Dorset, UK", 50.5132, -2.4566],
+  ["wembury", "Wembury, Devon, UK", 50.3177, -4.085],
+  ["ilfracombe", "Ilfracombe, Devon, UK", 51.2109, -4.1217],
+  ["manorbier", "Manorbier, Pembrokeshire, UK", 51.6426, -4.8054],
+  ["lytham-st-annes", "Lytham St Annes, Lancashire, UK", 53.752, -3.04],
+  ["dunnet-bay", "Dunnet Bay, Caithness, UK", 58.6048, -3.3568],
+  ["lerwick", "Lerwick, Shetland, UK", 60.141, -1.1676],
+  ["bamburgh", "Bamburgh, Northumberland, UK", 55.6104, -1.7068],
+  ["south-shields", "South Shields, Tyne and Wear, UK", 54.9987, -1.4106],
+  ["margate", "Margate, Kent, UK", 51.3926, 1.3979],
+  ["sandwich-bay", "Sandwich Bay, Kent, UK", 51.2662, 1.3902]
+];

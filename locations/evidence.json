@@ -1,0 +1,180 @@
+{
+ "about": "What people and publications say, for the slack water cross-check. after_hw = hours after high water at the named port (or 'here'). Always give the source; never copy Admiralty tables or charts in.",
+ "beaches": {
+  "deal": [
+   {"kind": "high_water", "port": "Dover", "minutes": 9, "source": "tidetimes.org.uk, average of two weeks"},
+   {"kind": "local", "port": "here", "source": "William's Deal rule (settled 23 Dec 2026)", "turns": [{"to": "N", "after_hw": -2}, {"to": "S", "after_hw": 4}]},
+   {"kind": "guide", "port": "Dover", "source": "Tower Hamlets Canoe Club, North Foreland to Dover", "link": "https://towerhamletscanoeclub.co.uk/wiki/East_Kent_Coast:_North_Foreland_to_Dover", "turns": [{"to": "N", "after_hw": -1.5}, {"to": "S", "after_hw": 4.5}]}
+  ],
+  "portland": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, rounding Portland Bill", "link": "https://eoceanic.com/sailing/routes/51/", "turns": [{"to": "W", "after_hw": -1}, {"to": "E", "after_hw": 5}]}
+  ],
+  "dun-laoghaire": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, Dalkey Sound and the south of Dublin Bay", "link": "https://eoceanic.com/sailing/routes/11/dublin_to_kiliney_bay_via_dalkey_sound", "turns": [{"to": "NW", "after_hw": -6}, {"to": "SE", "after_hw": 0}]}
+  ],
+  "dublin": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, Dalkey Sound and the south of Dublin Bay", "link": "https://eoceanic.com/sailing/routes/11/dublin_to_kiliney_bay_via_dalkey_sound", "turns": [{"to": "NW", "after_hw": -6}, {"to": "SE", "after_hw": 0}]}
+  ],
+  "bray": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, Dalkey Island to Wicklow Head", "link": "https://api.eoceanic.com/sailing/harbours/50/resources", "turns": [{"to": "NNE", "after_hw": 5.75}, {"to": "SSW", "after_hw": -0.25}]},
+   {"kind": "guide", "port": "Dublin Port", "source": "Visit My Harbour, off Bray", "link": "https://visitmyharbour.com/harbours/east-and-south-of-ireland/bray/expanded.asp", "turns": [{"to": "NNE", "after_hw": 5}, {"to": "SSW", "after_hw": -0.75}]}
+  ],
+  "greystones": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, Dalkey Island to Wicklow Head", "link": "https://api.eoceanic.com/sailing/harbours/50/resources", "turns": [{"to": "NNE", "after_hw": 5.75}, {"to": "SSW", "after_hw": -0.25}]}
+  ],
+  "wicklow": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, Dalkey Island to Wicklow Head", "link": "https://api.eoceanic.com/sailing/harbours/50/resources", "turns": [{"to": "NNE", "after_hw": 5.75}, {"to": "SSW", "after_hw": -0.25}]},
+   {"kind": "guide", "port": "Dublin Port", "source": "eOceanic, Wicklow Head to the Arklow Bank", "link": "https://api.eoceanic.com/sailing/harbours/48/resources", "turns": [{"to": "NNE", "after_hw": -6.2}, {"to": "SSW", "after_hw": 0}]}
+  ],
+  "arklow": [
+   {"kind": "guide", "port": "Dublin Port", "source": "eOceanic, Wicklow Head to the Arklow Bank", "link": "https://api.eoceanic.com/sailing/harbours/48/resources", "turns": [{"to": "NNE", "after_hw": -6.2}, {"to": "SSW", "after_hw": 0}]}
+  ],
+  "howth": [
+   {"kind": "guide", "port": "Dublin Port", "source": "eOceanic, Howth Sound", "link": "https://eoceanic.com/sailing/harbours/72/resources/", "turns": [{"to": "NW", "after_hw": 4.5}, {"to": "SE", "after_hw": -1.5}]}
+  ],
+  "skerries": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, Skerries, close inshore", "link": "https://eoceanic.com/sailing/harbours/79/resources/", "turns": [{"to": "SSE", "after_hw": -0.5}, {"to": "NNW", "after_hw": 6.5}]},
+   {"kind": "guide", "port": "Dublin Port", "source": "Oileáin island guide, among the Skerries islands", "link": "https://oileain.online/viewdownload-oileain/", "turns": [{"to": "NNW", "after_hw": 4.5}, {"to": "SSE", "after_hw": -1.5}]}
+  ],
+  "donaghadee": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, Donaghadee Sound", "link": "https://www.eoceanic.com/sailing/routes/65/donaghadee_sound", "turns": [{"to": "SE", "after_hw": 4.75}, {"to": "NW", "after_hw": -1.25}]},
+   {"kind": "guide", "port": "Bangor", "source": "Oileáin island guide, Donaghadee Sound", "link": "https://oileain.online/viewdownload-oileain/", "turns": [{"to": "SE", "after_hw": 5}, {"to": "NW", "after_hw": -1}]}
+  ],
+  "bangor": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, off Bangor", "link": "https://eoceanic.com/sailing/harbours/118/resources/", "turns": [{"to": "SE", "after_hw": 4.917}, {"to": "NW", "after_hw": -1.25}]}
+  ],
+  "portrush": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, the Skerries off Portrush", "link": "https://eoceanic.com/sailing/harbours/153/resources/", "turns": [{"to": "E", "after_hw": -3.75}, {"to": "W", "after_hw": 0}]},
+   {"kind": "guide", "port": "Bangor", "source": "Oileáin island guide, Skerries Sound", "link": "https://oileain.online/viewdownload-oileain/", "turns": [{"to": "E", "after_hw": -6}, {"to": "W", "after_hw": 1}]}
+  ],
+  "portstewart": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, off Portstewart Point", "link": "https://eoceanic.com/sailing/harbours/153/resources/", "turns": [{"to": "E", "after_hw": -4}, {"to": "W", "after_hw": 1}]}
+  ],
+  "ballycastle": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, inshore at Ballycastle", "link": "https://eoceanic.com/sailing/harbours/152/resources/", "turns": [{"to": "W", "after_hw": -3}, {"to": "E", "after_hw": 2}]}
+  ],
+  "kilkee": [
+   {"kind": "guide", "port": "Galway Port", "source": "eOceanic, Loop Head to Galway Bay", "link": "https://eoceanic.com/sailing/harbours/218/resources/", "turns": [{"to": "NE", "after_hw": -3.333}, {"to": "SW", "after_hw": 3.083}]}
+  ],
+  "gorey": [
+   {"kind": "guide", "port": "here", "source": "Ports of Jersey pilot syllabus 2025, Grouville Bay", "link": "https://cdn.ports.je/web/Pilotage-directions-and-general-syllabus-and-information-for-Jersey.pdf", "turns": [{"to": "N", "after_hw": -3}, {"to": "S", "after_hw": 3}]}
+  ],
+  "st-clement": [
+   {"kind": "guide", "port": "here", "source": "Ports of Jersey pilot syllabus 2025, La Conchière (off the south-east corner)", "link": "https://cdn.ports.je/web/Pilotage-directions-and-general-syllabus-and-information-for-Jersey.pdf", "turns": [{"to": "NE", "after_hw": -3}, {"to": "SW", "after_hw": 3}]}
+  ],
+  "st-ouens-bay": [
+   {"kind": "guide", "port": "here", "source": "Ports of Jersey pilot syllabus 2025, St Ouen's Bay", "link": "https://cdn.ports.je/web/Pilotage-directions-and-general-syllabus-and-information-for-Jersey.pdf", "turns": [{"to": "N", "after_hw": -3}, {"to": "S", "after_hw": 3}]}
+  ],
+  "st-peter-port": [
+   {"kind": "guide", "port": "here", "source": "BSAC dive expedition 2011, wreck just off St Peter Port", "link": "https://www.bsac.com/document/guernsey-herm-and-sark-expeditions/ulsacex11report.pdf", "turns": [{"to": "S", "after_hw": 1}, {"to": "N", "after_hw": -5.2}]}
+  ],
+  "braye": [
+   {"kind": "guide", "port": "here", "source": "Alderney harbour chart notes, the Swinge", "link": "https://ha2.hisse-et-oh.com/store/medias/sailing/66b/499/f64/original/66b499f6426dd84384a88dc6.pdf", "turns": [{"to": "SW", "after_hw": 2.5}, {"to": "NE", "after_hw": -3.7}]}
+  ],
+  "church-cove": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, Lizard Point", "link": "https://eoceanic.com/sailing/routes/48/coastal_overview_for_lizard_point_to_land%27s_end", "turns": [{"to": "WSW", "after_hw": -1.75}, {"to": "ENE", "after_hw": 3.5}]}
+  ],
+  "gwithian-and-godrevy": [
+   {"kind": "guide", "port": "Dover", "source": "South West Sea Kayaking, Cape Cornwall to St Ives", "link": "https://issuu.com/pesdapress/docs/south_west_sea_kayaking_sample", "turns": [{"to": "NE", "after_hw": 2}, {"to": "SW", "after_hw": -4}]}
+  ],
+  "gwynver": [
+   {"kind": "guide", "port": "Dover", "source": "South West Sea Kayaking, inshore from Sennen to Cape Cornwall", "link": "https://issuu.com/pesdapress/docs/south_west_sea_kayaking_sample", "turns": [{"to": "N", "after_hw": -3}, {"to": "S", "after_hw": 2}]}
+  ],
+  "hayle-towans": [
+   {"kind": "guide", "port": "Dover", "source": "South West Sea Kayaking, Cape Cornwall to St Ives", "link": "https://issuu.com/pesdapress/docs/south_west_sea_kayaking_sample", "turns": [{"to": "NE", "after_hw": 2}, {"to": "SW", "after_hw": -4}]}
+  ],
+  "kennack-sands": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, Lizard Point", "link": "https://eoceanic.com/sailing/routes/48/coastal_overview_for_lizard_point_to_land%27s_end", "turns": [{"to": "WSW", "after_hw": -1.75}, {"to": "ENE", "after_hw": 3.5}]}
+  ],
+  "sennen-cove": [
+   {"kind": "guide", "port": "Dover", "source": "South West Sea Kayaking, inshore from Sennen to Cape Cornwall", "link": "https://issuu.com/pesdapress/docs/south_west_sea_kayaking_sample", "turns": [{"to": "N", "after_hw": -3}, {"to": "S", "after_hw": 2}]}
+  ],
+  "east-runton": [
+   {"kind": "guide", "port": "here", "source": "Finstrokes shore dive, Sheringham", "link": "https://finstrokes.com/shore-dive/sheringham-gullies", "turns": [{"to": "W", "after_hw": 2}, {"to": "E", "after_hw": -5.2}]}
+  ],
+  "sandsend": [
+   {"kind": "guide", "port": "here", "source": "Whitby Harbour passage plan, Rock Buoy", "link": "https://www.northyorks.gov.uk/sites/default/files/2026-03/Whitby%20Port%20Passage%20Plan_0.pdf", "turns": [{"to": "NW", "after_hw": 2}, {"to": "SE", "after_hw": -4.2}]}
+  ],
+  "bamburgh": [
+   {"kind": "guide", "port": "Dover", "source": "Visit My Harbour, Farne Islands", "link": "https://www.visitmyharbour.com/harbours/north-east-england/farne-islands-lindisfarne/expanded.asp", "turns": [{"to": "SE", "after_hw": 1}, {"to": "NW", "after_hw": -5}]}
+  ],
+  "beadnell-bay": [
+   {"kind": "guide", "port": "Dover", "source": "Visit My Harbour, Farne Islands", "link": "https://www.visitmyharbour.com/harbours/north-east-england/farne-islands-lindisfarne/expanded.asp", "turns": [{"to": "SE", "after_hw": 1}, {"to": "NW", "after_hw": -5}]}
+  ],
+  "east-wittering-and-bracklesham-bay": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, Looe Channel off Selsey Bill", "link": "https://www.eoceanic.com/sailing/routes/52/selsey_bill_to_dover_with_a_favourable_tide_all_the_way", "turns": [{"to": "E", "after_hw": 4.75}, {"to": "W", "after_hw": -1.25}]}
+  ],
+  "belhaven-bay": [
+   {"kind": "guide", "port": "Leith", "source": "US Sailing Directions Pub. 192, outer Firth of Forth, south side", "link": "https://www.scribd.com/document/714547563/Pub192bk", "turns": [{"to": "W", "after_hw": -6.75}, {"to": "E", "after_hw": -0.5}]}
+  ],
+  "dunnet-bay": [
+   {"kind": "guide", "port": "Dover", "source": "Caithness.org, west end of the Pentland Firth, off Dunnet Head", "link": "https://caithness.org/pentlandfirth2/tides.htm", "turns": [{"to": "E", "after_hw": -4.833}, {"to": "W", "after_hw": 2.167}]},
+   {"kind": "guide", "port": "Dover", "source": "University of Strathclyde, south of Hoy", "link": "https://www.esru.strath.ac.uk/EandE/Web_sites/03-04/marine/Resource_Map_2.htm", "turns": [{"to": "E", "after_hw": -3}, {"to": "W", "after_hw": 3}]}
+  ],
+  "sandwood-bay": [
+   {"kind": "guide", "port": "Ullapool", "source": "Pesda Press, Cape Wrath", "link": "https://issuu.com/pesdapress/docs/ne_scotland_sea_kayaking_sample", "turns": [{"to": "NE", "after_hw": -3.833}, {"to": "SW", "after_hw": 2.583}]}
+  ],
+  "sango-sands": [
+   {"kind": "guide", "port": "Ullapool", "source": "Pesda Press, east of Cape Wrath", "link": "https://issuu.com/pesdapress/docs/ne_scotland_sea_kayaking_sample", "turns": [{"to": "E", "after_hw": -2.333}, {"to": "W", "after_hw": 3.833}]}
+  ],
+  "coldingham-bay": [
+   {"kind": "guide", "port": "Leith", "source": "Visit My Harbour, St Abb's Head", "link": "https://www.visitmyharbour.com/harbours/east-and-north-scotland/eyemouth/expanded.asp", "turns": [{"to": "SE", "after_hw": -3.75}]}
+  ],
+  "aberdaron": [
+   {"kind": "guide", "port": "Dover", "source": "Yachting forum, Bardsey Sound", "link": "https://forums.ybw.com/threads/bardsey-sound.126401/", "turns": [{"to": "NW", "after_hw": 5}, {"to": "SE", "after_hw": -1}]}
+  ],
+  "porthor": [
+   {"kind": "guide", "port": "Dover", "source": "Yachting forum, Bardsey Sound", "link": "https://forums.ybw.com/threads/bardsey-sound.126401/", "turns": [{"to": "NW", "after_hw": 5}, {"to": "SE", "after_hw": -1}]}
+  ],
+  "whitesands-bay": [
+   {"kind": "guide", "port": "Milford Haven", "source": "Yachting Monthly, Ramsey Sound", "link": "https://www.pressreader.com/uk/yachting-monthly/20170901/283081299351335", "turns": [{"to": "N", "after_hw": -3.417}, {"to": "S", "after_hw": 3}]}
+  ],
+  "southerndown": [
+   {"kind": "guide", "port": "Avonmouth Portbury", "source": "Pesda Press, Tusker Rock", "link": "https://issuu.com/pesdapress/docs/10tuskerrock/1", "turns": [{"to": "SE", "after_hw": 5.583}, {"to": "W", "after_hw": -0.583}]}
+  ],
+  "benone-strand-and-downhill": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, off Portstewart Point", "link": "https://eoceanic.com/sailing/harbours/153/resources/", "turns": [{"to": "E", "after_hw": -4}, {"to": "W", "after_hw": 1}]}
+  ],
+  "castlerock": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, off Portstewart Point", "link": "https://eoceanic.com/sailing/harbours/153/resources/", "turns": [{"to": "E", "after_hw": -4}, {"to": "W", "after_hw": 1}]}
+  ],
+  "portballintrae": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, the Skerries off Portrush", "link": "https://eoceanic.com/sailing/harbours/153/resources/", "turns": [{"to": "E", "after_hw": -3.75}, {"to": "W", "after_hw": 0}]},
+   {"kind": "guide", "port": "Bangor", "source": "Oileáin island guide, Skerries Sound", "link": "https://oileain.online/viewdownload-oileain/", "turns": [{"to": "E", "after_hw": -6}, {"to": "W", "after_hw": 1}]}
+  ],
+  "doughmore": [
+   {"kind": "guide", "port": "Galway Port", "source": "eOceanic, Loop Head to Galway Bay", "link": "https://eoceanic.com/sailing/harbours/218/resources/", "turns": [{"to": "NE", "after_hw": -3.333}, {"to": "SW", "after_hw": 3.083}]}
+  ],
+  "fanore": [
+   {"kind": "guide", "port": "Galway Port", "source": "eOceanic, Loop Head to Galway Bay", "link": "https://eoceanic.com/sailing/harbours/218/resources/", "turns": [{"to": "NE", "after_hw": -3.333}, {"to": "SW", "after_hw": 3.083}]}
+  ],
+  "lahinch": [
+   {"kind": "guide", "port": "Galway Port", "source": "eOceanic, Loop Head to Galway Bay", "link": "https://eoceanic.com/sailing/harbours/218/resources/", "turns": [{"to": "NE", "after_hw": -3.333}, {"to": "SW", "after_hw": 3.083}]}
+  ],
+  "spanish-point": [
+   {"kind": "guide", "port": "Galway Port", "source": "eOceanic, Loop Head to Galway Bay", "link": "https://eoceanic.com/sailing/harbours/218/resources/", "turns": [{"to": "NE", "after_hw": -3.333}, {"to": "SW", "after_hw": 3.083}]}
+  ],
+  "barley-cove": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, coast east of Mizen Head", "link": "https://api.eoceanic.com/sailing/harbours/361/resources", "turns": [{"to": "E", "after_hw": 0.5}, {"to": "W", "after_hw": -5.75}]}
+  ],
+  "brandon-bay": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, Magharee Sound", "link": "https://eoceanic.com/sailing/harbours/214/resources/", "turns": [{"to": "E", "after_hw": -1}, {"to": "W", "after_hw": 5}]}
+  ],
+  "coumeenole": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, Blasket Sound", "link": "https://eoceanic.com/sailing/routes/12/navigating_blasket_sound", "turns": [{"to": "N", "after_hw": -1.333}, {"to": "S", "after_hw": 4.667}]}
+  ],
+  "annestown": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, off Stradbally", "link": "https://www.eoceanic.com/sailing/harbours/28/resources/", "turns": [{"to": "W", "after_hw": -1}, {"to": "E", "after_hw": 5.25}]}
+  ],
+  "bunmahon": [
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, off Stradbally", "link": "https://www.eoceanic.com/sailing/harbours/28/resources/", "turns": [{"to": "W", "after_hw": -1}, {"to": "E", "after_hw": 5.25}]}
+  ],
+  "brittas-bay": [
+   {"kind": "guide", "port": "Dublin Port", "source": "eOceanic, Wicklow Head to the Arklow Bank", "link": "https://api.eoceanic.com/sailing/harbours/48/resources", "turns": [{"to": "NNE", "after_hw": -6.2}, {"to": "SSW", "after_hw": 0}]}
+  ],
+  "magheramore": [
+   {"kind": "guide", "port": "Dublin Port", "source": "eOceanic, Wicklow Head to the Arklow Bank", "link": "https://api.eoceanic.com/sailing/harbours/48/resources", "turns": [{"to": "NNE", "after_hw": -6.2}, {"to": "SSW", "after_hw": 0}]}
+  ]
+ },
+ "signed_off": {}
+}

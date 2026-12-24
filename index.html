@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tidal Compass · Deal</title>
 <meta name="description" content="Tidal Compass 3D Beach Forecast for Deal, Kent: tidal streams, wind, swell and tide drawn together, as seen from the beach. Beta.">
+<meta name="robots" content="noimageindex">
 <meta name="theme-color" content="#FFD700">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,9 +14,10 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=104">
+<link rel="stylesheet" href="style.css?v=153">
 </head>
 <body>
+<button type="button" class="ss-bar" id="schoolsBar" hidden>Sign up to the Sea Sense Programme<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
 <main id="app">
   <header class="top">
     <button type="button" class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menu">
@@ -24,10 +26,16 @@
     <div class="brand"></div>
     <img class="logo" src="logo-132.png" width="44" height="44" alt="Tide School">
     <nav class="menu" id="menu" hidden>
-      <button type="button" data-menu="about">About &amp; safety</button>
+      <button type="button" data-menu="founder" id="founderBtn" hidden>About</button>
+      <button type="button" data-menu="about" id="safetyBtn">About &amp; safety</button>
       <button type="button" data-menu="data">Data sources</button>
+      <button type="button" data-menu="schools" id="schoolsBtn" hidden>Sea Sense for schools</button>
+      <button type="button" data-menu="datasafety" hidden>Data &amp; safety</button>
+      <button type="button" data-menu="fbhub" hidden>Feedback</button>
       <button type="button" data-menu="install">Add to Home Screen</button>
       <button type="button" data-menu="learn">Learn to read the sea</button>
+      <button type="button" data-menu="feedback">Send feedback</button>
+      <button type="button" data-menu="survey">2-minute survey</button>
     </nav>
   </header>
 
@@ -78,14 +86,21 @@
     <button class="strip tide-strip" id="tideStrip" type="button" data-lesson="tide"></button>
     <button class="hit" id="windHit" type="button" data-lesson="wind" aria-label="Wind lesson"></button>
     <button class="hit" id="swellHit" type="button" data-lesson="swell" aria-label="Swell lesson"></button>
+    <button type="button" class="share-btn sound-btn" id="soundBtn" aria-label="Turn sound on" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+    <button type="button" class="tube-btn" id="tubeBtn" aria-label="Water quality" hidden></button>
     <button type="button" class="share-btn" id="shareBtn" aria-label="Share this forecast"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5M6 11H5v10h14V11h-1"/></svg></button>
-    <div class="status" id="status">Loading the Deal forecast…</div>
+    <div class="status" id="status" role="status"><span class="load-icon" aria-hidden="true"></span><span id="statusText">Your 3D Forecast is loading - it may take up to 30 seconds…</span></div>
   </section>
 
   <section class="map-strip" aria-label="Map: where you're standing and the sea you're looking at"><svg id="mapSvg" role="img" aria-hidden="true"></svg></section>
 
+  <section class="plan sea-overview" aria-labelledby="seaTitle">
+    <h2 class="plan-title" id="seaTitle">Sea State Overview</h2>
+    <div class="sea-text" id="seaCard" aria-live="polite"></div>
+  </section>
+
   <section class="plan" aria-labelledby="planTitle">
-    <h2 class="plan-title" id="planTitle">Planning Assistant</h2>
+    <h2 class="plan-title" id="planTitle">Risk Awareness</h2>
     <div class="chips" id="actChips" role="group" aria-label="Activity"></div>
     <div class="plan-card" id="planCard" aria-live="polite"></div>
   </section>
@@ -106,19 +121,26 @@
   <div class="plan-card coach-card" id="kitCard"></div>
 </main>
 
+<main id="schoolsView" class="app-view" hidden aria-labelledby="schoolsTitle"></main>
+
+<aside class="survey-banner" id="survey" hidden aria-label="Survey">
+  <p><b>Got 2 minutes?</b> Help shape 3D Forecast</p>
+  <div><button type="button" class="sv-yes" id="svYes">Yes</button><button type="button" class="sv-later" id="svLater">Not now</button></div>
+</aside>
+
 <nav class="tabbar" id="tabbar" aria-label="Sections">
-  <button type="button" class="tab" data-view="coach">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="7" r="3.4"/><path d="M3.5 20c.6-4 3.2-6.3 6.5-6.3 1.4 0 2.6.4 3.6 1.1"/><circle cx="17" cy="16.5" r="3"/><path d="M19.2 18.7l2.3 2.3"/></svg>
-    <span>Coach Finder</span></button>
+  <button type="button" class="tab" data-view="kit">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12.5H6.2z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg>
+    <span>Kit Store</span></button>
   <button type="button" class="tab on" data-view="forecast" aria-current="page">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M4 7.4l8 4.6 8-4.6M12 12v9.2"/></svg>
     <span>3D Forecast</span></button>
   <button type="button" class="tab" data-view="camera" id="tabCamera" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8h3.5l2-3h6l2 3h3.5v11.5h-17z"/><circle cx="12" cy="13.5" r="3.6"/></svg>
     <span>SeaScan</span></button>
-  <button type="button" class="tab" data-view="kit">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12.5H6.2z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg>
-    <span>Kit Store</span></button>
+  <button type="button" class="tab" data-view="coach">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="7" r="3.4"/><path d="M3.5 20c.6-4 3.2-6.3 6.5-6.3 1.4 0 2.6.4 3.6 1.1"/><circle cx="17" cy="16.5" r="3"/><path d="M19.2 18.7l2.3 2.3"/></svg>
+    <span>Coach Finder</span></button>
 </nav>
 
 <div class="sheet" id="sheet" hidden>
@@ -162,15 +184,30 @@
 <div class="sheet" id="disclaimer" hidden>
   <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="discTitle">
     <h2 id="discTitle">Before you use Tidal Compass</h2>
-    <p>This is an early test version for Deal, Kent, shared with a small group of testers.</p>
+    <p>This is an early test version, shared with a small group of testers.</p>
     <p><b>It is a guide, not a guarantee.</b> The tide, tidal streams, wind and swell come from computer forecasts. They can be wrong, and they don't see local effects such as the pier, groynes or rip currents.</p>
+    <p>Tidal stream times are approximate and can vary by an hour or so either side, especially in strong wind. Around slack water, the stream may turn earlier or later than shown. High and low water times are predictions too: air pressure and wind can make them earlier or later, and the water higher or lower. The wind you feel may differ from the forecast: cliffs, buildings and the shape of the land can block it, funnel it or make it swirl.</p>
+    <p id="floodNote" hidden>A Rising Tide warning appears when the location you select, or the place you're in if you share your location, is in a bay or by cliffs and the tide is rising. It only works while the app is open and online, and it can miss places.</p>
     <p>Always look at the sea yourself, check the official tide tables, and stay within your limits. You are responsible for your own safety and anyone in your care.</p>
     <p>Tidal Compass describes the conditions. It never recommends doing something or not doing it. Conditions that are easy for one person can be challenging for someone else, depending on your experience and skill, risk tolerance, fitness and the quality of your equipment.</p>
-    <p>In an emergency call <b>999</b> and ask for the <b>Coastguard</b>.</p>
+    <p id="discSos">In an emergency call <b>999</b> and ask for the <b>Coastguard</b>.</p>
+    <p id="countNote"><b>Counting visits:</b> to help us improve the app, it counts how often it's opened and which pages are used, without recording who you are. In the UK, your phone remembers the last day you opened it, so returning visits can be counted. You can turn this off under <b>Data &amp; safety</b> in the menu.</p>
+    <p class="install-tip" id="installTip"><b>Add it to your Home Screen:</b> in Safari tap <b>Share</b> (the square with an arrow), then <b>Add to Home Screen</b>, then <b>Add</b>. It then opens full screen from its own icon.</p>
     <button type="button" class="primary" id="discOk">I understand</button>
   </div>
 </div>
 
-<script src="app.js?v=138"></script>
+<div class="flood" id="flood" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="floodTitle" aria-describedby="floodText" hidden>
+  <button type="button" id="floodX" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <div id="floodIcons"></div>
+  <h2 id="floodTitle"></h2>
+  <div id="floodText"></div>
+  <button type="button" id="floodOk">OK</button>
+</div>
+
+<script src="schools.js?v=20"></script>
+<!-- Tests only: on the live site each beach's own page loads its file (beaches/<key>.js) before the app. -->
+<script>if (location.hostname !== "tidalcompass.github.io" && !window.TC_ENTRY) { let k = window.TC_BEACH || new URLSearchParams(location.search).get("beach"); try { k = k || localStorage.getItem("tc-beach"); } catch {} if (/^[a-z0-9-]+$/.test(k || "")) document.write('<script src="beaches/' + k + '.js?v=270"><\/script>'); }</script>
+<script src="app.js?v=271"></script>
 </body>
 </html>
