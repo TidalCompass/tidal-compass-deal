@@ -1,0 +1,15 @@
+{
+  "deal": {"tide": 2.52, "wave": 1.3, "areas": ["064FWC6F", "064FWC7"]},
+  "brighton": {"tide": 2.67, "wave": 1.4, "areas": ["065FWC3001", "065FWC3101"]},
+  "calshot": {"tide": 0.33, "wave": 0.3, "areas": ["065FWC0201", "065FWC0301", "065FWC0601", "065FWC0701", "065FWC0801", "065FWC8101", "065FWC8201"]},
+  "portland": {"tide": 1.48, "wave": 2.4, "areas": ["111FWCWCD011", "111FWTPORH011"]},
+  "wembury": {"tide": 1.9, "wave": 1.9, "areas": ["114FWT1T1FA00"]},
+  "ilfracombe": {"tide": 3.94, "wave": 1.7, "areas": ["113FWC2T2A1", "113FWC2T2C"]},
+  "manorbier": {"tide": 3.32, "wave": 1.7, "areas": []},
+  "lytham-st-annes": {"tide": 3.81, "wave": 1.4, "areas": ["012FWCTL12A", "012FWCTL12B", "012FWCTL13A", "012FWCTL13B"]},
+  "dunnet-bay": {"tide": 1.44, "wave": 1.0, "areas": []},
+  "lerwick": {"tide": 0.53, "wave": 1.7, "areas": []},
+  "bamburgh": {"tide": 1.83, "wave": 1.8, "areas": ["121FWC527"]},
+  "south-shields": {"tide": 1.9, "wave": 1.7, "areas": ["121FWC540", "121FWT544", "121FWT549"]},
+  "margate": {"tide": 1.97, "wave": 1.0, "areas": ["064FWC1Margate", "064FWC1Reculver", "064FWC6G"]}
+}
