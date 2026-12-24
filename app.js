@@ -2713,7 +2713,6 @@ function renderCoach() {
       (c.hero || c.pics ? `<p class="coach-meta">Photos from ${esc(c.name)}\u2019s own website.</p>` : "") +
       `<h3>Where they teach</h3><div class="coach-map">${mapTile(c, 340, 130, tileAct(c), 12)}</div><p class="coach-meta">${esc(c.town)}, ${kmText(km)} away. The map shows the beach or town they teach at, not a home address.</p>` +
       `<p><b>Activities:</b> ${c.acts.map(a => ACTS_ALL[a] ?? COACH_ACTS[a]).filter(Boolean).join(", ")}</p>${c.url ? `<div class="coach-links"><a href="${esc(c.url)}" target="_blank" rel="noopener">Website</a></div>` : ""}` +
-      `<h3>Is this you?</h3><p>This listing shows only information the coach publishes themselves. Claim it to choose your own photos, add a bio and reviews, or ask for it to be removed.</p>` +
       `<p class="draft">Tidal Compass lists coaches; it doesn't vouch for them, so check their qualifications and insurance.</p>`;
       $("coachBack").addEventListener("click", () => { const y = coachY; coachOpen = null; renderCoach(); scrollTo(0, y); }); return; }
     $("coachCard").innerHTML = back +
@@ -2792,6 +2791,8 @@ function countKit(brand, what) {
   // keepalive = still sent when the tap leaves the app. A count that can't be sent is dropped, never shown as an error.
   fetch(`https://docs.google.com/forms/d/e/${KIT_COUNT.form}/formResponse`, { method: "POST", mode: "no-cors", credentials: "omit", keepalive: true, body }).catch(() => {});
 }
+// William took "Is this you?" off coach profiles (24 Dec 2026); coaches are named people, so the way to be taken off lives here.
+const COACH_OWNERS = `<h3>Coach Finder</h3><p>Listings show information and photos from each coach's own website. Any coach can ask for their listing to be changed or taken down through Feedback in the menu, and we'll do it straight away.</p>`;
 const KIT_OWNERS = `<h3>Kit Store brands</h3><p>Brand names, logos and pictures belong to their owners.</p>`;   // on the Data & safety page only; William took the small print off the Kit Store (24 Dec 2026)
 // A brand's profile page (William, 24 Dec 2026: "just like the coaches do"). Facts only, from the kit brand sheet: what
 // they sell, where the brand is from, how it's sold here, its own website. The name in our colours stands in for a logo or photo.
@@ -3144,7 +3145,7 @@ loadWq();
 function showDataSafety() {
   $("sheetTitle").textContent = "Data & safety";
   const disc = [...$("disclaimer").querySelectorAll(".sheet-card > p:not(.install-tip)")].map(p => p.outerHTML).join("");
-  $("sheetBody").innerHTML = `<h3>Safety</h3>${disc}<h3>Data sources</h3>${INFO.data[1]}${TAB_OPEN.kit ? KIT_COUNT_NOTE + KIT_OWNERS : ""}`;
+  $("sheetBody").innerHTML = `<h3>Safety</h3>${disc}<h3>Data sources</h3>${INFO.data[1]}${TAB_OPEN.kit ? KIT_COUNT_NOTE + KIT_OWNERS : ""}${TAB_OPEN.coaches ? COACH_OWNERS : ""}`;
   $("infoUpdated").textContent = $("updated").textContent;
   $("sheet").hidden = false; $("sheetClose").focus({ preventScroll: true }); for (let e = $("sheetBody"); e && e !== document.body; e = e.parentElement) e.scrollTop = 0;
 }
