@@ -18,7 +18,7 @@ Contains OS data © Crown copyright and database right 2026 (OS Open Names, Open
 
 # Flood Tide (storm surge): surge.json
 
-PREVIEW, off for everyone until William approves it: `?surge=1` turns it on for that phone, `?surge=0` off, `?surge=test` shows an example.
+Live for everyone since 24 Dec 2026 (v=208, William): `?surge=0` turns it off on a phone, `?surge=1` back on, `?surge=test` shows an example.
 For the UK beaches only. The "Warning Flood Tide" screen (William, 24 Dec 2026; rulebook T6) appears for the selected beach when either
 
 1. an Environment Agency **flood warning or severe flood warning** (not a flood alert) is in force in one of the beach's `areas`, or
