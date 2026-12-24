@@ -18,7 +18,7 @@
   "faces": 171,
   "left": "ENE",
   "right": "WSW",
-  "vmax": 1.04,
+  "vmax": 1.05,
   "axis": 56,
   "streams": true
  },
@@ -29,21 +29,21 @@
  "gauge": {
   "name": "Dover",
   "km": 1,
-  "model_minus_measured": -1
+  "model_minus_measured": 0
  },
  "slack": [
   {
    "to": "ENE",
-   "after_hw": -2.09,
-   "earliest": -2.7,
+   "after_hw": -2.12,
+   "earliest": -2.75,
    "latest": -1.65,
-   "text": "HW-2h05"
+   "text": "HW-2h07"
   },
   {
    "to": "WSW",
    "after_hw": 3.91,
-   "earliest": 3.43,
-   "latest": 4.48,
+   "earliest": 3.45,
+   "latest": 4.53,
    "text": "HW+3h55"
   }
  ],
@@ -55,7 +55,7 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "ENE": 4,
+    "ENE": 5,
     "WSW": 0
    }
   },
@@ -65,8 +65,28 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "ENE": 9,
-    "WSW": -7
+    "ENE": 8,
+    "WSW": -5
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, South Foreland",
+   "link": "https://eoceanic.com/sailing/routes/46/coastal_overview_for_north_foreland_to_the_isle_of_wight",
+   "verdict": "agrees",
+   "minutes": {
+    "ENE": -23,
+    "WSW": -22
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Tower Hamlets Canoe Club, North Foreland to Dover",
+   "link": "https://towerhamletscanoeclub.co.uk/wiki/East_Kent_Coast:_North_Foreland_to_Dover",
+   "verdict": "roughly",
+   "minutes": {
+    "ENE": -38,
+    "WSW": -37
    }
   }
  ],
@@ -74,7 +94,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Shakespeare's Beach. The coastline looks S (171°) close in and SSE (147°) over 2km."
+   "text": "Looks S (171°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -94,7 +114,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Dover tide gauge (1km away) the model's high water is 1 min earlier than measured, over 54 tides."
+   "text": "At the Dover tide gauge (1km away) the model's high water is 0 min later than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,7 +124,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 5 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 7 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -113,11 +133,11 @@
   },
   {
    "name": "Slack water double-checked",
-   "state": "look",
-   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "state": "pass",
+   "text": "3 of 4 other sources agree with the model within 30 minutes on both turns."
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T00:08:25Z",
- "stamp": "b172c257a1d3"
+ "at": "2026-12-24T19:30:03Z",
+ "stamp": "fe4611e2d6cf"
 }

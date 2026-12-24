@@ -29,22 +29,22 @@
  "gauge": {
   "name": "Dover",
   "km": 11,
-  "model_minus_measured": 1
+  "model_minus_measured": 0
  },
  "slack": [
   {
    "to": "ENE",
    "after_hw": -1.74,
    "earliest": -2.52,
-   "latest": -1.13,
-   "text": "HW-1h45"
+   "latest": -1.12,
+   "text": "HW-1h44"
   },
   {
    "to": "WSW",
-   "after_hw": 4.5,
-   "earliest": 3.93,
-   "latest": 5.07,
-   "text": "HW+4h30"
+   "after_hw": 4.52,
+   "earliest": 3.98,
+   "latest": 5.13,
+   "text": "HW+4h31"
   }
  ],
  "basis": "the model's high water here",
@@ -56,7 +56,7 @@
    "verdict": "agrees",
    "minutes": {
     "ENE": 16,
-    "WSW": 17
+    "WSW": 18
    }
   },
   {
@@ -66,7 +66,17 @@
    "verdict": "roughly",
    "minutes": {
     "ENE": 41,
-    "WSW": 33
+    "WSW": 34
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, off Folkestone",
+   "link": "https://eoceanic.com/sailing/routes/46/coastal_overview_for_north_foreland_to_the_isle_of_wight",
+   "verdict": "disagrees",
+   "minutes": {
+    "ENE": 11,
+    "WSW": 66
    }
   }
  ],
@@ -74,7 +84,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Mermaid Beach. The coastline looks SSE (168°) close in and SSE (151°) over 2km."
+   "text": "Looks SSE (168°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -94,7 +104,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Dover tide gauge (11km away) the model's high water is 1 min later than measured, over 54 tides."
+   "text": "At the Dover tide gauge (11km away) the model's high water is 0 min later than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,7 +114,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 3 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 7 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -113,11 +123,11 @@
   },
   {
    "name": "Slack water double-checked",
-   "state": "look",
-   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "state": "fail",
+   "text": "1 of 3 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
   }
  ],
- "status": "waiting",
- "at": "2026-12-24T00:21:47Z",
- "stamp": "7636998f704e"
+ "status": "stopped",
+ "at": "2026-12-24T19:43:15Z",
+ "stamp": "97134a917e53"
 }
