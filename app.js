@@ -46,8 +46,8 @@ const BEACHES = {
   portland: { key: "portland", name: "Portland Bill", place: "Portland Bill", area: "Dorset", label: "Portland Bill, Dorset, UK", zone: "Europe/London", lat: 50.5132, lon: -2.4566, faces: 180,
     streams: true, rule: false, vmax: 2.5, left: "east", right: "west", bigTide: true, cd: 1.5, race: "Portland Race",   // cd: checked v Admiralty EasyTide Portland 20 Dec 2026 (model mean ~0.5m low)
     // Activities (William, 19 Dec): only the ones this spot is used for, plus a factual note about the place (never "you shouldn't").
-    acts: ["boat", "dive"], pose: "watch",   // William: a place for watching birds and boats, so a telescope on a tripod instead of stretching
-    actsNote: "Portland Bill is a high-risk spot, used by boaters and experienced divers. It isn't a recognised swimming, paddleboarding, kayaking, dinghy sailing or surfing location.",
+    acts: ["dive"], pose: "watch",   // William: a place for watching birds and boats, so a telescope on a tripod instead of stretching
+    actsNote: "Portland Bill is a high-risk spot, used by experienced divers. It isn't a recognised swimming, paddleboarding, kayaking, dinghy sailing or surfing location.",
     model: "Met Office", models: "ukmo_seamless,best_match", cache: "tc-portland-v1", cell: "TILEROW=1380&TILECOL=2020&I=17&J=75",
     phy: "NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy-", lvl: "ssh_anfc_1.5km-2D_PT1H-i_202511/zos", lvl15: "ssh_anfc_1.5km-2D_PT15M-i_202511/zos", cur: "cur_anfc_1.5km-2D_PT1H-i_202511/uo",
     wav: "NWSHELF_ANALYSISFORECAST_WAV_004_014/cmems_mod_nws_wav_anfc_1.5km_PT1H-i_202511/",
@@ -1617,10 +1617,10 @@ const READ = {
     if (r.big && !r.wind && !r.swell) out.push(`<p class="warn"><b>A big sea:</b> strong wind or big waves make the race rougher at any state of the stream.</p>`);
     out.push(`<h3>${dayWord(T)} race</h3><p>Likely calmest (slack water at the race): ${calm.length ? list(calm) : "no slack spell in the forecast"}.${calm.length && day.some(p => p[2] < 0.5 && p[1] > 0) ? " With today's wind and waves, even slack water is likely to be lively." : ""}<br>Likely roughest: ${rough.length ? list(rough) : "no spell rated rough"}.</p>`,
       `<p>These are spells when the model's stream at the race is at its slowest. Slack water off the Bill is short, because the stream turns quickly, and the weather can move it by an hour or more.</p>`,
-      `<h3>How this compares with passage guides</h3><p>Passage guides time the race from high water at Dover. They give the stream off the Bill turning <b>east about 4½ to 5 hours after high water Dover</b> and <b>west from about 1 hour before high water Dover</b>. When we checked this forecast model at the race against them (19 to 21 Dec 2026), its turns agreed to within about <b>30 minutes</b>.</p>`,
+      `<h3>How this compares with published guides</h3><p>Published guides time the race from high water at Dover. They give the stream off the Bill turning <b>east about 4½ to 5 hours after high water Dover</b> and <b>west from about 1 hour before high water Dover</b>. When we checked this forecast model at the race against them (19 to 21 Dec 2026), its turns agreed to within about <b>30 minutes</b>.</p>`,
       `<p class="warn"><b>The strength doesn't agree.</b> On the days we checked, the model's stream at the race was much weaker than guides report at strong springs, and the race itself runs harder still. The model's 1.5km grid smooths the race out, so the times are a guide, its strength is not.</p>`,
-      `<h3>It varies</h3><p>Slack times are for calm weather. Guides say they shift by about 15 to 30 minutes in settled weather, and by an hour or more in strong winds. The race moves with the stream, east of the Bill on the east-going stream and west of it on the west-going stream, and can reach several kilometres out to sea. The inshore passage between the race and the Bill is narrow and its streams are hard to predict; guides warn against it at strong springs and in strong wind or swell.</p>`,
-      `<p>This is a rule of thumb from a forecast model, not a passage plan. Compare it with the Admiralty tidal stream atlas or a pilot book, and look at the sea yourself. In an emergency call <b>999</b> or <b>VHF channel 16</b> and ask for the <b>Coastguard</b>.</p>`,
+      `<h3>It varies</h3><p>Slack times are for calm weather. Guides say they shift by about 15 to 30 minutes in settled weather, and by an hour or more in strong winds. The race moves with the stream, east of the Bill on the east-going stream and west of it on the west-going stream, and can reach several kilometres out to sea. Close inshore, between the race and the Bill, the streams are hard to predict, above all at strong springs and in strong wind or swell.</p>`,
+      `<p>This is a rule of thumb from a forecast model. Compare it with the Admiralty tidal stream atlas, and look at the sea yourself. In an emergency call <b>999</b> or <b>VHF channel 16</b> and ask for the <b>Coastguard</b>.</p>`,
       `<p class="draft">Guidance checked against <a href="https://www.eoceanic.com/sailing/routes/51/rounding_portland_bill_by_the_'inner_passage'/" rel="noopener">eOceanic</a>, <a href="https://montymariner.co.uk/tide-stream-charts/inshore-of-portland-race/" rel="noopener">Monty Mariner</a> and <a href="https://www.pbo.co.uk/seamanship/off-track-trouble-off-portland-bill-61378" rel="noopener">PBO</a>. Draft wording for the beta.</p>`);
     return out; },
   rip(T) { const hr = hourAt(T), r = ripRisk(hr); return [
@@ -1789,13 +1789,13 @@ if (FLOOD) { $("floodNote").hidden = false; setInterval(floodCheck, 60000); docu
 const WALK = new URLSearchParams(location.search).get("walk") !== "0";
 // Fishing (William, 20 Dec): LIVE for all (rulebook "Fishing"); ?fish=0 hides it.
 const FISH = new URLSearchParams(location.search).get("fish") !== "0";
-const ACTS_ALL = { ...(BEACH.race ? { boat: "Boating" } : {}), swim: "Swimming", sup: "Paddleboarding", kayak: "Kayaking", sail: "Dinghy sailing", dive: "Diving", ...(WALK ? { walk: "Walking" } : {}), ...(FISH ? { fish: "Fishing" } : {}), surf: "Surfing" };
+// No Boating (William, 24 Dec 2026): the app is for activities that launch from the beach.
+const ACTS_ALL = { swim: "Swimming", sup: "Paddleboarding", kayak: "Kayaking", sail: "Dinghy sailing", dive: "Diving", ...(WALK ? { walk: "Walking" } : {}), ...(FISH ? { fish: "Fishing" } : {}), surf: "Surfing" };
 // A beach can list only the activities it's used for (BEACH.acts), in that order; otherwise all of them.
 const ACTS = BEACH.acts ? Object.fromEntries([...BEACH.acts, ...(WALK ? ["walk"] : []), ...(FISH ? ["fish"] : [])].map(k => [k, ACTS_ALL[k]])) : ACTS_ALL;   // Surfing last: it only works at some beaches
 const VERDICT = ["Easier", "Moderate", "Challenging"];   // describes the conditions, never a go / no-go (William's rule)
 let act = localStorage.getItem("tc-act") || "swim"; if (!ACTS[act]) act = Object.keys(ACTS)[0];
 // A tide race beach opens on Boating the first time (William: Portland Bill is for boaters above all).
-if (BEACH.race) { try { if (!localStorage.getItem("tc-race-seen")) { act = "boat"; localStorage.setItem("tc-race-seen", "1"); } } catch {} }
 function planAt(a, T) {
   const hr = hourAt(T); if (!hr || hr.k == null) return null;
   const k = kmh(hr.k), g = hr.g != null ? kmh(hr.g) : k, from = hr.from ?? 0, off = Math.abs(((from - BEACH_FACES + 540) % 360) - 180);
@@ -1914,30 +1914,31 @@ function planAt(a, T) {
     add(-1, "Underwater visibility isn't forecast");
   }
   if (a === "walk" || a === "fish") {
-    // On the beach, rocks, pier or coast path, not in the water. Draft rules, rulebook "Walking" and "Fishing".
-    const [g1, g2] = a === "walk" ? [50, 70] : [45, 65];
-    add(g < g1 ? 0 : g < g2 ? 1 : 2, g < g1 ? `Wind ${kn(k)}${kn(g) > kn(k) ? "-" + kn(g) : ""}kn` : g < g2 ? `Blustery, gusts to ${kn(g)}kn: ${a === "walk" ? "hard going into the wind, and sand and spray blow about" : "hard to cast and to hold your footing"}` : `Gale-force gusts to ${kn(g)}kn can knock you off your feet`);
-    // Fishing: waves at the shore (V3 shore impact), for anyone on the beach, rocks or a ledge by the water.
-    if (a === "fish" && x != null) { const p = hr.p ?? 6, shore = BEACH.shoreK ?? 1, e = x * (p >= 10 ? 1.3 : p >= 8 ? 1.15 : 1) * shore, l = band(e, 1.2, 2.2);
-      add(l, l === 0 ? `Small waves at the shore, up to ${metres(x)}` : `Waves up to ${metres(x)}${hr.p != null && p >= 8 ? ` with ${[8, 11, 18].includes(Math.round(p)) ? "an" : "a"} ${Math.round(p)}s period` : ""} ${shore > 1.2 ? "washing over low rocks and ledges" : "surging up the beach"}`); }
-    // T4 rising-tide notice: big-tide beaches only.
-    const td = tideAt(T), lvNow = levelAt(T), dh = td && lvNow != null && td.next.h != null ? Math.abs(td.next.h - lvNow) : null;
-    if (BEACH.bigTide && td) { if (td.rising) add(dh != null && dh >= 1 ? 1 : -1, `Tide rising: high at ${clock(td.next.t)}${dh != null ? `, the sea will rise another ${dh.toFixed(1)}m` : ""}. ${a === "fish" ? "Rocks, sandbars and" : "Bays and"} paths under cliffs can be cut off well before high water`);
-      else add(0, `Tide falling: low at ${clock(td.next.t)}`); }
-    // V5 sneaker waves: long-period swell sends the odd wave much further up the beach.
-    if (x != null && hr.p != null && hr.p >= 12 && x >= 1.2) add(x >= 2 ? 2 : 1, `Sneaker waves: ${Math.round(hr.p)}s swell up to ${metres(x)} can send the odd wave much further up the ${a === "fish" ? "beach or rocks" : "beach"} than the rest, without warning`);
-    // E6 heat, E7 UV, E8 thunderstorms.
-    if (hr.c != null && hr.c >= 28) add(hr.c >= 32 ? 2 : 1, `${hr.c >= 32 ? "Very hot" : "Hot"}, ${Math.round(hr.c)}°C: little shade on a beach`);
-    if (hr.uv != null && hr.uv >= 6) add(1, `UV ${Math.round(hr.uv)} (${hr.uv >= 11 ? "extreme" : hr.uv >= 8 ? "very high" : "high"}): skin burns quickly`);
+    // On the beach, rocks, pier or coast path, not in the water (William, 24 Dec 2026, every beach; no per-beach effects).
+    // Wind by Beaufort force of the average wind, any direction: fishing F5 i, F6+ warning; walking F6 i, F7+ warning.
+    const F = bft(hr.k);
+    if (a === "fish") { if (F >= 6) add(1, `Wind, F${F}: hard to cast and to keep your footing`); else if (F === 5) add(0, "Wind, F5: hard to cast", "i"); }
+    else { if (F >= 7) add(1, `Wind, F${F}: strong enough to push you off balance`); else if (F === 6) add(0, "Wind, F6: blustery, with sand and spray blowing about", "i"); }
+    // Waves at the shore: over 1m a warning for both; 0.5-1m an i for fishing only.
+    if (x != null) { const xr = Math.round(x * 10) / 10;
+      if (xr > 1.0) add(1, `Waves up to ${metres(x)}: waves can surge up the beach or wash over low rocks and ledges`);
+      else if (a === "fish" && xr >= 0.5) add(0, `Waves up to ${metres(x)}: waves running up the beach`, "i");
+      // Long-period swell with waves over 1m: the odd wave runs much further up (a warning).
+      if (xr > 1.0 && hr.p != null && hr.p >= 12) add(1, "Now and then a wave can run much further up the beach, without warning"); }
+    // Rising tide: an i on every beach with a real tide (the Flood Tide screen covers the places people get cut off).
+    const td = tideAt(T);
+    if (BEACH.bigTide && td && td.rising) add(0, `Tide rising, high at ${clock(td.next.t)}: rocks, sandbars and paths under cliffs can be cut off well before high water`, "i");
+    // Heat 28°C an i, 32°C+ a warning; strong sun an i; thunderstorms a warning.
+    if (hr.c != null && hr.c >= 32) add(1, `Very hot, ${Math.round(hr.c)}°C: little shade on a beach`); else if (hr.c != null && hr.c >= 28) add(0, `Hot, ${Math.round(hr.c)}°C: little shade on a beach`, "i");
+    if (hr.uv != null && hr.uv >= 6) add(0, `Strong sun, UV ${Math.round(hr.uv)}: skin burns quickly`, "i");
     if (hr.code != null && hr.code >= 95) add(2, a === "fish" ? "Thunderstorms: a long rod on an open beach or rocks attracts lightning" : "Thunderstorms: lightning on an open beach or headland");
-    if (a === "fish" && S && sk >= 2) add(-1, `${S[0].toUpperCase() + S.slice(1)}: strong enough to drag light tackle along the shore`);
   }
   if (!BEACH.streams && (a === "swim" || a === "dive")) add(-1, "Almost no tidal stream here, but strong wind can set up a current");
   // Swimming (William, 24 Dec 2026): the stream against the wind or the swell is an i; strong wind or big waves keep their own warning.
   for (const h of hits) { if (SW && h[0] === "wind" && h[1] === "swell") continue;   // William (24 Dec 2026): no wind-against-swell line for swimming
     if (SW && h[1] === "stream") add(0, h[0] === "wind" ? "Wind against the stream: a short, steep, choppy sea" : "Swell against the stream: steeper waves", "i"); else add(2, h[2]); }
   if (wvt && a !== "boat" && a !== "walk" && a !== "fish" && !hits.some(h => h[0] === "wind" && h[1] === "stream")) { if (SW) add(0, "Wind against the stream: a short, steep, choppy sea", "i"); else add(1, `Wind over tide: wind against the stream makes a short, steep, choppy sea`); }
-  if (hr.vis != null) { const km = hr.vis / 1000; if (km < 1) add(2, "Fog: you can't see or be seen"); else if (km < 2) { if (SW) add(0, `Poor visibility, ${km.toFixed(1)}km`, "i"); else add(1, `Poor visibility, ${km.toFixed(1)}km`); } }   // swimming 1-2km = i (William, 24 Dec 2026)
+  if (hr.vis != null) { const km = hr.vis / 1000; if (km < 1) add(2, "Fog: you can't see or be seen"); else if (km < 2) { if (SW || a === "walk" || a === "fish") add(0, `Poor visibility, ${km.toFixed(1)}km`, "i"); else add(1, `Poor visibility, ${km.toFixed(1)}km`); } }   // swimming 1-2km = i (William, 24 Dec 2026)
   { const rr = ripRisk(hr); if (rr && a !== "sail" && a !== "boat" && a !== "walk" && a !== "fish") add(rr === "likely" && a === "swim" ? 2 : 1, `Rip currents ${rr} with this swell`); }
   if (hr.day === 0) add(SW || a === "boat" || a === "walk" || a === "fish" ? 1 : 2, SW ? "It's dark: you're hard to see, and it's hard to find your way back" : "It's dark");
   // Cold water (21 Dec 2026): a warning below 10°C; 10-15°C is an i line (true all winter, so not counted as a warning). Was a warning below 15°C.
@@ -1977,7 +1978,7 @@ const I_WARN = SV('<path d="M10 1.8L19 17.6H1z" fill="#E8B10C" stroke="#E8B10C" 
 // Elements linked by a collision share one line, led by the collision; otherwise one line per element, led by its main fact,
 // with the other reasons' details joined on. Strong-but-not-dangerous lines (i) only show for elements with no warning.
 const elOf = t => /^(Wind against tide|Wind over tide|Wind against the stream)/.test(t) ? ["wind", "stream"] : /^(Swell against tide|Swell against the stream|Waves running against)/.test(t) ? ["waves", "stream"]
-  : /^Wind against swell/.test(t) ? ["wind", "waves"] : /^Long gaps between waves/.test(t) ? ["period"] : / Race /.test(t) ? ["stream"] : /^(Waves|Small waves|Big waves|Flat|Entry and exit|Sneaker|\d+s period)/.test(t) ? ["waves"]
+  : /^Wind against swell/.test(t) ? ["wind", "waves"] : /^(Long gaps between waves|Now and then a wave)/.test(t) ? ["period"] : / Race /.test(t) ? ["stream"] : /^(Waves|Small waves|Big waves|Flat|Entry and exit|Sneaker|\d+s period)/.test(t) ? ["waves"]
   : /^(Stream|The stream|Slack|Near slack)/.test(t) ? ["stream"] : /^(Fog|Poor visibility)/.test(t) ? ["vis"] : /^It's dark/.test(t) ? ["dark"] : /^(Cold water|Water )/.test(t) ? ["water"]
   : /^Rip/.test(t) ? ["rip"] : /^Tide /.test(t) ? ["tide"] : /^(Hot|Very hot)/.test(t) ? ["heat"] : /^(UV|Strong sun)/.test(t) ? ["uv"] : /^Thunder/.test(t) ? ["thunder"] : ["wind"];
 const lc = t => t[0].toLowerCase() + t.slice(1), headOf = t => { const i = t.indexOf(": "); return i < 0 ? [t, null] : [t.slice(0, i), t.slice(i + 2)]; };
@@ -2701,7 +2702,7 @@ const INFO = {
     <p><b>Wind, weather, UV, pressure and visibility:</b> Met Office UKV (2 km) and global models, contains Met Office data licensed under CC BY-SA 4.0, via <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). <b>Water temperature</b>, and waves when the Met Office wave model can't be reached: Open-Meteo.</p>
     <p><b>Sun and moon times:</b> worked out on your phone, using formulas from SunCalc by Vladimir Agafonkin (BSD licence).</p>
     <p><b>Map:</b> coastline, beaches and landmarks © OpenStreetMap contributors (ODbL), via Overture Maps.${FLOOD ? " Flood Tide places also contain OS data © Crown copyright and database right 2026." : ""}</p>
-    <p><b>Accuracy:</b> the model's stream turns at the race agreed with published passage guides to within about 30 minutes (checked 19 to 21 Dec 2026), but its stream is much weaker than pilots report at strong springs, because its 1.5km grid smooths the race out. The race rating is a rule of thumb from the model, not a passage plan. Heights are above chart datum, set from the Admiralty Portland tide table (checked 20 Dec 2026): the model's high and low waters come about 30 minutes early, and its tide range is about 0.5m bigger than the table's, because the forecast point is out at the race, not in Portland Harbour. Portland Bill is new in the beta and hasn't been checked against local knowledge yet.</p>
+    <p><b>Accuracy:</b> the model's stream turns at the race agreed with published passage guides to within about 30 minutes (checked 19 to 21 Dec 2026), but its stream is much weaker than pilots report at strong springs, because its 1.5km grid smooths the race out. The race rating is a rule of thumb from the model. Heights are above chart datum, set from the Admiralty Portland tide table (checked 20 Dec 2026): the model's high and low waters come about 30 minutes early, and its tide range is about 0.5m bigger than the table's, because the forecast point is out at the race, not in Portland Harbour. Portland Bill is new in the beta and hasn't been checked against local knowledge yet.</p>
     <p id="infoUpdated"></p>` : !BEACH.streams ? `<p><b>Sea level and waves:</b> Copernicus Mediterranean Sea physics and wave models (4.2 km), for the sea about 5km off Grifeu beach, Llançà. Generated using E.U. Copernicus Marine Service Information. There are no tidal streams worth showing here.</p>
     <p><b>Wind, weather, UV and pressure:</b> Open-Meteo.com best-match weather models (CC BY 4.0). <b>Visibility:</b> NOAA GFS via Open-Meteo, because the local model's visibility reads far too low on clear mornings here. <b>Water temperature</b>, and waves when the wave model can't be reached: Open-Meteo.</p>
     <p><b>Sun and moon times:</b> worked out on your phone, using formulas from SunCalc by Vladimir Agafonkin (BSD licence).</p>
