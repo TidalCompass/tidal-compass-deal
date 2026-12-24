@@ -405,6 +405,7 @@ img.coach-pic { aspect-ratio: 4 / 3; object-fit: cover; }
 .ss-top { position: relative; padding: 26px 20px 104px; background: var(--swell); color: #fff; }
 .ss-top h1 { margin: 0; font-size: 34px; font-weight: 800; line-height: 1.08; letter-spacing: -.02em; color: var(--ground); text-wrap: balance; } .ss-top p { margin: 14px 0 0; font-size: 17px; line-height: 1.45; }
 .ss-top .ss-name { margin: 0 0 8px; font-weight: 600; color: var(--stream); }
+.ss-fig b { display: block; font-size: 56px; font-weight: 800; line-height: 1.05; letter-spacing: -.02em; } .ss-fig a { display: inline-block; padding: 4px 0; font-size: 14px; color: var(--stream); }
 .ss-sea { position: absolute; left: 0; bottom: -1px; width: 100%; height: 76px; }
 .ss h2 { margin: 0 0 8px; font-size: 22px; font-weight: 700; line-height: 1.2; } .ss section p { margin: 0 0 10px; font-size: 17px; line-height: 1.5; }
 .ss-steps { margin: 0; padding: 0; list-style: none; font-size: 17px; line-height: 1.4; }
