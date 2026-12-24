@@ -1,0 +1,123 @@
+{
+ "key": "minster",
+ "name": "Minster",
+ "area": "Kent",
+ "version": 1,
+ "place": {
+  "lat": 51.4277,
+  "lon": 0.8167,
+  "beach": null,
+  "faces": 29,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1363&TILECOL=2057&I=79&J=100",
+  "lat": 51.43243,
+  "lon": 0.81818,
+  "faces": 29,
+  "left": "W",
+  "right": "E",
+  "vmax": 0.54,
+  "axis": 277,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.0,
+  "right": 0.8
+ },
+ "gauge": {
+  "name": "Sheerness",
+  "km": 5,
+  "model_minus_measured": -20
+ },
+ "slack": [
+  {
+   "to": "W",
+   "after_hw": -5.6,
+   "earliest": -5.75,
+   "latest": -5.45,
+   "text": "HW-5h36"
+  },
+  {
+   "to": "E",
+   "after_hw": -0.06,
+   "earliest": -0.32,
+   "latest": 0.37,
+   "text": "HW-0h04"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "W": 22,
+    "E": -5
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "disagrees",
+   "minutes": {
+    "W": 163,
+    "E": 98
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Picked the town beach (no name on the map). The coastline looks NNE (29°) close in and NNE (24°) over 2km."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.5km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs W and E, 22° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "look",
+   "text": "The regular tide explains 90% of the stream; the rest is weather. The stream swings round instead of stopping, so there is no clean slack water."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "At the Sheerness tide gauge (5km away) the model's high water is 20 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 11 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 10 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-24T01:59:44Z",
+ "stamp": "258090b442ac"
+}
