@@ -253,10 +253,30 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 /* "Back to Kit Store" / "Back to Coach Finder" strip on a profile (William, 24 Dec 2026); stays at the top while scrolling */
 .back-strip { position: sticky; top: calc(8px + env(safe-area-inset-top)); z-index: 5; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--swell); color: var(--stream); font-size: 17px; font-weight: 600; text-align: left; cursor: pointer; }
 .back-strip svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-/* Brand profile: the name in our own colours, where a coach has a photo */
-.kit-hero { display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; min-height: 130px; padding: 20px 16px; border-radius: 16px; background: #FFFFFFB3; text-align: center; }
-.kit-price { padding: 5px 14px; border-radius: 16px; background: var(--swell); color: #fff; font-size: 15px; font-weight: 600; } .kit-price b { color: var(--ground); letter-spacing: 1px; } .kit-price i { font-style: normal; opacity: .4; letter-spacing: 1px; }
-.kit-hero .kit-name { margin: 0; font-size: 34px; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; overflow-wrap: anywhere; }
+/* Brand profile (William, 24 Dec 2026): picture across the full width, then facts, shop button and story on white */
+.kp { display: flex; flex-direction: column; gap: 22px; margin: 0 -16px; background: #fff; border-radius: 22px; overflow: hidden; padding-bottom: 20px; }
+.kp > * { margin: 0 20px; }
+.kp h3 { margin: 0 0 6px; font-size: 20px; line-height: 1.2; letter-spacing: -.01em; } .kp section p { margin: 0; font-size: 17px; line-height: 1.5; }
+.kp-top { position: relative; margin: 0; min-height: 300px; display: flex; align-items: flex-start; color: #fff; }
+.kp-top.photo { display: block; min-height: 0; margin-bottom: 22px; }
+.kp-hero { display: block; width: 100%; height: min(112vw, 480px); object-fit: cover; object-position: 50% 30%; }
+.kp-logo { position: absolute; left: 20px; bottom: -34px; width: 92px; height: 92px; border-radius: 20px; background: #fff; border: 4px solid #fff; box-shadow: 0 6px 20px #0C285A40; object-fit: contain; }
+.kp-title p { margin: 6px 0 0; font-size: 18px; line-height: 1.35; } .kp-title .kit-name { margin: 0; font-size: 38px; font-weight: 800; line-height: 1.05; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.kp-top .kp-title { position: relative; padding: 30px 20px 130px; } .kp-top .kit-name { font-size: 44px; }
+.kp-sea { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kp-c0 { background: linear-gradient(#0C285A, #1C5A93); } .kp-c1 { background: linear-gradient(#0A4F70, #1482A3); } .kp-c2 { background: linear-gradient(#12459C, #2F7CC4); } .kp-c3 { background: linear-gradient(#07504D, #12857A); }
+.kp-c0 .kit-name { color: var(--ground); } .kp-c1 .kit-name { color: #fff; } .kp-c2 .kit-name { color: var(--stream); } .kp-c3 .kit-name { color: var(--sand); }
+.kp-sea .s1 { fill: #9FE4FF38; } .kp-sea .s2 { fill: #9FE4FF66; } .kp-sea .s3 { fill: #C8F0FFB3; } .kp-sea .s4 { fill: #fff; }
+.kp-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 28px; } .kp-facts dt { font-size: 14px; color: var(--ink2); } .kp-facts dd { margin: 2px 0 0; font-size: 17px; font-weight: 600; }
+.kit-price b { color: var(--swell); letter-spacing: 1px; } .kit-price i { font-style: normal; color: #20243F59; letter-spacing: 1px; }
+.kp-shop { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 8px 20px; border-radius: 16px; background: var(--ground); color: var(--swell); font-size: 18px; font-weight: 700; text-decoration: none; overflow-wrap: anywhere; }
+.kp-shop svg { flex: none; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; } .kp-shop:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.kp-pics { display: flex; gap: 8px; margin: 0; padding: 0 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 20px; scrollbar-width: none; } .kp-pics::-webkit-scrollbar { display: none; }
+.kp-pics img { flex: none; width: 74%; aspect-ratio: 1; object-fit: cover; border-radius: 16px; scroll-snap-align: start; }
+.kp-kit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; margin-top: 10px; } .kp-kit > div { display: flex; flex-direction: column; font-size: 15px; line-height: 1.3; }
+.kp-kit img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; filter: brightness(.96); margin-bottom: 8px; } .kp-kit b { font-weight: 600; } .kp-kit span { margin-top: 2px; color: var(--ink2); }
+.kp > .kp-review { margin: 0; padding: 26px 20px 28px; background: var(--swell); color: #fff; } .kp-review h3 { color: var(--ground); font-size: 24px; } .kp section.kp-review p { font-size: 18px; }
+.kp .draft { font-size: 13px; }
 .coach-txt .kit-name { font-size: 22px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; margin-bottom: 3px; overflow-wrap: anywhere; }
 .kit-c0 { color: var(--swell); } .kit-c1 { color: #0B6E99; } .kit-c2 { color: var(--accent); } .kit-c3 { color: #0A6B66; }
 /* In-app review pop-up (preview) */

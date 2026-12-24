@@ -3,6 +3,9 @@
 `brands.json` is the list, one line per brand. To add, change or remove a brand, edit its line.
 `acts` says which tabs a brand appears under. `beach` is the Beach Life tab, which exists only in the Kit Store.
 
+`"hidden": true` keeps a brand on file without showing it. Since 24 December 2026 only a short first list is
+shown. To bring a brand back, take out its `hidden`.
+
 `cats` says which categories a brand sits under in each tab, for example `"surf": ["Boards", "Wetsuits"]`. A name must match
 `KIT_CATS` in `app.js`, which also sets the order. Every tab a brand is in needs at least one category.
 
@@ -11,6 +14,12 @@ sold here, for brands from elsewhere). `from` and `uk` can be left out when not 
 
 `about` is a short description in our own words, from facts on the brand's own website. `price` is 1 (budget) to 4 (premium),
 from the brand's real prices next to similar kit. Leave either out when it isn't known.
+
+`review` is the "Tidal Compass Review": the main themes of published reviews, good and bad, in our own words. It must not read as if
+we tried the kit. Sources and dates are kept in the project files, not shown. Leave it out when there are too few reviews.
+
+`hero`, `logo`, `pics` and `shop` add a brand's own photos, logo and products to its profile. Only for brands that have said yes
+in writing; without them the page shows our own drawn sea.
 
 Shown to everyone since 24 December 2026. To hide the list again, set `KIT_LIVE` to `false` in `app.js`. No brand here has agreed to or paid for a listing, so none may have `"featured": true`.
 

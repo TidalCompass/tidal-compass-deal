@@ -2718,7 +2718,7 @@ function renderCoach() {
 const KIT_LIVE = true;   // false = everyone sees "Coming soon" and no brand data is downloaded
 // Beach Life (William, 24 Dec 2026) is a Kit Store tab only: barbecues, camping, cool boxes, shelters, picnics, games.
 // It isn't an activity, so it stays out of ACTS (Risk Awareness, Coach Finder).
-const KIT_ACTS = { ...ACTS, beach: "Beach Life" };
+const KIT_ACTS = { ...ACTS, kite: "Kitesurfing", beach: "Beach Life" };
 // Categories inside each tab, in the order shown (William, 24 Dec 2026: "for surfing: boards, wetsuits, accessories etc").
 // Which brand sits where is `cats` in kit/brands.json; a brand can be in several. A category nobody is in doesn't show.
 const KIT_CATS = {
@@ -2730,7 +2730,8 @@ const KIT_CATS = {
   dive: ["Dive kit", "Wetsuits and drysuits", "Dive computers and watches", "First aid"],
   walk: ["Boots and shoes", "Clothing", "Gloves, hats and socks", "Rucksacks and bags", "Tents and sleeping bags", "Maps and navigation", "Binoculars", "Torches", "First aid", "Towels and travel kit", "Sun and insect care"],
   fish: ["Rods, reels and tackle", "Clothing", "Waders and boots", "Fishing kayaks", "Fish finders and GPS", "Safety, radios and first aid", "Torches", "Dry bags and phone cases", "Insect care"],
-  beach: ["Barbecues and cooking", "Camping", "Beach shelters and windbreaks", "Chairs and tables", "Cool boxes", "Bottles and flasks", "Blankets and towels", "Games and kites", "Changing robes and dry bags", "Sunglasses", "Sun and insect care", "Torches and lanterns"] };
+  kite: ["Kites", "Boards", "Wings and foils"],
+  beach: ["Barbecues and cooking", "Camping", "Beach shelters and windbreaks", "Chairs and tables", "Cool boxes", "Clothing", "Bottles and flasks", "Blankets and towels", "Games and kites", "Changing robes and dry bags", "Sunglasses", "Sun and insect care", "Torches and lanterns"] };
 const kitWord = () => kitAct === "beach" ? "Beach Life" : KIT_ACTS[kitAct].toLowerCase();
 let kitAct = act, kitOpen = null, kitY = 0, kitCat = null, kitColour = 0;   // kitCat = the one category shown, null = all; kitOpen = the brand whose profile is showing; kitY = where the list was scrolled to
 let kitBrands = null, kitLoading = false;
@@ -2741,7 +2742,7 @@ function loadKit() {
   if (kitLoading) return;
   kitLoading = true;
   fetch("kit/brands.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(d => { kitBrands = d; renderKit(); })
+    .then(d => { kitBrands = d.filter(b => !b.hidden); renderKit(); })   // hidden = kept on file, not shown: for now a short first list (24 Dec 2026)
     .catch(() => { $("kitCard").innerHTML = `<p>The brands didn't load. Check your connection.</p><button type="button" class="learn-more" id="kitRetry">Try again</button>`;
       $("kitRetry").addEventListener("click", renderKit); })
     .finally(() => { kitLoading = false; });
@@ -2766,15 +2767,25 @@ const KIT_NOTE = `<p class="draft">Tidal Compass doesn't sell kit or earn from w
 // William took off the "no brand has paid" note (list too), "Listed under" and "Is this your brand?" (24 Dec 2026).
 // Price point, 1 to 4 (William, 24 Dec 2026): what the brand's main kit costs next to the same kind of kit from others.
 const KIT_PRICE = ["Budget", "Mid-range", "High-end", "Premium"];
-const kitPrice = b => b.price ? `<span class="kit-price" role="img" aria-label="Price: ${KIT_PRICE[b.price - 1]}, ${b.price} out of 4"><b>${"£".repeat(b.price)}</b><i>${"£".repeat(4 - b.price)}</i> ${KIT_PRICE[b.price - 1]}</span>` : "";
-const kitProfile = (b, colour) => `${backStrip("kitBack", "Kit Store")}` +
-  `<div class="kit-hero"><h2 class="kit-name kit-c${colour}">${esc(b.name)}</h2>${kitPrice(b)}</div>` +
-  (b.about ? `<h3>About ${esc(b.name)}</h3><p>${esc(b.about)}</p>` : "") +
-  `<h3>What they sell</h3><p>${esc(b.what)}</p>` +
-  `<div class="coach-links"><a id="kitShop" href="${esc(b.url)}" target="_blank" rel="noopener">Shop on their website</a></div>` +
-  (b.from ? `<h3>Where they're from</h3><p>${esc(b.from)}</p>` : "") +
-  (b.uk ? `<h3>Buying in the UK and Ireland</h3><p>${esc(b.uk)}</p>` : "") +
-  KIT_NOTE;
+const kitPrice = b => `<span class="kit-price" role="img" aria-label="Price: ${KIT_PRICE[b.price - 1]}, ${b.price} out of 4"><b>${"£".repeat(b.price)}</b><i>${"£".repeat(4 - b.price)}</i> ${KIT_PRICE[b.price - 1]}</span>`;
+// Profile look (William, 24 Dec 2026: "i want it to look fantastic"): a wide picture at the top, then the facts, the shop button
+// and the story. Without a photo the picture is our own sea, drawn in the app's colours, with the brand's name on it.
+// `logo`, `hero`, `pics` and `shop` (pictures from the brand) are only for brands that have said yes: none in brands.json yet.
+const KIT_SEA = `<svg class="kp-sea" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path class="s1" d="M0 150c50-22 90-22 140 0s90 22 140 0 80-20 120-4v114H0z"/><path class="s2" d="M0 182c44 20 88 20 132 0s96-22 140 0 84 18 128 0v78H0z"/><path class="s3" d="M0 216c60-18 100-18 150 0s110 18 160 0 60-12 90-6v50H0z"/><path class="s4" d="M0 243c40 9 80 9 120 0s90-9 140 0 100 9 140 0v17H0z"/></svg>`;
+const kitHost = url => new URL(url).hostname.replace(/^www\./, "");
+const kitProfile = (b, colour) => { const n = esc(b.name), img = (src, alt, cls = "") => `<img${cls && ` class="${cls}"`} src="${esc(src)}" alt="${esc(alt)}">`;
+  return `${backStrip("kitBack", "Kit Store")}<article class="kp">` +
+  (b.hero ? `<header class="kp-top photo">${img(b.hero, `${b.name} kit in use`, "kp-hero")}${b.logo ? img(b.logo, `${b.name} logo`, "kp-logo") : ""}</header>` +
+      `<div class="kp-title"><h2 class="kit-name kit-c${colour}">${n}</h2><p>${esc(b.what)}</p></div>`
+    : `<header class="kp-top kp-c${colour}">${KIT_SEA}<div class="kp-title"><h2 class="kit-name">${n}</h2><p>${esc(b.what)}</p></div></header>`) +
+  (b.price || b.from ? `<dl class="kp-facts">${b.price ? `<div><dt>Price</dt><dd>${kitPrice(b)}</dd></div>` : ""}${b.from ? `<div><dt>From</dt><dd>${esc(b.from)}</dd></div>` : ""}</dl>` : "") +
+  `<a class="kp-shop" id="kitShop" href="${esc(b.url)}" target="_blank" rel="noopener"><span>Shop at ${esc(kitHost(b.url))}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>` +
+  (b.about ? `<section class="kp-about"><h3>About ${n}</h3><p>${esc(b.about)}</p></section>` : "") +
+  (b.pics ? `<div class="kp-pics" tabindex="0" role="group" aria-label="Pictures from ${n}">${b.pics.map((u, i) => img(u, `${b.name} picture ${i + 1}`)).join("")}</div>` : "") +
+  (b.shop ? `<section><h3>From their shop</h3><div class="kp-kit">${b.shop.map(k => `<div>${img(k.img, "")}<b>${esc(k.name)}</b><span>${esc(k.price)}</span></div>`).join("")}</div></section>` : "") +
+  (b.review ? `<section class="kp-review"><h3>Tidal Compass Review</h3><p>${esc(b.review)}</p></section>` : "") +   // nothing else under this heading (William)
+  (b.uk ? `<section><h3>Buying in the UK and Ireland</h3><p>${esc(b.uk)}</p></section>` : "") +
+  KIT_NOTE + `</article>`; };
 function renderKit() {
   if (!KIT_ACTS[kitAct]) kitAct = Object.keys(KIT_ACTS)[0];
   $("kitSub").textContent = KIT_LIVE ? `A list of brands selling ${kitWord()} kit` : "Brands selling kit for your activity";
