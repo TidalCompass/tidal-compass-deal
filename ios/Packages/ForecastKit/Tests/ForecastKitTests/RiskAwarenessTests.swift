@@ -75,13 +75,20 @@ final class RiskAwarenessTests: XCTestCase {
         XCTAssertEqual(line.text, "the lowest risk of the day is **13:00 to 15:00**, with no warnings")   // Deal in winter = UTC
     }
 
-    func testSeaOverviewWindAndSwell() throws {
-        let f = try beach([["windKmh": 20 * 1.852, "gustKmh": 26 * 1.852, "windFromDeg": 90, "waveMaxM": 1.0, "wavePeriodS": 7, "waveFromDeg": 225]])
-        let lines = f.seaOverview(at: t0)
-        XCTAssertTrue(lines.contains("**Wind** 20-26kn (Force 5) from the east, blowing onshore, towards the beach."))
-        XCTAssertTrue(lines.contains("**Swell** waves up to 1.0m, 7 seconds apart, coming from the south-west."))
-        XCTAssertTrue(lines.first?.hasPrefix("**Tide** ") ?? false)
-        XCTAssertFalse(lines.contains { $0.hasPrefix("**Streams**") })
+    func testSeaOverviewPlainWords() throws {
+        // Fresh onshore breeze and some waves; Deal fixture tides, no streams.
+        let f = try beach([["windKmh": 20 * 1.852, "windFromDeg": 90, "waveMaxM": 1.0, "wavePeriodS": 7]])
+        let t = try XCTUnwrap(f.seaOverview(at: t0))
+        XCTAssertTrue(t.hasPrefix("The tide's "), t)
+        XCTAssertTrue(t.hasSuffix("There's a fresh breeze blowing onto the beach, and some waves rolling in."), t)
+        XCTAssertFalse(t.contains("kn") || t.contains("**"))
+        // Calm: a quiet sea.
+        let c = try XCTUnwrap(try beach([["windKmh": 2, "windFromDeg": 90, "waveMaxM": 0.1]]).seaOverview(at: t0))
+        XCTAssertTrue(c.hasPrefix("It's a quiet sea today. "), c)
+        XCTAssertTrue(c.hasSuffix("There's barely a breath of wind and hardly a ripple on the water."), c)
+        // Offshore gale and big long-period swell.
+        let l = try XCTUnwrap(try beach([["windKmh": 30 * 1.852, "windFromDeg": 270, "waveMaxM": 2.4, "wavePeriodS": 13]]).seaOverview(at: t0))
+        XCTAssertTrue(l.hasSuffix("There's a gale blowing off the land, and some very big, powerful waves rolling in, with quiet spells between the sets."), l)
     }
 
     /// The same made-up hours run through the web app's own planAt and mergeWarn (app.js v=199, in node):

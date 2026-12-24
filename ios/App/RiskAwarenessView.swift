@@ -5,22 +5,17 @@ import ForecastKit
 // The app never recommends doing or not doing something (William's rule): it lists warnings, and nothing flagged
 // never reads as "safe".
 
-/// Plain sentences on what the sea is doing at the time shown: tide, streams, wind, swell, then anything notable.
+/// Two or three short everyday sentences on what the sea is doing at the time shown (web v=201): no box, no labels, no numbers.
 struct SeaOverviewCard: View {
     let forecast: Forecast
     let shown: Date
 
     var body: some View {
-        let lines = forecast.seaOverview(at: shown)
-        if !lines.isEmpty {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Sea State Overview").font(.headline)
-                ForEach(lines, id: \.self) { Text(markdown($0)) }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(12)
-            .background(.white.opacity(0.35), in: RoundedRectangle(cornerRadius: 12))
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Sea State Overview").font(.headline)
+            Text(forecast.seaOverview(at: shown) ?? "No forecast for this time yet.")
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
