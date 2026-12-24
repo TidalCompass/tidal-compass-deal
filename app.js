@@ -2747,7 +2747,7 @@ const KIT_NOTE = `<p class="draft">Tidal Compass doesn't sell kit or earn from w
 // A brand's profile page (William, 24 Dec 2026: "just like the coaches do"). Facts only, from the kit brand sheet: what
 // they sell, where the brand is from, how it's sold here, its own website. The name in our colours stands in for a logo or photo.
 // William took off the "no brand has paid" note, "Listed under" and "Is this your brand?" (24 Dec 2026); the note stays on the list.
-const kitProfile = (b, colour) => `<button type="button" class="coach-back" id="kitBack">‹ All ${esc(kitWord())} brands</button>` +
+const kitProfile = (b, colour) => `<button type="button" class="back-strip" id="kitBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5.5 4.5 12l6.5 6.5"/></svg>Back to Kit Store</button>` +
   `<div class="kit-hero"><h2 class="kit-name kit-c${colour}">${esc(b.name)}</h2></div>` +
   `<h3>What they sell</h3><p>${esc(b.what)}</p>` +
   `<div class="coach-links"><a href="${esc(b.url)}" target="_blank" rel="noopener">Shop on their website</a></div>` +
@@ -2759,7 +2759,7 @@ function renderKit() {
   $("kitSub").textContent = KIT_LIVE ? `A list of brands selling ${kitWord()} kit` : "Brands selling kit for your activity";
   $("kitChips").innerHTML = Object.entries(KIT_LIVE ? KIT_ACTS : ACTS).map(([k, n]) => `<button type="button" class="chip${k === kitAct ? " on" : ""}" data-act="${k}" aria-pressed="${k === kitAct}">${n}</button>`).join("");
   $("kitChips").querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => { kitAct = b.dataset.act; kitOpen = kitCat = null; renderKit(); }));
-  $("kitChips").hidden = !!kitOpen;
+  $("kitChips").hidden = $("kitTitle").hidden = $("kitSub").hidden = !!kitOpen;   // a profile has only the "Back to Kit Store" strip on top (William)
   if (!KIT_LIVE) { $("kitCard").className = "plan-card coach-card";
     $("kitCard").innerHTML = `<h3>Coming soon</h3><p>Brands that make and sell kit for swimming, paddling, sailing, diving and surfing, all in one place, with links straight to their own shops.</p>` +
       `<h3>Are you a brand?</h3><p>You'll be able to ask to be listed here before the app launches.</p><p class="draft">Preview for the beta: no brands yet.</p>`; return; }
