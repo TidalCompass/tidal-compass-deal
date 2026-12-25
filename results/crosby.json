@@ -29,22 +29,22 @@
  "gauge": {
   "name": "Liverpool",
   "km": 4,
-  "model_minus_measured": -15
+  "model_minus_measured": -13
  },
  "slack": [
   {
    "to": "SE",
-   "after_hw": -5.68,
+   "after_hw": -5.69,
    "earliest": -6.3,
-   "latest": -5.4,
+   "latest": -5.37,
    "text": "HW-5h41"
   },
   {
    "to": "NW",
-   "after_hw": -0.72,
+   "after_hw": -0.69,
    "earliest": -0.95,
-   "latest": -0.47,
-   "text": "HW-0h43"
+   "latest": -0.38,
+   "text": "HW-0h41"
   }
  ],
  "basis": "the model's high water here",
@@ -56,7 +56,7 @@
    "verdict": "agrees",
    "minutes": {
     "SE": -24,
-    "NW": -1
+    "NW": 0
    }
   },
   {
@@ -71,7 +71,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Crosby Beach. The coastline looks WSW (239°) close in and WSW (249°) over 2km."
+   "text": "Looks WSW (239°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -86,12 +86,12 @@
   {
    "name": "Regular tide",
    "state": "pass",
-   "text": "The regular tide explains 83% of the stream; the rest is weather."
+   "text": "The regular tide explains 84% of the stream; the rest is weather."
   },
   {
    "name": "High water v measured",
-   "state": "look",
-   "text": "At the Liverpool tide gauge (4km away) the model's high water is 15 min earlier than measured, over 54 tides."
+   "state": "pass",
+   "text": "At the Liverpool tide gauge (4km away) the model's high water is 13 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -101,12 +101,12 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 5 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 6 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "look",
-   "text": "Slack water at the 2 nearest cells is within 46 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 47 min of this one."
   },
   {
    "name": "Slack water double-checked",
@@ -115,6 +115,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T12:40:04Z",
- "stamp": "1624a4ba29f6"
+ "at": "2026-12-25T10:40:11Z",
+ "stamp": "ab1c8f48e2ed"
 }
