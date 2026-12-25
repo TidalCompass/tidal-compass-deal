@@ -23,28 +23,28 @@
   "streams": true
  },
  "speed": {
-  "left": 3.1,
+  "left": 3.2,
   "right": 3.1
  },
  "gauge": {
   "name": "Bournemouth",
   "km": 26,
-  "model_minus_measured": -14
+  "model_minus_measured": -12
  },
  "slack": [
   {
    "to": "WSW",
-   "after_hw": -2.43,
-   "earliest": -2.95,
-   "latest": -0.97,
-   "text": "HW-2h26"
+   "after_hw": -2.48,
+   "earliest": -2.98,
+   "latest": -1.02,
+   "text": "HW-2h29"
   },
   {
    "to": "ENE",
-   "after_hw": 3.75,
-   "earliest": 3.15,
-   "latest": 5.18,
-   "text": "HW+3h45"
+   "after_hw": 3.7,
+   "earliest": 3.12,
+   "latest": 5.15,
+   "text": "HW+3h42"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +55,27 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "WSW": 10,
+    "WSW": 9,
     "ENE": 8
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, Needles Channel",
+   "link": "https://eoceanic.com/sailing/routes/45/",
+   "verdict": "roughly",
+   "minutes": {
+    "WSW": -40,
+    "ENE": -27
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, Hurst Narrows",
+   "link": "https://eoceanic.com/sailing/routes/53",
+   "verdict": "roughly",
+   "minutes": {
+    "WSW": -32
    }
   }
  ],
@@ -64,7 +83,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked the town beach (no name on the map). The coastline looks N (360°) close in and N (356°) over 2km."
+   "text": "Looks N (360°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -84,7 +103,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Bournemouth tide gauge (26km away) the model's high water is 14 min earlier than measured, over 41 tides."
+   "text": "At the Bournemouth tide gauge (26km away) the model's high water is 12 min earlier than measured, over 43 tides."
   },
   {
    "name": "High water v tide table",
@@ -94,7 +113,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 3 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -104,10 +123,10 @@
   {
    "name": "Slack water double-checked",
    "state": "look",
-   "text": "1 of 1 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "text": "1 of 3 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
   }
  ],
  "status": "waiting",
- "at": "2026-12-23T23:15:12Z",
- "stamp": "34c3b03054cc"
+ "at": "2026-12-25T00:50:53Z",
+ "stamp": "d9db0783da90"
 }

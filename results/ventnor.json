@@ -18,7 +18,7 @@
   "faces": 172,
   "left": "ENE",
   "right": "WSW",
-  "vmax": 1.12,
+  "vmax": 1.11,
   "axis": 64,
   "streams": true
  },
@@ -29,22 +29,22 @@
  "gauge": {
   "name": "Portsmouth",
   "km": 24,
-  "model_minus_measured": 2
+  "model_minus_measured": 6
  },
  "slack": [
   {
    "to": "ENE",
-   "after_hw": 4.94,
-   "earliest": 4.58,
-   "latest": 5.35,
-   "text": "HW+4h56"
+   "after_hw": 4.91,
+   "earliest": 4.53,
+   "latest": 5.3,
+   "text": "HW+4h55"
   },
   {
    "to": "WSW",
-   "after_hw": -1.46,
-   "earliest": -1.77,
-   "latest": -1.03,
-   "text": "HW-1h27"
+   "after_hw": -1.48,
+   "earliest": -1.83,
+   "latest": -1.05,
+   "text": "HW-1h29"
   }
  ],
  "basis": "the model's high water here",
@@ -68,13 +68,23 @@
     "ENE": 12,
     "WSW": 3
    }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, south of St Catherine's Point",
+   "link": "https://eoceanic.com/sailing/routes/68/south_around_the_isle_of_wight_-_the_needles_to_forland_point",
+   "verdict": "roughly",
+   "minutes": {
+    "ENE": -24,
+    "WSW": -34
+   }
   }
  ],
  "steps": [
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Ventnor Beach. The coastline looks S (172°) close in and SSE (160°) over 2km."
+   "text": "Looks S (172°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -94,7 +104,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Portsmouth tide gauge (24km away) the model's high water is 2 min later than measured, over 54 tides."
+   "text": "At the Portsmouth tide gauge (24km away) the model's high water is 6 min later than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,7 +114,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 3 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -114,10 +124,10 @@
   {
    "name": "Slack water double-checked",
    "state": "look",
-   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "text": "1 of 3 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
   }
  ],
  "status": "waiting",
- "at": "2026-12-23T23:02:36Z",
- "stamp": "36a666b9021a"
+ "at": "2026-12-25T00:38:04Z",
+ "stamp": "f269c4fe9034"
 }

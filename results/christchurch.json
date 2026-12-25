@@ -29,22 +29,22 @@
  "gauge": {
   "name": "Bournemouth",
   "km": 7,
-  "model_minus_measured": -16
+  "model_minus_measured": -18
  },
  "slack": [
   {
    "to": "E",
-   "after_hw": -6.01,
-   "earliest": -8.94,
-   "latest": -4.0,
-   "text": "HW-6h01"
+   "after_hw": -5.83,
+   "earliest": -8.9,
+   "latest": -3.88,
+   "text": "HW-5h50"
   },
   {
    "to": "W",
-   "after_hw": 0.63,
-   "earliest": -2.6,
-   "latest": 2.5,
-   "text": "HW+0h38"
+   "after_hw": 0.66,
+   "earliest": -2.48,
+   "latest": 2.6,
+   "text": "HW+0h40"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "E": -10,
-    "W": -2
+    "E": -7,
+    "W": 0
    }
   },
   {
@@ -65,8 +65,28 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "E": 14,
-    "W": 24
+    "E": 15,
+    "W": 25
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, Poole Bay",
+   "link": "https://eoceanic.com/sailing/harbours/480/resources/",
+   "verdict": "agrees",
+   "minutes": {
+    "E": 12,
+    "W": 23
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Yachting forum, Poole and Christchurch Bays",
+   "link": "https://forums.ybw.com/threads/tides-poole-bay-christchurch-bay.85311",
+   "verdict": "disagrees",
+   "minutes": {
+    "E": -135,
+    "W": -37
    }
   }
  ],
@@ -74,7 +94,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked White Pits. The coastline looks S (188°) close in and S (180°) over 2km."
+   "text": "Looks S (188°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -94,7 +114,7 @@
   {
    "name": "High water v measured",
    "state": "look",
-   "text": "At the Bournemouth tide gauge (7km away) the model's high water is 16 min earlier than measured, over 42 tides."
+   "text": "At the Bournemouth tide gauge (7km away) the model's high water is 18 min earlier than measured, over 40 tides."
   },
   {
    "name": "High water v tide table",
@@ -103,21 +123,21 @@
   },
   {
    "name": "Same answer in another season",
-   "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 10 min against high water."
+   "state": "look",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 16 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 12 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 13 min of this one."
   },
   {
    "name": "Slack water double-checked",
-   "state": "look",
-   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "state": "fail",
+   "text": "3 of 4 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
   }
  ],
- "status": "waiting",
- "at": "2026-12-23T10:39:01Z",
- "stamp": "1de0bad27a4b"
+ "status": "stopped",
+ "at": "2026-12-25T01:17:16Z",
+ "stamp": "cce2ca34dfcc"
 }
