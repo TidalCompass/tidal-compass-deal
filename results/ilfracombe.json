@@ -29,22 +29,22 @@
  "gauge": {
   "name": "Ilfracombe",
   "km": 1,
-  "model_minus_measured": -7
+  "model_minus_measured": -9
  },
  "slack": [
   {
    "to": "WSW",
-   "after_hw": 0.24,
-   "earliest": 0.05,
-   "latest": 0.33,
-   "text": "HW+0h14"
+   "after_hw": 0.26,
+   "earliest": 0.07,
+   "latest": 0.35,
+   "text": "HW+0h16"
   },
   {
    "to": "ENE",
-   "after_hw": 6.21,
-   "earliest": 6.07,
-   "latest": 6.37,
-   "text": "HW+6h12"
+   "after_hw": -6.18,
+   "earliest": -6.35,
+   "latest": -6.02,
+   "text": "HW-6h11"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "WSW": -11,
-    "ENE": -9
+    "WSW": -10,
+    "ENE": -6
    }
   },
   {
@@ -65,8 +65,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "WSW": 9,
-    "ENE": -2
+    "WSW": 10,
+    "ENE": 0
    }
   }
  ],
@@ -74,7 +74,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Wildersmouth Beach. The coastline looks N (353°) close in and NNW (348°) over 2km."
+   "text": "Looks N (353°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -94,7 +94,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Ilfracombe tide gauge (1km away) the model's high water is 7 min earlier than measured, over 54 tides."
+   "text": "At the Ilfracombe tide gauge (1km away) the model's high water is 9 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -103,13 +103,13 @@
   },
   {
    "name": "Same answer in another season",
-   "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+   "state": "fail",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 741 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 19 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 18 min of this one."
   },
   {
    "name": "Slack water double-checked",
@@ -117,7 +117,7 @@
    "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
   }
  ],
- "status": "waiting",
- "at": "2026-12-23T15:39:51Z",
- "stamp": "89edc8683808"
+ "status": "stopped",
+ "at": "2026-12-25T08:20:53Z",
+ "stamp": "cefd78ed2445"
 }
