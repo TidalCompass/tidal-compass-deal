@@ -23,28 +23,28 @@
   "streams": true
  },
  "speed": {
-  "left": 1.7,
-  "right": 1.4
+  "left": 1.8,
+  "right": 1.3
  },
  "gauge": {
   "name": "Cromer",
   "km": 55,
-  "model_minus_measured": -6
+  "model_minus_measured": -2
  },
  "slack": [
   {
    "to": "SW",
-   "after_hw": -6.05,
-   "earliest": -6.64,
-   "latest": -5.68,
-   "text": "HW-6h03"
+   "after_hw": -6.14,
+   "earliest": -6.6,
+   "latest": -5.77,
+   "text": "HW-6h08"
   },
   {
    "to": "NE",
-   "after_hw": -0.46,
-   "earliest": -0.65,
-   "latest": -0.37,
-   "text": "HW-0h27"
+   "after_hw": -0.52,
+   "earliest": -0.7,
+   "latest": -0.43,
+   "text": "HW-0h31"
   }
  ],
  "basis": "the model's high water here",
@@ -65,8 +65,8 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "SW": 37,
-    "NE": 48
+    "SW": 34,
+    "NE": 45
    }
   }
  ],
@@ -74,7 +74,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Hunstanton Beach. The coastline looks WNW (286°) close in and WNW (294°) over 2km."
+   "text": "Looks WNW (286°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -94,7 +94,7 @@
   {
    "name": "High water v measured",
    "state": "look",
-   "text": "At the Cromer tide gauge (55km away) the model's high water is 6 min earlier than measured, over 54 tides."
+   "text": "At the Cromer tide gauge (55km away) the model's high water is 2 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,12 +104,12 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 3 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 13 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 15 min of this one."
   },
   {
    "name": "Slack water double-checked",
@@ -118,6 +118,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T07:02:48Z",
- "stamp": "df1f86f5aba8"
+ "at": "2026-12-25T18:40:39Z",
+ "stamp": "71208f715773"
 }
