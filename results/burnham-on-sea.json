@@ -18,7 +18,7 @@
   "faces": 223,
   "left": "ENE",
   "right": "WSW",
-  "vmax": 0.62,
+  "vmax": 0.6,
   "axis": 61,
   "streams": true
  },
@@ -29,22 +29,22 @@
  "gauge": {
   "name": "Hinkley Point",
   "km": 10,
-  "model_minus_measured": 6
+  "model_minus_measured": 5
  },
  "slack": [
   {
    "to": "ENE",
    "after_hw": -5.59,
    "earliest": -5.8,
-   "latest": -5.48,
+   "latest": -5.5,
    "text": "HW-5h35"
   },
   {
    "to": "WSW",
-   "after_hw": 0.54,
-   "earliest": 0.42,
-   "latest": 0.68,
-   "text": "HW+0h32"
+   "after_hw": 0.52,
+   "earliest": 0.4,
+   "latest": 0.7,
+   "text": "HW+0h31"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "ENE": 25,
-    "WSW": 26
+    "ENE": 22,
+    "WSW": 23
    }
   },
   {
@@ -66,7 +66,7 @@
    "verdict": "roughly",
    "minutes": {
     "ENE": 47,
-    "WSW": 54
+    "WSW": 53
    }
   }
  ],
@@ -74,7 +74,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Berrow Sands. The coastline looks SW (223°) close in and WSW (243°) over 2km."
+   "text": "Looks SW (223°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -94,7 +94,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Hinkley Point tide gauge (10km away) the model's high water is 6 min later than measured, over 54 tides."
+   "text": "At the Hinkley Point tide gauge (10km away) the model's high water is 5 min later than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -109,7 +109,7 @@
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 7 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 5 min of this one."
   },
   {
    "name": "Slack water double-checked",
@@ -118,6 +118,6 @@
   }
  ],
  "status": "stopped",
- "at": "2026-12-24T13:06:51Z",
- "stamp": "06c8451d4bfc"
+ "at": "2026-12-25T09:39:24Z",
+ "stamp": "af09662cfb91"
 }
