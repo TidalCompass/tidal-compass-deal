@@ -16,10 +16,10 @@
   "lat": 50.13513,
   "lon": -5.06061,
   "faces": 140,
-  "left": "ENE",
-  "right": "WSW",
+  "left": "NE",
+  "right": "SW",
   "vmax": 0.1,
-  "axis": 57,
+  "axis": 48,
   "streams": false
  },
  "speed": {
@@ -30,7 +30,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Gyllyngvase Beach. The coastline looks SE (140°) close in and ESE (114°) over 2km."
+   "text": "Looks SE (140°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -40,10 +40,10 @@
   {
    "name": "Tidal streams",
    "state": "look",
-   "text": "Strongest tidal stream is only 0.20kn (0.32kn in a second model), but the second model is stronger."
+   "text": "Strongest tidal stream is only 0.19kn (0.31kn in a second model), but the second model is stronger."
   }
  ],
  "status": "waiting",
- "at": "2026-12-23T11:48:45Z",
- "stamp": "8a07f18e84cd"
+ "at": "2026-12-25T06:23:09Z",
+ "stamp": "8f9017e9d2de"
 }

@@ -18,7 +18,7 @@
   "faces": 96,
   "left": "WNW",
   "right": "ESE",
-  "vmax": 0.25,
+  "vmax": 0.24,
   "axis": 303,
   "streams": true
  },
@@ -29,20 +29,20 @@
  "gauge": {
   "name": "Newlyn",
   "km": 13,
-  "model_minus_measured": -4
+  "model_minus_measured": -3
  },
  "slack": [
   {
    "to": "WNW",
-   "after_hw": 0.28,
-   "earliest": 0.07,
-   "latest": 0.8,
-   "text": "HW+0h17"
+   "after_hw": 0.27,
+   "earliest": 0.05,
+   "latest": 0.77,
+   "text": "HW+0h16"
   },
   {
    "to": "ESE",
-   "after_hw": -5.63,
-   "earliest": -5.83,
+   "after_hw": -5.64,
+   "earliest": -5.85,
    "latest": -5.42,
    "text": "HW-5h38"
   }
@@ -62,13 +62,23 @@
    "link": null,
    "verdict": "no match",
    "minutes": null
+  },
+  {
+   "kind": "guide",
+   "name": "South West Sea Kayaking, Cape Cornwall to St Ives",
+   "link": "https://issuu.com/pesdapress/docs/south_west_sea_kayaking_sample",
+   "verdict": "disagrees",
+   "minutes": {
+    "ESE": -92,
+    "WNW": -122
+   }
   }
  ],
  "steps": [
   {
    "name": "Beach and facing",
-   "state": "look",
-   "text": "Picked Harbour Beach. The coastline looks E (96°) close in and NE (41°) over 2km. The beach is tucked in, so the position needs a person to look."
+   "state": "pass",
+   "text": "Looks E (96°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -83,12 +93,12 @@
   {
    "name": "Regular tide",
    "state": "pass",
-   "text": "The regular tide explains 91% of the stream; the rest is weather."
+   "text": "The regular tide explains 92% of the stream; the rest is weather."
   },
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Newlyn tide gauge (13km away) the model's high water is 4 min earlier than measured, over 54 tides."
+   "text": "At the Newlyn tide gauge (13km away) the model's high water is 3 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -107,11 +117,11 @@
   },
   {
    "name": "Slack water double-checked",
-   "state": "look",
-   "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "state": "fail",
+   "text": "0 of 3 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
   }
  ],
  "status": "stopped",
- "at": "2026-12-23T12:43:32Z",
- "stamp": "e1e887d1b4fe"
+ "at": "2026-12-25T07:07:05Z",
+ "stamp": "bf495f8f5527"
 }

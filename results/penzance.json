@@ -19,7 +19,7 @@
   "left": "NW",
   "right": "SE",
   "vmax": 0.05,
-  "axis": 324,
+  "axis": 325,
   "streams": false
  },
  "speed": {
@@ -30,7 +30,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked the town beach (no name on the map). The coastline looks ESE (111°) close in and SE (139°) over 2km."
+   "text": "Looks ESE (111°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -44,6 +44,6 @@
   }
  ],
  "status": "nostreams",
- "at": "2026-12-23T12:25:35Z",
- "stamp": "cea8788b2641"
+ "at": "2026-12-25T06:35:43Z",
+ "stamp": "d0ccab9cb01c"
 }
