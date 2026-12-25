@@ -29,22 +29,22 @@
  "gauge": {
   "name": "Leith",
   "km": 79,
-  "model_minus_measured": -24
+  "model_minus_measured": -25
  },
  "slack": [
   {
    "to": "NW",
-   "after_hw": 2.62,
-   "earliest": 2.43,
-   "latest": 2.87,
-   "text": "HW+2h37"
+   "after_hw": 2.69,
+   "earliest": 2.48,
+   "latest": 2.9,
+   "text": "HW+2h41"
   },
   {
    "to": "SE",
-   "after_hw": -3.53,
-   "earliest": -3.78,
-   "latest": -3.3,
-   "text": "HW-3h32"
+   "after_hw": -3.5,
+   "earliest": -3.82,
+   "latest": -3.25,
+   "text": "HW-3h30"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "NW": 23,
-    "SE": 26
+    "NW": 24,
+    "SE": 25
    }
   },
   {
@@ -65,7 +65,7 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "NW": 32,
+    "NW": 35,
     "SE": 44
    }
   }
@@ -74,7 +74,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Spittal Beach. The coastline looks ENE (69°) close in and ENE (63°) over 2km."
+   "text": "Looks ENE (69°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -94,7 +94,7 @@
   {
    "name": "High water v measured",
    "state": "look",
-   "text": "At the Leith tide gauge (79km away) the model's high water is 24 min earlier than measured, over 54 tides."
+   "text": "At the Leith tide gauge (79km away) the model's high water is 25 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,12 +104,12 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 4 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 1 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 30 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 29 min of this one."
   },
   {
    "name": "Slack water double-checked",
@@ -118,6 +118,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T11:06:07Z",
- "stamp": "028894ccfaa8"
+ "at": "2026-12-25T12:34:56Z",
+ "stamp": "b93a4091ce4d"
 }
