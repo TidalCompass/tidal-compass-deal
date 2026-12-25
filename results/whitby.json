@@ -23,28 +23,28 @@
   "streams": true
  },
  "speed": {
-  "left": 1.0,
+  "left": 0.9,
   "right": 1.0
  },
  "gauge": {
   "name": "Whitby",
   "km": 0,
-  "model_minus_measured": -17
+  "model_minus_measured": -18
  },
  "slack": [
   {
    "to": "NW",
-   "after_hw": 1.94,
+   "after_hw": 1.95,
    "earliest": 1.83,
    "latest": 2.15,
    "text": "HW+1h57"
   },
   {
    "to": "SE",
-   "after_hw": -4.21,
-   "earliest": -4.52,
+   "after_hw": -4.19,
+   "earliest": -4.5,
    "latest": -3.93,
-   "text": "HW-4h13"
+   "text": "HW-4h11"
   }
  ],
  "basis": "the model's high water here",
@@ -55,7 +55,7 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "NW": -18,
+    "NW": -19,
     "SE": -16
    }
   },
@@ -65,8 +65,18 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "NW": -9,
+    "NW": -10,
     "SE": -7
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Whitby Harbour passage plan, Rock Buoy",
+   "link": "https://www.northyorks.gov.uk/sites/default/files/2026-03/Whitby%20Port%20Passage%20Plan_0.pdf",
+   "verdict": "agrees",
+   "minutes": {
+    "NW": -4,
+    "SE": 2
    }
   }
  ],
@@ -74,7 +84,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked West Cliff Beach. The coastline looks NNE (18°) close in and NNE (16°) over 2km."
+   "text": "Looks NNE (18°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -94,7 +104,7 @@
   {
    "name": "High water v measured",
    "state": "look",
-   "text": "At the Whitby tide gauge (0km away) the model's high water is 17 min earlier than measured, over 54 tides."
+   "text": "At the Whitby tide gauge (0km away) the model's high water is 18 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,7 +114,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 7 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 8 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -113,11 +123,11 @@
   },
   {
    "name": "Slack water double-checked",
-   "state": "look",
-   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "state": "pass",
+   "text": "3 of 3 other sources agree with the model within 30 minutes on both turns."
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T10:38:38Z",
- "stamp": "f8f36ba8e8c3"
+ "at": "2026-12-25T15:58:46Z",
+ "stamp": "a77ca3f16f86"
 }

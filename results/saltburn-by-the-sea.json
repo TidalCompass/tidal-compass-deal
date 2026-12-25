@@ -18,7 +18,7 @@
   "faces": 23,
   "left": "WNW",
   "right": "ESE",
-  "vmax": 0.29,
+  "vmax": 0.3,
   "axis": 300,
   "streams": true
  },
@@ -29,22 +29,22 @@
  "gauge": {
   "name": "Whitby",
   "km": 26,
-  "model_minus_measured": -22
+  "model_minus_measured": -18
  },
  "slack": [
   {
    "to": "WNW",
-   "after_hw": 2.5,
+   "after_hw": 2.45,
    "earliest": 2.18,
-   "latest": 2.87,
-   "text": "HW+2h30"
+   "latest": 2.82,
+   "text": "HW+2h27"
   },
   {
    "to": "ESE",
-   "after_hw": -3.85,
-   "earliest": -4.4,
-   "latest": -3.35,
-   "text": "HW-3h51"
+   "after_hw": -3.89,
+   "earliest": -4.35,
+   "latest": -3.43,
+   "text": "HW-3h53"
   }
  ],
  "basis": "the model's high water here",
@@ -65,8 +65,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "WNW": 16,
-    "ESE": 12
+    "WNW": 18,
+    "ESE": 13
    }
   }
  ],
@@ -74,7 +74,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Marske Sands. The coastline looks NNE (23°) close in and NNE (20°) over 2km."
+   "text": "Looks NNE (23°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -94,7 +94,7 @@
   {
    "name": "High water v measured",
    "state": "look",
-   "text": "At the Whitby tide gauge (26km away) the model's high water is 22 min earlier than measured, over 54 tides."
+   "text": "At the Whitby tide gauge (26km away) the model's high water is 18 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,7 +104,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 5 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -118,6 +118,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T12:26:03Z",
- "stamp": "88d339705f3a"
+ "at": "2026-12-25T15:47:13Z",
+ "stamp": "69a6aae94c0e"
 }

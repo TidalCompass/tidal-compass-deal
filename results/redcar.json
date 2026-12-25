@@ -19,7 +19,7 @@
   "left": "WNW",
   "right": "ESE",
   "vmax": 0.31,
-  "axis": 302,
+  "axis": 303,
   "streams": true
  },
  "speed": {
@@ -34,16 +34,16 @@
  "slack": [
   {
    "to": "WNW",
-   "after_hw": 2.42,
-   "earliest": 2.2,
-   "latest": 2.58,
-   "text": "HW+2h25"
+   "after_hw": 2.4,
+   "earliest": 2.28,
+   "latest": 2.55,
+   "text": "HW+2h24"
   },
   {
    "to": "ESE",
    "after_hw": -3.71,
-   "earliest": -3.97,
-   "latest": -3.42,
+   "earliest": -3.98,
+   "latest": -3.37,
    "text": "HW-3h43"
   }
  ],
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "WNW": 0,
-    "ESE": 9
+    "WNW": -1,
+    "ESE": 11
    }
   },
   {
@@ -65,8 +65,8 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "WNW": 36,
-    "ESE": 46
+    "WNW": 35,
+    "ESE": 48
    }
   }
  ],
@@ -74,7 +74,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Coatham Sands. The coastline looks NNE (22°) close in and NNE (19°) over 2km."
+   "text": "Looks NNE (22°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -84,7 +84,7 @@
   {
    "name": "Stream runs along the beach",
    "state": "pass",
-   "text": "The stream runs WNW and ESE, 10° off the line of the beach."
+   "text": "The stream runs WNW and ESE, 11° off the line of the beach."
   },
   {
    "name": "Regular tide",
@@ -104,7 +104,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 4 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 3 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -118,6 +118,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T12:11:18Z",
- "stamp": "d58fad1f4656"
+ "at": "2026-12-25T15:22:28Z",
+ "stamp": "438897ea2e15"
 }

@@ -18,7 +18,7 @@
   "faces": 27,
   "left": "WNW",
   "right": "ESE",
-  "vmax": 0.36,
+  "vmax": 0.37,
   "axis": 304,
   "streams": true
  },
@@ -34,15 +34,15 @@
  "slack": [
   {
    "to": "WNW",
-   "after_hw": 2.49,
-   "earliest": 2.18,
-   "latest": 2.88,
-   "text": "HW+2h29"
+   "after_hw": 2.46,
+   "earliest": 2.2,
+   "latest": 2.8,
+   "text": "HW+2h27"
   },
   {
    "to": "ESE",
-   "after_hw": -3.76,
-   "earliest": -4.25,
+   "after_hw": -3.75,
+   "earliest": -4.22,
    "latest": -3.18,
    "text": "HW-3h45"
   }
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "WNW": 11,
-    "ESE": 16
+    "WNW": 9,
+    "ESE": 18
    }
   },
   {
@@ -65,8 +65,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "WNW": 18,
-    "ESE": 18
+    "WNW": 16,
+    "ESE": 21
    }
   }
  ],
@@ -74,7 +74,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Marske Sands. The coastline looks NNE (27°) close in and NNE (30°) over 2km."
+   "text": "Looks NNE (27°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -89,7 +89,7 @@
   {
    "name": "Regular tide",
    "state": "pass",
-   "text": "The regular tide explains 93% of the stream; the rest is weather."
+   "text": "The regular tide explains 94% of the stream; the rest is weather."
   },
   {
    "name": "High water v measured",
@@ -109,7 +109,7 @@
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 8 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 7 min of this one."
   },
   {
    "name": "Slack water double-checked",
@@ -118,6 +118,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T11:58:38Z",
- "stamp": "524c8be092fb"
+ "at": "2026-12-25T15:36:17Z",
+ "stamp": "b1498b35d4e4"
 }
