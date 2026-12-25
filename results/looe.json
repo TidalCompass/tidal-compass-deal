@@ -18,32 +18,32 @@
   "faces": 124,
   "left": "ENE",
   "right": "WSW",
-  "vmax": 0.19,
-  "axis": 64,
+  "vmax": 0.17,
+  "axis": 63,
   "streams": true
  },
  "speed": {
-  "left": 0.4,
+  "left": 0.3,
   "right": 0.3
  },
  "gauge": {
   "name": "Plymouth",
   "km": 19,
-  "model_minus_measured": -19
+  "model_minus_measured": -15
  },
  "slack": [
   {
    "to": "ENE",
-   "after_hw": -2.95,
-   "earliest": -3.37,
-   "latest": -2.17,
-   "text": "HW-2h57"
+   "after_hw": -3.04,
+   "earliest": -3.43,
+   "latest": -2.55,
+   "text": "HW-3h02"
   },
   {
    "to": "WSW",
-   "after_hw": 2.77,
-   "earliest": 2.38,
-   "latest": 3.45,
+   "after_hw": 2.76,
+   "earliest": 2.28,
+   "latest": 3.25,
    "text": "HW+2h46"
   }
  ],
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "ENE": -40,
-    "WSW": -40
+    "ENE": -35,
+    "WSW": -44
    }
   },
   {
@@ -65,8 +65,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "ENE": -23,
-    "WSW": -25
+    "ENE": -20,
+    "WSW": -24
    }
   }
  ],
@@ -74,7 +74,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked East Looe Beach. The coastline looks SE (124°) close in and SE (130°) over 2km."
+   "text": "Looks SE (124°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -84,17 +84,17 @@
   {
    "name": "Stream runs along the beach",
    "state": "pass",
-   "text": "The stream runs ENE and WSW, 30° off the line of the beach."
+   "text": "The stream runs ENE and WSW, 29° off the line of the beach."
   },
   {
    "name": "Regular tide",
    "state": "fail",
-   "text": "The regular tide explains 59% of the stream; the rest is weather. The stream swings round instead of stopping, so there is no clean slack water."
+   "text": "The regular tide explains 57% of the stream; the rest is weather. The stream swings round instead of stopping, so there is no clean slack water."
   },
   {
    "name": "High water v measured",
-   "state": "look",
-   "text": "At the Plymouth tide gauge (19km away) the model's high water is 19 min earlier than measured, over 54 tides."
+   "state": "pass",
+   "text": "At the Plymouth tide gauge (19km away) the model's high water is 15 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,7 +104,7 @@
   {
    "name": "Same answer in another season",
    "state": "look",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 21 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 22 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -118,6 +118,6 @@
   }
  ],
  "status": "stopped",
- "at": "2026-12-23T12:02:54Z",
- "stamp": "0289dbbe9965"
+ "at": "2026-12-25T06:18:04Z",
+ "stamp": "79ba20cb4cbe"
 }

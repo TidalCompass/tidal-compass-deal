@@ -29,20 +29,20 @@
  "gauge": {
   "name": "Plymouth",
   "km": 48,
-  "model_minus_measured": -21
+  "model_minus_measured": -17
  },
  "slack": [
   {
    "to": "N",
-   "after_hw": -2.52,
+   "after_hw": -2.54,
    "earliest": -2.9,
-   "latest": -1.97,
-   "text": "HW-2h31"
+   "latest": -1.98,
+   "text": "HW-2h32"
   },
   {
    "to": "S",
    "after_hw": 3.47,
-   "earliest": 2.8,
+   "earliest": 2.78,
    "latest": 4.48,
    "text": "HW+3h28"
   }
@@ -55,7 +55,7 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "N": -10,
+    "N": -11,
     "S": -16
    }
   },
@@ -66,15 +66,25 @@
    "verdict": "agrees",
    "minutes": {
     "N": 10,
-    "S": -18
+    "S": -15
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Torbay BSAC dive club, Torbay",
+   "link": "https://torbay-bsac.co.uk/information",
+   "verdict": "roughly",
+   "minutes": {
+    "N": -34,
+    "S": -36
    }
   }
  ],
  "steps": [
   {
    "name": "Beach and facing",
-   "state": "look",
-   "text": "Picked St Mary's Bay. The coastline looks ENE (78°) close in and ESE (111°) over 2km. The beach is tucked in, so the position needs a person to look."
+   "state": "pass",
+   "text": "Looks ENE (78°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -94,7 +104,7 @@
   {
    "name": "High water v measured",
    "state": "look",
-   "text": "At the Plymouth tide gauge (48km away) the model's high water is 21 min earlier than measured, over 54 tides."
+   "text": "At the Plymouth tide gauge (48km away) the model's high water is 17 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,7 +114,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 5 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 7 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -114,10 +124,10 @@
   {
    "name": "Slack water double-checked",
    "state": "look",
-   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "text": "2 of 3 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T17:26:20Z",
- "stamp": "5bf8a5d93b30"
+ "at": "2026-12-25T05:51:41Z",
+ "stamp": "af8e0490e2ee"
 }

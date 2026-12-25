@@ -18,7 +18,7 @@
   "faces": 145,
   "left": "NNE",
   "right": "SSW",
-  "vmax": 0.36,
+  "vmax": 0.35,
   "axis": 28,
   "streams": true
  },
@@ -29,22 +29,22 @@
  "gauge": {
   "name": "Plymouth",
   "km": 49,
-  "model_minus_measured": -21
+  "model_minus_measured": -17
  },
  "slack": [
   {
    "to": "NNE",
-   "after_hw": -2.17,
-   "earliest": -2.48,
-   "latest": -1.62,
-   "text": "HW-2h10"
+   "after_hw": -2.18,
+   "earliest": -2.47,
+   "latest": -1.67,
+   "text": "HW-2h11"
   },
   {
    "to": "SSW",
-   "after_hw": 4.14,
+   "after_hw": 4.11,
    "earliest": 3.68,
-   "latest": 4.85,
-   "text": "HW+4h08"
+   "latest": 4.78,
+   "text": "HW+4h07"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "NNE": 22,
-    "SSW": 25
+    "NNE": 23,
+    "SSW": 23
    }
   },
   {
@@ -65,8 +65,18 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "NNE": 34,
-    "SSW": 22
+    "NNE": 35,
+    "SSW": 23
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Torbay BSAC dive club, Torbay",
+   "link": "https://torbay-bsac.co.uk/information",
+   "verdict": "agrees",
+   "minutes": {
+    "NNE": -9,
+    "SSW": 10
    }
   }
  ],
@@ -74,7 +84,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Meadfoot Beach. The coastline looks SE (145°) close in and SSE (162°) over 2km."
+   "text": "Looks SE (145°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -89,12 +99,12 @@
   {
    "name": "Regular tide",
    "state": "pass",
-   "text": "The regular tide explains 82% of the stream; the rest is weather."
+   "text": "The regular tide explains 81% of the stream; the rest is weather."
   },
   {
    "name": "High water v measured",
    "state": "look",
-   "text": "At the Plymouth tide gauge (49km away) the model's high water is 21 min earlier than measured, over 54 tides."
+   "text": "At the Plymouth tide gauge (49km away) the model's high water is 17 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,20 +114,20 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 10 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 13 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "look",
-   "text": "Slack water at the 2 nearest cells is within 56 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 52 min of this one."
   },
   {
    "name": "Slack water double-checked",
-   "state": "look",
-   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "state": "pass",
+   "text": "2 of 3 other sources agree with the model within 30 minutes on both turns."
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T17:44:07Z",
- "stamp": "7565cf14d29d"
+ "at": "2026-12-25T05:35:43Z",
+ "stamp": "2e46479e43ab"
 }

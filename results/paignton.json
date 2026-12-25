@@ -19,7 +19,7 @@
   "left": "NE",
   "right": "SW",
   "vmax": 0.06,
-  "axis": 51,
+  "axis": 50,
   "streams": false
  },
  "speed": {
@@ -30,7 +30,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Paignton Sands. The coastline looks E (98°) close in and E (98°) over 2km."
+   "text": "Looks E (98°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -40,10 +40,10 @@
   {
    "name": "Tidal streams",
    "state": "look",
-   "text": "Strongest tidal stream is only 0.12kn (0.30kn in a second model), but the second model is stronger."
+   "text": "Strongest tidal stream is only 0.11kn (0.30kn in a second model), but the second model is stronger."
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T17:30:46Z",
- "stamp": "4cc7a031258d"
+ "at": "2026-12-25T05:40:26Z",
+ "stamp": "3aba6ec3a558"
 }
