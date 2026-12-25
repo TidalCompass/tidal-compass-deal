@@ -18,7 +18,7 @@
   "faces": 113,
   "left": "N",
   "right": "S",
-  "vmax": 0.98,
+  "vmax": 0.99,
   "axis": 5,
   "streams": true
  },
@@ -34,17 +34,17 @@
  "slack": [
   {
    "to": "N",
-   "after_hw": 1.0,
-   "earliest": 0.42,
-   "latest": 1.37,
-   "text": "HW+1h00"
+   "after_hw": 1.08,
+   "earliest": 0.57,
+   "latest": 1.48,
+   "text": "HW+1h05"
   },
   {
    "to": "S",
-   "after_hw": -5.13,
-   "earliest": -5.73,
-   "latest": -4.77,
-   "text": "HW-5h08"
+   "after_hw": -5.04,
+   "earliest": -5.6,
+   "latest": -4.65,
+   "text": "HW-5h02"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "N": -32,
-    "S": -32
+    "N": -33,
+    "S": -33
    }
   },
   {
@@ -68,13 +68,23 @@
     "N": 2,
     "S": 1
    }
+  },
+  {
+   "kind": "guide",
+   "name": "Visit My Harbour, off Lowestoft entrance",
+   "link": "https://www.visitmyharbour.com/harbours/east-coast/lowestoft-marinas/expanded.asp",
+   "verdict": "roughly",
+   "minutes": {
+    "N": -45,
+    "S": -47
+   }
   }
  ],
  "steps": [
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked the town beach (no name on the map). The coastline looks ESE (113°) close in and ESE (117°) over 2km."
+   "text": "Looks ESE (113°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -104,7 +114,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 6 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 4 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -114,10 +124,10 @@
   {
    "name": "Slack water double-checked",
    "state": "look",
-   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "text": "1 of 3 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T16:41:09Z",
- "stamp": "458a6c71b5c8"
+ "at": "2026-12-25T20:24:14Z",
+ "stamp": "6dbbccbdb442"
 }
