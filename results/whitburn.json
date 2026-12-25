@@ -24,27 +24,27 @@
  },
  "speed": {
   "left": 0.9,
-  "right": 0.8
+  "right": 0.9
  },
  "gauge": {
   "name": "North Shields",
   "km": 9,
-  "model_minus_measured": -20
+  "model_minus_measured": -23
  },
  "slack": [
   {
    "to": "N",
-   "after_hw": 2.03,
-   "earliest": 1.67,
-   "latest": 2.45,
-   "text": "HW+2h02"
+   "after_hw": 2.06,
+   "earliest": 1.73,
+   "latest": 2.43,
+   "text": "HW+2h04"
   },
   {
    "to": "S",
-   "after_hw": -4.37,
-   "earliest": -4.63,
-   "latest": -4.02,
-   "text": "HW-4h22"
+   "after_hw": -4.32,
+   "earliest": -4.6,
+   "latest": -4.05,
+   "text": "HW-4h19"
   }
  ],
  "basis": "the model's high water here",
@@ -56,7 +56,7 @@
    "verdict": "roughly",
    "minutes": {
     "N": 32,
-    "S": 24
+    "S": 23
    }
   },
   {
@@ -65,7 +65,7 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "N": 14,
+    "N": 17,
     "S": 10
    }
   }
@@ -74,7 +74,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Whitburn Sands. The coastline looks ESE (103°) close in and E (99°) over 2km."
+   "text": "Looks ESE (103°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -94,7 +94,7 @@
   {
    "name": "High water v measured",
    "state": "look",
-   "text": "At the North Shields tide gauge (9km away) the model's high water is 20 min earlier than measured, over 54 tides."
+   "text": "At the North Shields tide gauge (9km away) the model's high water is 23 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -118,6 +118,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T14:23:10Z",
- "stamp": "2659b114a85f"
+ "at": "2026-12-25T14:28:58Z",
+ "stamp": "828a91ccfbb6"
 }
