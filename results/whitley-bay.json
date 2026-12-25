@@ -18,33 +18,33 @@
   "faces": 67,
   "left": "NNW",
   "right": "SSE",
-  "vmax": 0.47,
+  "vmax": 0.46,
   "axis": 339,
   "streams": true
  },
  "speed": {
   "left": 0.9,
-  "right": 0.9
+  "right": 0.8
  },
  "gauge": {
   "name": "North Shields",
   "km": 5,
-  "model_minus_measured": -23
+  "model_minus_measured": -24
  },
  "slack": [
   {
    "to": "NNW",
-   "after_hw": 2.43,
-   "earliest": 2.2,
+   "after_hw": 2.49,
+   "earliest": 2.3,
    "latest": 2.83,
-   "text": "HW+2h26"
+   "text": "HW+2h29"
   },
   {
    "to": "SSE",
-   "after_hw": -3.94,
-   "earliest": -4.13,
-   "latest": -3.6,
-   "text": "HW-3h56"
+   "after_hw": -3.9,
+   "earliest": -4.15,
+   "latest": -3.62,
+   "text": "HW-3h54"
   }
  ],
  "basis": "the model's high water here",
@@ -55,7 +55,7 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "NNW": 39,
+    "NNW": 38,
     "SSE": 34
    }
   },
@@ -65,8 +65,8 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "NNW": 32,
-    "SSE": 26
+    "NNW": 34,
+    "SSE": 25
    }
   }
  ],
@@ -74,7 +74,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Whitley Sands. The coastline looks ENE (67°) close in and ENE (67°) over 2km."
+   "text": "Looks ENE (67°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -94,7 +94,7 @@
   {
    "name": "High water v measured",
    "state": "look",
-   "text": "At the North Shields tide gauge (5km away) the model's high water is 23 min earlier than measured, over 54 tides."
+   "text": "At the North Shields tide gauge (5km away) the model's high water is 24 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -109,7 +109,7 @@
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 8 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 7 min of this one."
   },
   {
    "name": "Slack water double-checked",
@@ -118,6 +118,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T09:54:31Z",
- "stamp": "5ff1cd6e460f"
+ "at": "2026-12-25T13:48:37Z",
+ "stamp": "a251494e1944"
 }

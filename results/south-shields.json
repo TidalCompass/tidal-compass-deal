@@ -29,22 +29,22 @@
  "gauge": {
   "name": "North Shields",
   "km": 2,
-  "model_minus_measured": -23
+  "model_minus_measured": -24
  },
  "slack": [
   {
    "to": "NNW",
-   "after_hw": 2.3,
-   "earliest": 2.12,
-   "latest": 2.6,
-   "text": "HW+2h18"
+   "after_hw": 2.32,
+   "earliest": 2.17,
+   "latest": 2.58,
+   "text": "HW+2h19"
   },
   {
    "to": "SSE",
-   "after_hw": -3.85,
-   "earliest": -4.02,
-   "latest": -3.63,
-   "text": "HW-3h51"
+   "after_hw": -3.87,
+   "earliest": -4.1,
+   "latest": -3.68,
+   "text": "HW-3h52"
   }
  ],
  "basis": "the model's high water here",
@@ -55,7 +55,7 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "NNW": 11,
+    "NNW": 9,
     "SSE": 14
    }
   },
@@ -65,8 +65,8 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "NNW": 49,
-    "SSE": 55
+    "NNW": 51,
+    "SSE": 53
    }
   }
  ],
@@ -74,7 +74,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Herd Sand. The coastline looks ENE (62°) close in and NE (40°) over 2km."
+   "text": "Looks ENE (62°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -94,7 +94,7 @@
   {
    "name": "High water v measured",
    "state": "look",
-   "text": "At the North Shields tide gauge (2km away) the model's high water is 23 min earlier than measured, over 54 tides."
+   "text": "At the North Shields tide gauge (2km away) the model's high water is 24 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -118,6 +118,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T14:09:34Z",
- "stamp": "e28b9c707ec4"
+ "at": "2026-12-25T14:09:27Z",
+ "stamp": "15f05d83d97d"
 }

@@ -18,33 +18,33 @@
   "faces": 64,
   "left": "NNW",
   "right": "SSE",
-  "vmax": 0.55,
-  "axis": 346,
+  "vmax": 0.54,
+  "axis": 347,
   "streams": true
  },
  "speed": {
-  "left": 1.1,
+  "left": 1.0,
   "right": 1.0
  },
  "gauge": {
   "name": "North Shields",
   "km": 2,
-  "model_minus_measured": -23
+  "model_minus_measured": -24
  },
  "slack": [
   {
    "to": "NNW",
-   "after_hw": 2.3,
-   "earliest": 2.15,
-   "latest": 2.6,
-   "text": "HW+2h18"
+   "after_hw": 2.36,
+   "earliest": 2.2,
+   "latest": 2.67,
+   "text": "HW+2h22"
   },
   {
    "to": "SSE",
-   "after_hw": -3.96,
-   "earliest": -4.17,
+   "after_hw": -3.93,
+   "earliest": -4.22,
    "latest": -3.67,
-   "text": "HW-3h57"
+   "text": "HW-3h56"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "NNW": 14,
-    "SSE": 12
+    "NNW": 13,
+    "SSE": 10
    }
   },
   {
@@ -65,7 +65,7 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "NNW": 48,
+    "NNW": 49,
     "SSE": 48
    }
   }
@@ -74,7 +74,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Longsands. The coastline looks ENE (64°) close in and ENE (78°) over 2km."
+   "text": "Looks ENE (64°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -84,7 +84,7 @@
   {
    "name": "Stream runs along the beach",
    "state": "pass",
-   "text": "The stream runs NNW and SSE, 12° off the line of the beach."
+   "text": "The stream runs NNW and SSE, 13° off the line of the beach."
   },
   {
    "name": "Regular tide",
@@ -94,7 +94,7 @@
   {
    "name": "High water v measured",
    "state": "look",
-   "text": "At the North Shields tide gauge (2km away) the model's high water is 23 min earlier than measured, over 54 tides."
+   "text": "At the North Shields tide gauge (2km away) the model's high water is 24 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,12 +104,12 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 8 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 6 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 17 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 18 min of this one."
   },
   {
    "name": "Slack water double-checked",
@@ -118,6 +118,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T09:40:56Z",
- "stamp": "35642de5a0b3"
+ "at": "2026-12-25T13:59:23Z",
+ "stamp": "57866f90b259"
 }
