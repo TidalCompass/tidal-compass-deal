@@ -18,8 +18,8 @@
   "faces": 29,
   "left": "W",
   "right": "E",
-  "vmax": 0.54,
-  "axis": 277,
+  "vmax": 0.53,
+  "axis": 276,
   "streams": true
  },
  "speed": {
@@ -34,17 +34,17 @@
  "slack": [
   {
    "to": "W",
-   "after_hw": -5.6,
-   "earliest": -5.75,
-   "latest": -5.45,
-   "text": "HW-5h36"
+   "after_hw": -5.58,
+   "earliest": -5.82,
+   "latest": -5.42,
+   "text": "HW-5h35"
   },
   {
    "to": "E",
-   "after_hw": -0.06,
-   "earliest": -0.32,
-   "latest": 0.37,
-   "text": "HW-0h04"
+   "after_hw": -0.05,
+   "earliest": -0.23,
+   "latest": 0.27,
+   "text": "HW-0h03"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "W": 22,
-    "E": -5
+    "W": 29,
+    "E": -6
    }
   },
   {
@@ -66,7 +66,7 @@
    "verdict": "disagrees",
    "minutes": {
     "W": 163,
-    "E": 98
+    "E": 100
    }
   }
  ],
@@ -74,7 +74,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked the town beach (no name on the map). The coastline looks NNE (29°) close in and NNE (24°) over 2km."
+   "text": "Looks NNE (29°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -84,7 +84,7 @@
   {
    "name": "Stream runs along the beach",
    "state": "pass",
-   "text": "The stream runs W and E, 22° off the line of the beach."
+   "text": "The stream runs W and E, 23° off the line of the beach."
   },
   {
    "name": "Regular tide",
@@ -104,12 +104,12 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 11 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 14 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 10 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 9 min of this one."
   },
   {
    "name": "Slack water double-checked",
@@ -118,6 +118,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T01:59:44Z",
- "stamp": "258090b442ac"
+ "at": "2026-12-25T23:46:06Z",
+ "stamp": "c1bc93bdebbf"
 }

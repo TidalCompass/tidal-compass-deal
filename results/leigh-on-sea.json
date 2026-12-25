@@ -18,13 +18,13 @@
   "faces": 194,
   "left": "E",
   "right": "W",
-  "vmax": 0.23,
-  "axis": 95,
+  "vmax": 0.24,
+  "axis": 92,
   "streams": true
  },
  "speed": {
   "left": 0.4,
-  "right": 0.4
+  "right": 0.5
  },
  "gauge": {
   "name": "Sheerness",
@@ -34,17 +34,17 @@
  "slack": [
   {
    "to": "E",
-   "after_hw": 0.48,
-   "earliest": 0.23,
-   "latest": 0.8,
-   "text": "HW+0h29"
+   "after_hw": 0.55,
+   "earliest": 0.25,
+   "latest": 0.93,
+   "text": "HW+0h33"
   },
   {
    "to": "W",
-   "after_hw": -5.53,
-   "earliest": -5.87,
-   "latest": -5.12,
-   "text": "HW-5h32"
+   "after_hw": -5.5,
+   "earliest": -5.73,
+   "latest": -5.25,
+   "text": "HW-5h30"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "disagrees",
    "minutes": {
-    "E": -34,
-    "W": -69
+    "E": -33,
+    "W": -71
    }
   },
   {
@@ -65,8 +65,8 @@
    "link": null,
    "verdict": "disagrees",
    "minutes": {
-    "E": 45,
-    "W": 69
+    "E": 46,
+    "W": 73
    }
   }
  ],
@@ -74,7 +74,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Bell Wharf Beach. The coastline looks SSW (194°) close in and S (177°) over 2km."
+   "text": "Looks SSW (194°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -84,12 +84,12 @@
   {
    "name": "Stream runs along the beach",
    "state": "pass",
-   "text": "The stream runs E and W, 9° off the line of the beach."
+   "text": "The stream runs E and W, 12° off the line of the beach."
   },
   {
    "name": "Regular tide",
    "state": "look",
-   "text": "The regular tide explains 63% of the stream; the rest is weather."
+   "text": "The regular tide explains 66% of the stream; the rest is weather."
   },
   {
    "name": "High water v measured",
@@ -104,12 +104,12 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 4 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 13 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 11 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 13 min of this one."
   },
   {
    "name": "Slack water double-checked",
@@ -118,6 +118,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T15:25:14Z",
- "stamp": "46864d84db2d"
+ "at": "2026-12-25T23:12:30Z",
+ "stamp": "5cb7fd5c470c"
 }

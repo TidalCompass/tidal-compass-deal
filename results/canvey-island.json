@@ -18,8 +18,8 @@
   "faces": 174,
   "left": "ENE",
   "right": "WSW",
-  "vmax": 0.2,
-  "axis": 72,
+  "vmax": 0.21,
+  "axis": 69,
   "streams": true
  },
  "speed": {
@@ -34,17 +34,17 @@
  "slack": [
   {
    "to": "ENE",
-   "after_hw": 0.38,
+   "after_hw": 0.35,
    "earliest": 0.18,
-   "latest": 0.65,
-   "text": "HW+0h23"
+   "latest": 0.6,
+   "text": "HW+0h21"
   },
   {
    "to": "WSW",
-   "after_hw": -5.59,
-   "earliest": -6.39,
-   "latest": -5.17,
-   "text": "HW-5h35"
+   "after_hw": -5.63,
+   "earliest": -6.34,
+   "latest": -5.27,
+   "text": "HW-5h38"
   }
  ],
  "basis": "the model's high water here",
@@ -56,7 +56,7 @@
    "verdict": "disagrees",
    "minutes": {
     "ENE": 37,
-    "WSW": 62
+    "WSW": 63
    }
   }
  ],
@@ -64,7 +64,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Thorney Bay Beach. The coastline looks S (174°) close in and S (170°) over 2km."
+   "text": "Looks S (174°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -74,12 +74,12 @@
   {
    "name": "Stream runs along the beach",
    "state": "pass",
-   "text": "The stream runs ENE and WSW, 12° off the line of the beach."
+   "text": "The stream runs ENE and WSW, 15° off the line of the beach."
   },
   {
    "name": "Regular tide",
-   "state": "fail",
-   "text": "The regular tide explains 59% of the stream; the rest is weather."
+   "state": "look",
+   "text": "The regular tide explains 64% of the stream; the rest is weather."
   },
   {
    "name": "High water v measured",
@@ -94,12 +94,12 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 4 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 5 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "look",
-   "text": "Slack water at the 2 nearest cells is within 55 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 52 min of this one."
   },
   {
    "name": "Slack water double-checked",
@@ -107,7 +107,7 @@
    "text": "0 of 1 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
   }
  ],
- "status": "stopped",
- "at": "2026-12-23T20:12:36Z",
- "stamp": "cacdfafc9a3e"
+ "status": "waiting",
+ "at": "2026-12-25T23:23:39Z",
+ "stamp": "5034e13a2b22"
 }
