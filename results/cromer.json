@@ -29,22 +29,22 @@
  "gauge": {
   "name": "Cromer",
   "km": 0,
-  "model_minus_measured": -6
+  "model_minus_measured": -3
  },
  "slack": [
   {
    "to": "WNW",
-   "after_hw": 3.06,
-   "earliest": 2.87,
+   "after_hw": 3.01,
+   "earliest": 2.82,
    "latest": 3.25,
-   "text": "HW+3h04"
+   "text": "HW+3h01"
   },
   {
    "to": "ESE",
-   "after_hw": -3.03,
-   "earliest": -3.48,
+   "after_hw": -3.08,
+   "earliest": -3.52,
    "latest": -2.73,
-   "text": "HW-3h02"
+   "text": "HW-3h05"
   }
  ],
  "basis": "the model's high water here",
@@ -55,7 +55,7 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "WNW": -16,
+    "WNW": -17,
     "ESE": -15
    }
   },
@@ -66,7 +66,17 @@
    "verdict": "agrees",
    "minutes": {
     "WNW": 8,
-    "ESE": 19
+    "ESE": 20
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Finstrokes shore dive, Sheringham",
+   "link": "https://finstrokes.com/shore-dive/sheringham-gullies",
+   "verdict": "disagrees",
+   "minutes": {
+    "WNW": 63,
+    "ESE": 129
    }
   }
  ],
@@ -74,7 +84,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked the town beach (no name on the map). The coastline looks NNE (26°) close in and NNE (23°) over 2km."
+   "text": "Looks NNE (26°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -94,7 +104,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Cromer tide gauge (0km away) the model's high water is 6 min earlier than measured, over 54 tides."
+   "text": "At the Cromer tide gauge (0km away) the model's high water is 3 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,7 +114,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 3 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -113,11 +123,11 @@
   },
   {
    "name": "Slack water double-checked",
-   "state": "look",
-   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "state": "fail",
+   "text": "2 of 3 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
   }
  ],
- "status": "waiting",
- "at": "2026-12-24T06:23:57Z",
- "stamp": "747e2633288f"
+ "status": "stopped",
+ "at": "2026-12-25T19:26:56Z",
+ "stamp": "162c04a20ef4"
 }
