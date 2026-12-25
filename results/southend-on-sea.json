@@ -18,8 +18,8 @@
   "faces": 181,
   "left": "ESE",
   "right": "WNW",
-  "vmax": 0.4,
-  "axis": 105,
+  "vmax": 0.41,
+  "axis": 104,
   "streams": true
  },
  "speed": {
@@ -34,17 +34,17 @@
  "slack": [
   {
    "to": "ESE",
-   "after_hw": 0.16,
-   "earliest": -0.12,
+   "after_hw": 0.2,
+   "earliest": 0.02,
    "latest": 0.5,
-   "text": "HW+0h10"
+   "text": "HW+0h12"
   },
   {
    "to": "WNW",
-   "after_hw": -5.5,
-   "earliest": -5.72,
+   "after_hw": -5.49,
+   "earliest": -5.63,
    "latest": -5.25,
-   "text": "HW-5h30"
+   "text": "HW-5h29"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "disagrees",
    "minutes": {
-    "ESE": -64,
-    "WNW": -72
+    "ESE": -62,
+    "WNW": -74
    }
   },
   {
@@ -65,8 +65,8 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "ESE": 13,
-    "WNW": 52
+    "ESE": 14,
+    "WNW": 56
    }
   }
  ],
@@ -74,7 +74,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Southend Beach. The coastline looks S (181°) close in and S (189°) over 2km."
+   "text": "Looks S (181°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -84,12 +84,12 @@
   {
    "name": "Stream runs along the beach",
    "state": "pass",
-   "text": "The stream runs ESE and WNW, 14° off the line of the beach."
+   "text": "The stream runs ESE and WNW, 13° off the line of the beach."
   },
   {
    "name": "Regular tide",
-   "state": "look",
-   "text": "The regular tide explains 78% of the stream; the rest is weather."
+   "state": "pass",
+   "text": "The regular tide explains 81% of the stream; the rest is weather."
   },
   {
    "name": "High water v measured",
@@ -103,13 +103,13 @@
   },
   {
    "name": "Same answer in another season",
-   "state": "look",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 16 min against high water."
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 11 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 7 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 6 min of this one."
   },
   {
    "name": "Slack water double-checked",
@@ -118,6 +118,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T15:50:01Z",
- "stamp": "c43c0a55c708"
+ "at": "2026-12-25T22:53:06Z",
+ "stamp": "51dd00808fbe"
 }

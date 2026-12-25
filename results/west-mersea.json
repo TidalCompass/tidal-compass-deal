@@ -29,22 +29,22 @@
  "gauge": {
   "name": "Harwich",
   "km": 32,
-  "model_minus_measured": -7
+  "model_minus_measured": -9
  },
  "slack": [
   {
    "to": "E",
-   "after_hw": 0.27,
-   "earliest": 0.15,
-   "latest": 0.52,
-   "text": "HW+0h16"
+   "after_hw": 0.31,
+   "earliest": 0.18,
+   "latest": 0.48,
+   "text": "HW+0h18"
   },
   {
    "to": "W",
-   "after_hw": -5.68,
-   "earliest": -5.8,
-   "latest": -5.48,
-   "text": "HW-5h41"
+   "after_hw": -5.65,
+   "earliest": -5.78,
+   "latest": -5.45,
+   "text": "HW-5h39"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "disagrees",
    "minutes": {
-    "E": -66,
-    "W": -70
+    "E": -64,
+    "W": -69
    }
   },
   {
@@ -65,8 +65,17 @@
    "link": null,
    "verdict": "disagrees",
    "minutes": {
-    "E": -67,
+    "E": -66,
     "W": -53
+   }
+  },
+  {
+   "kind": "local",
+   "name": "West Mersea Yacht Club, by email 24 December 2026",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "E": 18
    }
   }
  ],
@@ -74,7 +83,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked the town beach (no name on the map). The coastline looks S (186°) close in and S (191°) over 2km."
+   "text": "Looks S (186°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -94,7 +103,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Harwich tide gauge (32km away) the model's high water is 7 min earlier than measured, over 54 tides."
+   "text": "At the Harwich tide gauge (32km away) the model's high water is 9 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,7 +113,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 3 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 6 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -114,10 +123,10 @@
   {
    "name": "Slack water double-checked",
    "state": "look",
-   "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "text": "1 of 3 other sources agree with the model within 30 minutes on both turns. Needs one more source that agrees."
   }
  ],
  "status": "waiting",
- "at": "2026-12-23T21:34:00Z",
- "stamp": "d057e056320e"
+ "at": "2026-12-25T22:26:22Z",
+ "stamp": "261d0a071e9e"
 }

@@ -18,33 +18,33 @@
   "faces": 140,
   "left": "ESE",
   "right": "WNW",
-  "vmax": 0.35,
+  "vmax": 0.36,
   "axis": 104,
   "streams": true
  },
  "speed": {
-  "left": 0.6,
+  "left": 0.7,
   "right": 0.7
  },
  "gauge": {
   "name": "Harwich",
   "km": 27,
-  "model_minus_measured": -9
+  "model_minus_measured": -11
  },
  "slack": [
   {
    "to": "ESE",
-   "after_hw": 0.18,
+   "after_hw": 0.2,
    "earliest": 0.08,
-   "latest": 0.25,
-   "text": "HW+0h11"
+   "latest": 0.33,
+   "text": "HW+0h12"
   },
   {
    "to": "WNW",
-   "after_hw": -5.87,
-   "earliest": -6.2,
-   "latest": -5.67,
-   "text": "HW-5h52"
+   "after_hw": -5.88,
+   "earliest": -6.13,
+   "latest": -5.7,
+   "text": "HW-5h53"
   }
  ],
  "basis": "the model's high water here",
@@ -56,7 +56,7 @@
    "verdict": "disagrees",
    "minutes": {
     "ESE": -58,
-    "WNW": -69
+    "WNW": -70
    }
   },
   {
@@ -65,7 +65,7 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "ESE": 3,
+    "ESE": 5,
     "WNW": 5
    }
   }
@@ -74,7 +74,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked the town beach (no name on the map). The coastline looks SE (140°) close in and ESE (116°) over 2km."
+   "text": "Looks SE (140°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -89,12 +89,12 @@
   {
    "name": "Regular tide",
    "state": "pass",
-   "text": "The regular tide explains 95% of the stream; the rest is weather."
+   "text": "The regular tide explains 96% of the stream; the rest is weather."
   },
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Harwich tide gauge (27km away) the model's high water is 9 min earlier than measured, over 54 tides."
+   "text": "At the Harwich tide gauge (27km away) the model's high water is 11 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,7 +104,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 1 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -118,6 +118,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-23T20:00:42Z",
- "stamp": "dd3715bb57ee"
+ "at": "2026-12-25T22:12:26Z",
+ "stamp": "24a497a319b1"
 }
