@@ -29,22 +29,22 @@
  "gauge": {
   "name": "Weymouth",
   "km": 57,
-  "model_minus_measured": 2
+  "model_minus_measured": -2
  },
  "slack": [
   {
    "to": "ENE",
-   "after_hw": -1.8,
-   "earliest": -2.27,
-   "latest": -1.15,
-   "text": "HW-1h48"
+   "after_hw": -1.76,
+   "earliest": -2.2,
+   "latest": -1.22,
+   "text": "HW-1h46"
   },
   {
    "to": "WSW",
-   "after_hw": 4.87,
-   "earliest": 4.55,
-   "latest": 5.42,
-   "text": "HW+4h52"
+   "after_hw": 4.93,
+   "earliest": 4.62,
+   "latest": 5.37,
+   "text": "HW+4h56"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "ENE": 33,
-    "WSW": 35
+    "ENE": 32,
+    "WSW": 38
    }
   },
   {
@@ -66,7 +66,17 @@
    "verdict": "roughly",
    "minutes": {
     "ENE": 34,
-    "WSW": 43
+    "WSW": 42
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, inshore from Straight Point to Chesil Beach",
+   "link": "https://api.eoceanic.com/sailing/harbours/498/resources",
+   "verdict": "agrees",
+   "minutes": {
+    "ENE": -22,
+    "WSW": -5
    }
   }
  ],
@@ -74,7 +84,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Jacobs Ladder Beach. The coastline looks SSE (163°) close in and SSE (152°) over 2km."
+   "text": "Looks SSE (163°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -94,7 +104,7 @@
   {
    "name": "High water v measured",
    "state": "look",
-   "text": "At the Weymouth tide gauge (57km away) the model's high water is 2 min later than measured, over 54 tides."
+   "text": "At the Weymouth tide gauge (57km away) the model's high water is 2 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -109,15 +119,15 @@
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 3 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 1 min of this one."
   },
   {
    "name": "Slack water double-checked",
    "state": "look",
-   "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "text": "1 of 3 other sources agree with the model within 30 minutes on both turns. Needs one more source that agrees."
   }
  ],
  "status": "waiting",
- "at": "2026-12-23T16:22:27Z",
- "stamp": "e07747ec6167"
+ "at": "2026-12-25T04:09:47Z",
+ "stamp": "9dfb381f9923"
 }

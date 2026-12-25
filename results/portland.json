@@ -21,7 +21,7 @@
   "faces": 180,
   "left": "E",
   "right": "W",
-  "vmax": 2.06,
+  "vmax": 2.05,
   "axis": 97,
   "streams": true
  },
@@ -32,22 +32,22 @@
  "gauge": {
   "name": "Weymouth",
   "km": 11,
-  "model_minus_measured": 0
+  "model_minus_measured": -2
  },
  "slack": [
   {
    "to": "E",
-   "after_hw": -2.77,
-   "earliest": -3.05,
+   "after_hw": -2.74,
+   "earliest": -3.13,
    "latest": -2.2,
-   "text": "HW-2h46"
+   "text": "HW-2h44"
   },
   {
    "to": "W",
-   "after_hw": 3.6,
-   "earliest": 3.27,
-   "latest": 4.23,
-   "text": "HW+3h36"
+   "after_hw": 3.64,
+   "earliest": 3.22,
+   "latest": 4.2,
+   "text": "HW+3h39"
   }
  ],
  "basis": "the model's high water here",
@@ -58,8 +58,8 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "E": -47,
-    "W": -48
+    "E": -49,
+    "W": -49
    }
   },
   {
@@ -68,7 +68,7 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "E": -53,
+    "E": -54,
     "W": -32
    }
   },
@@ -78,8 +78,38 @@
    "link": "https://eoceanic.com/sailing/routes/51/",
    "verdict": "agrees",
    "minutes": {
-    "W": -12,
-    "E": -11
+    "W": -13,
+    "E": -12
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, inside passage",
+   "link": "https://eoceanic.com/sailing/routes/51/",
+   "verdict": "agrees",
+   "minutes": {
+    "W": -13,
+    "E": -12
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, south of the Bill",
+   "link": "https://www.eoceanic.com/sailing/routes/50",
+   "verdict": "roughly",
+   "minutes": {
+    "W": -33,
+    "E": -57
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Yachting forum, Portland Bill",
+   "link": "https://forums.ybw.com/threads/portland-tidal-streams-getting-confused.372898",
+   "verdict": "roughly",
+   "minutes": {
+    "W": -43,
+    "E": -12
    }
   }
  ],
@@ -107,7 +137,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Weymouth tide gauge (11km away) the model's high water is 0 min later than measured, over 53 tides."
+   "text": "At the Weymouth tide gauge (11km away) the model's high water is 2 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -117,20 +147,20 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 4 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 25 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 26 min of this one."
   },
   {
    "name": "Slack water double-checked",
-   "state": "look",
-   "text": "1 of 3 other sources agree with the model within 30 minutes on both turns. Needs one more source that agrees."
+   "state": "pass",
+   "text": "2 of 6 other sources agree with the model within 30 minutes on both turns."
   }
  ],
  "status": "waiting",
- "at": "2026-12-23T09:47:41Z",
- "stamp": "2b51de63d2d9"
+ "at": "2026-12-25T03:30:22Z",
+ "stamp": "8614956bb821"
 }
