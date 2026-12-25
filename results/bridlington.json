@@ -18,7 +18,7 @@
   "faces": 125,
   "left": "NE",
   "right": "SW",
-  "vmax": 0.39,
+  "vmax": 0.4,
   "axis": 55,
   "streams": true
  },
@@ -29,22 +29,22 @@
  "gauge": {
   "name": "Immingham",
   "km": 51,
-  "model_minus_measured": -43
+  "model_minus_measured": -42
  },
  "slack": [
   {
    "to": "NE",
-   "after_hw": 0.32,
-   "earliest": 0.12,
-   "latest": 0.58,
-   "text": "HW+0h19"
+   "after_hw": 0.27,
+   "earliest": 0.1,
+   "latest": 0.48,
+   "text": "HW+0h16"
   },
   {
    "to": "SW",
-   "after_hw": -5.72,
-   "earliest": -6.08,
-   "latest": -5.53,
-   "text": "HW-5h43"
+   "after_hw": -5.75,
+   "earliest": -6.12,
+   "latest": -5.55,
+   "text": "HW-5h45"
   }
  ],
  "basis": "the model's high water here",
@@ -55,7 +55,7 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "NE": -25,
+    "NE": -26,
     "SW": -26
    }
   },
@@ -65,8 +65,18 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "NE": 6,
+    "NE": 5,
     "SW": 4
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Visit My Harbour, Flamborough Head (from HW Hull, taken as Immingham + 24 min)",
+   "link": "https://visitmyharbour.com/harbours/north-east-england/flamborough-head/expanded.asp",
+   "verdict": "disagrees",
+   "minutes": {
+    "SW": -95,
+    "NE": -156
    }
   }
  ],
@@ -74,7 +84,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked North Sands. The coastline looks SE (125°) close in and SE (133°) over 2km."
+   "text": "Looks SE (125°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -94,7 +104,7 @@
   {
    "name": "High water v measured",
    "state": "look",
-   "text": "At the Immingham tide gauge (51km away) the model's high water is 43 min earlier than measured, over 54 tides."
+   "text": "At the Immingham tide gauge (51km away) the model's high water is 42 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,20 +114,20 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 5 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 4 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 3 min of this one."
   },
   {
    "name": "Slack water double-checked",
-   "state": "look",
-   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "state": "fail",
+   "text": "2 of 3 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
   }
  ],
- "status": "waiting",
- "at": "2026-12-23T17:35:41Z",
- "stamp": "24f01eee0629"
+ "status": "stopped",
+ "at": "2026-12-25T16:44:56Z",
+ "stamp": "f5ba9775f26b"
 }

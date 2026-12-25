@@ -18,7 +18,7 @@
   "faces": 77,
   "left": "NW",
   "right": "SE",
-  "vmax": 0.4,
+  "vmax": 0.41,
   "axis": 325,
   "streams": true
  },
@@ -29,22 +29,22 @@
  "gauge": {
   "name": "Whitby",
   "km": 28,
-  "model_minus_measured": -17
+  "model_minus_measured": -16
  },
  "slack": [
   {
    "to": "NW",
-   "after_hw": 1.51,
-   "earliest": 1.4,
-   "latest": 1.72,
-   "text": "HW+1h31"
+   "after_hw": 1.48,
+   "earliest": 1.37,
+   "latest": 1.63,
+   "text": "HW+1h29"
   },
   {
    "to": "SE",
-   "after_hw": -4.68,
-   "earliest": -4.98,
-   "latest": -4.4,
-   "text": "HW-4h41"
+   "after_hw": -4.69,
+   "earliest": -4.97,
+   "latest": -4.45,
+   "text": "HW-4h42"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "NW": -1,
-    "SE": 9
+    "NW": -2,
+    "SE": 8
    }
   },
   {
@@ -74,7 +74,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked the town beach (no name on the map). The coastline looks ENE (77°) close in and ENE (75°) over 2km."
+   "text": "Looks ENE (77°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -94,7 +94,7 @@
   {
    "name": "High water v measured",
    "state": "look",
-   "text": "At the Whitby tide gauge (28km away) the model's high water is 17 min earlier than measured, over 54 tides."
+   "text": "At the Whitby tide gauge (28km away) the model's high water is 16 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,7 +104,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 3 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 5 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -118,6 +118,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T10:26:24Z",
- "stamp": "6e4262666ce6"
+ "at": "2026-12-25T16:17:02Z",
+ "stamp": "1a9f97e3bab4"
 }

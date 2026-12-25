@@ -29,22 +29,22 @@
  "gauge": {
   "name": "Whitby",
   "km": 38,
-  "model_minus_measured": -21
+  "model_minus_measured": -16
  },
  "slack": [
   {
    "to": "N",
-   "after_hw": 1.35,
-   "earliest": 1.23,
-   "latest": 1.52,
-   "text": "HW+1h21"
+   "after_hw": 1.29,
+   "earliest": 1.2,
+   "latest": 1.38,
+   "text": "HW+1h17"
   },
   {
    "to": "S",
-   "after_hw": -4.92,
-   "earliest": -5.28,
-   "latest": -4.67,
-   "text": "HW-4h55"
+   "after_hw": -4.98,
+   "earliest": -5.27,
+   "latest": -4.73,
+   "text": "HW-4h59"
   }
  ],
  "basis": "the model's high water here",
@@ -56,7 +56,7 @@
    "verdict": "agrees",
    "minutes": {
     "N": 3,
-    "S": 8
+    "S": 9
    }
   },
   {
@@ -66,7 +66,17 @@
    "verdict": "roughly",
    "minutes": {
     "N": -36,
-    "S": -37
+    "S": -36
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Visit My Harbour, Flamborough Head (from HW Hull, taken as Immingham + 24 min)",
+   "link": "https://visitmyharbour.com/harbours/north-east-england/flamborough-head/expanded.asp",
+   "verdict": "disagrees",
+   "minutes": {
+    "S": -68,
+    "N": -116
    }
   }
  ],
@@ -74,7 +84,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Filey Sands. The coastline looks ESE (107°) close in and E (85°) over 2km."
+   "text": "Looks ESE (107°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -94,7 +104,7 @@
   {
    "name": "High water v measured",
    "state": "look",
-   "text": "At the Whitby tide gauge (38km away) the model's high water is 21 min earlier than measured, over 54 tides."
+   "text": "At the Whitby tide gauge (38km away) the model's high water is 16 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,7 +114,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 7 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 0 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -113,11 +123,11 @@
   },
   {
    "name": "Slack water double-checked",
-   "state": "look",
-   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "state": "fail",
+   "text": "1 of 3 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
   }
  ],
- "status": "waiting",
- "at": "2026-12-24T10:08:23Z",
- "stamp": "73c8bce9123a"
+ "status": "stopped",
+ "at": "2026-12-25T16:31:06Z",
+ "stamp": "3105725a61e9"
 }
