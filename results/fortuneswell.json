@@ -29,21 +29,21 @@
  "gauge": {
   "name": "Weymouth",
   "km": 4,
-  "model_minus_measured": 1
+  "model_minus_measured": 4
  },
  "slack": [
   {
    "to": "SSE",
    "after_hw": 3.0,
-   "earliest": 2.47,
-   "latest": 4.1,
+   "earliest": 2.45,
+   "latest": 4.07,
    "text": "HW+3h00"
   },
   {
    "to": "NNW",
    "after_hw": -3.04,
-   "earliest": -3.52,
-   "latest": -2.23,
+   "earliest": -3.53,
+   "latest": -2.27,
    "text": "HW-3h02"
   }
  ],
@@ -67,8 +67,8 @@
  "steps": [
   {
    "name": "Beach and facing",
-   "state": "look",
-   "text": "Picked Portland Beach. The coastline looks WSW (239°) close in and WNW (288°) over 2km. The beach is tucked in, so the position needs a person to look."
+   "state": "pass",
+   "text": "Looks WSW (239°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -88,7 +88,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Weymouth tide gauge (4km away) the model's high water is 1 min later than measured, over 54 tides."
+   "text": "At the Weymouth tide gauge (4km away) the model's high water is 4 min later than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -98,7 +98,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 4 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -112,6 +112,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-23T16:48:59Z",
- "stamp": "b0f53f10bd8a"
+ "at": "2026-12-25T02:30:35Z",
+ "stamp": "a47f73084185"
 }

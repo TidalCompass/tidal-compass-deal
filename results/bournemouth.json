@@ -18,32 +18,32 @@
   "faces": 170,
   "left": "ENE",
   "right": "WSW",
-  "vmax": 0.44,
-  "axis": 71,
+  "vmax": 0.43,
+  "axis": 70,
   "streams": true
  },
  "speed": {
   "left": 0.8,
-  "right": 0.9
+  "right": 0.8
  },
  "gauge": {
   "name": "Bournemouth",
   "km": 1,
-  "model_minus_measured": -16
+  "model_minus_measured": -19
  },
  "slack": [
   {
    "to": "ENE",
-   "after_hw": -5.35,
-   "earliest": -8.84,
-   "latest": -3.15,
-   "text": "HW-5h21"
+   "after_hw": -5.46,
+   "earliest": -8.77,
+   "latest": -3.17,
+   "text": "HW-5h27"
   },
   {
    "to": "WSW",
-   "after_hw": 0.84,
-   "earliest": -2.6,
-   "latest": 3.27,
+   "after_hw": 0.83,
+   "earliest": -2.5,
+   "latest": 3.15,
    "text": "HW+0h50"
   }
  ],
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "ENE": 9,
-    "WSW": 10
+    "ENE": 11,
+    "WSW": 12
    }
   },
   {
@@ -65,8 +65,28 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "ENE": 25,
-    "WSW": 23
+    "ENE": 26,
+    "WSW": 24
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, Poole Bay",
+   "link": "https://eoceanic.com/sailing/harbours/480/resources/",
+   "verdict": "agrees",
+   "minutes": {
+    "ENE": 21,
+    "WSW": 24
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Yachting forum, Poole and Christchurch Bays",
+   "link": "https://forums.ybw.com/threads/tides-poole-bay-christchurch-bay.85311",
+   "verdict": "disagrees",
+   "minutes": {
+    "ENE": -125,
+    "WSW": -36
    }
   }
  ],
@@ -74,7 +94,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Bournemouth East Beach. The coastline looks S (170°) close in and SSE (167°) over 2km."
+   "text": "Looks S (170°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -84,7 +104,7 @@
   {
    "name": "Stream runs along the beach",
    "state": "pass",
-   "text": "The stream runs ENE and WSW, 9° off the line of the beach."
+   "text": "The stream runs ENE and WSW, 10° off the line of the beach."
   },
   {
    "name": "Regular tide",
@@ -94,7 +114,7 @@
   {
    "name": "High water v measured",
    "state": "look",
-   "text": "At the Bournemouth tide gauge (1km away) the model's high water is 16 min earlier than measured, over 42 tides."
+   "text": "At the Bournemouth tide gauge (1km away) the model's high water is 19 min earlier than measured, over 41 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,7 +124,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 7 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 9 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -113,11 +133,11 @@
   },
   {
    "name": "Slack water double-checked",
-   "state": "look",
-   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "state": "fail",
+   "text": "3 of 4 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
   }
  ],
- "status": "waiting",
- "at": "2026-12-23T10:26:31Z",
- "stamp": "77707e687c90"
+ "status": "stopped",
+ "at": "2026-12-25T01:47:02Z",
+ "stamp": "3122b2a709d0"
 }

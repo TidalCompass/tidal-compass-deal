@@ -19,7 +19,7 @@
   "left": "NNE",
   "right": "SSW",
   "vmax": 0.14,
-  "axis": 17,
+  "axis": 18,
   "streams": false
  },
  "speed": {
@@ -29,8 +29,8 @@
  "steps": [
   {
    "name": "Beach and facing",
-   "state": "look",
-   "text": "Picked the town beach (no name on the map). The coastline looks ENE (70°) close in and ESE (105°) over 2km. The beach is tucked in, so the position needs a person to look."
+   "state": "pass",
+   "text": "Looks ENE (70°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -43,7 +43,7 @@
    "text": "Strongest tidal stream is only 0.27kn (0.14kn in a second model), too weak to show. Leave streams off here."
   }
  ],
- "status": "waiting",
- "at": "2026-12-23T17:21:36Z",
- "stamp": "9123d6ebeb7a"
+ "status": "nostreams",
+ "at": "2026-12-25T02:17:42Z",
+ "stamp": "42ac6d36391a"
 }

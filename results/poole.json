@@ -4,10 +4,10 @@
  "area": "Bournemouth, Christchurch and Poole",
  "version": 1,
  "place": {
-  "lat": 50.7117,
-  "lon": -1.9761,
+  "lat": 50.68459,
+  "lon": -1.9421,
   "beach": null,
-  "faces": 189,
+  "faces": 150,
   "stream_at": null
  },
  "app": {
@@ -15,7 +15,7 @@
   "cell": "TILEROW=1376&TILECOL=2025&I=239&J=217",
   "lat": 50.68919,
   "lon": -1.93939,
-  "faces": 189,
+  "faces": 150,
   "left": "NE",
   "right": "SW",
   "vmax": 0.28,
@@ -28,35 +28,65 @@
  },
  "gauge": {
   "name": "Bournemouth",
-  "km": 7,
-  "model_minus_measured": -16
+  "km": 6,
+  "model_minus_measured": -19
  },
  "slack": [
   {
    "to": "NE",
-   "after_hw": -5.57,
-   "earliest": -9.0,
-   "latest": -3.32,
-   "text": "HW-5h34"
+   "after_hw": -5.52,
+   "earliest": -8.97,
+   "latest": -3.1,
+   "text": "HW-5h31"
   },
   {
    "to": "SW",
-   "after_hw": 0.67,
-   "earliest": -2.82,
-   "latest": 3.17,
-   "text": "HW+0h40"
+   "after_hw": 0.8,
+   "earliest": -2.68,
+   "latest": 3.25,
+   "text": "HW+0h48"
   }
  ],
  "basis": "the model's high water here",
  "cross": [
   {
    "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "NE": 20,
+    "SW": 22
+   }
+  },
+  {
+   "kind": "model",
    "name": "Global tide currents 8km",
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "NE": 26,
-    "SW": 24
+    "NE": 27,
+    "SW": 27
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, Poole Bay",
+   "link": "https://eoceanic.com/sailing/harbours/480/resources/",
+   "verdict": "agrees",
+   "minutes": {
+    "NE": 7,
+    "SW": 11
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Yachting forum, Poole and Christchurch Bays",
+   "link": "https://forums.ybw.com/threads/tides-poole-bay-christchurch-bay.85311",
+   "verdict": "disagrees",
+   "minutes": {
+    "NE": -135,
+    "SW": -49
    }
   }
  ],
@@ -64,17 +94,17 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked the town beach (no name on the map). The coastline looks S (189°) close in and S (186°) over 2km."
+   "text": "Looks SSE (150°). Moved onto the beach by hand, 24 Dec 2026."
   },
   {
    "name": "Model reach",
-   "state": "look",
-   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 3.6km from the beach. Close to the beach the stream can turn earlier than this."
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.5km from the beach. Close to the beach the stream can turn earlier than this."
   },
   {
    "name": "Stream runs along the beach",
-   "state": "look",
-   "text": "The stream runs NE and SW, 50° off the line of the beach."
+   "state": "pass",
+   "text": "The stream runs NE and SW, 11° off the line of the beach."
   },
   {
    "name": "Regular tide",
@@ -84,7 +114,7 @@
   {
    "name": "High water v measured",
    "state": "look",
-   "text": "At the Bournemouth tide gauge (7km away) the model's high water is 16 min earlier than measured, over 42 tides."
+   "text": "At the Bournemouth tide gauge (6km away) the model's high water is 19 min earlier than measured, over 41 tides."
   },
   {
    "name": "High water v tide table",
@@ -94,7 +124,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 10 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 14 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -103,11 +133,11 @@
   },
   {
    "name": "Slack water double-checked",
-   "state": "look",
-   "text": "1 of 1 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "state": "fail",
+   "text": "3 of 4 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
   }
  ],
- "status": "waiting",
- "at": "2026-12-23T11:02:47Z",
- "stamp": "197525f4da7a"
+ "status": "stopped",
+ "at": "2026-12-25T01:59:51Z",
+ "stamp": "51bcbebecf33"
 }
