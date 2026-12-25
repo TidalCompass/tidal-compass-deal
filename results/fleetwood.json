@@ -4,47 +4,47 @@
  "area": "Lancashire",
  "version": 1,
  "place": {
-  "lat": 53.841,
-  "lon": -3.0559,
+  "lat": 53.92654,
+  "lon": -3.02846,
   "beach": null,
-  "faces": 276,
+  "faces": 340,
   "stream_at": null
  },
  "app": {
   "model": "metoffice",
-  "cell": "TILEROW=1318&TILECOL=2013&I=45&J=72",
-  "lat": 53.83784,
-  "lon": -3.06061,
-  "faces": 276,
-  "left": "SSW",
-  "right": "NNE",
-  "vmax": 0.96,
-  "axis": 199,
+  "cell": "TILEROW=1316&TILECOL=2013&I=133&J=117",
+  "lat": 53.93243,
+  "lon": -3.0303,
+  "faces": 340,
+  "left": "SW",
+  "right": "NE",
+  "vmax": 1.55,
+  "axis": 230,
   "streams": true
  },
  "speed": {
-  "left": 1.3,
-  "right": 1.9
+  "left": 2.0,
+  "right": 3.0
  },
  "gauge": {
   "name": "Heysham",
-  "km": 23,
-  "model_minus_measured": 1
+  "km": 14,
+  "model_minus_measured": 0
  },
  "slack": [
   {
-   "to": "SSW",
-   "after_hw": 0.71,
-   "earliest": 0.58,
-   "latest": 0.9,
-   "text": "HW+0h42"
+   "to": "SW",
+   "after_hw": -0.04,
+   "earliest": -0.12,
+   "latest": 0.05,
+   "text": "HW-0h02"
   },
   {
-   "to": "NNE",
-   "after_hw": -4.76,
-   "earliest": -5.05,
-   "latest": -4.55,
-   "text": "HW-4h46"
+   "to": "NE",
+   "after_hw": -5.36,
+   "earliest": -5.68,
+   "latest": -5.08,
+   "text": "HW-5h22"
   }
  ],
  "basis": "the model's high water here",
@@ -55,18 +55,18 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "SSW": -4,
-    "NNE": 11
+    "SW": -24,
+    "NE": -21
    }
   },
   {
    "kind": "model",
    "name": "Global tide currents 8km",
    "link": null,
-   "verdict": "agrees",
+   "verdict": "roughly",
    "minutes": {
-    "SSW": -11,
-    "NNE": 11
+    "SW": -41,
+    "NE": -16
    }
   }
  ],
@@ -74,17 +74,17 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked the town beach (no name on the map). The coastline looks W (276°) close in and W (275°) over 2km."
+   "text": "Looks NNW (340°). Moved onto the beach by hand, 24 Dec 2026."
   },
   {
    "name": "Model reach",
    "state": "pass",
-   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.5km from the beach. Close to the beach the stream can turn earlier than this."
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.7km from the beach. Close to the beach the stream can turn earlier than this."
   },
   {
    "name": "Stream runs along the beach",
    "state": "pass",
-   "text": "The stream runs SSW and NNE, 13° off the line of the beach."
+   "text": "The stream runs SW and NE, 20° off the line of the beach."
   },
   {
    "name": "Regular tide",
@@ -94,7 +94,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Heysham tide gauge (23km away) the model's high water is 1 min later than measured, over 53 tides."
+   "text": "At the Heysham tide gauge (14km away) the model's high water is 0 min later than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,20 +104,20 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 3 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 1 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 3 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 7 min of this one."
   },
   {
    "name": "Slack water double-checked",
    "state": "look",
-   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T04:00:35Z",
- "stamp": "2f6b34830b2d"
+ "at": "2026-12-25T11:38:18Z",
+ "stamp": "fc98362a6622"
 }
