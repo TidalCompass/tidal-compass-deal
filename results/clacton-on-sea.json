@@ -18,33 +18,33 @@
   "faces": 145,
   "left": "ENE",
   "right": "WSW",
-  "vmax": 1.06,
+  "vmax": 1.07,
   "axis": 61,
   "streams": true
  },
  "speed": {
-  "left": 2.0,
+  "left": 1.9,
   "right": 2.1
  },
  "gauge": {
   "name": "Harwich",
   "km": 22,
-  "model_minus_measured": -8
+  "model_minus_measured": -11
  },
  "slack": [
   {
    "to": "ENE",
    "after_hw": -0.08,
-   "earliest": -0.17,
+   "earliest": -0.13,
    "latest": -0.02,
    "text": "HW-0h05"
   },
   {
    "to": "WSW",
-   "after_hw": -6.16,
+   "after_hw": -6.15,
    "earliest": -6.42,
-   "latest": -6.0,
-   "text": "HW-6h10"
+   "latest": -5.97,
+   "text": "HW-6h09"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "disagrees",
    "minutes": {
-    "ENE": -63,
-    "WSW": -69
+    "ENE": -66,
+    "WSW": -70
    }
   },
   {
@@ -65,8 +65,8 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "ENE": 25,
-    "WSW": 34
+    "ENE": 23,
+    "WSW": 33
    }
   }
  ],
@@ -74,7 +74,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Martello Bay. The coastline looks SE (145°) close in and SSE (150°) over 2km."
+   "text": "Looks SE (145°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -94,7 +94,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Harwich tide gauge (22km away) the model's high water is 8 min earlier than measured, over 54 tides."
+   "text": "At the Harwich tide gauge (22km away) the model's high water is 11 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,7 +104,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 1 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -118,6 +118,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-23T20:27:22Z",
- "stamp": "cadea6b49589"
+ "at": "2026-12-25T21:55:19Z",
+ "stamp": "d97914e691f5"
 }
