@@ -18,7 +18,7 @@
   "faces": 357,
   "left": "W",
   "right": "E",
-  "vmax": 0.61,
+  "vmax": 0.62,
   "axis": 279,
   "streams": true
  },
@@ -29,22 +29,22 @@
  "gauge": {
   "name": "Portsmouth",
   "km": 9,
-  "model_minus_measured": 2
+  "model_minus_measured": 5
  },
  "slack": [
   {
    "to": "W",
-   "after_hw": -2.92,
+   "after_hw": -2.93,
    "earliest": -3.48,
-   "latest": -2.33,
-   "text": "HW-2h55"
+   "latest": -2.38,
+   "text": "HW-2h56"
   },
   {
    "to": "E",
-   "after_hw": 2.45,
-   "earliest": 1.82,
-   "latest": 3.03,
-   "text": "HW+2h27"
+   "after_hw": 2.44,
+   "earliest": 1.88,
+   "latest": 3.0,
+   "text": "HW+2h26"
   }
  ],
  "basis": "the model's high water here",
@@ -56,7 +56,7 @@
    "verdict": "agrees",
    "minutes": {
     "W": -12,
-    "E": -4
+    "E": -6
    }
   },
   {
@@ -65,8 +65,18 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "W": 13,
-    "E": -36
+    "W": 15,
+    "E": -35
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, Ryde Middle",
+   "link": "https://api.eoceanic.com/sailing/harbours/450/resources",
+   "verdict": "disagrees",
+   "minutes": {
+    "E": -95,
+    "W": -76
    }
   }
  ],
@@ -74,7 +84,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked the town beach (no name on the map). The coastline looks N (357°) close in and N (2°) over 2km."
+   "text": "Looks N (357°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -94,7 +104,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Portsmouth tide gauge (9km away) the model's high water is 2 min later than measured, over 54 tides."
+   "text": "At the Portsmouth tide gauge (9km away) the model's high water is 5 min later than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -109,15 +119,15 @@
   {
    "name": "Steady along the coast",
    "state": "look",
-   "text": "Slack water at the 2 nearest cells is within 47 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 46 min of this one."
   },
   {
    "name": "Slack water double-checked",
-   "state": "look",
-   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "state": "fail",
+   "text": "1 of 3 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
   }
  ],
- "status": "waiting",
- "at": "2026-12-23T22:31:37Z",
- "stamp": "7bf91dc7a504"
+ "status": "stopped",
+ "at": "2026-12-24T23:54:29Z",
+ "stamp": "bd5b9eee4860"
 }

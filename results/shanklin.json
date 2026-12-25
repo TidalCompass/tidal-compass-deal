@@ -29,21 +29,21 @@
  "gauge": {
   "name": "Portsmouth",
   "km": 19,
-  "model_minus_measured": 2
+  "model_minus_measured": 6
  },
  "slack": [
   {
    "to": "NNE",
-   "after_hw": 4.31,
+   "after_hw": 4.29,
    "earliest": 3.98,
-   "latest": 4.7,
-   "text": "HW+4h18"
+   "latest": 4.62,
+   "text": "HW+4h17"
   },
   {
    "to": "SSW",
-   "after_hw": -1.84,
-   "earliest": -2.12,
-   "latest": -1.5,
+   "after_hw": -1.85,
+   "earliest": -2.18,
+   "latest": -1.52,
    "text": "HW-1h51"
   }
  ],
@@ -65,8 +65,18 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "NNE": -16,
+    "NNE": -15,
     "SSW": 3
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Shanklin Sailing Club, 2 miles off Shanklin",
+   "link": "https://www.shanklinsailingclub.com/content/sailing_hints/2012-12-31/Tidal_stream_in_Sandown_Bay.php",
+   "verdict": "disagrees",
+   "minutes": {
+    "SSW": -76,
+    "NNE": -35
    }
   }
  ],
@@ -74,7 +84,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Small Hope Beach. The coastline looks E (98°) close in and ESE (106°) over 2km."
+   "text": "Looks E (98°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -94,7 +104,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Portsmouth tide gauge (19km away) the model's high water is 2 min later than measured, over 54 tides."
+   "text": "At the Portsmouth tide gauge (19km away) the model's high water is 6 min later than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -113,11 +123,11 @@
   },
   {
    "name": "Slack water double-checked",
-   "state": "look",
-   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "state": "fail",
+   "text": "2 of 3 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
   }
  ],
- "status": "waiting",
- "at": "2026-12-23T22:50:13Z",
- "stamp": "fd3ca0092092"
+ "status": "stopped",
+ "at": "2026-12-25T00:18:55Z",
+ "stamp": "9d50adb16cf0"
 }
