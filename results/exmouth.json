@@ -4,47 +4,47 @@
  "area": "Devon",
  "version": 1,
  "place": {
-  "lat": 50.6079,
-  "lon": -3.4284,
+  "lat": 50.6116,
+  "lon": -3.40712,
   "beach": "Dawlish Warren Beach",
-  "faces": 76,
+  "faces": 200,
   "stream_at": null
  },
  "app": {
   "model": "metoffice",
-  "cell": "TILEROW=1378&TILECOL=2009&I=10&J=77",
+  "cell": "TILEROW=1378&TILECOL=2009&I=98&J=77",
   "lat": 50.60811,
-  "lon": -3.42424,
-  "faces": 76,
-  "left": "WNW",
-  "right": "ESE",
-  "vmax": 0.18,
-  "axis": 290,
+  "lon": -3.39394,
+  "faces": 200,
+  "left": "E",
+  "right": "W",
+  "vmax": 0.31,
+  "axis": 91,
   "streams": true
  },
  "speed": {
-  "left": 0.4,
-  "right": 0.3
+  "left": 0.5,
+  "right": 0.6
  },
  "gauge": {
   "name": "Plymouth",
-  "km": 60,
-  "model_minus_measured": -16
+  "km": 61,
+  "model_minus_measured": -18
  },
  "slack": [
   {
-   "to": "WNW",
-   "after_hw": 5.33,
-   "earliest": 4.95,
-   "latest": 5.87,
-   "text": "HW+5h20"
+   "to": "E",
+   "after_hw": -1.3,
+   "earliest": -1.8,
+   "latest": -0.68,
+   "text": "HW-1h18"
   },
   {
-   "to": "ESE",
-   "after_hw": -1.09,
-   "earliest": -1.58,
-   "latest": -0.28,
-   "text": "HW-1h05"
+   "to": "W",
+   "after_hw": 5.28,
+   "earliest": 4.9,
+   "latest": 5.88,
+   "text": "HW+5h17"
   }
  ],
  "basis": "the model's high water here",
@@ -53,42 +53,48 @@
    "kind": "model",
    "name": "Iberia-Biscay-Ireland 2.5km",
    "link": null,
-   "verdict": "no match",
-   "minutes": null
+   "verdict": "roughly",
+   "minutes": {
+    "E": 46,
+    "W": 46
+   }
   },
   {
    "kind": "model",
    "name": "Global tide currents 8km",
    "link": null,
-   "verdict": "no match",
-   "minutes": null
+   "verdict": "disagrees",
+   "minutes": {
+    "E": 62,
+    "W": 59
+   }
   }
  ],
  "steps": [
   {
    "name": "Beach and facing",
-   "state": "look",
-   "text": "Picked Dawlish Warren Beach. The coastline looks ENE (76°) close in and ESE (110°) over 2km. The beach is tucked in, so the position needs a person to look."
+   "state": "pass",
+   "text": "Looks SSW (200°). Moved onto the beach by hand, 24 Dec 2026."
   },
   {
    "name": "Model reach",
    "state": "pass",
-   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.3km from the beach. Close to the beach the stream can turn earlier than this."
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.0km from the beach. Close to the beach the stream can turn earlier than this."
   },
   {
    "name": "Stream runs along the beach",
-   "state": "look",
-   "text": "The stream runs WNW and ESE, 56° off the line of the beach."
+   "state": "pass",
+   "text": "The stream runs E and W, 19° off the line of the beach."
   },
   {
    "name": "Regular tide",
-   "state": "fail",
-   "text": "The regular tide explains 70% of the stream; the rest is weather. The stream swings round instead of stopping, so there is no clean slack water."
+   "state": "pass",
+   "text": "The regular tide explains 83% of the stream; the rest is weather."
   },
   {
    "name": "High water v measured",
    "state": "look",
-   "text": "At the Plymouth tide gauge (60km away) the model's high water is 16 min earlier than measured, over 54 tides."
+   "text": "At the Plymouth tide gauge (61km away) the model's high water is 18 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -98,12 +104,12 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 11 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 5 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 0 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 20 min of this one."
   },
   {
    "name": "Slack water double-checked",
@@ -111,7 +117,7 @@
    "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
   }
  ],
- "status": "stopped",
- "at": "2026-12-23T14:22:52Z",
- "stamp": "e95534383f0b"
+ "status": "waiting",
+ "at": "2026-12-25T04:49:27Z",
+ "stamp": "c36b95ce3e75"
 }

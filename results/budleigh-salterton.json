@@ -29,21 +29,21 @@
  "gauge": {
   "name": "Weymouth",
   "km": 61,
-  "model_minus_measured": -3
+  "model_minus_measured": -2
  },
  "slack": [
   {
    "to": "NE",
    "after_hw": -1.97,
-   "earliest": -2.45,
-   "latest": -1.35,
+   "earliest": -2.42,
+   "latest": -1.38,
    "text": "HW-1h58"
   },
   {
    "to": "SW",
    "after_hw": 4.63,
-   "earliest": 4.25,
-   "latest": 5.25,
+   "earliest": 4.28,
+   "latest": 5.27,
    "text": "HW+4h38"
   }
  ],
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "NE": 19,
-    "SW": 18
+    "NE": 21,
+    "SW": 20
    }
   },
   {
@@ -65,8 +65,18 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "NE": 26,
-    "SW": 27
+    "NE": 28,
+    "SW": 26
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, inshore from Straight Point to Chesil Beach",
+   "link": "https://api.eoceanic.com/sailing/harbours/498/resources",
+   "verdict": "roughly",
+   "minutes": {
+    "NE": -32,
+    "SW": -20
    }
   }
  ],
@@ -74,7 +84,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked the town beach (no name on the map). The coastline looks SSE (168°) close in and SSE (159°) over 2km."
+   "text": "Looks SSE (168°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -89,12 +99,12 @@
   {
    "name": "Regular tide",
    "state": "pass",
-   "text": "The regular tide explains 92% of the stream; the rest is weather."
+   "text": "The regular tide explains 93% of the stream; the rest is weather."
   },
   {
    "name": "High water v measured",
    "state": "look",
-   "text": "At the Weymouth tide gauge (61km away) the model's high water is 3 min earlier than measured, over 54 tides."
+   "text": "At the Weymouth tide gauge (61km away) the model's high water is 2 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,20 +114,20 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 1 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 4 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 12 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 13 min of this one."
   },
   {
    "name": "Slack water double-checked",
    "state": "look",
-   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "text": "2 of 3 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
   }
  ],
  "status": "waiting",
- "at": "2026-12-23T13:56:06Z",
- "stamp": "eb742a60f72f"
+ "at": "2026-12-25T04:35:46Z",
+ "stamp": "dcc3ec6d5d43"
 }

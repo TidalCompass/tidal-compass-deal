@@ -18,32 +18,32 @@
   "faces": 137,
   "left": "ENE",
   "right": "WSW",
-  "vmax": 0.19,
-  "axis": 64,
+  "vmax": 0.17,
+  "axis": 63,
   "streams": true
  },
  "speed": {
   "left": 0.3,
-  "right": 0.4
+  "right": 0.3
  },
  "gauge": {
   "name": "Plymouth",
   "km": 57,
-  "model_minus_measured": -19
+  "model_minus_measured": -18
  },
  "slack": [
   {
    "to": "ENE",
-   "after_hw": -2.34,
-   "earliest": -2.88,
-   "latest": -1.53,
-   "text": "HW-2h20"
+   "after_hw": -2.29,
+   "earliest": -2.78,
+   "latest": -1.63,
+   "text": "HW-2h17"
   },
   {
    "to": "WSW",
-   "after_hw": 3.9,
-   "earliest": 3.05,
-   "latest": 5.35,
+   "after_hw": 3.89,
+   "earliest": 3.23,
+   "latest": 5.1,
    "text": "HW+3h54"
   }
  ],
@@ -55,18 +55,18 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "ENE": -18,
-    "WSW": -44
+    "ENE": -14,
+    "WSW": -40
    }
   },
   {
    "kind": "model",
    "name": "Global tide currents 8km",
    "link": null,
-   "verdict": "roughly",
+   "verdict": "agrees",
    "minutes": {
-    "ENE": -1,
-    "WSW": -32
+    "ENE": 3,
+    "WSW": -25
    }
   }
  ],
@@ -74,7 +74,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Red Rock Beach. The coastline looks SE (137°) close in and SE (129°) over 2km."
+   "text": "Looks SE (137°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -84,7 +84,7 @@
   {
    "name": "Stream runs along the beach",
    "state": "pass",
-   "text": "The stream runs ENE and WSW, 17° off the line of the beach."
+   "text": "The stream runs ENE and WSW, 16° off the line of the beach."
   },
   {
    "name": "Regular tide",
@@ -94,7 +94,7 @@
   {
    "name": "High water v measured",
    "state": "look",
-   "text": "At the Plymouth tide gauge (57km away) the model's high water is 19 min earlier than measured, over 54 tides."
+   "text": "At the Plymouth tide gauge (57km away) the model's high water is 18 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,20 +104,20 @@
   {
    "name": "Same answer in another season",
    "state": "fail",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 33 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 35 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 23 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 27 min of this one."
   },
   {
    "name": "Slack water double-checked",
    "state": "look",
-   "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
   }
  ],
  "status": "stopped",
- "at": "2026-12-23T14:09:52Z",
- "stamp": "daf5900ad21b"
+ "at": "2026-12-25T04:58:37Z",
+ "stamp": "a543bf31d18f"
 }

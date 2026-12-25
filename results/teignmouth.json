@@ -18,8 +18,8 @@
   "faces": 121,
   "left": "NE",
   "right": "SW",
-  "vmax": 0.25,
-  "axis": 45,
+  "vmax": 0.23,
+  "axis": 41,
   "streams": true
  },
  "speed": {
@@ -29,22 +29,22 @@
  "gauge": {
   "name": "Plymouth",
   "km": 53,
-  "model_minus_measured": -21
+  "model_minus_measured": -18
  },
  "slack": [
   {
    "to": "NE",
-   "after_hw": -1.94,
-   "earliest": -2.48,
-   "latest": -1.3,
-   "text": "HW-1h56"
+   "after_hw": -1.82,
+   "earliest": -2.2,
+   "latest": -1.32,
+   "text": "HW-1h49"
   },
   {
    "to": "SW",
-   "after_hw": 5.01,
-   "earliest": 4.37,
-   "latest": 5.77,
-   "text": "HW+5h01"
+   "after_hw": 4.74,
+   "earliest": 3.97,
+   "latest": 5.57,
+   "text": "HW+4h44"
   }
  ],
  "basis": "the model's high water here",
@@ -53,10 +53,10 @@
    "kind": "model",
    "name": "Iberia-Biscay-Ireland 2.5km",
    "link": null,
-   "verdict": "roughly",
+   "verdict": "agrees",
    "minutes": {
-    "NE": 22,
-    "SW": 48
+    "NE": 30,
+    "SW": 30
    }
   },
   {
@@ -65,8 +65,8 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "NE": 21,
-    "SW": 46
+    "NE": 32,
+    "SW": 30
    }
   }
  ],
@@ -74,7 +74,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Teignmouth Beach. The coastline looks ESE (121°) close in and SE (125°) over 2km."
+   "text": "Looks ESE (121°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -84,17 +84,17 @@
   {
    "name": "Stream runs along the beach",
    "state": "pass",
-   "text": "The stream runs NE and SW, 14° off the line of the beach."
+   "text": "The stream runs NE and SW, 10° off the line of the beach."
   },
   {
    "name": "Regular tide",
    "state": "fail",
-   "text": "The regular tide explains 52% of the stream; the rest is weather."
+   "text": "The regular tide explains 55% of the stream; the rest is weather."
   },
   {
    "name": "High water v measured",
    "state": "look",
-   "text": "At the Plymouth tide gauge (53km away) the model's high water is 21 min earlier than measured, over 54 tides."
+   "text": "At the Plymouth tide gauge (53km away) the model's high water is 18 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -103,21 +103,21 @@
   },
   {
    "name": "Same answer in another season",
-   "state": "look",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 21 min against high water."
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 4 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 13 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 21 min of this one."
   },
   {
    "name": "Slack water double-checked",
    "state": "look",
-   "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
   }
  ],
  "status": "stopped",
- "at": "2026-12-23T16:36:02Z",
- "stamp": "0b5f7f4893e3"
+ "at": "2026-12-25T05:09:57Z",
+ "stamp": "40b630e850ab"
 }
