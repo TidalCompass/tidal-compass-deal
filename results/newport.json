@@ -1,0 +1,49 @@
+{
+ "key": "newport",
+ "name": "Newport",
+ "area": "Pembrokeshire",
+ "version": 1,
+ "place": {
+  "lat": 52.02562,
+  "lon": -4.84084,
+  "beach": "Newport Sands",
+  "faces": 310,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1352&TILECOL=1992&I=125&J=120",
+  "lat": 52.02703,
+  "lon": -4.87879,
+  "faces": 310,
+  "left": "W",
+  "right": "E",
+  "vmax": 0.11,
+  "axis": 272,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.2,
+  "right": 0.2
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks NW (310°). Moved onto the beach by hand, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 2.6km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "look",
+   "text": "Strongest tidal stream is only 0.21kn (1.19kn in a second model), but the second model is stronger."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-26T22:23:34Z",
+ "stamp": "8524c667f3f1"
+}
