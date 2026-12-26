@@ -1,0 +1,23 @@
+{
+ "key": "penarth",
+ "name": "Penarth",
+ "area": "Vale of Glamorgan",
+ "version": 1,
+ "place": {
+  "lat": 51.4353,
+  "lon": -3.1697,
+  "beach": null,
+  "faces": null,
+  "stream_at": null
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "fail",
+   "text": "No beach found on the map near the town. It needs a position before it can be checked."
+  }
+ ],
+ "status": "stopped",
+ "at": "2026-12-26T17:33:11Z",
+ "stamp": "08059988384d"
+}
