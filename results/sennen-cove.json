@@ -1,0 +1,130 @@
+{
+ "key": "sennen-cove",
+ "name": "Sennen Cove",
+ "area": "Cornwall",
+ "version": 1,
+ "place": {
+  "lat": 50.0813,
+  "lon": -5.6956,
+  "beach": "Porthsenan",
+  "faces": 307,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1387&TILECOL=1982&I=214&J=179",
+  "lat": 50.08108,
+  "lon": -5.72727,
+  "faces": 307,
+  "left": "S",
+  "right": "N",
+  "vmax": 1.04,
+  "axis": 191,
+  "streams": true
+ },
+ "speed": {
+  "left": 2.0,
+  "right": 1.8
+ },
+ "gauge": {
+  "name": "Newlyn",
+  "km": 11,
+  "model_minus_measured": -2
+ },
+ "slack": [
+  {
+   "to": "S",
+   "after_hw": 0.33,
+   "earliest": 0.22,
+   "latest": 0.48,
+   "text": "HW+0h20"
+  },
+  {
+   "to": "N",
+   "after_hw": -6.14,
+   "earliest": -6.42,
+   "latest": -5.77,
+   "text": "HW-6h09"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "S": 17,
+    "N": 33
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "disagrees",
+   "minutes": {
+    "S": 152,
+    "N": 163
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "South West Sea Kayaking, inshore from Sennen to Cape Cornwall",
+   "link": "https://issuu.com/pesdapress/docs/south_west_sea_kayaking_sample",
+   "verdict": "no match",
+   "minutes": null
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks NW (307°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 2.3km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs S and N, 26° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 98% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Newlyn tide gauge (11km away) the model's high water is 2 min earlier than measured, over 53 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 6 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "look",
+   "text": "Slack water at the 2 nearest cells is within 31 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "fail",
+   "text": "0 of 3 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
+  }
+ ],
+ "status": "stopped",
+ "at": "2026-12-26T10:25:34Z",
+ "stamp": "672fe2aee2ed"
+}

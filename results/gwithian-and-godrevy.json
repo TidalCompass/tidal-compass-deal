@@ -1,0 +1,133 @@
+{
+ "key": "gwithian-and-godrevy",
+ "name": "Gwithian and Godrevy",
+ "area": "Cornwall",
+ "version": 1,
+ "place": {
+  "lat": 50.226,
+  "lon": -5.396,
+  "beach": null,
+  "faces": 308,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1385&TILECOL=1986&I=161&J=15",
+  "lat": 50.22973,
+  "lon": -5.39394,
+  "faces": 308,
+  "left": "WSW",
+  "right": "ENE",
+  "vmax": 0.41,
+  "axis": 249,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.8,
+  "right": 0.8
+ },
+ "gauge": {
+  "name": "Newlyn",
+  "km": 17,
+  "model_minus_measured": -2
+ },
+ "slack": [
+  {
+   "to": "WSW",
+   "after_hw": 0.74,
+   "earliest": 0.53,
+   "latest": 1.12,
+   "text": "HW+0h44"
+  },
+  {
+   "to": "ENE",
+   "after_hw": -5.34,
+   "earliest": -5.6,
+   "latest": -5.03,
+   "text": "HW-5h21"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "WSW": -14,
+    "ENE": -9
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "WSW": 2,
+    "ENE": 0
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "South West Sea Kayaking, Cape Cornwall to St Ives",
+   "link": "https://issuu.com/pesdapress/docs/south_west_sea_kayaking_sample",
+   "verdict": "disagrees",
+   "minutes": {
+    "ENE": -74,
+    "WSW": -93
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks NW (308°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.4km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs WSW and ENE, 31° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 97% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Newlyn tide gauge (17km away) the model's high water is 2 min earlier than measured, over 53 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 1 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 8 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "fail",
+   "text": "2 of 3 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
+  }
+ ],
+ "status": "stopped",
+ "at": "2026-12-26T10:54:51Z",
+ "stamp": "b4621a755d4f"
+}
