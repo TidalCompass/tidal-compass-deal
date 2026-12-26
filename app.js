@@ -1995,9 +1995,11 @@ const WALK = new URLSearchParams(location.search).get("walk") !== "0";
 // Fishing (William, 20 Dec): LIVE for all (rulebook "Fishing"); ?fish=0 hides it.
 const FISH = new URLSearchParams(location.search).get("fish") !== "0";
 // No Boating (William, 24 Dec 2026): the app is for activities that launch from the beach.
-const ACTS_ALL = { swim: "Swimming", sup: "Paddleboarding", kayak: "Kayaking", sail: "Dinghy sailing", dive: "Diving", ...(WALK ? { walk: "Walking" } : {}), ...(FISH ? { fish: "Fishing" } : {}), surf: "Surfing" };
+const ACTS_ALL = { swim: "Swimming", sup: "Paddleboarding", kayak: "Kayaking", sail: "Dinghy sailing", dive: "Diving", kite: "Kitesurfing", ...(WALK ? { walk: "Walking" } : {}), ...(FISH ? { fish: "Fishing" } : {}), surf: "Surfing" };
 // A beach can list only the activities it's used for (BEACH.acts), in that order; otherwise all of them.
 const ACTS = BEACH.acts ? Object.fromEntries([...BEACH.acts, ...(WALK ? ["walk"] : []), ...(FISH ? ["fish"] : [])].map(k => [k, ACTS_ALL[k]])) : ACTS_ALL;   // Surfing last: it only works at some beaches
+// Every beach lists kitesurfing, but we don't hold each council's rules, so the card says they exist.
+const KITE_NOTE = `<p class="disc">Some beaches have kitesurfing zones, seasonal limits or bans. This app doesn't show them.</p>`;
 const VERDICT = ["Easier", "Moderate", "Challenging"];   // describes the conditions, never a go / no-go (William's rule)
 let act = localStorage.getItem("tc-act") || "swim"; if (!ACTS[act]) act = Object.keys(ACTS)[0];
 // A tide race beach opens on Boating the first time (William: Portland Bill is for boaters above all).
@@ -2025,15 +2027,15 @@ function planAt(a, T) {
   // under 0.5m an i (body height); 0.5-1m an i plus getting in and out; over 1m a warning; over 1.8m adds stronger rip currents.
   // Sources and the height conversion (an estimate): rulebook "Getting in and out".
   // Paddleboarding (William, 24 Dec 2026): the same heights as swimming; its own warning words.
-  if (x != null && (a === "swim" || a === "sup" || a === "kayak" || a === "sail")) {   // kayaking and dinghy sailing too (William, 24 Dec 2026)
+  if (x != null && (a === "swim" || a === "sup" || a === "kayak" || a === "sail" || a === "kite")) {   // kayaking and dinghy sailing too (William, 24 Dec 2026); kitesurfing 26 Dec 2026
     const xr = Math.round(x * 10) / 10;   // compare what people see (1.04 shows as 1.0m, so it's still "up to 1m")
     if (xr <= 1.0) add(0, `Waves up to ${metres(x)}: ${bodyHigh(x)}${x >= 0.5 ? ". Be careful getting in and out: if the waves break on a steep bank there's a risk of getting knocked over" : ""}`, "i");
-    else add(xr > 1.8 ? 2 : 1, `Waves up to ${metres(x)}: ${a === "sup" ? "hard to stay standing, and the board can hit you in the shallows" : a === "kayak" ? "a risk of capsizing, especially getting in and out through the breaking waves" : a === "sail" ? "harder to keep the boat flat, launch, land and recover after a capsize" : "a risk of being knocked over, hard getting in and out"}${xr > 1.8 ? ", and stronger rip currents" : ""}`); }
+    else add(xr > 1.8 ? 2 : 1, `Waves up to ${metres(x)}: ${a === "sup" ? "hard to stay standing, and the board can hit you in the shallows" : a === "kayak" ? "a risk of capsizing, especially getting in and out through the breaking waves" : a === "sail" ? "harder to keep the boat flat, launch, land and recover after a capsize" : a === "kite" ? "harder to launch, land and get out through the breaking waves, and a dropped kite can be rolled up by them" : "a risk of being knocked over, hard getting in and out"}${xr > 1.8 ? ", and stronger rip currents" : ""}`); }
   else if (x != null && ENTRY[a] && a !== "dive" && a !== "surf") {   // diving has its own wave lines (24 Dec 2026) const p = hr.p ?? 6, shore = BEACH.shoreK ?? 1;
     const e = x * (p >= 10 ? 1.3 : p >= 8 ? 1.15 : 1) * shore, l = band(e, ...ENTRY[a]), how = a === "swim" || a === "dive" ? "getting in and out" : "launching and landing";
     add(l, l === 0 ? `Entry and exit: small waves at the shore (up to ${metres(x)})` : `Waves up to ${metres(x)}${hr.p != null && p >= 8 ? ` with ${[8, 11, 18].includes(Math.round(p)) ? "an" : "a"} ${Math.round(p)}s period` : ""}: ${l === 1 ? "harder" : "difficult"} ${how}${BEACH.shoreWarn ?? ""}`); }
   // Long-period swell for swimming and paddleboarding (William, 24 Dec 2026): an i of its own from 12s, shown even beside a wave warning.
-  const SW = a === "swim" || a === "sup" || a === "kayak" || a === "sail" || a === "dive" || a === "surf";   // diving too (24 Dec 2026)   // lines carried over from swimming to paddleboarding and kayaking (24 Dec 2026)
+  const SW = a === "swim" || a === "sup" || a === "kayak" || a === "sail" || a === "dive" || a === "surf" || a === "kite";   // diving too (24 Dec 2026)   // lines carried over from swimming to paddleboarding and kayaking (24 Dec 2026)
   if (SW && x != null && hr.p != null && hr.p >= 12) add(0, `Long gaps between waves (${Math.round(hr.p)}s): powerful, with bigger sets after a calm spell`, "i");
   // Swimming (William, 24 Dec 2026): thunderstorms a warning, strong sun (UV 6+) an i.
   if (SW && hr.code != null && hr.code >= 95) add(2, "Thunderstorms: lightning is dangerous in and near the water");
@@ -2094,6 +2096,18 @@ function planAt(a, T) {
     else { if (F >= 5) add(1, `Cross-shore wind, F${F}: powerful and tiring`); else if (F === 4) add(0, "Cross-shore wind, F4: a fresh breeze", "i"); }
     if (hr.g != null && bft(hr.g) >= 6) add(1, `Gusts to ${kn(g)}kn: sudden gusts can capsize you`);
     if (S && stg !== 0 && sk >= 0.93) add(0, `The stream is running ${sdir}: it will carry you along the beach, and it's harder to sail back against`, "i");
+    if (BEACH.race) { const rc = raceAt(T); if (rc && rc.lv >= 1) add(2, `${BEACH.race} ${RACE_WORDS[rc.lv]}: overfalls and fast, rough water`); }
+  } else if (a === "kite") {
+    // Kitesurfing (added 26 Dec 2026 at William's request; rulebook "Kitesurfing"), every beach, by Beaufort force of the average wind.
+    // The kite needs wind: F0-F3 an i (hard to relaunch). Offshore (cross-offshore included) F3+ a warning. Onshore and cross-shore
+    // F4-F5 an i, F6+ a warning. Gusts F7+ a warning. Streams: the shared rule, an i from about 0.5 knots.
+    const F = bft(hr.k);
+    if (rel === "offshore" && F >= 3) add(2, `Offshore wind, F${F}: it blows you out to sea if the kite comes down, and it's often gusty close to land`);
+    else if (F <= 3) add(0, `Light wind, F${F}: a kite can drop into the water and be hard to relaunch`, "i");
+    else if (rel === "onshore") { if (F >= 6) add(1, `Onshore wind, F${F}: powerful, and it can drag you onto the beach`); else add(0, `Onshore wind, F${F}: it pushes you back towards the beach, with less room to launch and land`, "i"); }
+    else if (F >= 6) add(1, `Cross-shore wind, F${F}: powerful, and it can lift or drag you`); else add(0, `Cross-shore wind, F${F}: it pushes you along the beach`, "i");
+    if (hr.g != null && bft(hr.g) >= 7) add(1, `Gusts to ${kn(g)}kn: a sudden gust can lift or drag you`);
+    if (S && stg !== 0 && sk >= 0.93) add(0, `The stream is running ${sdir}: it will carry you along the beach`, "i");
     if (BEACH.race) { const rc = raceAt(T); if (rc && rc.lv >= 1) add(2, `${BEACH.race} ${RACE_WORDS[rc.lv]}: overfalls and fast, rough water`); }
   } else if (a === "boat") {
     // Boats at a tide race: the race sets the rating (likely calmest near slack, roughest with a hard stream against wind or swell).
@@ -2252,6 +2266,7 @@ function renderWarn(T, card) {
     // compared with the rest of that day's daylight, so on a rough day it can still carry warnings.
     + `<p class="best"><b>Optimum window ${dw === "today" || dw === "tomorrow" ? dw : "on " + dw}:</b> ${b ? `the lowest risk ${dw === "today" ? "of the day" : "that day"} is <b>${clock(b.start)}${b.end > b.start ? " to " + clock(b.end + HOUR) : ""}</b>, with ${b.n ? `${b.n} warning${b.n > 1 ? "s" : ""}` : "no warnings"}` : "no daylight hours left"}</p>`
     + (BEACH.actsNote ? `<p class="disc">${esc(BEACH.actsNote)}</p>` : "")
+    + (act === "kite" ? KITE_NOTE : "")
     + `<p class="disc">We never recommend doing something or not doing it. Conditions that are easy for one person can be challenging for someone else, depending on your <b>experience and skill</b>, <b>risk tolerance</b>, <b>fitness</b> and the <b>quality of your equipment</b>. Always look at the sea yourself.</p><p class="draft">Draft warnings for the beta.</p>`;
 }
 // ---------- Sea State Overview (William, 24 Dec 2026) ----------
@@ -2310,6 +2325,7 @@ function renderPlan(T) {
     + `<p class="best"><b>Optimum window ${dw === "today" ? "today" : "on " + dw}:</b> ${b ? (b.lv === 2 ? "none: <b>challenging</b> all day in daylight" : `${clock(b.start)}${b.end > b.start ? " to " + clock(b.end + HOUR) : ""}, <b>${VERDICT[b.lv].toLowerCase()}</b> conditions`) : "no daylight hours left"}</p>`
     + (ICONS === "flag" ? `<p class="key">${[[2, "serious dangers"], [1, "potential hazards"], [0, "gentle conditions"]].map(([l, t]) => `<span>${ICON_SVG.flag[l]}${t}</span>`).join("")}</p>` : "")
     + (BEACH.actsNote ? `<p class="disc">${esc(BEACH.actsNote)}</p>` : "")
+    + (act === "kite" ? KITE_NOTE : "")
     + `<p class="disc">We never recommend doing something or not doing it. Conditions that are easy for one person can be challenging for someone else, depending on your <b>experience and skill</b>, <b>risk tolerance</b>, <b>fitness</b> and the <b>quality of your equipment</b>. Always look at the sea yourself.</p><p class="draft">Draft ratings for the beta.</p>`;
 }
 $("actChips").addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (!b) return; act = b.dataset.act; localStorage.setItem("tc-act", act); renderPlan(viewAt()); });
@@ -2725,7 +2741,7 @@ const tabPreview = k => { const q = new URLSearchParams(location.search).get(k);
   try { if (q === "1") localStorage.setItem("tc-" + k, "1"); if (q === "0") localStorage.removeItem("tc-" + k); return !!localStorage.getItem("tc-" + k); } catch { return q === "1"; } };
 const COACH_PREVIEW = TAB_OPEN.coaches || tabPreview("coaches");   // false = "COMING SOON"
 const COMING_SOON = `<p>COMING SOON</p>`;
-// Kitesurfing is a Coach Finder button only (William, 24 Dec 2026): Risk Awareness has no kitesurfing rules.
+// Kitesurfing is in Risk Awareness too since 26 Dec 2026; added again here for beaches with their own short list (Portland Bill).
 // No Walking or Fishing here (William, 24 Dec 2026: "you don't typically get coaches for these"); they stay in Kit Store and Risk Awareness.
 const COACH_ACTS = Object.fromEntries([...Object.entries(ACTS).filter(([k]) => k !== "walk" && k !== "fish"), ["kite", "Kitesurfing"]]);
 // ?coach=<name-in-lower-case> opens that coach's profile, for the link in their email (same slug rule as ?brand=).
