@@ -1,0 +1,133 @@
+{
+ "key": "swansea",
+ "name": "Swansea",
+ "area": "Swansea",
+ "version": 1,
+ "place": {
+  "lat": 51.6131,
+  "lon": -3.945,
+  "beach": "Swansea Bay",
+  "faces": 172,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1360&TILECOL=2003&I=45&J=46",
+  "lat": 51.60811,
+  "lon": -3.93939,
+  "faces": 172,
+  "left": "NE",
+  "right": "SW",
+  "vmax": 0.31,
+  "axis": 54,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.6,
+  "right": 0.6
+ },
+ "gauge": {
+  "name": "Ilfracombe",
+  "km": 46,
+  "model_minus_measured": -9
+ },
+ "slack": [
+  {
+   "to": "NE",
+   "after_hw": 5.6,
+   "earliest": 5.32,
+   "latest": 5.82,
+   "text": "HW+5h36"
+  },
+  {
+   "to": "SW",
+   "after_hw": -0.44,
+   "earliest": -0.73,
+   "latest": -0.17,
+   "text": "HW-0h26"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "NE": -5,
+    "SW": -20
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "NE": -15,
+    "SW": -11
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Swansea Marina, Swansea Bay",
+   "link": "https://www.swanseamarina.org.uk/navigation/pilotage",
+   "verdict": "disagrees",
+   "minutes": {
+    "SW": 179,
+    "NE": -22
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks S (172°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.7km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs NE and SW, 28° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 86% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Ilfracombe tide gauge (46km away) the model's high water is 9 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 12 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 29 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "fail",
+   "text": "2 of 3 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
+  }
+ ],
+ "status": "stopped",
+ "at": "2026-12-26T19:00:51Z",
+ "stamp": "97567f28cafc"
+}

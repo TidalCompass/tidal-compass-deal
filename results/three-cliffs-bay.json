@@ -1,0 +1,123 @@
+{
+ "key": "three-cliffs-bay",
+ "name": "Three Cliffs Bay",
+ "area": "Swansea",
+ "version": 1,
+ "place": {
+  "lat": 51.57008,
+  "lon": -4.1114,
+  "beach": "Three Cliffs Bay",
+  "faces": 199,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1360&TILECOL=2001&I=28&J=236",
+  "lat": 51.56757,
+  "lon": -4.12121,
+  "faces": 199,
+  "left": "ENE",
+  "right": "WSW",
+  "vmax": 0.82,
+  "axis": 64,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.3,
+  "right": 1.6
+ },
+ "gauge": {
+  "name": "Ilfracombe",
+  "km": 40,
+  "model_minus_measured": -8
+ },
+ "slack": [
+  {
+   "to": "ENE",
+   "after_hw": 5.85,
+   "earliest": 5.6,
+   "latest": 6.05,
+   "text": "HW+5h51"
+  },
+  {
+   "to": "WSW",
+   "after_hw": -0.01,
+   "earliest": -0.13,
+   "latest": 0.05,
+   "text": "HW-0h01"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "ENE": -28,
+    "WSW": -22
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "ENE": 12,
+    "WSW": 25
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks SSW (199°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.7km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "look",
+   "text": "The stream runs ENE and WSW, 45° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 97% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Ilfracombe tide gauge (40km away) the model's high water is 8 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 1 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 20 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-26T19:32:53Z",
+ "stamp": "1c3e7360052e"
+}
