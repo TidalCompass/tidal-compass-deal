@@ -45,7 +45,7 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: "3D Beach Forecast"     # Home Screen label (William, 26 Dec 2026; iOS may shorten it with "…"); the App Store name is set in App Store Connect
+        CFBundleDisplayName: "3D Forecast"     # Home Screen label only (William, 26 Dec 2026: full name would be cut); App Store and everywhere else: "3D Beach Forecast"
         LSApplicationCategoryType: public.app-category.weather
         UILaunchScreen:
           UIColorName: LaunchBackground
