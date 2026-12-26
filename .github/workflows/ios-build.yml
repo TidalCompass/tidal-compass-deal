@@ -40,4 +40,7 @@ jobs:
       - name: Keep the log
         if: always()
         uses: actions/upload-artifact@v4
-        with: { name: build-log-${{ matrix.os }}, path: ios/build.log, if-no-files-found: ignore }
+        with:
+          name: build-log-${{ matrix.os }}
+          path: ios/build.log
+          if-no-files-found: ignore
