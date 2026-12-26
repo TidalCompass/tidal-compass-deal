@@ -1,0 +1,7 @@
+*.xcodeproj/
+DerivedData/
+.build/
+xcuserdata/
+App/Info.plist
+Widgets/Info.plist
+*.entitlements

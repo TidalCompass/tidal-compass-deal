@@ -1,0 +1,46 @@
+# Compiles the iPhone app (and runs ForecastKit's tests) on a GitHub macOS runner, with no signing, so every change is
+# checked by a real Xcode before William builds it on his Mac. Free while the repository is public.
+name: iOS build
+on:
+  push:
+    paths: ["ios/**", ".github/workflows/ios-build.yml", "app.js", "index.html", "style.css", "beaches/**"]
+  workflow_dispatch:
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    # Three machine types at once (24-26 Dec 2026 no single macOS pool took a job); any one finishing is enough.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick the newest Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+          xcodebuild -version
+      - name: ForecastKit tests
+        working-directory: ios/Packages/ForecastKit
+        run: swift test
+      - name: Generate the Xcode project
+        working-directory: ios
+        run: brew install xcodegen && xcodegen
+      - name: Build app and widgets for the simulator
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -project TidalCompass.xcodeproj -scheme TidalCompass -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | grep -E "error:|warning: .*deprecated|BUILD (SUCCEEDED|FAILED)" || true
+          grep -q "BUILD SUCCEEDED" build.log
+      - name: Keep the log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log-${{ matrix.os }}
+          path: ios/build.log
+          if-no-files-found: ignore

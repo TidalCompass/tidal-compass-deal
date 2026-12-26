@@ -1,0 +1,53 @@
+import Foundation
+import Observation
+import StoreKit
+
+/// Subscriptions with StoreKit 2 (no server needed: Apple signs every transaction).
+/// Freemium (William, 19 Dec 2026): free = live "now" only; any forecast ahead needs a subscription. No free trial.
+/// Product IDs must match App Store Connect exactly (and App/Configuration.storekit for testing in Xcode).
+@MainActor
+@Observable
+final class SubscriptionStore {
+    static let productIDs = ["com.tidalcompass.beachforecast.monthly", "com.tidalcompass.beachforecast.yearly"]
+
+    private(set) var products: [Product] = []
+    private(set) var isSubscribed = false
+    private var updates: Task<Void, Never>?
+
+    func start() async {
+        updates = Task { [weak self] in
+            for await result in Transaction.updates {
+                if case .verified(let t) = result { await t.finish() }
+                await self?.refreshEntitlement()
+            }
+        }
+        do { products = try await Product.products(for: Self.productIDs).sorted { $0.price < $1.price } }
+        catch { products = [] }
+        await refreshEntitlement()
+    }
+
+    func refreshEntitlement() async {
+        var active = false
+        for await result in Transaction.currentEntitlements {
+            if case .verified(let t) = result, Self.productIDs.contains(t.productID), t.revocationDate == nil { active = true }
+        }
+        isSubscribed = active
+    }
+
+    /// Returns true when the purchase went through.
+    func buy(_ product: Product) async throws -> Bool {
+        switch try await product.purchase() {
+        case .success(.verified(let t)):
+            await t.finish()
+            await refreshEntitlement()
+            return true
+        default:
+            return false
+        }
+    }
+
+    func restore() async {
+        try? await AppStore.sync()
+        await refreshEntitlement()
+    }
+}

@@ -1,0 +1,15 @@
+{
+  "_note": "Regions the iPhone app hides until they are switched on. First App Store version (William, 26 Dec 2026): England, Scotland and Wales only. Then, in William's order: Ireland with Northern Ireland ('Ireland', 'NI'), the Channel Islands with the Isle of Man ('Jersey', 'Guernsey', 'Alderney', 'Isle of Man'), Canada ('CA'), the USA ('USA', 'US'). Codes are the last part of each beach's label; Northern Ireland's counties count as 'NI'. Removing codes here turns that region on in the app within a few hours, with no App Store release. ES = Llançà.",
+  "off": [
+    "Ireland",
+    "NI",
+    "Jersey",
+    "Guernsey",
+    "Alderney",
+    "Isle of Man",
+    "CA",
+    "USA",
+    "US",
+    "ES"
+  ]
+}

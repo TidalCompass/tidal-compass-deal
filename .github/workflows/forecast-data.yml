@@ -1,0 +1,77 @@
+# Tidal Compass data server (beta hosting): builds one forecast file per beach every 3 hours
+# and publishes them on the `forecast-data` branch, which the iPhone app and widgets read:
+#   https://raw.githubusercontent.com/tidalcompass/tidal-compass-deal/forecast-data/v1/deal.json
+# Free on a public repo. Before the paid launch: add the OPEN_METEO_API_KEY secret (commercial plan)
+# and move the files to a proper host (see server/README.md).
+name: Forecast data
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"   # 3-hourly; the Met Office models update once or twice a day
+  workflow_dispatch: {}        # "Run workflow" button for a manual refresh
+  # Schedules only run from the default branch, so until PR 8 merges, a push to its branch runs the server too.
+  push:
+    branches: [claude/project-thread-ddfmhr]
+    paths: ["server/**", ".github/workflows/forecast-data.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: forecast-data
+  cancel-in-progress: false
+
+jobs:
+  # 428 beaches (24 Dec 2026), so the work is split across 20 jobs (about 22 beaches, 20 minutes each) running side by side, each building every 8th beach.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build forecast files
+        env:
+          OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
+        run: python3 -u server/build_forecast.py --out out/v1 --shard ${{ matrix.shard }}/20
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forecast-${{ matrix.shard }}
+          path: out/v1
+          retention-days: 1
+
+  publish:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: forecast-*
+          path: out/v1
+          merge-multiple: true
+      - name: One index for all beaches
+        run: |
+          python3 - <<'PY'
+          import json, glob, os
+          parts = sorted(glob.glob("out/v1/index-*.json"))
+          beaches, schema = [], 1
+          for p in parts:
+              j = json.load(open(p)); schema = j["schema"]; beaches += j["beaches"]; os.remove(p)
+          json.dump({"schema": schema, "beaches": sorted(beaches, key=lambda b: b["beach"])}, open("out/v1/index.json", "w"), separators=(",", ":"))
+          print(len(beaches), "beaches")
+          PY
+      - name: Publish to the forecast-data branch
+        run: |
+          cd out
+          git init -q -b forecast-data
+          git config user.name "forecast-bot"
+          git config user.email "forecast-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Forecast $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" forecast-data

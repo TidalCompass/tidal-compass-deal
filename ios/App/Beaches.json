@@ -1,0 +1,2998 @@
+[
+{
+"key": "deal",
+"name": "Deal",
+"label": "Deal, Kent, UK",
+"lat": 51.22,
+"lon": 1.42
+},
+{
+"key": "st-margarets-bay",
+"name": "St Margaret's Bay",
+"label": "St Margaret's Bay, Kent, UK",
+"lat": 51.1511,
+"lon": 1.3861
+},
+{
+"key": "dover",
+"name": "Dover",
+"label": "Dover, Kent, UK",
+"lat": 51.1135,
+"lon": 1.3043
+},
+{
+"key": "folkestone",
+"name": "Folkestone",
+"label": "Folkestone, Kent, UK",
+"lat": 51.0763,
+"lon": 1.184
+},
+{
+"key": "hythe",
+"name": "Hythe",
+"label": "Hythe, Kent, UK",
+"lat": 51.0696,
+"lon": 1.1097
+},
+{
+"key": "camber-sands",
+"name": "Camber Sands",
+"label": "Camber Sands, East Sussex, UK",
+"lat": 50.9333,
+"lon": 0.7874
+},
+{
+"key": "winchelsea-beach",
+"name": "Winchelsea Beach",
+"label": "Winchelsea Beach, East Sussex, UK",
+"lat": 50.9131,
+"lon": 0.7292
+},
+{
+"key": "hastings",
+"name": "Hastings",
+"label": "Hastings, East Sussex, UK",
+"lat": 50.8539,
+"lon": 0.5862
+},
+{
+"key": "st-leonards-on-sea",
+"name": "St Leonards-on-Sea",
+"label": "St Leonards-on-Sea, East Sussex, UK",
+"lat": 50.8428,
+"lon": 0.5029
+},
+{
+"key": "bexhill-on-sea",
+"name": "Bexhill-on-Sea",
+"label": "Bexhill-on-Sea, East Sussex, UK",
+"lat": 50.8365,
+"lon": 0.4716
+},
+{
+"key": "eastbourne",
+"name": "Eastbourne",
+"label": "Eastbourne, East Sussex, UK",
+"lat": 50.7623,
+"lon": 0.288
+},
+{
+"key": "seaford",
+"name": "Seaford",
+"label": "Seaford, East Sussex, UK",
+"lat": 50.7692,
+"lon": 0.0985
+},
+{
+"key": "newhaven",
+"name": "Newhaven",
+"label": "Newhaven, East Sussex, UK",
+"lat": 50.7817,
+"lon": 0.07
+},
+{
+"key": "peacehaven",
+"name": "Peacehaven",
+"label": "Peacehaven, East Sussex, UK",
+"lat": 50.7897,
+"lon": -0.0026
+},
+{
+"key": "brighton",
+"name": "Brighton",
+"label": "Brighton, East Sussex, UK",
+"lat": 50.8189,
+"lon": -0.1413
+},
+{
+"key": "hove",
+"name": "Hove",
+"label": "Hove, East Sussex, UK",
+"lat": 50.8239,
+"lon": -0.1757
+},
+{
+"key": "shoreham-by-sea",
+"name": "Shoreham-by-Sea",
+"label": "Shoreham-by-Sea, West Sussex, UK",
+"lat": 50.8233,
+"lon": -0.3021
+},
+{
+"key": "lancing",
+"name": "Lancing",
+"label": "Lancing, West Sussex, UK",
+"lat": 50.8205,
+"lon": -0.3184
+},
+{
+"key": "worthing",
+"name": "Worthing",
+"label": "Worthing, West Sussex, UK",
+"lat": 50.8061,
+"lon": -0.3903
+},
+{
+"key": "littlehampton",
+"name": "Littlehampton",
+"label": "Littlehampton, West Sussex, UK",
+"lat": 50.8019,
+"lon": -0.532
+},
+{
+"key": "felpham",
+"name": "Felpham",
+"label": "Felpham, West Sussex, UK",
+"lat": 50.7863,
+"lon": -0.6524
+},
+{
+"key": "bognor-regis",
+"name": "Bognor Regis",
+"label": "Bognor Regis, West Sussex, UK",
+"lat": 50.7818,
+"lon": -0.6725
+},
+{
+"key": "selsey",
+"name": "Selsey",
+"label": "Selsey, West Sussex, UK",
+"lat": 50.737,
+"lon": -0.8143
+},
+{
+"key": "east-wittering-and-bracklesham-bay",
+"name": "East Wittering and Bracklesham Bay",
+"label": "East Wittering and Bracklesham Bay, West Sussex, UK",
+"lat": 50.7658,
+"lon": -0.8758
+},
+{
+"key": "west-wittering",
+"name": "West Wittering",
+"label": "West Wittering, West Sussex, UK",
+"lat": 50.7734,
+"lon": -0.9033
+},
+{
+"key": "hayling-island",
+"name": "Hayling Island",
+"label": "Hayling Island, Hampshire, UK",
+"lat": 50.7845,
+"lon": -1.0
+},
+{
+"key": "portsmouth",
+"name": "Portsmouth",
+"label": "Portsmouth, Hampshire, UK",
+"lat": 50.7777,
+"lon": -1.0876
+},
+{
+"key": "gosport",
+"name": "Gosport",
+"label": "Gosport, Hampshire, UK",
+"lat": 50.7857,
+"lon": -1.1675
+},
+{
+"key": "lee-on-the-solent",
+"name": "Lee-on-the-Solent",
+"label": "Lee-on-the-Solent, Hampshire, UK",
+"lat": 50.7869,
+"lon": -1.1792
+},
+{
+"key": "calshot",
+"name": "Calshot",
+"label": "Calshot, Hampshire, UK",
+"lat": 50.8143,
+"lon": -1.3091
+},
+{
+"key": "cowes",
+"name": "Cowes",
+"label": "Cowes, Isle of Wight, UK",
+"lat": 50.7672,
+"lon": -1.3085
+},
+{
+"key": "ryde",
+"name": "Ryde",
+"label": "Ryde, Isle of Wight, UK",
+"lat": 50.7341,
+"lon": -1.1783
+},
+{
+"key": "sandown",
+"name": "Sandown",
+"label": "Sandown, Isle of Wight, UK",
+"lat": 50.6531,
+"lon": -1.1543
+},
+{
+"key": "shanklin",
+"name": "Shanklin",
+"label": "Shanklin, Isle of Wight, UK",
+"lat": 50.6351,
+"lon": -1.1694
+},
+{
+"key": "ventnor",
+"name": "Ventnor",
+"label": "Ventnor, Isle of Wight, UK",
+"lat": 50.5932,
+"lon": -1.2084
+},
+{
+"key": "compton-bay",
+"name": "Compton Bay",
+"label": "Compton Bay, Isle of Wight, UK",
+"lat": 50.6595,
+"lon": -1.4727
+},
+{
+"key": "freshwater-bay",
+"name": "Freshwater Bay",
+"label": "Freshwater Bay, Isle of Wight, UK",
+"lat": 50.6698,
+"lon": -1.509
+},
+{
+"key": "yarmouth",
+"name": "Yarmouth",
+"label": "Yarmouth, Isle of Wight, UK",
+"lat": 50.7068,
+"lon": -1.4991
+},
+{
+"key": "highcliffe",
+"name": "Highcliffe",
+"label": "Highcliffe, Dorset, UK",
+"lat": 50.7368,
+"lon": -1.6969
+},
+{
+"key": "christchurch",
+"name": "Christchurch",
+"label": "Christchurch, Dorset, UK",
+"lat": 50.7178,
+"lon": -1.7819
+},
+{
+"key": "bournemouth",
+"name": "Bournemouth",
+"label": "Bournemouth, Dorset, UK",
+"lat": 50.7172,
+"lon": -1.8657
+},
+{
+"key": "poole",
+"name": "Poole",
+"label": "Poole, Dorset, UK",
+"lat": 50.6846,
+"lon": -1.9421
+},
+{
+"key": "swanage",
+"name": "Swanage",
+"label": "Swanage, Dorset, UK",
+"lat": 50.6191,
+"lon": -1.9555
+},
+{
+"key": "lulworth-cove",
+"name": "Lulworth Cove",
+"label": "Lulworth Cove, Dorset, UK",
+"lat": 50.6195,
+"lon": -2.247
+},
+{
+"key": "durdle-door",
+"name": "Durdle Door",
+"label": "Durdle Door, Dorset, UK",
+"lat": 50.6213,
+"lon": -2.2765
+},
+{
+"key": "ringstead-bay",
+"name": "Ringstead Bay",
+"label": "Ringstead Bay, Dorset, UK",
+"lat": 50.6322,
+"lon": -2.3414
+},
+{
+"key": "weymouth",
+"name": "Weymouth",
+"label": "Weymouth, Dorset, UK",
+"lat": 50.6111,
+"lon": -2.4523
+},
+{
+"key": "fortuneswell",
+"name": "Fortuneswell",
+"label": "Fortuneswell, Dorset, UK",
+"lat": 50.5692,
+"lon": -2.4616
+},
+{
+"key": "portland",
+"name": "Portland Bill",
+"label": "Portland Bill, Dorset, UK",
+"lat": 50.5132,
+"lon": -2.4566
+},
+{
+"key": "bridport",
+"name": "Bridport",
+"label": "Bridport, Dorset, UK",
+"lat": 50.7083,
+"lon": -2.7587
+},
+{
+"key": "charmouth",
+"name": "Charmouth",
+"label": "Charmouth, Dorset, UK",
+"lat": 50.733,
+"lon": -2.8997
+},
+{
+"key": "lyme-regis",
+"name": "Lyme Regis",
+"label": "Lyme Regis, Dorset, UK",
+"lat": 50.7192,
+"lon": -2.9426
+},
+{
+"key": "seaton",
+"name": "Seaton",
+"label": "Seaton, Devon, UK",
+"lat": 50.7032,
+"lon": -3.0663
+},
+{
+"key": "sidmouth",
+"name": "Sidmouth",
+"label": "Sidmouth, Devon, UK",
+"lat": 50.6745,
+"lon": -3.2523
+},
+{
+"key": "budleigh-salterton",
+"name": "Budleigh Salterton",
+"label": "Budleigh Salterton, Devon, UK",
+"lat": 50.629,
+"lon": -3.318
+},
+{
+"key": "exmouth",
+"name": "Exmouth",
+"label": "Exmouth, Devon, UK",
+"lat": 50.6116,
+"lon": -3.4071
+},
+{
+"key": "dawlish",
+"name": "Dawlish",
+"label": "Dawlish, Devon, UK",
+"lat": 50.5865,
+"lon": -3.4558
+},
+{
+"key": "teignmouth",
+"name": "Teignmouth",
+"label": "Teignmouth, Devon, UK",
+"lat": 50.5455,
+"lon": -3.4933
+},
+{
+"key": "torquay",
+"name": "Torquay",
+"label": "Torquay, Devon, UK",
+"lat": 50.4584,
+"lon": -3.5067
+},
+{
+"key": "paignton",
+"name": "Paignton",
+"label": "Paignton, Devon, UK",
+"lat": 50.4367,
+"lon": -3.5587
+},
+{
+"key": "brixham",
+"name": "Brixham",
+"label": "Brixham, Devon, UK",
+"lat": 50.3863,
+"lon": -3.5037
+},
+{
+"key": "blackpool-sands",
+"name": "Blackpool Sands",
+"label": "Blackpool Sands, Devon, UK",
+"lat": 50.319,
+"lon": -3.611
+},
+{
+"key": "slapton-sands",
+"name": "Slapton Sands",
+"label": "Slapton Sands, Devon, UK",
+"lat": 50.2854,
+"lon": -3.6453
+},
+{
+"key": "salcombe",
+"name": "Salcombe",
+"label": "Salcombe, Devon, UK",
+"lat": 50.2319,
+"lon": -3.7662
+},
+{
+"key": "hope-cove",
+"name": "Hope Cove",
+"label": "Hope Cove, Devon, UK",
+"lat": 50.2444,
+"lon": -3.8606
+},
+{
+"key": "thurlestone",
+"name": "Thurlestone",
+"label": "Thurlestone, Devon, UK",
+"lat": 50.2644,
+"lon": -3.8625
+},
+{
+"key": "bantham",
+"name": "Bantham",
+"label": "Bantham, Devon, UK",
+"lat": 50.2805,
+"lon": -3.8796
+},
+{
+"key": "challaborough",
+"name": "Challaborough",
+"label": "Challaborough, Devon, UK",
+"lat": 50.288,
+"lon": -3.8978
+},
+{
+"key": "wembury",
+"name": "Wembury",
+"label": "Wembury, Devon, UK",
+"lat": 50.3177,
+"lon": -4.085
+},
+{
+"key": "whitsand-bay",
+"name": "Whitsand Bay",
+"label": "Whitsand Bay, Cornwall, UK",
+"lat": 50.3479,
+"lon": -4.2603
+},
+{
+"key": "looe",
+"name": "Looe",
+"label": "Looe, Cornwall, UK",
+"lat": 50.3527,
+"lon": -4.4515
+},
+{
+"key": "pentewan",
+"name": "Pentewan",
+"label": "Pentewan, Cornwall, UK",
+"lat": 50.2874,
+"lon": -4.7802
+},
+{
+"key": "falmouth",
+"name": "Falmouth",
+"label": "Falmouth, Cornwall, UK",
+"lat": 50.1443,
+"lon": -5.0681
+},
+{
+"key": "kennack-sands",
+"name": "Kennack Sands",
+"label": "Kennack Sands, Cornwall, UK",
+"lat": 50.0061,
+"lon": -5.1602
+},
+{
+"key": "church-cove",
+"name": "Church Cove",
+"label": "Church Cove, Cornwall, UK",
+"lat": 50.0382,
+"lon": -5.2668
+},
+{
+"key": "porthleven",
+"name": "Porthleven",
+"label": "Porthleven, Cornwall, UK",
+"lat": 50.0756,
+"lon": -5.3053
+},
+{
+"key": "praa-sands",
+"name": "Praa Sands",
+"label": "Praa Sands, Cornwall, UK",
+"lat": 50.101,
+"lon": -5.3859
+},
+{
+"key": "perranuthnoe",
+"name": "Perranuthnoe",
+"label": "Perranuthnoe, Cornwall, UK",
+"lat": 50.1123,
+"lon": -5.4423
+},
+{
+"key": "marazion",
+"name": "Marazion",
+"label": "Marazion, Cornwall, UK",
+"lat": 50.1232,
+"lon": -5.4737
+},
+{
+"key": "penzance",
+"name": "Penzance",
+"label": "Penzance, Cornwall, UK",
+"lat": 50.1214,
+"lon": -5.5309
+},
+{
+"key": "hugh-town",
+"name": "Hugh Town",
+"label": "Hugh Town, Isles of Scilly, UK",
+"lat": 49.9151,
+"lon": -6.3147
+},
+{
+"key": "sennen-cove",
+"name": "Sennen Cove",
+"label": "Sennen Cove, Cornwall, UK",
+"lat": 50.0809,
+"lon": -5.6946
+},
+{
+"key": "gwynver",
+"name": "Gwynver",
+"label": "Gwynver, Cornwall, UK",
+"lat": 50.0895,
+"lon": -5.6887
+},
+{
+"key": "st-ives",
+"name": "St Ives",
+"label": "St Ives, Cornwall, UK",
+"lat": 50.2141,
+"lon": -5.4785
+},
+{
+"key": "hayle-towans",
+"name": "Hayle Towans",
+"label": "Hayle Towans, Cornwall, UK",
+"lat": 50.2019,
+"lon": -5.4216
+},
+{
+"key": "gwithian-and-godrevy",
+"name": "Gwithian and Godrevy",
+"label": "Gwithian and Godrevy, Cornwall, UK",
+"lat": 50.2267,
+"lon": -5.3957
+},
+{
+"key": "portreath",
+"name": "Portreath",
+"label": "Portreath, Cornwall, UK",
+"lat": 50.2611,
+"lon": -5.2946
+},
+{
+"key": "porthtowan",
+"name": "Porthtowan",
+"label": "Porthtowan, Cornwall, UK",
+"lat": 50.2875,
+"lon": -5.2424
+},
+{
+"key": "chapel-porth",
+"name": "Chapel Porth",
+"label": "Chapel Porth, Cornwall, UK",
+"lat": 50.3003,
+"lon": -5.2348
+},
+{
+"key": "trevaunance-cove",
+"name": "Trevaunance Cove",
+"label": "Trevaunance Cove, Cornwall, UK",
+"lat": 50.3203,
+"lon": -5.2016
+},
+{
+"key": "perranporth",
+"name": "Perranporth",
+"label": "Perranporth, Cornwall, UK",
+"lat": 50.3487,
+"lon": -5.1575
+},
+{
+"key": "holywell-bay",
+"name": "Holywell Bay",
+"label": "Holywell Bay, Cornwall, UK",
+"lat": 50.3921,
+"lon": -5.1452
+},
+{
+"key": "crantock",
+"name": "Crantock",
+"label": "Crantock, Cornwall, UK",
+"lat": 50.406,
+"lon": -5.1208
+},
+{
+"key": "newquay",
+"name": "Newquay",
+"label": "Newquay, Cornwall, UK",
+"lat": 50.4167,
+"lon": -5.0998
+},
+{
+"key": "watergate-bay",
+"name": "Watergate Bay",
+"label": "Watergate Bay, Cornwall, UK",
+"lat": 50.4441,
+"lon": -5.0423
+},
+{
+"key": "mawgan-porth",
+"name": "Mawgan Porth",
+"label": "Mawgan Porth, Cornwall, UK",
+"lat": 50.4681,
+"lon": -5.034
+},
+{
+"key": "porthcothan-bay",
+"name": "Porthcothan Bay",
+"label": "Porthcothan Bay, Cornwall, UK",
+"lat": 50.5106,
+"lon": -5.0298
+},
+{
+"key": "treyarnon-bay",
+"name": "Treyarnon Bay",
+"label": "Treyarnon Bay, Cornwall, UK",
+"lat": 50.5272,
+"lon": -5.0243
+},
+{
+"key": "constantine-bay",
+"name": "Constantine Bay",
+"label": "Constantine Bay, Cornwall, UK",
+"lat": 50.5346,
+"lon": -5.0228
+},
+{
+"key": "harlyn-bay",
+"name": "Harlyn Bay",
+"label": "Harlyn Bay, Cornwall, UK",
+"lat": 50.5405,
+"lon": -4.9999
+},
+{
+"key": "trevone-bay",
+"name": "Trevone Bay",
+"label": "Trevone Bay, Cornwall, UK",
+"lat": 50.5457,
+"lon": -4.9797
+},
+{
+"key": "polzeath",
+"name": "Polzeath",
+"label": "Polzeath, Cornwall, UK",
+"lat": 50.578,
+"lon": -4.9181
+},
+{
+"key": "tregardock",
+"name": "Tregardock",
+"label": "Tregardock, Cornwall, UK",
+"lat": 50.624,
+"lon": -4.7707
+},
+{
+"key": "trebarwith-strand",
+"name": "Trebarwith Strand",
+"label": "Trebarwith Strand, Cornwall, UK",
+"lat": 50.6447,
+"lon": -4.7618
+},
+{
+"key": "crackington-haven",
+"name": "Crackington Haven",
+"label": "Crackington Haven, Cornwall, UK",
+"lat": 50.7415,
+"lon": -4.634
+},
+{
+"key": "widemouth-bay",
+"name": "Widemouth Bay",
+"label": "Widemouth Bay, Cornwall, UK",
+"lat": 50.7908,
+"lon": -4.5582
+},
+{
+"key": "bude",
+"name": "Bude",
+"label": "Bude, Cornwall, UK",
+"lat": 50.8312,
+"lon": -4.552
+},
+{
+"key": "northcott-mouth",
+"name": "Northcott Mouth",
+"label": "Northcott Mouth, Cornwall, UK",
+"lat": 50.8483,
+"lon": -4.5551
+},
+{
+"key": "sandymouth",
+"name": "Sandymouth",
+"label": "Sandymouth, Cornwall, UK",
+"lat": 50.8614,
+"lon": -4.5566
+},
+{
+"key": "duckpool",
+"name": "Duckpool",
+"label": "Duckpool, Cornwall, UK",
+"lat": 50.8755,
+"lon": -4.5583
+},
+{
+"key": "westward-ho",
+"name": "Westward Ho!",
+"label": "Westward Ho!, Devon, UK",
+"lat": 51.0412,
+"lon": -4.2397
+},
+{
+"key": "saunton-sands",
+"name": "Saunton Sands",
+"label": "Saunton Sands, Devon, UK",
+"lat": 51.094,
+"lon": -4.2232
+},
+{
+"key": "croyde",
+"name": "Croyde",
+"label": "Croyde, Devon, UK",
+"lat": 51.131,
+"lon": -4.2381
+},
+{
+"key": "putsborough",
+"name": "Putsborough",
+"label": "Putsborough, Devon, UK",
+"lat": 51.1476,
+"lon": -4.2195
+},
+{
+"key": "woolacombe",
+"name": "Woolacombe",
+"label": "Woolacombe, Devon, UK",
+"lat": 51.1623,
+"lon": -4.2119
+},
+{
+"key": "ilfracombe",
+"name": "Ilfracombe",
+"label": "Ilfracombe, Devon, UK",
+"lat": 51.2109,
+"lon": -4.1217
+},
+{
+"key": "lynmouth",
+"name": "Lynmouth",
+"label": "Lynmouth, Devon, UK",
+"lat": 51.2325,
+"lon": -3.8281
+},
+{
+"key": "minehead",
+"name": "Minehead",
+"label": "Minehead, Somerset, UK",
+"lat": 51.2078,
+"lon": -3.4625
+},
+{
+"key": "watchet",
+"name": "Watchet",
+"label": "Watchet, Somerset, UK",
+"lat": 51.1794,
+"lon": -3.3112
+},
+{
+"key": "burnham-on-sea",
+"name": "Burnham-on-Sea",
+"label": "Burnham-on-Sea, Somerset, UK",
+"lat": 51.2497,
+"lon": -3.0094
+},
+{
+"key": "weston-super-mare",
+"name": "Weston-super-Mare",
+"label": "Weston-super-Mare, Somerset, UK",
+"lat": 51.3468,
+"lon": -2.9829
+},
+{
+"key": "clevedon",
+"name": "Clevedon",
+"label": "Clevedon, Somerset, UK",
+"lat": 51.4403,
+"lon": -2.8623
+},
+{
+"key": "portishead",
+"name": "Portishead",
+"label": "Portishead, Somerset, UK",
+"lat": 51.4925,
+"lon": -2.7728
+},
+{
+"key": "penarth",
+"name": "Penarth",
+"label": "Penarth, Vale of Glamorgan, UK",
+"lat": 51.4347,
+"lon": -3.1675
+},
+{
+"key": "barry",
+"name": "Barry",
+"label": "Barry, Vale of Glamorgan, UK",
+"lat": 51.4014,
+"lon": -3.2313
+},
+{
+"key": "llantwit-major-beach",
+"name": "Llantwit Major",
+"label": "Llantwit Major, Vale of Glamorgan, UK",
+"lat": 51.3958,
+"lon": -3.4979
+},
+{
+"key": "southerndown",
+"name": "Southerndown",
+"label": "Southerndown, Vale of Glamorgan, UK",
+"lat": 51.4453,
+"lon": -3.6055
+},
+{
+"key": "porthcawl",
+"name": "Porthcawl",
+"label": "Porthcawl, Bridgend, UK",
+"lat": 51.4786,
+"lon": -3.6949
+},
+{
+"key": "port-talbot",
+"name": "Port Talbot",
+"label": "Port Talbot, Neath Port Talbot, UK",
+"lat": 51.5958,
+"lon": -3.8223
+},
+{
+"key": "swansea",
+"name": "Swansea",
+"label": "Swansea, West Glamorgan, UK",
+"lat": 51.6131,
+"lon": -3.945
+},
+{
+"key": "langland-bay",
+"name": "Langland Bay",
+"label": "Langland Bay, Swansea, UK",
+"lat": 51.5678,
+"lon": -4.0126
+},
+{
+"key": "caswell-bay",
+"name": "Caswell Bay",
+"label": "Caswell Bay, Swansea, UK",
+"lat": 51.5683,
+"lon": -4.031
+},
+{
+"key": "three-cliffs-bay",
+"name": "Three Cliffs Bay",
+"label": "Three Cliffs Bay, Swansea, UK",
+"lat": 51.5701,
+"lon": -4.1114
+},
+{
+"key": "oxwich-bay",
+"name": "Oxwich Bay",
+"label": "Oxwich Bay, Swansea, UK",
+"lat": 51.5593,
+"lon": -4.1592
+},
+{
+"key": "rhossili-bay-and-llangennith",
+"name": "Rhossili Bay and Llangennith",
+"label": "Rhossili Bay and Llangennith, Swansea, UK",
+"lat": 51.5953,
+"lon": -4.2957
+},
+{
+"key": "llanelli",
+"name": "Llanelli",
+"label": "Llanelli, Carmarthenshire, UK",
+"lat": 51.6731,
+"lon": -4.1761
+},
+{
+"key": "burry-port",
+"name": "Burry Port",
+"label": "Burry Port, Carmarthenshire, UK",
+"lat": 51.6839,
+"lon": -4.3321
+},
+{
+"key": "saundersfoot",
+"name": "Saundersfoot",
+"label": "Saundersfoot, Pembrokeshire, UK",
+"lat": 51.7133,
+"lon": -4.696
+},
+{
+"key": "tenby",
+"name": "Tenby",
+"label": "Tenby, Pembrokeshire, UK",
+"lat": 51.6622,
+"lon": -4.7107
+},
+{
+"key": "manorbier",
+"name": "Manorbier",
+"label": "Manorbier, Pembrokeshire, UK",
+"lat": 51.6426,
+"lon": -4.8054
+},
+{
+"key": "freshwater-west",
+"name": "Freshwater West",
+"label": "Freshwater West, Pembrokeshire, UK",
+"lat": 51.6601,
+"lon": -5.0623
+},
+{
+"key": "marloes-sands",
+"name": "Marloes Sands",
+"label": "Marloes Sands, Pembrokeshire, UK",
+"lat": 51.7231,
+"lon": -5.2136
+},
+{
+"key": "broad-haven",
+"name": "Broad Haven",
+"label": "Broad Haven, Pembrokeshire, UK",
+"lat": 51.7815,
+"lon": -5.1028
+},
+{
+"key": "newgale",
+"name": "Newgale",
+"label": "Newgale, Pembrokeshire, UK",
+"lat": 51.8524,
+"lon": -5.1235
+},
+{
+"key": "whitesands-bay",
+"name": "Whitesands Bay",
+"label": "Whitesands Bay, Pembrokeshire, UK",
+"lat": 51.8944,
+"lon": -5.2957
+},
+{
+"key": "abereiddy",
+"name": "Abereiddy",
+"label": "Abereiddy, Pembrokeshire, UK",
+"lat": 51.9357,
+"lon": -5.2061
+},
+{
+"key": "newport",
+"name": "Newport",
+"label": "Newport, Pembrokeshire, UK",
+"lat": 52.0256,
+"lon": -4.8408
+},
+{
+"key": "new-quay",
+"name": "New Quay",
+"label": "New Quay, Ceredigion, UK",
+"lat": 52.2101,
+"lon": -4.347
+},
+{
+"key": "aberaeron",
+"name": "Aberaeron",
+"label": "Aberaeron, Ceredigion, UK",
+"lat": 52.2347,
+"lon": -4.2802
+},
+{
+"key": "aberystwyth",
+"name": "Aberystwyth",
+"label": "Aberystwyth, Ceredigion, UK",
+"lat": 52.413,
+"lon": -4.0912
+},
+{
+"key": "borth",
+"name": "Borth",
+"label": "Borth, Ceredigion, UK",
+"lat": 52.488,
+"lon": -4.0518
+},
+{
+"key": "tywyn",
+"name": "Tywyn",
+"label": "Tywyn, Gwynedd, UK",
+"lat": 52.5796,
+"lon": -4.0977
+},
+{
+"key": "barmouth",
+"name": "Barmouth",
+"label": "Barmouth, Gwynedd, UK",
+"lat": 52.7214,
+"lon": -4.0612
+},
+{
+"key": "harlech-beach",
+"name": "Harlech",
+"label": "Harlech, Gwynedd, UK",
+"lat": 52.8613,
+"lon": -4.1262
+},
+{
+"key": "criccieth",
+"name": "Criccieth",
+"label": "Criccieth, Gwynedd, UK",
+"lat": 52.9181,
+"lon": -4.2149
+},
+{
+"key": "pwllheli",
+"name": "Pwllheli",
+"label": "Pwllheli, Gwynedd, UK",
+"lat": 52.8806,
+"lon": -4.4152
+},
+{
+"key": "hells-mouth",
+"name": "Hell's Mouth",
+"label": "Hell's Mouth, Gwynedd, UK",
+"lat": 52.8172,
+"lon": -4.5703
+},
+{
+"key": "aberdaron",
+"name": "Aberdaron",
+"label": "Aberdaron, Gwynedd, UK",
+"lat": 52.8019,
+"lon": -4.7005
+},
+{
+"key": "porthor",
+"name": "Porthor",
+"label": "Porthor, Gwynedd, UK",
+"lat": 52.8357,
+"lon": -4.723
+},
+{
+"key": "nefyn",
+"name": "Nefyn",
+"label": "Nefyn, Gwynedd, UK",
+"lat": 52.9392,
+"lon": -4.5226
+},
+{
+"key": "rhosneigr",
+"name": "Rhosneigr",
+"label": "Rhosneigr, Anglesey, UK",
+"lat": 53.2242,
+"lon": -4.5222
+},
+{
+"key": "trearddur-bay",
+"name": "Trearddur Bay",
+"label": "Trearddur Bay, Anglesey, UK",
+"lat": 53.2797,
+"lon": -4.6209
+},
+{
+"key": "llanfairfechan",
+"name": "Llanfairfechan",
+"label": "Llanfairfechan, Conwy, UK",
+"lat": 53.2657,
+"lon": -3.9577
+},
+{
+"key": "penmaenmawr",
+"name": "Penmaenmawr",
+"label": "Penmaenmawr, Conwy, UK",
+"lat": 53.2718,
+"lon": -3.923
+},
+{
+"key": "llandudno",
+"name": "Llandudno",
+"label": "Llandudno, Conwy, UK",
+"lat": 53.324,
+"lon": -3.8233
+},
+{
+"key": "colwyn-bay",
+"name": "Colwyn Bay",
+"label": "Colwyn Bay, Conwy, UK",
+"lat": 53.297,
+"lon": -3.7246
+},
+{
+"key": "abergele",
+"name": "Abergele",
+"label": "Abergele, Conwy, UK",
+"lat": 53.2946,
+"lon": -3.5877
+},
+{
+"key": "kinmel-bay",
+"name": "Kinmel Bay",
+"label": "Kinmel Bay, Conwy, UK",
+"lat": 53.3137,
+"lon": -3.5222
+},
+{
+"key": "rhyl",
+"name": "Rhyl",
+"label": "Rhyl, Denbighshire, UK",
+"lat": 53.3246,
+"lon": -3.4911
+},
+{
+"key": "prestatyn",
+"name": "Prestatyn",
+"label": "Prestatyn, Denbighshire, UK",
+"lat": 53.3435,
+"lon": -3.4093
+},
+{
+"key": "west-kirby",
+"name": "West Kirby",
+"label": "West Kirby, Merseyside, UK",
+"lat": 53.3721,
+"lon": -3.1939
+},
+{
+"key": "hoylake",
+"name": "Hoylake",
+"label": "Hoylake, Merseyside, UK",
+"lat": 53.3948,
+"lon": -3.1841
+},
+{
+"key": "wallasey",
+"name": "Wallasey",
+"label": "Wallasey, Merseyside, UK",
+"lat": 53.436,
+"lon": -3.0343
+},
+{
+"key": "crosby",
+"name": "Crosby",
+"label": "Crosby, Merseyside, UK",
+"lat": 53.4783,
+"lon": -3.0438
+},
+{
+"key": "southport",
+"name": "Southport",
+"label": "Southport, Merseyside, UK",
+"lat": 53.6503,
+"lon": -3.0196
+},
+{
+"key": "lytham-st-annes",
+"name": "Lytham St Annes",
+"label": "Lytham St Annes, Lancashire, UK",
+"lat": 53.752,
+"lon": -3.04
+},
+{
+"key": "blackpool",
+"name": "Blackpool",
+"label": "Blackpool, Lancashire, UK",
+"lat": 53.8186,
+"lon": -3.0568
+},
+{
+"key": "cleveleys",
+"name": "Cleveleys",
+"label": "Cleveleys, Lancashire, UK",
+"lat": 53.841,
+"lon": -3.0559
+},
+{
+"key": "fleetwood",
+"name": "Fleetwood",
+"label": "Fleetwood, Lancashire, UK",
+"lat": 53.9265,
+"lon": -3.0285
+},
+{
+"key": "heysham",
+"name": "Heysham",
+"label": "Heysham, Lancashire, UK",
+"lat": 54.0411,
+"lon": -2.9056
+},
+{
+"key": "morecambe",
+"name": "Morecambe",
+"label": "Morecambe, Lancashire, UK",
+"lat": 54.0736,
+"lon": -2.8669
+},
+{
+"key": "silloth",
+"name": "Silloth",
+"label": "Silloth, Cumbria, UK",
+"lat": 54.8595,
+"lon": -3.4027
+},
+{
+"key": "girvan",
+"name": "Girvan",
+"label": "Girvan, South Ayrshire, UK",
+"lat": 55.2353,
+"lon": -4.8601
+},
+{
+"key": "ayr",
+"name": "Ayr",
+"label": "Ayr, South Ayrshire, UK",
+"lat": 55.4565,
+"lon": -4.6433
+},
+{
+"key": "prestwick",
+"name": "Prestwick",
+"label": "Prestwick, South Ayrshire, UK",
+"lat": 55.5121,
+"lon": -4.6268
+},
+{
+"key": "troon",
+"name": "Troon",
+"label": "Troon, South Ayrshire, UK",
+"lat": 55.5371,
+"lon": -4.6573
+},
+{
+"key": "irvine",
+"name": "Irvine",
+"label": "Irvine, North Ayrshire, UK",
+"lat": 55.612,
+"lon": -4.7089
+},
+{
+"key": "stevenston",
+"name": "Stevenston",
+"label": "Stevenston, North Ayrshire, UK",
+"lat": 55.6298,
+"lon": -4.7568
+},
+{
+"key": "saltcoats",
+"name": "Saltcoats",
+"label": "Saltcoats, North Ayrshire, UK",
+"lat": 55.6386,
+"lon": -4.8013
+},
+{
+"key": "ardrossan",
+"name": "Ardrossan",
+"label": "Ardrossan, North Ayrshire, UK",
+"lat": 55.6386,
+"lon": -4.8013
+},
+{
+"key": "west-kilbride",
+"name": "West Kilbride",
+"label": "West Kilbride, North Ayrshire, UK",
+"lat": 55.6951,
+"lon": -4.8871
+},
+{
+"key": "millport",
+"name": "Millport",
+"label": "Millport, North Ayrshire, UK",
+"lat": 55.7528,
+"lon": -4.9279
+},
+{
+"key": "largs",
+"name": "Largs",
+"label": "Largs, North Ayrshire, UK",
+"lat": 55.7835,
+"lon": -4.862
+},
+{
+"key": "machrihanish",
+"name": "Machrihanish",
+"label": "Machrihanish, Argyll and Bute, UK",
+"lat": 55.4478,
+"lon": -5.7153
+},
+{
+"key": "oban",
+"name": "Oban",
+"label": "Oban, Argyll and Bute, UK",
+"lat": 56.4374,
+"lon": -5.4709
+},
+{
+"key": "balevullin",
+"name": "Balevullin",
+"label": "Balevullin, Tiree, Argyll and Bute, UK",
+"lat": 56.5224,
+"lon": -6.9534
+},
+{
+"key": "traigh-shiar",
+"name": "Traigh Shiar",
+"label": "Traigh Shiar, Vatersay, Outer Hebrides, UK",
+"lat": 56.9239,
+"lon": -7.5423
+},
+{
+"key": "hosta",
+"name": "Hosta",
+"label": "Hosta, North Uist, Outer Hebrides, UK",
+"lat": 57.6263,
+"lon": -7.5031
+},
+{
+"key": "sollas",
+"name": "Sollas",
+"label": "Sollas, North Uist, Outer Hebrides, UK",
+"lat": 57.6688,
+"lon": -7.3392
+},
+{
+"key": "scarista",
+"name": "Scarista",
+"label": "Scarista, Harris, Outer Hebrides, UK",
+"lat": 57.8259,
+"lon": -7.0514
+},
+{
+"key": "cliff-beach",
+"name": "Cliff Beach",
+"label": "Cliff Beach, Lewis, Outer Hebrides, UK",
+"lat": 58.2208,
+"lon": -6.969
+},
+{
+"key": "dalbeg",
+"name": "Dalbeg",
+"label": "Dalbeg, Lewis, Outer Hebrides, UK",
+"lat": 58.3139,
+"lon": -6.7367
+},
+{
+"key": "barvas",
+"name": "Barvas",
+"label": "Barvas, Lewis, Outer Hebrides, UK",
+"lat": 58.3642,
+"lon": -6.562
+},
+{
+"key": "eoropie",
+"name": "Eoropie",
+"label": "Eoropie, Lewis, Outer Hebrides, UK",
+"lat": 58.4981,
+"lon": -6.2727
+},
+{
+"key": "port-of-ness",
+"name": "Port of Ness",
+"label": "Port of Ness, Lewis, Outer Hebrides, UK",
+"lat": 58.4907,
+"lon": -6.2274
+},
+{
+"key": "sandwood-bay",
+"name": "Sandwood Bay",
+"label": "Sandwood Bay, Highland, UK",
+"lat": 58.5408,
+"lon": -5.0568
+},
+{
+"key": "sango-sands",
+"name": "Sango Sands",
+"label": "Sango Sands, Highland, UK",
+"lat": 58.5685,
+"lon": -4.7381
+},
+{
+"key": "torrisdale-bay",
+"name": "Torrisdale Bay",
+"label": "Torrisdale Bay, Highland, UK",
+"lat": 58.5254,
+"lon": -4.2489
+},
+{
+"key": "strathy-bay",
+"name": "Strathy Bay",
+"label": "Strathy Bay, Highland, UK",
+"lat": 58.5665,
+"lon": -4.0002
+},
+{
+"key": "sandside-bay",
+"name": "Sandside Bay",
+"label": "Sandside Bay, Highland, UK",
+"lat": 58.5634,
+"lon": -3.7826
+},
+{
+"key": "thurso",
+"name": "Thurso",
+"label": "Thurso, Highland, UK",
+"lat": 58.597,
+"lon": -3.521
+},
+{
+"key": "dunnet-bay",
+"name": "Dunnet Bay",
+"label": "Dunnet Bay, Caithness, UK",
+"lat": 58.6048,
+"lon": -3.3568
+},
+{
+"key": "lerwick",
+"name": "Lerwick",
+"label": "Lerwick, Shetland, UK",
+"lat": 60.141,
+"lon": -1.1676
+},
+{
+"key": "wick",
+"name": "Wick",
+"label": "Wick, Highland, UK",
+"lat": 58.4391,
+"lon": -3.079
+},
+{
+"key": "brora",
+"name": "Brora",
+"label": "Brora, Highland, UK",
+"lat": 58.0114,
+"lon": -3.8443
+},
+{
+"key": "dornoch",
+"name": "Dornoch",
+"label": "Dornoch, Highland, UK",
+"lat": 57.8793,
+"lon": -4.0141
+},
+{
+"key": "shandwick-bay",
+"name": "Shandwick Bay",
+"label": "Shandwick Bay, Highland, UK",
+"lat": 57.7493,
+"lon": -3.918
+},
+{
+"key": "cromarty",
+"name": "Cromarty",
+"label": "Cromarty, Highland, UK",
+"lat": 57.6776,
+"lon": -4.0428
+},
+{
+"key": "fortrose",
+"name": "Fortrose",
+"label": "Fortrose, Highland, UK",
+"lat": 57.5785,
+"lon": -4.1167
+},
+{
+"key": "nairn",
+"name": "Nairn",
+"label": "Nairn, Highland, UK",
+"lat": 57.5898,
+"lon": -3.8698
+},
+{
+"key": "burghead",
+"name": "Burghead",
+"label": "Burghead, Moray, UK",
+"lat": 57.693,
+"lon": -3.4895
+},
+{
+"key": "lossiemouth",
+"name": "Lossiemouth",
+"label": "Lossiemouth, Moray, UK",
+"lat": 57.7126,
+"lon": -3.2641
+},
+{
+"key": "buckie",
+"name": "Buckie",
+"label": "Buckie, Moray, UK",
+"lat": 57.6889,
+"lon": -2.9291
+},
+{
+"key": "findochty",
+"name": "Findochty",
+"label": "Findochty, Moray, UK",
+"lat": 57.7002,
+"lon": -2.8979
+},
+{
+"key": "cullen",
+"name": "Cullen",
+"label": "Cullen, Moray, UK",
+"lat": 57.6949,
+"lon": -2.8376
+},
+{
+"key": "sandend",
+"name": "Sandend",
+"label": "Sandend, Aberdeenshire, UK",
+"lat": 57.6825,
+"lon": -2.7443
+},
+{
+"key": "portsoy",
+"name": "Portsoy",
+"label": "Portsoy, Aberdeenshire, UK",
+"lat": 57.683,
+"lon": -2.6852
+},
+{
+"key": "banff",
+"name": "Banff",
+"label": "Banff, Aberdeenshire, UK",
+"lat": 57.6709,
+"lon": -2.5546
+},
+{
+"key": "rosehearty",
+"name": "Rosehearty",
+"label": "Rosehearty, Aberdeenshire, UK",
+"lat": 57.6981,
+"lon": -2.1019
+},
+{
+"key": "fraserburgh",
+"name": "Fraserburgh",
+"label": "Fraserburgh, Aberdeenshire, UK",
+"lat": 57.6922,
+"lon": -2.0447
+},
+{
+"key": "peterhead",
+"name": "Peterhead",
+"label": "Peterhead, Aberdeenshire, UK",
+"lat": 57.4957,
+"lon": -1.7938
+},
+{
+"key": "cruden-bay",
+"name": "Cruden Bay",
+"label": "Cruden Bay, Aberdeenshire, UK",
+"lat": 57.4114,
+"lon": -1.8543
+},
+{
+"key": "aberdeen",
+"name": "Aberdeen",
+"label": "Aberdeen, Aberdeenshire, UK",
+"lat": 57.1507,
+"lon": -2.077
+},
+{
+"key": "stonehaven",
+"name": "Stonehaven",
+"label": "Stonehaven, Aberdeenshire, UK",
+"lat": 56.964,
+"lon": -2.2065
+},
+{
+"key": "inverbervie",
+"name": "Inverbervie",
+"label": "Inverbervie, Aberdeenshire, UK",
+"lat": 56.8414,
+"lon": -2.2753
+},
+{
+"key": "montrose",
+"name": "Montrose",
+"label": "Montrose, Angus, UK",
+"lat": 56.7119,
+"lon": -2.4477
+},
+{
+"key": "lunan-bay",
+"name": "Lunan Bay",
+"label": "Lunan Bay, Angus, UK",
+"lat": 56.6552,
+"lon": -2.5036
+},
+{
+"key": "arbroath",
+"name": "Arbroath",
+"label": "Arbroath, Angus, UK",
+"lat": 56.551,
+"lon": -2.5972
+},
+{
+"key": "carnoustie",
+"name": "Carnoustie",
+"label": "Carnoustie, Angus, UK",
+"lat": 56.5044,
+"lon": -2.689
+},
+{
+"key": "monifieth",
+"name": "Monifieth",
+"label": "Monifieth, Angus, UK",
+"lat": 56.479,
+"lon": -2.8106
+},
+{
+"key": "broughty-ferry",
+"name": "Broughty Ferry",
+"label": "Broughty Ferry, Dundee, UK",
+"lat": 56.4657,
+"lon": -2.8598
+},
+{
+"key": "st-andrews",
+"name": "St Andrews",
+"label": "St Andrews, Fife, UK",
+"lat": 56.3355,
+"lon": -2.7808
+},
+{
+"key": "crail",
+"name": "Crail",
+"label": "Crail, Fife, UK",
+"lat": 56.2619,
+"lon": -2.6176
+},
+{
+"key": "anstruther",
+"name": "Anstruther",
+"label": "Anstruther, Fife, UK",
+"lat": 56.2226,
+"lon": -2.7019
+},
+{
+"key": "leven",
+"name": "Leven",
+"label": "Leven, Fife, UK",
+"lat": 56.1934,
+"lon": -2.9941
+},
+{
+"key": "kirkcaldy",
+"name": "Kirkcaldy",
+"label": "Kirkcaldy, Fife, UK",
+"lat": 56.118,
+"lon": -3.144
+},
+{
+"key": "kinghorn",
+"name": "Kinghorn",
+"label": "Kinghorn, Fife, UK",
+"lat": 56.0677,
+"lon": -3.1738
+},
+{
+"key": "burntisland",
+"name": "Burntisland",
+"label": "Burntisland, Fife, UK",
+"lat": 56.0596,
+"lon": -3.2238
+},
+{
+"key": "edinburgh",
+"name": "Edinburgh",
+"label": "Edinburgh, Midlothian, UK",
+"lat": 55.9551,
+"lon": -3.11
+},
+{
+"key": "musselburgh",
+"name": "Musselburgh",
+"label": "Musselburgh, East Lothian, UK",
+"lat": 55.9474,
+"lon": -3.0592
+},
+{
+"key": "cockenzie-and-port-seton",
+"name": "Cockenzie and Port Seton",
+"label": "Cockenzie and Port Seton, East Lothian, UK",
+"lat": 55.9734,
+"lon": -2.9221
+},
+{
+"key": "gullane",
+"name": "Gullane",
+"label": "Gullane, East Lothian, UK",
+"lat": 56.0388,
+"lon": -2.8449
+},
+{
+"key": "north-berwick",
+"name": "North Berwick",
+"label": "North Berwick, East Lothian, UK",
+"lat": 56.0594,
+"lon": -2.7245
+},
+{
+"key": "belhaven-bay",
+"name": "Belhaven Bay",
+"label": "Belhaven Bay, East Lothian, UK",
+"lat": 56.0008,
+"lon": -2.552
+},
+{
+"key": "dunbar",
+"name": "Dunbar",
+"label": "Dunbar, East Lothian, UK",
+"lat": 56.0022,
+"lon": -2.513
+},
+{
+"key": "pease-bay",
+"name": "Pease Bay",
+"label": "Pease Bay, Scottish Borders, UK",
+"lat": 55.9312,
+"lon": -2.3335
+},
+{
+"key": "coldingham-bay",
+"name": "Coldingham Bay",
+"label": "Coldingham Bay, Scottish Borders, UK",
+"lat": 55.8921,
+"lon": -2.1346
+},
+{
+"key": "eyemouth",
+"name": "Eyemouth",
+"label": "Eyemouth, Scottish Borders, UK",
+"lat": 55.8735,
+"lon": -2.0914
+},
+{
+"key": "berwick-upon-tweed",
+"name": "Berwick-upon-Tweed",
+"label": "Berwick-upon-Tweed, Northumberland, UK",
+"lat": 55.7583,
+"lon": -1.9906
+},
+{
+"key": "bamburgh",
+"name": "Bamburgh",
+"label": "Bamburgh, Northumberland, UK",
+"lat": 55.6104,
+"lon": -1.7068
+},
+{
+"key": "beadnell-bay",
+"name": "Beadnell Bay",
+"label": "Beadnell Bay, Northumberland, UK",
+"lat": 55.5387,
+"lon": -1.6362
+},
+{
+"key": "embleton-bay",
+"name": "Embleton Bay",
+"label": "Embleton Bay, Northumberland, UK",
+"lat": 55.4989,
+"lon": -1.6148
+},
+{
+"key": "alnmouth",
+"name": "Alnmouth",
+"label": "Alnmouth, Northumberland, UK",
+"lat": 55.387,
+"lon": -1.608
+},
+{
+"key": "amble",
+"name": "Amble",
+"label": "Amble, Northumberland, UK",
+"lat": 55.3394,
+"lon": -1.5812
+},
+{
+"key": "druridge-bay",
+"name": "Druridge Bay",
+"label": "Druridge Bay, Northumberland, UK",
+"lat": 55.2697,
+"lon": -1.5689
+},
+{
+"key": "newbiggin-by-the-sea",
+"name": "Newbiggin-by-the-Sea",
+"label": "Newbiggin-by-the-Sea, Northumberland, UK",
+"lat": 55.1828,
+"lon": -1.5123
+},
+{
+"key": "blyth",
+"name": "Blyth",
+"label": "Blyth, Northumberland, UK",
+"lat": 55.1131,
+"lon": -1.4984
+},
+{
+"key": "seaton-sluice",
+"name": "Seaton Sluice",
+"label": "Seaton Sluice, Northumberland, UK",
+"lat": 55.0851,
+"lon": -1.4747
+},
+{
+"key": "whitley-bay",
+"name": "Whitley Bay",
+"label": "Whitley Bay, Tyne and Wear, UK",
+"lat": 55.0529,
+"lon": -1.45
+},
+{
+"key": "tynemouth",
+"name": "Tynemouth",
+"label": "Tynemouth, Tyne and Wear, UK",
+"lat": 55.0269,
+"lon": -1.4274
+},
+{
+"key": "south-shields",
+"name": "South Shields",
+"label": "South Shields, Tyne and Wear, UK",
+"lat": 54.9987,
+"lon": -1.4106
+},
+{
+"key": "whitburn",
+"name": "Whitburn",
+"label": "Whitburn, Tyne and Wear, UK",
+"lat": 54.9383,
+"lon": -1.367
+},
+{
+"key": "sunderland",
+"name": "Sunderland",
+"label": "Sunderland, Tyne and Wear, UK",
+"lat": 54.889,
+"lon": -1.3595
+},
+{
+"key": "seaham",
+"name": "Seaham",
+"label": "Seaham, County Durham, UK",
+"lat": 54.8508,
+"lon": -1.3419
+},
+{
+"key": "hartlepool",
+"name": "Hartlepool",
+"label": "Hartlepool, County Durham, UK",
+"lat": 54.6851,
+"lon": -1.1988
+},
+{
+"key": "redcar",
+"name": "Redcar",
+"label": "Redcar, North Yorkshire, UK",
+"lat": 54.6197,
+"lon": -1.0669
+},
+{
+"key": "marske-by-the-sea",
+"name": "Marske-by-the-Sea",
+"label": "Marske-by-the-Sea, North Yorkshire, UK",
+"lat": 54.5974,
+"lon": -1.0171
+},
+{
+"key": "saltburn-by-the-sea",
+"name": "Saltburn-by-the-Sea",
+"label": "Saltburn-by-the-Sea, North Yorkshire, UK",
+"lat": 54.5891,
+"lon": -0.9845
+},
+{
+"key": "sandsend",
+"name": "Sandsend",
+"label": "Sandsend, North Yorkshire, UK",
+"lat": 54.5012,
+"lon": -0.6688
+},
+{
+"key": "whitby",
+"name": "Whitby",
+"label": "Whitby, North Yorkshire, UK",
+"lat": 54.4907,
+"lon": -0.6154
+},
+{
+"key": "robin-hoods-bay",
+"name": "Robin Hood's Bay",
+"label": "Robin Hood's Bay, North Yorkshire, UK",
+"lat": 54.4271,
+"lon": -0.5317
+},
+{
+"key": "scarborough",
+"name": "Scarborough",
+"label": "Scarborough, North Yorkshire, UK",
+"lat": 54.2762,
+"lon": -0.397
+},
+{
+"key": "cayton-bay",
+"name": "Cayton Bay",
+"label": "Cayton Bay, North Yorkshire, UK",
+"lat": 54.2441,
+"lon": -0.362
+},
+{
+"key": "filey",
+"name": "Filey",
+"label": "Filey, North Yorkshire, UK",
+"lat": 54.2113,
+"lon": -0.2829
+},
+{
+"key": "bridlington",
+"name": "Bridlington",
+"label": "Bridlington, East Yorkshire, UK",
+"lat": 54.0917,
+"lon": -0.1772
+},
+{
+"key": "hornsea",
+"name": "Hornsea",
+"label": "Hornsea, East Yorkshire, UK",
+"lat": 53.9145,
+"lon": -0.1607
+},
+{
+"key": "withernsea",
+"name": "Withernsea",
+"label": "Withernsea, East Yorkshire, UK",
+"lat": 53.7305,
+"lon": 0.0362
+},
+{
+"key": "cleethorpes",
+"name": "Cleethorpes",
+"label": "Cleethorpes, Lincolnshire, UK",
+"lat": 53.5581,
+"lon": -0.0238
+},
+{
+"key": "mablethorpe",
+"name": "Mablethorpe",
+"label": "Mablethorpe, Lincolnshire, UK",
+"lat": 53.3429,
+"lon": 0.2652
+},
+{
+"key": "sutton-on-sea",
+"name": "Sutton on Sea",
+"label": "Sutton on Sea, Lincolnshire, UK",
+"lat": 53.3143,
+"lon": 0.284
+},
+{
+"key": "chapel-st-leonards",
+"name": "Chapel St Leonards",
+"label": "Chapel St Leonards, Lincolnshire, UK",
+"lat": 53.2288,
+"lon": 0.3391
+},
+{
+"key": "skegness",
+"name": "Skegness",
+"label": "Skegness, Lincolnshire, UK",
+"lat": 53.1434,
+"lon": 0.3495
+},
+{
+"key": "hunstanton",
+"name": "Hunstanton",
+"label": "Hunstanton, Norfolk, UK",
+"lat": 52.9399,
+"lon": 0.4859
+},
+{
+"key": "sheringham",
+"name": "Sheringham",
+"label": "Sheringham, Norfolk, UK",
+"lat": 52.9454,
+"lon": 1.2135
+},
+{
+"key": "east-runton",
+"name": "East Runton",
+"label": "East Runton, Norfolk, UK",
+"lat": 52.938,
+"lon": 1.272
+},
+{
+"key": "cromer",
+"name": "Cromer",
+"label": "Cromer, Norfolk, UK",
+"lat": 52.9321,
+"lon": 1.3025
+},
+{
+"key": "mundesley",
+"name": "Mundesley",
+"label": "Mundesley, Norfolk, UK",
+"lat": 52.878,
+"lon": 1.4389
+},
+{
+"key": "walcott",
+"name": "Walcott",
+"label": "Walcott, Norfolk, UK",
+"lat": 52.8431,
+"lon": 1.5
+},
+{
+"key": "caister-on-sea",
+"name": "Caister-on-Sea",
+"label": "Caister-on-Sea, Norfolk, UK",
+"lat": 52.6524,
+"lon": 1.7333
+},
+{
+"key": "great-yarmouth",
+"name": "Great Yarmouth",
+"label": "Great Yarmouth, Norfolk, UK",
+"lat": 52.6068,
+"lon": 1.7394
+},
+{
+"key": "gorleston-on-sea",
+"name": "Gorleston-on-Sea",
+"label": "Gorleston-on-Sea, Norfolk, UK",
+"lat": 52.5623,
+"lon": 1.7333
+},
+{
+"key": "lowestoft",
+"name": "Lowestoft",
+"label": "Lowestoft, Suffolk, UK",
+"lat": 52.465,
+"lon": 1.7457
+},
+{
+"key": "southwold",
+"name": "Southwold",
+"label": "Southwold, Suffolk, UK",
+"lat": 52.3206,
+"lon": 1.6795
+},
+{
+"key": "aldeburgh",
+"name": "Aldeburgh",
+"label": "Aldeburgh, Suffolk, UK",
+"lat": 52.1834,
+"lon": 1.6207
+},
+{
+"key": "felixstowe",
+"name": "Felixstowe",
+"label": "Felixstowe, Suffolk, UK",
+"lat": 51.9601,
+"lon": 1.3539
+},
+{
+"key": "harwich",
+"name": "Harwich",
+"label": "Harwich, Essex, UK",
+"lat": 51.9446,
+"lon": 1.291
+},
+{
+"key": "dovercourt",
+"name": "Dovercourt",
+"label": "Dovercourt, Essex, UK",
+"lat": 51.9332,
+"lon": 1.2791
+},
+{
+"key": "walton-on-the-naze",
+"name": "Walton-on-the-Naze",
+"label": "Walton-on-the-Naze, Essex, UK",
+"lat": 51.8499,
+"lon": 1.2748
+},
+{
+"key": "frinton-on-sea",
+"name": "Frinton-on-Sea",
+"label": "Frinton-on-Sea, Essex, UK",
+"lat": 51.8396,
+"lon": 1.2615
+},
+{
+"key": "clacton-on-sea",
+"name": "Clacton-on-Sea",
+"label": "Clacton-on-Sea, Essex, UK",
+"lat": 51.7786,
+"lon": 1.1364
+},
+{
+"key": "brightlingsea",
+"name": "Brightlingsea",
+"label": "Brightlingsea, Essex, UK",
+"lat": 51.7915,
+"lon": 0.9964
+},
+{
+"key": "west-mersea",
+"name": "West Mersea",
+"label": "West Mersea, Essex, UK",
+"lat": 51.7735,
+"lon": 0.9165
+},
+{
+"key": "shoeburyness",
+"name": "Shoeburyness",
+"label": "Shoeburyness, Essex, UK",
+"lat": 51.5215,
+"lon": 0.7852
+},
+{
+"key": "southend-on-sea",
+"name": "Southend-on-Sea",
+"label": "Southend-on-Sea, Essex, UK",
+"lat": 51.5327,
+"lon": 0.7195
+},
+{
+"key": "leigh-on-sea",
+"name": "Leigh-on-Sea",
+"label": "Leigh-on-Sea, Essex, UK",
+"lat": 51.5393,
+"lon": 0.6532
+},
+{
+"key": "canvey-island",
+"name": "Canvey Island",
+"label": "Canvey Island, Essex, UK",
+"lat": 51.5132,
+"lon": 0.586
+},
+{
+"key": "sheerness",
+"name": "Sheerness",
+"label": "Sheerness, Kent, UK",
+"lat": 51.4435,
+"lon": 0.7594
+},
+{
+"key": "minster",
+"name": "Minster",
+"label": "Minster, Kent, UK",
+"lat": 51.4277,
+"lon": 0.8167
+},
+{
+"key": "whitstable",
+"name": "Whitstable",
+"label": "Whitstable, Kent, UK",
+"lat": 51.3609,
+"lon": 1.0225
+},
+{
+"key": "herne-bay",
+"name": "Herne Bay",
+"label": "Herne Bay, Kent, UK",
+"lat": 51.373,
+"lon": 1.1423
+},
+{
+"key": "birchington",
+"name": "Birchington",
+"label": "Birchington, Kent, UK",
+"lat": 51.3805,
+"lon": 1.2859
+},
+{
+"key": "westgate-on-sea",
+"name": "Westgate-on-Sea",
+"label": "Westgate-on-Sea, Kent, UK",
+"lat": 51.3849,
+"lon": 1.3429
+},
+{
+"key": "margate",
+"name": "Margate",
+"label": "Margate, Kent, UK",
+"lat": 51.3926,
+"lon": 1.3979
+},
+{
+"key": "broadstairs",
+"name": "Broadstairs",
+"label": "Broadstairs, Kent, UK",
+"lat": 51.3579,
+"lon": 1.4433
+},
+{
+"key": "ramsgate",
+"name": "Ramsgate",
+"label": "Ramsgate, Kent, UK",
+"lat": 51.3364,
+"lon": 1.4302
+},
+{
+"key": "sandwich-bay",
+"name": "Sandwich Bay",
+"label": "Sandwich Bay, Kent, UK",
+"lat": 51.2662,
+"lon": 1.3902
+},
+{
+"key": "dublin",
+"name": "Dublin",
+"label": "Dublin, County Dublin, Ireland",
+"lat": 53.3294,
+"lon": -6.2085
+},
+{
+"key": "dun-laoghaire",
+"name": "Dún Laoghaire",
+"label": "Dún Laoghaire, County Dublin, Ireland",
+"lat": 53.2971,
+"lon": -6.159
+},
+{
+"key": "bray",
+"name": "Bray",
+"label": "Bray, County Wicklow, Ireland",
+"lat": 53.2027,
+"lon": -6.0967
+},
+{
+"key": "greystones",
+"name": "Greystones",
+"label": "Greystones, County Wicklow, Ireland",
+"lat": 53.1428,
+"lon": -6.0581
+},
+{
+"key": "wicklow",
+"name": "Wicklow",
+"label": "Wicklow, County Wicklow, Ireland",
+"lat": 52.9917,
+"lon": -6.0471
+},
+{
+"key": "magheramore",
+"name": "Magheramore",
+"label": "Magheramore, County Wicklow, Ireland",
+"lat": 52.9312,
+"lon": -6.0226
+},
+{
+"key": "brittas-bay",
+"name": "Brittas Bay",
+"label": "Brittas Bay, County Wicklow, Ireland",
+"lat": 52.8855,
+"lon": -6.056
+},
+{
+"key": "arklow",
+"name": "Arklow",
+"label": "Arklow, County Wicklow, Ireland",
+"lat": 52.7886,
+"lon": -6.1427
+},
+{
+"key": "curracloe",
+"name": "Curracloe",
+"label": "Curracloe, County Wexford, Ireland",
+"lat": 52.3849,
+"lon": -6.3628
+},
+{
+"key": "tramore",
+"name": "Tramore",
+"label": "Tramore, County Waterford, Ireland",
+"lat": 52.158,
+"lon": -7.1491
+},
+{
+"key": "annestown",
+"name": "Annestown",
+"label": "Annestown, County Waterford, Ireland",
+"lat": 52.1395,
+"lon": -7.2722
+},
+{
+"key": "bunmahon",
+"name": "Bunmahon",
+"label": "Bunmahon, County Waterford, Ireland",
+"lat": 52.1384,
+"lon": -7.3668
+},
+{
+"key": "clonea-strand",
+"name": "Clonea Strand",
+"label": "Clonea Strand, County Waterford, Ireland",
+"lat": 52.094,
+"lon": -7.545
+},
+{
+"key": "youghal",
+"name": "Youghal",
+"label": "Youghal, County Cork, Ireland",
+"lat": 51.9366,
+"lon": -7.8534
+},
+{
+"key": "garrettstown",
+"name": "Garrettstown",
+"label": "Garrettstown, County Cork, Ireland",
+"lat": 51.6441,
+"lon": -8.5802
+},
+{
+"key": "inchydoney",
+"name": "Inchydoney",
+"label": "Inchydoney, County Cork, Ireland",
+"lat": 51.5991,
+"lon": -8.8561
+},
+{
+"key": "red-strand",
+"name": "Red Strand",
+"label": "Red Strand, County Cork, Ireland",
+"lat": 51.5478,
+"lon": -8.926
+},
+{
+"key": "long-strand",
+"name": "Long Strand",
+"label": "Long Strand, County Cork, Ireland",
+"lat": 51.5564,
+"lon": -8.9653
+},
+{
+"key": "owenahincha",
+"name": "Owenahincha",
+"label": "Owenahincha, County Cork, Ireland",
+"lat": 51.567,
+"lon": -9.0
+},
+{
+"key": "barley-cove",
+"name": "Barley Cove",
+"label": "Barley Cove, County Cork, Ireland",
+"lat": 51.469,
+"lon": -9.7765
+},
+{
+"key": "ballinskelligs",
+"name": "Ballinskelligs",
+"label": "Ballinskelligs, County Kerry, Ireland",
+"lat": 51.8215,
+"lon": -10.2726
+},
+{
+"key": "rossbeigh",
+"name": "Rossbeigh",
+"label": "Rossbeigh, County Kerry, Ireland",
+"lat": 52.072,
+"lon": -9.9732
+},
+{
+"key": "inch",
+"name": "Inch",
+"label": "Inch, County Kerry, Ireland",
+"lat": 52.1203,
+"lon": -9.9644
+},
+{
+"key": "coumeenole",
+"name": "Coumeenole",
+"label": "Coumeenole, County Kerry, Ireland",
+"lat": 52.1094,
+"lon": -10.464
+},
+{
+"key": "brandon-bay",
+"name": "Brandon Bay",
+"label": "Brandon Bay, County Kerry, Ireland",
+"lat": 52.254,
+"lon": -10.0721
+},
+{
+"key": "banna-strand",
+"name": "Banna Strand",
+"label": "Banna Strand, County Kerry, Ireland",
+"lat": 52.3291,
+"lon": -9.8407
+},
+{
+"key": "ballyheigue",
+"name": "Ballyheigue",
+"label": "Ballyheigue, County Kerry, Ireland",
+"lat": 52.3876,
+"lon": -9.8366
+},
+{
+"key": "ballybunion",
+"name": "Ballybunion",
+"label": "Ballybunion, County Kerry, Ireland",
+"lat": 52.4946,
+"lon": -9.6813
+},
+{
+"key": "kilkee",
+"name": "Kilkee",
+"label": "Kilkee, County Clare, Ireland",
+"lat": 52.679,
+"lon": -9.6496
+},
+{
+"key": "doughmore",
+"name": "Doughmore",
+"label": "Doughmore, County Clare, Ireland",
+"lat": 52.7562,
+"lon": -9.493
+},
+{
+"key": "spanish-point",
+"name": "Spanish Point",
+"label": "Spanish Point, County Clare, Ireland",
+"lat": 52.8389,
+"lon": -9.4322
+},
+{
+"key": "lahinch",
+"name": "Lahinch",
+"label": "Lahinch, County Clare, Ireland",
+"lat": 52.9384,
+"lon": -9.3559
+},
+{
+"key": "fanore",
+"name": "Fanore",
+"label": "Fanore, County Clare, Ireland",
+"lat": 53.1191,
+"lon": -9.2883
+},
+{
+"key": "galway",
+"name": "Galway",
+"label": "Galway, County Galway, Ireland",
+"lat": 53.2692,
+"lon": -9.0347
+},
+{
+"key": "barna",
+"name": "Barna",
+"label": "Barna, County Galway, Ireland",
+"lat": 53.2503,
+"lon": -9.1458
+},
+{
+"key": "furbo",
+"name": "Furbo",
+"label": "Furbo, County Galway, Ireland",
+"lat": 53.2491,
+"lon": -9.2231
+},
+{
+"key": "spiddal",
+"name": "Spiddal",
+"label": "Spiddal, County Galway, Ireland",
+"lat": 53.2434,
+"lon": -9.302
+},
+{
+"key": "carrowniskey",
+"name": "Carrowniskey",
+"label": "Carrowniskey, County Mayo, Ireland",
+"lat": 53.7231,
+"lon": -9.9022
+},
+{
+"key": "mulranny",
+"name": "Mulranny",
+"label": "Mulranny, County Mayo, Ireland",
+"lat": 53.9005,
+"lon": -9.7668
+},
+{
+"key": "keel",
+"name": "Keel",
+"label": "Keel, Achill, County Mayo, Ireland",
+"lat": 53.9706,
+"lon": -10.0636
+},
+{
+"key": "keem",
+"name": "Keem",
+"label": "Keem, Achill, County Mayo, Ireland",
+"lat": 53.9674,
+"lon": -10.1937
+},
+{
+"key": "dugort",
+"name": "Dugort",
+"label": "Dugort, Achill, County Mayo, Ireland",
+"lat": 54.012,
+"lon": -10.0233
+},
+{
+"key": "elly-bay",
+"name": "Elly Bay",
+"label": "Elly Bay, County Mayo, Ireland",
+"lat": 54.1622,
+"lon": -10.0862
+},
+{
+"key": "belderra-strand",
+"name": "Belderra Strand",
+"label": "Belderra Strand, County Mayo, Ireland",
+"lat": 54.2103,
+"lon": -10.0616
+},
+{
+"key": "lackan-bay",
+"name": "Lackan Bay",
+"label": "Lackan Bay, County Mayo, Ireland",
+"lat": 54.2757,
+"lon": -9.255
+},
+{
+"key": "enniscrone",
+"name": "Enniscrone",
+"label": "Enniscrone, County Sligo, Ireland",
+"lat": 54.2143,
+"lon": -9.0948
+},
+{
+"key": "dunmoran-strand",
+"name": "Dunmoran Strand",
+"label": "Dunmoran Strand, County Sligo, Ireland",
+"lat": 54.2639,
+"lon": -8.732
+},
+{
+"key": "strandhill",
+"name": "Strandhill",
+"label": "Strandhill, County Sligo, Ireland",
+"lat": 54.2704,
+"lon": -8.6099
+},
+{
+"key": "streedagh",
+"name": "Streedagh",
+"label": "Streedagh, County Sligo, Ireland",
+"lat": 54.4089,
+"lon": -8.5694
+},
+{
+"key": "mullaghmore",
+"name": "Mullaghmore",
+"label": "Mullaghmore, County Sligo, Ireland",
+"lat": 54.4549,
+"lon": -8.4403
+},
+{
+"key": "bundoran",
+"name": "Bundoran",
+"label": "Bundoran, County Donegal, Ireland",
+"lat": 54.4832,
+"lon": -8.2791
+},
+{
+"key": "rossnowlagh",
+"name": "Rossnowlagh",
+"label": "Rossnowlagh, County Donegal, Ireland",
+"lat": 54.5553,
+"lon": -8.2133
+},
+{
+"key": "maghera-strand",
+"name": "Maghera Strand",
+"label": "Maghera Strand, County Donegal, Ireland",
+"lat": 54.767,
+"lon": -8.5153
+},
+{
+"key": "dooey",
+"name": "Dooey",
+"label": "Dooey, County Donegal, Ireland",
+"lat": 54.8704,
+"lon": -8.3844
+},
+{
+"key": "falcarragh",
+"name": "Falcarragh",
+"label": "Falcarragh, County Donegal, Ireland",
+"lat": 55.1595,
+"lon": -8.1154
+},
+{
+"key": "dunfanaghy",
+"name": "Dunfanaghy",
+"label": "Dunfanaghy, County Donegal, Ireland",
+"lat": 55.1868,
+"lon": -7.9551
+},
+{
+"key": "ballyhiernan-bay",
+"name": "Ballyhiernan Bay",
+"label": "Ballyhiernan Bay, County Donegal, Ireland",
+"lat": 55.2477,
+"lon": -7.7075
+},
+{
+"key": "ballymastocker-bay",
+"name": "Ballymastocker Bay",
+"label": "Ballymastocker Bay, County Donegal, Ireland",
+"lat": 55.1925,
+"lon": -7.6157
+},
+{
+"key": "buncrana",
+"name": "Buncrana",
+"label": "Buncrana, County Donegal, Ireland",
+"lat": 55.116,
+"lon": -7.4617
+},
+{
+"key": "culdaff",
+"name": "Culdaff",
+"label": "Culdaff, County Donegal, Ireland",
+"lat": 55.2944,
+"lon": -7.1492
+},
+{
+"key": "benone-strand-and-downhill",
+"name": "Benone Strand and Downhill",
+"label": "Benone Strand and Downhill, County Londonderry, UK",
+"lat": 55.1686,
+"lon": -6.8701
+},
+{
+"key": "castlerock",
+"name": "Castlerock",
+"label": "Castlerock, County Londonderry, UK",
+"lat": 55.1685,
+"lon": -6.7831
+},
+{
+"key": "portstewart",
+"name": "Portstewart",
+"label": "Portstewart, County Londonderry, UK",
+"lat": 55.17,
+"lon": -6.745
+},
+{
+"key": "portrush",
+"name": "Portrush",
+"label": "Portrush, County Antrim, UK",
+"lat": 55.2076,
+"lon": -6.6323
+},
+{
+"key": "portballintrae",
+"name": "Portballintrae",
+"label": "Portballintrae, County Antrim, UK",
+"lat": 55.2232,
+"lon": -6.5306
+},
+{
+"key": "white-park-bay",
+"name": "White Park Bay",
+"label": "White Park Bay, County Antrim, UK",
+"lat": 55.2332,
+"lon": -6.3983
+},
+{
+"key": "ballycastle",
+"name": "Ballycastle",
+"label": "Ballycastle, County Antrim, UK",
+"lat": 55.2044,
+"lon": -6.2306
+},
+{
+"key": "carrickfergus",
+"name": "Carrickfergus",
+"label": "Carrickfergus, County Antrim, UK",
+"lat": 54.7097,
+"lon": -5.8227
+},
+{
+"key": "holywood",
+"name": "Holywood",
+"label": "Holywood, County Down, UK",
+"lat": 54.6498,
+"lon": -5.8241
+},
+{
+"key": "bangor",
+"name": "Bangor",
+"label": "Bangor, County Down, UK",
+"lat": 54.6669,
+"lon": -5.6774
+},
+{
+"key": "donaghadee",
+"name": "Donaghadee",
+"label": "Donaghadee, County Down, UK",
+"lat": 54.6434,
+"lon": -5.5375
+},
+{
+"key": "newcastle",
+"name": "Newcastle",
+"label": "Newcastle, County Down, UK",
+"lat": 54.2134,
+"lon": -5.8857
+},
+{
+"key": "clogherhead",
+"name": "Clogherhead",
+"label": "Clogherhead, County Louth, Ireland",
+"lat": 53.7854,
+"lon": -6.2368
+},
+{
+"key": "balbriggan",
+"name": "Balbriggan",
+"label": "Balbriggan, County Dublin, Ireland",
+"lat": 53.6087,
+"lon": -6.1741
+},
+{
+"key": "skerries",
+"name": "Skerries",
+"label": "Skerries, County Dublin, Ireland",
+"lat": 53.5743,
+"lon": -6.1015
+},
+{
+"key": "rush",
+"name": "Rush",
+"label": "Rush, County Dublin, Ireland",
+"lat": 53.5126,
+"lon": -6.1031
+},
+{
+"key": "donabate",
+"name": "Donabate",
+"label": "Donabate, County Dublin, Ireland",
+"lat": 53.4762,
+"lon": -6.1182
+},
+{
+"key": "malahide",
+"name": "Malahide",
+"label": "Malahide, County Dublin, Ireland",
+"lat": 53.4499,
+"lon": -6.1365
+},
+{
+"key": "howth",
+"name": "Howth",
+"label": "Howth, County Dublin, Ireland",
+"lat": 53.3869,
+"lon": -6.0628
+},
+{
+"key": "douglas",
+"name": "Douglas",
+"label": "Douglas, Isle of Man",
+"lat": 54.1589,
+"lon": -4.4749
+},
+{
+"key": "castletown",
+"name": "Castletown",
+"label": "Castletown, Isle of Man",
+"lat": 54.0761,
+"lon": -4.632
+},
+{
+"key": "gansey-bay",
+"name": "Gansey Bay",
+"label": "Gansey Bay, Isle of Man",
+"lat": 54.0847,
+"lon": -4.7229
+},
+{
+"key": "port-erin",
+"name": "Port Erin",
+"label": "Port Erin, Isle of Man",
+"lat": 54.0857,
+"lon": -4.7604
+},
+{
+"key": "peel",
+"name": "Peel",
+"label": "Peel, Isle of Man",
+"lat": 54.2243,
+"lon": -4.6936
+},
+{
+"key": "the-ayre",
+"name": "The Ayre",
+"label": "The Ayre, Isle of Man",
+"lat": 54.4171,
+"lon": -4.3705
+},
+{
+"key": "ramsey",
+"name": "Ramsey",
+"label": "Ramsey, Isle of Man",
+"lat": 54.3146,
+"lon": -4.3714
+},
+{
+"key": "st-helier",
+"name": "St Helier",
+"label": "St Helier, Jersey",
+"lat": 49.1857,
+"lon": -2.1163
+},
+{
+"key": "st-brelades-bay",
+"name": "St Brelade's Bay",
+"label": "St Brelade's Bay, Jersey",
+"lat": 49.1844,
+"lon": -2.196
+},
+{
+"key": "petit-port-jersey",
+"name": "Petit Port",
+"label": "Petit Port, Jersey",
+"lat": 49.1853,
+"lon": -2.2342
+},
+{
+"key": "st-ouens-bay",
+"name": "St Ouen's Bay",
+"label": "St Ouen's Bay, Jersey",
+"lat": 49.2158,
+"lon": -2.2266
+},
+{
+"key": "plemont",
+"name": "Plémont",
+"label": "Plémont, Jersey",
+"lat": 49.2567,
+"lon": -2.2305
+},
+{
+"key": "greve-de-lecq",
+"name": "Grève de Lecq",
+"label": "Grève de Lecq, Jersey",
+"lat": 49.2471,
+"lon": -2.2019
+},
+{
+"key": "petit-port",
+"name": "Petit Port",
+"label": "Petit Port, Guernsey",
+"lat": 49.4256,
+"lon": -2.5395
+},
+{
+"key": "perelle-bay",
+"name": "Perelle Bay",
+"label": "Perelle Bay, Guernsey",
+"lat": 49.46,
+"lon": -2.6339
+},
+{
+"key": "vazon",
+"name": "Vazon",
+"label": "Vazon, Guernsey",
+"lat": 49.4649,
+"lon": -2.6115
+},
+{
+"key": "portinfer",
+"name": "Portinfer",
+"label": "Portinfer, Guernsey",
+"lat": 49.4898,
+"lon": -2.5769
+},
+{
+"key": "lancresse",
+"name": "L'Ancresse",
+"label": "L'Ancresse, Guernsey",
+"lat": 49.5019,
+"lon": -2.5274
+},
+{
+"key": "braye",
+"name": "Braye",
+"label": "Braye, Alderney",
+"lat": 49.721,
+"lon": -2.1942
+},
+{
+"key": "corblets-bay",
+"name": "Corblets Bay",
+"label": "Corblets Bay, Alderney",
+"lat": 49.7291,
+"lon": -2.1743
+},
+{
+"key": "platte-saline",
+"name": "Platte Saline",
+"label": "Platte Saline, Alderney",
+"lat": 49.7207,
+"lon": -2.2148
+},
+{
+"key": "llanca",
+"name": "Llançà",
+"label": "Llançà, Girona, ES",
+"lat": 42.3812,
+"lon": 3.1557
+},
+{
+"key": "wrightsville",
+"name": "Wrightsville Beach",
+"label": "Wrightsville Beach, North Carolina, USA",
+"lat": 34.2128,
+"lon": -77.7893
+}
+]
