@@ -9,7 +9,7 @@ import FoundationNetworking
 
 public enum FloodWarning {
     public static let title = "Warning"
-    public static let subtitle = "Rising Tide"   // called Flood Tide until 24 Dec 2026 (William; web v=202)
+    public static let subtitle = "Flood Tide"   // Flood Tide, then Rising Tide (24 Dec), Flood Tide again from 26 Dec 2026 (William: emphasise the risk; storm surge is "Storm Surge")
     public static let text = text(at: nil)
     /// Where the phone is: "on this beach". For a place picked in the app: "at Portland Bill".
     public static func text(at place: String?) -> String {

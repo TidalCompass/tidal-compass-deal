@@ -52,7 +52,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false   # only standard HTTPS, so no export compliance paperwork
         # Rising Tide alerts (rulebook T5): Apple shows these words when asking for location.
-        NSLocationWhenInUseUsageDescription: "To open on the beach nearest you, and to warn you with a Rising Tide alert when you're in a bay or by cliffs and the tide is rising. Your phone finds the nearest beach itself. For Rising Tide alerts, an approximate position (about 1.5 by 2km) is sent to get the tide."
+        NSLocationWhenInUseUsageDescription: "To open on the beach nearest you, and to warn you with a Flood Tide alert when you're in a bay or by cliffs and the tide is rising. Your phone finds the nearest beach itself. For Rising Tide alerts, an approximate position (about 1.5 by 2km) is sent to get the tide."
         NSLocationAlwaysAndWhenInUseUsageDescription: "To warn you of a rising tide in bays and by cliffs even when the app is closed. An approximate position (about 1.5 by 2km) is sent to get the tide; nothing else about your location leaves your phone."
     entitlements:
       path: App/TidalCompass.entitlements
