@@ -18,7 +18,6 @@ struct ContentView: View {
     @State private var floodAlerts = UserDefaults.standard.bool(forKey: FloodMonitor.enabledKey)
     @State private var floodShownFor: String?   // the beach whose rising tide already warned this session
     @State private var picker = false
-    @State private var seaSense = false
     @State private var water = false
     @State private var waterShut: (() -> Void)?
     @State private var showSafety = Legal.agreed && !UserDefaults.standard.bool(forKey: "seenSafety")
@@ -28,12 +27,11 @@ struct ContentView: View {
         ScrollView {
             if let f = store.forecast {
                 VStack(alignment: .leading, spacing: 14) {
-                    // The navy bar at the top, in William's words (web #schoolsBar).
-                    Button { seaSense = true } label: {
-                        HStack { Text("Sign up to the Sea Sense Programme").bold(); Spacer(); Image(systemName: "chevron.right") }
-                            .padding(.horizontal, 14).padding(.vertical, 10).foregroundStyle(.white)
-                            .background(Theme.navy, in: RoundedRectangle(cornerRadius: 10))
+                    // ☰ menu, top left as on the web: Data & safety, Sea Sense for schools, units, counts, terms.
+                    Button { showSafety = true } label: {
+                        Image(systemName: "line.3.horizontal").font(.title2.bold()).foregroundStyle(Theme.navy).padding(.vertical, 4)
                     }
+                    .accessibilityLabel("Menu")
                     header(f)
                     intensity(f)
                     timeRow(f)
@@ -76,7 +74,6 @@ struct ContentView: View {
         }
         .onAppear { openNearest() }
         .sheet(isPresented: $paywall) { PaywallView() }
-        .fullScreenCover(isPresented: $seaSense) { SeaSenseView() }
         // Terms first, then the safety notice (which starts the visit count and the location question).
         .fullScreenCover(isPresented: $showTerms, onDismiss: { if !UserDefaults.standard.bool(forKey: "seenSafety") { showSafety = true } }) {
             AgreementView(emergency: store.forecast?.emergency ?? "call 999 and ask for the Coastguard") { showTerms = false }
@@ -402,6 +399,7 @@ struct SafetyView: View {
     var streamsLine: String? = nil
     @State private var countOn = Counts.on
     @State private var units = UserDefaults.standard.string(forKey: "tc-units") ?? "auto"
+    @State private var seaSense = false
     var store: ForecastStore? = nil
 
     static func streamsLine(_ f: Forecast) -> String? {
@@ -425,6 +423,10 @@ struct SafetyView: View {
                 }
                 .tint(Theme.navy)
                 .onChange(of: units) { _, v in UserDefaults.standard.set(v, forKey: "tc-units"); ForecastStore.applyUnits(store?.forecast) }
+                // Sea Sense lives in the menu only (William, 26 Dec 2026: the navy bar at the top came out of the web app too).
+                Button { seaSense = true } label: {
+                    HStack { Text("Sea Sense for schools").bold(); Spacer(); Image(systemName: "chevron.right") }
+                }
                 Link("Terms of use", destination: Legal.terms).bold()
                 Link("Privacy policy", destination: Legal.privacy).bold()
                 Toggle("Count my visits", isOn: $countOn).tint(Theme.navy).onChange(of: countOn) { _, v in Counts.on = v }
@@ -437,6 +439,7 @@ struct SafetyView: View {
         }
         .foregroundStyle(Theme.navy).background(Theme.tideSchoolYellow.ignoresSafeArea())
         .closeBox { dismiss() }
+        .fullScreenCover(isPresented: $seaSense) { SeaSenseView() }
     }
 }
 
