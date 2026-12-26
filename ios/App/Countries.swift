@@ -7,11 +7,18 @@ import ForecastKit
 /// the first fetch the app's own default (US and Canada off) applies.
 enum Countries {
     private static let key = "tc-countries-off"
-    static let defaultOff: Set<String> = ["USA", "US", "CA", "ES"]   // ES: Llançà, outside the first App Store version (26 Dec 2026)
+    /// First version (William, 26 Dec 2026): England, Scotland and Wales only. Regions then switch on from the server, in his
+    /// order: Ireland (with Northern Ireland, "NI"), the Channel Islands (with the Isle of Man), Canada, the USA. ES = Llançà.
+    static let defaultOff: Set<String> = ["Ireland", "NI", "Jersey", "Guernsey", "Alderney", "Isle of Man", "CA", "USA", "US", "ES"]
     static var off: Set<String> { (UserDefaults.standard.array(forKey: key) as? [String]).map(Set.init) ?? defaultOff }
 
-    /// "Deal, Kent, UK" -> "UK".
-    static func code(_ label: String) -> String { label.components(separatedBy: ", ").last ?? "" }
+    /// "Deal, Kent, UK" -> "UK"; Northern Ireland's counties -> "NI", so it can be switched on with Ireland.
+    static func code(_ label: String) -> String {
+        let parts = label.components(separatedBy: ", ")
+        if parts.last == "UK", parts.count > 2, northernIreland.contains(parts[parts.count - 2]) { return "NI" }
+        return parts.last ?? ""
+    }
+    static let northernIreland: Set<String> = ["County Antrim", "County Down", "County Londonderry", "County Armagh", "County Fermanagh", "County Tyrone", "Antrim", "Down", "Londonderry", "Derry"]
     static func isOn(label: String) -> Bool { !off.contains(code(label)) }
     static func isOn(country: String?) -> Bool { country.map { !off.contains($0) } ?? true }
 
