@@ -9,9 +9,9 @@ import Foundation
 // The official warning leads (the combination catches only 16% of official warning days in the 2015-2026 test).
 
 public enum Surge {
-    public static let name = "Flood Tide"
+    public static let name = "Storm Surge"   // called Flood Tide until 26 Dec 2026 (William: too like Rising Tide)
     /// Data credit the Environment Agency licence needs (web SURGE_CREDIT).
-    public static let credit = "Flood Tide uses Environment Agency flood and river level data from the real-time data API (Beta)."
+    public static let credit = "Storm Surge uses Environment Agency flood and river level data from the real-time data API (Beta)."
     public static let officialURL = URL(string: "https://environment.data.gov.uk/flood-monitoring/id/floods?min-severity=2")!
     static let maxMb = 1000.0, minOnshoreKn = 11.0, before: TimeInterval = 3 * 3600, after: TimeInterval = 2 * 3600
 
