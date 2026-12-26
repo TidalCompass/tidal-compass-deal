@@ -1,0 +1,118 @@
+{
+ "key": "borth",
+ "name": "Borth",
+ "area": "Ceredigion",
+ "version": 1,
+ "place": {
+  "lat": 52.488,
+  "lon": -4.0518,
+  "beach": "Ynyslas Beach",
+  "faces": 266,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1343&TILECOL=2001&I=204&J=238",
+  "lat": 52.48649,
+  "lon": -4.06061,
+  "faces": 266,
+  "left": "SSW",
+  "right": "NNE",
+  "vmax": 0.36,
+  "axis": 203,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.6,
+  "right": 0.7
+ },
+ "slack": [
+  {
+   "to": "SSW",
+   "after_hw": 2.26,
+   "earliest": 1.73,
+   "latest": 3.07,
+   "text": "HW+2h15"
+  },
+  {
+   "to": "NNE",
+   "after_hw": -3.72,
+   "earliest": -4.05,
+   "latest": -3.37,
+   "text": "HW-3h43"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "SSW": 30,
+    "NNE": 26
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "SSW": 4,
+    "NNE": 13
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks W (266°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.6km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs SSW and NNE, 27° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 90% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "No open tide gauge close enough to test the model's high water."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 5 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 3 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-26T23:25:52Z",
+ "stamp": "ea41d94ed0f0"
+}

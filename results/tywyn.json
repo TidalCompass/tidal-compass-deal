@@ -1,0 +1,118 @@
+{
+ "key": "tywyn",
+ "name": "Tywyn",
+ "area": "Gwynedd",
+ "version": 1,
+ "place": {
+  "lat": 52.5796,
+  "lon": -4.0977,
+  "beach": null,
+  "faces": 242,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1342&TILECOL=2001&I=116&J=106",
+  "lat": 52.56757,
+  "lon": -4.09091,
+  "faces": 242,
+  "left": "SSE",
+  "right": "NNW",
+  "vmax": 0.34,
+  "axis": 162,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.6,
+  "right": 0.7
+ },
+ "slack": [
+  {
+   "to": "SSE",
+   "after_hw": 2.53,
+   "earliest": 2.13,
+   "latest": 3.2,
+   "text": "HW+2h32"
+  },
+  {
+   "to": "NNW",
+   "after_hw": -3.54,
+   "earliest": -3.82,
+   "latest": -3.22,
+   "text": "HW-3h33"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "SSE": 24,
+    "NNW": 19
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "SSE": 26,
+    "NNW": 28
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks WSW (242°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.4km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs SSE and NNW, 10° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 91% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "No open tide gauge close enough to test the model's high water."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 6 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 10 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-26T23:38:49Z",
+ "stamp": "15b572952f77"
+}

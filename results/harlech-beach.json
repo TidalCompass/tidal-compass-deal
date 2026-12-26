@@ -1,0 +1,49 @@
+{
+ "key": "harlech-beach",
+ "name": "Harlech beach",
+ "area": "Gwynedd",
+ "version": 1,
+ "place": {
+  "lat": 52.8613,
+  "lon": -4.1262,
+  "beach": null,
+  "faces": 246,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1336&TILECOL=2000&I=195&J=212",
+  "lat": 52.86486,
+  "lon": -4.15152,
+  "faces": 246,
+  "left": "S",
+  "right": "N",
+  "vmax": 0.08,
+  "axis": 185,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.1,
+  "right": 0.2
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks WSW (246°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.7km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.16kn (0.12kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "nostreams",
+ "at": "2026-12-26T23:57:16Z",
+ "stamp": "6415ee627bac"
+}
