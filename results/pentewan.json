@@ -1,0 +1,49 @@
+{
+ "key": "pentewan",
+ "name": "Pentewan",
+ "area": "Cornwall",
+ "version": 1,
+ "place": {
+  "lat": 50.2874,
+  "lon": -4.7802,
+  "beach": "Bentewyn",
+  "faces": 120,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1384&TILECOL=1993&I=222&J=25",
+  "lat": 50.28378,
+  "lon": -4.75758,
+  "faces": 120,
+  "left": "NE",
+  "right": "SW",
+  "vmax": 0.11,
+  "axis": 35,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.2,
+  "right": 0.2
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks ESE (120°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.7km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "look",
+   "text": "Strongest tidal stream is only 0.21kn (0.34kn in a second model), but the second model is stronger."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-26T09:10:25Z",
+ "stamp": "c5f22c512b33"
+}

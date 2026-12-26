@@ -1,0 +1,49 @@
+{
+ "key": "whitsand-bay",
+ "name": "Whitsand Bay (Tregantle and Sharrow)",
+ "area": "Cornwall",
+ "version": 1,
+ "place": {
+  "lat": 50.3479,
+  "lon": -4.2603,
+  "beach": "Sharrow Beach",
+  "faces": 209,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1383&TILECOL=1999&I=98&J=34",
+  "lat": 50.33784,
+  "lon": -4.27273,
+  "faces": 209,
+  "left": "ESE",
+  "right": "WNW",
+  "vmax": 0.15,
+  "axis": 110,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.3,
+  "right": 0.2
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks SSW (209°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.4km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "look",
+   "text": "Strongest tidal stream is only 0.28kn (0.35kn in a second model), but the second model is stronger."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-26T09:05:28Z",
+ "stamp": "1bc126f70851"
+}

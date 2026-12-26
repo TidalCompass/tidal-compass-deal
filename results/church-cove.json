@@ -1,0 +1,133 @@
+{
+ "key": "church-cove",
+ "name": "Church Cove (Gunwalloe)",
+ "area": "Cornwall",
+ "version": 1,
+ "place": {
+  "lat": 50.0382,
+  "lon": -5.2677,
+  "beach": "Church Cove",
+  "faces": 240,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1388&TILECOL=1987&I=169&J=107",
+  "lat": 50.04054,
+  "lon": -5.30303,
+  "faces": 240,
+  "left": "SE",
+  "right": "NW",
+  "vmax": 0.21,
+  "axis": 136,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.4,
+  "right": 0.4
+ },
+ "gauge": {
+  "name": "Newlyn",
+  "km": 21,
+  "model_minus_measured": -3
+ },
+ "slack": [
+  {
+   "to": "SE",
+   "after_hw": -2.31,
+   "earliest": -2.79,
+   "latest": -1.63,
+   "text": "HW-2h19"
+  },
+  {
+   "to": "NW",
+   "after_hw": 3.77,
+   "earliest": 3.47,
+   "latest": 4.07,
+   "text": "HW+3h46"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "SE": -10,
+    "NW": -5
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "SE": 22,
+    "NW": 31
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, Lizard Point",
+   "link": "https://eoceanic.com/sailing/routes/48/coastal_overview_for_lizard_point_to_land%27s_end",
+   "verdict": "disagrees",
+   "minutes": {
+    "NW": -67,
+    "SE": -5
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks WSW (240°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 2.5km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs SE and NW, 14° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 88% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Newlyn tide gauge (21km away) the model's high water is 3 min earlier than measured, over 53 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 7 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 3 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "fail",
+   "text": "1 of 3 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
+  }
+ ],
+ "status": "stopped",
+ "at": "2026-12-26T09:40:55Z",
+ "stamp": "b69ede969105"
+}
