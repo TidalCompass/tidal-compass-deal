@@ -451,6 +451,7 @@ def main():
     ap.add_argument("--shard", default=None, help="i/n: build only every n-th beach starting at i (parallel jobs, 428+ beaches)")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
+    print("Open-Meteo: commercial key in use" if os.environ.get("OPEN_METEO_API_KEY") else "Open-Meteo: no key (free tier)")
     index = []
     failed = 0
     with ThreadPoolExecutor(max_workers=8) as pool:

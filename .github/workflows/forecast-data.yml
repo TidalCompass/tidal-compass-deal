@@ -9,6 +9,10 @@ on:
   schedule:
     - cron: "17 */3 * * *"   # 3-hourly; the Met Office models update once or twice a day
   workflow_dispatch: {}        # "Run workflow" button for a manual refresh
+  # Schedules only run from the default branch, so until PR 8 merges, a push to its branch runs the server too.
+  push:
+    branches: [claude/project-thread-ddfmhr]
+    paths: ["server/**", ".github/workflows/forecast-data.yml"]
 
 permissions:
   contents: write
