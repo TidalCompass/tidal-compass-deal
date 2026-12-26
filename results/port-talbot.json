@@ -1,0 +1,49 @@
+{
+ "key": "port-talbot",
+ "name": "Port Talbot",
+ "area": "Neath Port Talbot",
+ "version": 1,
+ "place": {
+  "lat": 51.5958,
+  "lon": -3.8223,
+  "beach": "Aberavon Beach",
+  "faces": 222,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1360&TILECOL=2004&I=142&J=173",
+  "lat": 51.58108,
+  "lon": -3.81818,
+  "faces": 222,
+  "left": "ESE",
+  "right": "WNW",
+  "vmax": 0.11,
+  "axis": 106,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.2,
+  "right": 0.2
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks SW (222°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.7km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.21kn (0.22kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "nostreams",
+ "at": "2026-12-26T18:42:58Z",
+ "stamp": "ccd9a545f5bf"
+}
