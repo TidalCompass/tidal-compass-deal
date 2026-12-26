@@ -154,6 +154,7 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .sheet-card h2 { font-size: 22px; }
 .sheet-card h3 { font-size: 16px; margin: 14px 0 4px; }
 .sheet-card p { margin: 0 0 10px; }
+.sheet-card .lead { font-size: 19px; line-height: 1.4; margin: 0 0 14px; }   /* the key information first, slightly larger (William) */
 .draft { font-size: 13px; color: var(--ink2); font-style: italic; }
 .primary { width: 100%; min-height: 48px; border: 0; border-radius: 12px; background: var(--ink); color: var(--ground) !important; font-weight: 600; font-size: 17px; margin-top: 10px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

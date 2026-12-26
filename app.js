@@ -1732,6 +1732,10 @@ const raceAt = T => { if (!BEACH.race) return null; const st = streamAt(T); if (
 // The shown day every 15 minutes, and the spells at a given level.
 const raceDay = T => { const k = dayKey(T), out = []; for (let t = Math.floor(T / Q) * Q - DAY; t < T + DAY; t += Q) if (dayKey(t) === k) { const r = raceAt(t); if (r) out.push([t, r.lv, r.ms]); } return out; };
 const spellsBy = (pts, ok) => { const s = []; for (const p of pts) if (ok(p)) { const l = s[s.length - 1]; if (l && p[0] - l[1] <= Q) l[1] = p[0]; else s.push([p[0], p[0]]); } return s; };
+// Every pop-up opens at its top (William, 26 Dec 2026). Focus goes to the Close button at the bottom, which used to scroll long ones down to it.
+const showSheet = () => { $("sheet").hidden = false; $("sheetClose").focus({ preventScroll: true }); $("sheet").firstElementChild.scrollTop = 0; };
+// The first paragraph of every reading is the key information, in slightly larger text (William, 26 Dec 2026); the detail follows.
+const withLead = parts => parts.join("").replace("<p>", '<p class="lead">');
 const READ = {
   race(T) { const r = raceAt(T); if (!r) return ["<p>There's no stream forecast for this time.</p>"];
     const hr = hourAt(T), st = r.st, day = raceDay(T), calm = spellsBy(day, p => p[2] < 0.5), rough = spellsBy(day, p => p[1] >= 2);
@@ -1752,14 +1756,16 @@ const READ = {
       `<p class="draft">Guidance checked against <a href="https://www.eoceanic.com/sailing/routes/51/rounding_portland_bill_by_the_'inner_passage'/" rel="noopener">eOceanic</a>, <a href="https://montymariner.co.uk/tide-stream-charts/inshore-of-portland-race/" rel="noopener">Monty Mariner</a> and <a href="https://www.pbo.co.uk/seamanship/off-track-trouble-off-portland-bill-61378" rel="noopener">PBO</a>. Draft wording for the beta.</p>`);
     return out; },
   rip(T) { const hr = hourAt(T), r = ripRisk(hr); return [
-    `<p>Rip currents are ${r ? `<b>${r}</b>` : "possible"} with waves of up to <b>${hr?.x != null ? metres(hr.x) : "–"}</b>${hr?.p != null ? ` and a <b>${Math.round(hr.p)}s</b> period` : ""}. Waves push water up the beach, and it flows back out to sea in narrow, fast channels: rips. They can carry people and boards out beyond the breaking waves in seconds, even in shallow water.</p>`,
+    `<p>Rip currents are ${r ? `<b>${r}</b>` : "possible"} with waves of up to <b>${hr?.x != null ? metres(hr.x) : "–"}</b>${hr?.p != null ? ` and a <b>${Math.round(hr.p)}s</b> period` : ""}.</p>`,
+    `<p>Waves push water up the beach, and it flows back out to sea in narrow, fast channels: rips. They can carry people and boards out beyond the breaking waves in seconds, even in shallow water.</p>`,
     `<h3>How to spot one</h3><p>Look for a darker, calmer-looking channel between the breaking waves, where fewer waves break. Sometimes there's foam, seaweed or sandy water drifting out to sea. Rips are often strongest around low tide, and next to groynes, piers and rocks.</p>`,
     `<h3>If you're caught in one</h3><p>Don't fight it by heading straight back to the beach. If you're on a board, stay with it. <b>Float to live</b>: lean back, keep calm and get your breath back. Then move parallel to the beach until you're out of it, and head back in. Raise your hand and shout for help.</p>`,
     `<p>${BEACH.country === "CA" ? "Where there are lifeguards, look for their flags and signs." : BEACH.country === "US" ? "Lifeguards fly warning flags at their stands." : "Lifeguards mark the areas they watch with red and yellow flags."} In an emergency ${SOS}.</p>`]; },
   streams(T) { if (NOSTREAM) return [`<p><b>There's almost no tidal stream at ${esc(BEACH.name)}.</b> The forecast ${BEACH.country ? "model shows" : "models show"} hardly any movement along the beach, so there are no arrows and no slack water times.</p>`,
       `<p>The water can still move: wind and breaking waves can set up a current, and the stream can be stronger further out${BEACH.country ? ", near inlets and harbour mouths," : ""} and around headlands.</p>`,
       `<p>The tide, wind and swell on this page aren't affected.</p>`];
-    if (UNSURE) return [`<p><b>Stream times aren't confirmed for ${esc(BEACH.name)} yet.</b> ${esc(BEACH.noStreams.replace(/^not shown\. /, ""))} So the app doesn't show a direction or a slack water time.</p>`,
+    if (UNSURE) return [`<p><b>Stream times aren't confirmed for ${esc(BEACH.name)} yet</b>, so the app doesn't show a direction or a slack water time.</p>`,
+      `<p>${esc(BEACH.noStreams.replace(/^not shown\. /, ""))}</p>`,
       `<p>Don't read this as slack water: the stream can still be running. Local sailing, rowing and swimming clubs, harbour offices and lifeguards know how it behaves close in.</p>`,
       `<p><b>Tip:</b> the stream is usually weaker in the shallow water close to the shore, and stronger further out in deeper water.</p>`,
       `<p>The tide, wind and swell on this page aren't affected.</p>`];
@@ -1770,8 +1776,8 @@ const READ = {
       `It's <b>speeding up</b>: it turned at slack water not long ago and is getting stronger. It turns to run ${other} in about ${until(soon)}.`,
       `It's <b>at max speed</b>, in the middle of its run between two slack waters. It turns to run ${other} in about ${until(soon)}.`,
       `It's <b>slowing down</b> towards slack water. It turns to run ${other} in about ${until(soon)}.`][stg];
-    return [`<p>The tidal stream is flowing <b>${dir}</b>, to your ${side} as you look out to sea.</p>`,
-      `<p>${phase}${tideWord(T)}</p>`,
+    return [`<p>The tidal stream is flowing <b>${dir}</b>, to your ${side} as you look out to sea. ${phase}</p>`,
+      tideWord(T) ? `<p>${tideWord(T).trim()}</p>` : "",
       windOverTide(T),
       slackNote(st, T),
       `<p>Every tide the stream goes through the same cycle: <b>slack water</b> (slowest), <b>speeding up</b>, <b>max speed</b>, <b>slowing down</b>, then slack water again as it turns and runs the other way. Slack water is short on strong springs, sometimes just 5 minutes, and lasts longer on weak neaps, sometimes around 45 minutes.</p>`,
@@ -1781,18 +1787,23 @@ const READ = {
     const k = kmh(hr.k), g = hr.g != null ? kmh(hr.g) : null, word = k < 12 ? "light" : k < 29 ? "moderate" : k < 39 ? "fresh" : k < 50 ? "strong" : "gale force";
     const from = hr.from ?? 0, off = Math.abs(((from - BEACH_FACES + 540) % 360) - 180);   // 0 = straight onshore, 180 = straight offshore
     const pts = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"], name = pts[Math.round(from / 45) % 8];
-    const out = [`<p>The wind is <b>${word}</b> from the <b>${name}</b>, averaging <b>${KN(hr.k)}kn</b> (${speed(k)}, Force ${bft(hr.k)})${g != null && g > k ? ` with gusts up to <b>${KN(hr.g)}kn</b> (${speed(g)}, Force ${bft(hr.g)})` : ""}.${g != null && g - k >= 15 ? " Gusts that much stronger than the average can catch you out, especially on a paddleboard or in a kayak." : ""}</p>`];
-    if (off <= 50) out.push(`<p>It's <b>onshore</b>: blowing from the sea onto the beach. It builds short, choppy waves and makes the sea messier, but it pushes anything floating back towards the shore. Getting in and out through the waves can be harder.</p>`);
-    else if (off >= 112) out.push(`<p>It's <b>${off < 150 ? "cross-offshore" : "offshore"}</b>: blowing from the land out to sea${off < 150 ? " at an angle" : ""}. The water near the beach is flatter, and it gets choppier and windier further out. For anything that catches the wind, such as paddleboards, kayaks, small boats and inflatables, this is the wind to be most careful of: it pushes them away from the shore. Inflatables are especially easy to lose this way. A swimmer in the water is moved far more by the tidal stream than by the wind.</p>`);
+    const dirn = off <= 50 ? "It's <b>onshore</b>: blowing from the sea onto the beach."
+      : off >= 112 ? `It's <b>${off < 150 ? "cross-offshore" : "offshore"}</b>: blowing from the land out to sea${off < 150 ? " at an angle" : ""}.`
+      : "It's <b>cross-shore</b>: blowing along the beach.";
+    const out = [`<p>The wind is <b>${word}</b> from the <b>${name}</b>, averaging <b>${KN(hr.k)}kn</b>${g != null && g > k ? ` with gusts up to <b>${KN(hr.g)}kn</b>` : ""}. ${dirn}</p>`,
+      `<p>The average is ${speed(k)} (Force ${bft(hr.k)})${g != null && g > k ? `, and the gusts are ${speed(g)} (Force ${bft(hr.g)})` : ""}.${g != null && g - k >= 15 ? " Gusts that much stronger than the average can catch you out, especially on a paddleboard or in a kayak." : ""}</p>`];
+    if (off <= 50) out.push(`<p>An onshore wind builds short, choppy waves and makes the sea messier, but it pushes anything floating back towards the shore. Getting in and out through the waves can be harder.</p>`);
+    else if (off >= 112) out.push(`<p>The water near the beach is flatter, and it gets choppier and windier further out. For anything that catches the wind, such as paddleboards, kayaks, small boats and inflatables, this is the wind to be most careful of: it pushes them away from the shore. Inflatables are especially easy to lose this way. A swimmer in the water is moved far more by the tidal stream than by the wind.</p>`);
     else { const st = streamAt(T), toSouth = Math.cos((from - ROT) * Math.PI / 180) > 0, against = st && st.v >= 0.3 && st.north === toSouth;   // toSouth: towards your right
       const side = b => pts[Math.round((((b % 360) + 360) % 360) / 45) % 8];
-      out.push(`<p>It's <b>cross-shore</b>: blowing along the beach, so it pushes boards, kayaks, boats and inflatables sideways ${toSouth ? `to the ${side(BEACH.faces + 90)} (your right)` : `to the ${side(BEACH.faces - 90)} (your left)`}, and makes the sea choppier.${BEACH.streams ? " In the water, the tidal stream moves you far more than the wind." : " There's almost no tidal stream here, but a strong wind that keeps blowing can set up a current along the shore."}` +
+      out.push(`<p>A cross-shore wind pushes boards, kayaks, boats and inflatables sideways ${toSouth ? `to the ${side(BEACH.faces + 90)} (your right)` : `to the ${side(BEACH.faces - 90)} (your left)`}, and makes the sea choppier.${BEACH.streams ? " In the water, the tidal stream moves you far more than the wind." : " There's almost no tidal stream here, but a strong wind that keeps blowing can set up a current along the shore."}` +
         (against ? "" : st && st.v >= 0.3 ? " Right now it's blowing the same way as the tidal stream, so anything on the surface is carried along faster." : "") + `</p>`); }
     const wt = windOverTide(T); if (wt) out.push(wt);
     return out; },
   swell(T) { const hr = hourAt(T); if (hr?.x == null) return ["<p>There's no wave forecast for this time.</p>"];
     const typ = hr.hs ?? hr.x / 1.8, p = hr.p != null ? Math.round(hr.p) : null;
-    const out = [`<p>The Swell badge reads <b>&lt;${metres(hr.x)}${p != null ? " @" + p + "s" : ""}</b>, where &lt; means "up to": the largest waves you're likely to meet are up to <b>${metres(hr.x)}</b> high${p != null ? `, and a wave arrives every <b>${p} seconds</b> (the period)` : ""}. ${SW2 ? "The arrowhead points the way the swell is travelling." : ""}</p>`, `<p>Most waves are around <b>${typical(typ)}</b>, but every so often a bigger one comes through, up to <b>${metres(hr.x)}</b>. Plan for the biggest, not the average.</p>`];
+    const out = [`<p>The largest waves you're likely to meet are up to <b>${metres(hr.x)}</b> high${p != null ? `, and a wave arrives every <b>${p} seconds</b>` : ""}. Most waves are around <b>${typical(typ)}</b>.</p>`,
+      `<p>The Swell badge reads <b>&lt;${metres(hr.x)}${p != null ? " @" + p + "s" : ""}</b>, where &lt; means "up to"${p != null ? ` and ${p}s is the time between waves (the period)` : ""}. ${SW2 ? "The arrowhead points the way the swell is travelling." : ""}</p>`, `<p>Every so often a bigger wave than most comes through. Plan for the biggest, not the average.</p>`];
     if (p != null) { const L = Math.round(1.56 * p * p), x6 = Math.round(p / 6 * 10) / 10;
       out.push(`<h3>The period: ${p}s</h3><p>The period is the time between one wave and the next passing the same spot. It's easy to forget, but it matters as much as the height.</p>`,
         `<p>${p < 7 ? "That's <b>short</b>. These waves were made by wind nearby: close together, steep and choppy, with less power in each one but little time to recover between them."
@@ -1827,7 +1838,8 @@ const FACT_READ = {
       : c < 18 ? ["<b>fresh</b>", "Comfortable for many people, but a wetsuit still helps if you'll be in or on the water for long."]
       : c >= 22 && BEACH.country ? ["<b>warm</b>", "Most people are comfortable in it for a long time, but you still lose heat in the water."]
       : ["<b>mild</b>", (BEACH.country ? "" : "This is about as warm as the sea gets here. ") + "You can stay in longer, but you still lose heat in the water."];
-    return [`<p>The sea is about <b>${deg(c)}</b> today at its coldest, which is ${band[0]}. ${band[1]}</p>`,
+    return [`<p>The sea is about <b>${deg(c)}</b> today at its coldest, which is ${band[0]}.</p>`,
+      `<p>${band[1]}</p>`,
       BEACH.country && c >= 22 ? "" : `<p>For the first minute in cold water you'll gasp and breathe fast: that's <b>cold water shock</b>. Get in slowly, and let your breathing settle before you swim or climb back on. If you fall in unexpectedly, float on your back for a minute until it passes.</p>`,
       c < 15 ? `<p>${c < 11 ? "Gloves, boots and a hat make a real difference. " : ""}Dress for falling in, not just for the air. Keep time in the water short, get out before you feel numb, and get warm straight away. You can keep getting colder for a while after you get out (the <b>afterdrop</b>), so have warm layers and a hot drink ready.</p>` : "",
       `<p class="draft">This is the forecast for the sea off ${BEACH.name}, which can differ from the shallow water near the beach by a degree or so.</p>`].filter(Boolean); },
@@ -1846,8 +1858,8 @@ const FACT_READ = {
       : p < 1005 ? "<b>low</b>: unsettled weather, often windy and wet"
       : p < 1022 ? "<b>about average</b>"
       : "<b>high</b>: settled weather, often light winds and calm seas";
-    const out = [`<p>The air pressure is <b>${Math.round(p)}mb</b>, which is ${band}. Average at sea level is about 1013mb.</p>`];
-    if (d != null) out.push(`<p>Over the next 6 hours it's ${Math.abs(d) < 1.5 ? "<b>steady</b>, so the weather shouldn't change much" : d < 0 ? `<b>falling</b> by ${Math.round(-d)}mb, ${d <= -6 ? "which is fast: expect the wind to pick up and the sea to get rougher" : "so the weather may turn more unsettled and windier"}` : `<b>rising</b> by ${Math.round(d)}mb, so the weather should settle${d >= 6 ? ", though a fast rise can bring a blustery spell first" : ""}`}.</p>`);
+    const out = [`<p>The air pressure is <b>${Math.round(p)}mb</b>, which is ${band}.${d == null ? "" : ` Over the next 6 hours it's ${Math.abs(d) < 1.5 ? "<b>steady</b>, so the weather shouldn't change much" : d < 0 ? `<b>falling</b> by ${Math.round(-d)}mb, ${d <= -6 ? "which is fast: expect the wind to pick up and the sea to get rougher" : "so the weather may turn more unsettled and windier"}` : `<b>rising</b> by ${Math.round(d)}mb, so the weather should settle${d >= 6 ? ", though a fast rise can bring a blustery spell first" : ""}`}.`}</p>`,
+      "<p>Average at sea level is about 1013mb.</p>"];
     out.push(`<p>Pressure also moves the sea itself. Each 1mb below average lets the sea rise about ${smallCm(1)} higher than the normal tide, so ${p < 1003 ? `today the sea may be around <b>${smallCm(1013 - p)} higher</b> than ${BEACH.bigTide ? "the tide tables say" : "usual"}. With strong onshore wind this can add up to a storm surge.` : p > 1023 ? `today it may be around <b>${smallCm(p - 1013)} lower</b> than ${BEACH.bigTide ? "the tide tables say" : "usual"}.` : "today the difference is small."} ${BEACH.country ? "The tide times and heights in this app are predictions for average pressure, so they don't allow for it." : `The ${BEACH.streams ? "Met Office" : "Copernicus"} sea levels in this app already allow for it.`}</p>`);
     return out; },
   vis() { const hn = hourAt(Date.now()); if (hn?.vis == null) return ["<p>There's no visibility forecast for now.</p>"];
@@ -1856,7 +1868,8 @@ const FACT_READ = {
       : km < 4 ? ["<b>poor</b>", "It's hard to see landmarks, and hard for boats and people on the shore to see you. Stay close in and somewhere you're easy to find."]
       : km < 10 ? ["<b>moderate</b>", "You'll see the coast clearly, but things further out are hazy."]
       : ["<b>good</b>", "You can see a long way, which makes it easier to pick landmarks and spot boats."];
-    return [`<p>Visibility is about <b>${seeing(hn.vis)}</b> right now, which is ${band[0]}. ${band[1]}</p>`,
+    return [`<p>Visibility is about <b>${seeing(hn.vis)}</b> right now, which is ${band[0]}.</p>`,
+      `<p>${band[1]}</p>`,
       `<p>From a boat, a head in the water or a low kayak is hard to spot even on a clear day. Bright colours, a bright hat or a tow float make you much easier to see, and tell someone on the shore where you're going.</p>`]; },
 };
 // ---------- Warning screens: Rising Tide, Water Quality and Flood Tide (William, 23 and 24 Dec 2026; rulebook T5, Q8, T6) ----------
@@ -2343,7 +2356,8 @@ function intensityRead(T) {
   if (ONCE) return [`<p>${rng != null && isFinite(rng) ? `The sea is rising and falling up to <b>${tideM(rng)}</b> between high and low water on this day.` : ""} The bar compares this day's tidal range with the last two weeks and the next few days: small on the left, big on the right.</p>`,
     `<h3>One tide a day</h3><p>Most coasts have two high waters a day. Along this part of the Gulf there's usually just one high and one low, and the tide is small. It's biggest when the moon is furthest north or south of the equator, and smallest about a week later, when it crosses the equator. Around then there can be two small tides in a day.</p>`,
     `<h3>What it means for you</h3><p>The sea level here changes slowly, and wind can move it as much as the tide does. A strong onshore wind can bring the water well up the beach at any time.</p>`];
-  const out = [`<p>${dw} moon is <b>${m}</b>, ${Math.round(a)} days after the last new moon.${word ? ` The tides are ${word}` : ""}${rng != null && isFinite(rng) ? `, with the sea rising and falling up to <b>${tideM(rng)}</b> between high and low water` : ""}${word ? "." : ""}</p>`,
+  const out = [(word ? `<p>The tides are ${word}${rng != null && isFinite(rng) ? `, with the sea rising and falling up to <b>${tideM(rng)}</b> between high and low water` : ""}.</p>` : "") +
+      `<p>${dw} moon is <b>${m}</b>, ${Math.round(a)} days after the last new moon.</p>`,
     `<p>The bar fills from weak neaps on the left to strong springs on the right. It compares this day's tidal range with the last two weeks and the next few days.</p>`,
     `<h3>Strong springs</h3><p>At <b>new moon</b> and <b>full moon</b>, the sun and the moon are in a line. The sun's pull adds to the moon's, so the tide waves that travel along our coasts are bigger: higher highs, lower lows, and the fastest tidal streams. The name has nothing to do with the season: the tide "springs up".</p>`,
     `<h3>Weak neaps</h3><p>At the <b>first quarter</b> and <b>last quarter</b> (the half moons), the sun pulls at right angles to the moon and partly cancels it out. The tide waves are smaller: lower highs, higher lows, and gentler streams.</p>`,
@@ -2355,16 +2369,16 @@ function intensityRead(T) {
 function openIntensity() {
   const T = viewAt();
   $("sheetTitle").textContent = dayWord(T) + " Tidal Intensity";
-  $("sheetBody").innerHTML = `<p class="when">${F_DAY.format(new Date(T))} at ${BEACH.place}</p>` + intensityRead(T).join("");
-  $("sheet").hidden = false; $("sheetClose").focus();
+  $("sheetBody").innerHTML = `<p class="when">${F_DAY.format(new Date(T))} at ${BEACH.place}</p>` + withLead(intensityRead(T));
+  showSheet();
 }
 $("gaugeBtn").addEventListener("click", openIntensity);
 $("gaugeTrack").addEventListener("click", openIntensity);
 function openFact(key) {
   const now = Date.now();
   $("sheetTitle").textContent = FACT_NAMES[key];
-  $("sheetBody").innerHTML = `<p class="when">${key === "water" || key === "uv" ? "Today, " + F_DAY.format(new Date(now)) : F_DAY.format(new Date(now)) + ", " + clock(now)} at ${BEACH.place}</p>` + FACT_READ[key]().join("");
-  $("sheet").hidden = false; $("sheetClose").focus();
+  $("sheetBody").innerHTML = `<p class="when">${key === "water" || key === "uv" ? "Today, " + F_DAY.format(new Date(now)) : F_DAY.format(new Date(now)) + ", " + clock(now)} at ${BEACH.place}</p>` + withLead(FACT_READ[key]());
+  showSheet();
 }
 $("facts").addEventListener("click", e => { const b = e.target.closest("[data-fact]"); if (b) openFact(b.dataset.fact); });
 // Why the sea may not match the forecast: one short note at the bottom of each element's pop-up (William, 23 Dec; rulebook P14).
@@ -2373,11 +2387,11 @@ const DISC = { streams: T => { const st = streamAt(T), b = streamAt(T - HOUR); r
 function openReading(key) {
   const T = viewAt();
   $("sheetTitle").textContent = NAMES[key];
-  $("sheetBody").innerHTML = `<p class="when">${F_DAY.format(new Date(T))}, ${clock(T)} at ${BEACH.place}</p>` + READ[key](T).join("") +
+  $("sheetBody").innerHTML = `<p class="when">${F_DAY.format(new Date(T))}, ${clock(T)} at ${BEACH.place}</p>` + withLead(READ[key](T)) +
     (DISC[key]?.(T) ? `<p class="when disc-note">${DISC[key](T)}</p>` : "") +
     (LESSONS[key] ? `<button type="button" class="learn-more" id="learnMore">Learn more about ${NAMES[key].toLowerCase()}</button>` : "");
   $("learnMore")?.addEventListener("click", () => openLesson(key));
-  $("sheet").hidden = false; $("sheetClose").focus();
+  showSheet();
 }
 // The stretches pop-up (wording approved by William, 20 Dec). Each stretch is drawn with the same figure as the scene, at one moment of its loop.
 const STRETCHES = [
@@ -2392,14 +2406,14 @@ function openStretch() {
   $("sheetBody").innerHTML = `<p>The sea is colder than your body, and cold muscles are stiff. A minute or two of gentle stretching on the beach warms up your shoulders, back and arms, loosens the joints and gives your breathing a chance to settle before the cold water hits. Whether you swim, paddle, sail or dive, these are the muscles that do the work in the first few minutes.</p>
 <p>Three quick stretches, about 15 seconds each. Move slowly, don't bounce, and ease off if anything hurts.</p>` +
     STRETCHES.map(([h, what, , how], i) => `<div style="display:flex;gap:12px;align-items:center;margin:10px 0">${figs[i]}<div><h3 style="margin:0 0 2px">${i + 1}. ${h}</h3><p style="margin:0 0 4px;font-size:14px"><b>${what}</b></p><p style="margin:0">${how}</p></div></div>`).join("");
-  $("sheet").hidden = false; $("sheetClose").focus();
+  showSheet();
 }
 document.addEventListener("click", e => { if (e.target.closest?.("#stretchTip")) openStretch(); });
 function openLesson(key) {
   const [title, parts] = LESSONS[key];
   $("sheetTitle").textContent = title;
   $("sheetBody").innerHTML = parts.map(([h, p]) => `<h3>${h}</h3><p>${p}</p>`).join("") + '<p class="draft">Draft lesson for the beta. Full animated lessons are coming.</p>';
-  $("sheet").hidden = false; $("sheetClose").focus();
+  showSheet();
 }
 
 
@@ -2643,15 +2657,25 @@ function wqAdvisoryHTML() {
   return (on.length ? on.map(p => `<p class="warn"><b>${p.st === "Advisory" ? "Swimming advisory" : esc(p.st)}</b> at a test point ${wqKm(p.km)}.</p>`).join("") : `<p><b>No advisory</b> at the ${n} ocean test point${n > 1 ? "s" : ""} within ${WQ_KM}km.</p>`)
     + (L.tested ? `<p>The latest test was on ${wqDay(L.tested)}. The water can change between tests.</p>` : "") + src;
 }
+// The key information at the top of the water quality pop-up: the rating, then what the live reports say (nothing if they can't tell).
+function wqLead() {
+  const n = WQ.near, L = wqLive?.list, P = wqLive?.points, by = s => L.find(x => x.state === s);
+  const rate = WQ.r ? `The official ${WQ.yr} rating here is <b>${WQ.r}</b>.` : WQ.us ? "" : `There's <b>no official rating</b> for ${esc(BEACH.place)}${n ? `. The nearest rated beach we have, ${esc(n.at)}, is <b>${n.r}</b>` : ""}.`;
+  const live = L ? (by("now") ? `A storm overflow ${wqKm(by("now").km)} is reported to be <b>releasing sewage now</b>.` : by("recent") ? `A storm overflow ${wqKm(by("recent").km)} is reported to have <b>released sewage in the last 48 hours</b>.`
+      : L.length && L.every(x => x.state === "none") ? `No sewage release has been reported within ${WQ_KM}km in the last 48 hours.` : "")
+    : P ? (P.some(p => p.on) ? `There's a <b>swimming advisory</b> ${wqKm(P.find(p => p.on).km)}.` : `There's <b>no swimming advisory</b> within ${WQ_KM}km.`) : "";
+  const t = [rate, live].filter(Boolean).join(" ");
+  return t ? `<p class="lead">${t}</p>` : "";
+}
 function openWater() {
   const body = () => {
     const n = WQ.near, how = `<p>This is a rating for the year, not a reading of today's water. It's worked out from samples taken over up to four bathing seasons.</p>`;
     const rate = WQ.r ? `<p><b>${WQ.r}</b>, the official ${WQ.yr} rating for ${esc(WQ.at)}${WQ.km >= 0.5 ? `. The samples are taken ${wqKm(WQ.km).replace(" away", " along the coast")}` : ""}.</p>${how}<p class="when">Excellent, Good, Sufficient or Poor. Source: ${wqLink(WQ.src)}.</p>`
       : WQ.us ? `<p>The US doesn't give beaches a yearly rating. North Carolina tests the water and posts a swimming advisory when there are too many bacteria: weekly from April to September, and less often in winter.</p>`
       : `<p><b>No official rating.</b> We don't have a yearly rating for ${esc(BEACH.place)}. That doesn't tell you whether the water is clean.</p>${n ? `<p>The nearest rated beach we have is <b>${esc(n.at)}</b>, ${wqKm(n.km)}: <b>${n.r}</b> (${n.yr}). It's a different stretch of coast, so the water here may be cleaner or dirtier.</p>${how}` : `<p>The nearest rated beach we have is more than ${WQ_NEAR_KM}km away, too far to tell you about the water here.</p>`}<p class="when">${n ? "Excellent, Good, Sufficient or Poor. " : ""}Source: ${wqLink(WQ.src)}.</p>`;
-    $("sheetBody").innerHTML = `<h3>${WQ.us ? "Swimming advisories" : "Yearly rating"}</h3>${rate}` + (WQ.us ? wqAdvisoryHTML() : `<h3>Sewage releases nearby</h3>` + (WQ_FEED[WQ.co] || WQ_OTHER[WQ.co] ? `<p>Storm overflows can release rainwater mixed with untreated sewage after heavy rain.</p>` : "") + wqOverflowHTML()) +
+    $("sheetBody").innerHTML = `${wqLead()}<h3>${WQ.us ? "Swimming advisories" : "Yearly rating"}</h3>${rate}` + (WQ.us ? wqAdvisoryHTML() : `<h3>Sewage releases nearby</h3>` + (WQ_FEED[WQ.co] || WQ_OTHER[WQ.co] ? `<p>Storm overflows can release rainwater mixed with untreated sewage after heavy rain.</p>` : "") + wqOverflowHTML()) +
       `<p class="when disc-note">Nobody measures the water here live. Pollution can also come from rivers, streams, farmland and streets, most often after heavy rain, so ${WQ.us ? "no advisory" : "no reported release"} doesn't mean clean water.</p>`; };
-  $("sheetTitle").textContent = "Water quality"; body(); $("sheet").hidden = false; $("sheetClose").focus({ preventScroll: true });
+  $("sheetTitle").textContent = "Water quality"; body(); showSheet();
   loadWq().then(() => { if (!$("sheet").hidden && $("sheetTitle").textContent === "Water quality") body(); });
 }
 $("tubeBtn").addEventListener("click", openWater); drawTube();
@@ -2705,7 +2729,7 @@ function openSeaScan() {
     `<label class="primary sc-take">Take a photo<input type="file" id="scFile" accept="image/*" capture="environment" hidden></label>` +
     (SEASCAN_URL ? `<p class="when">Your photo is sent to be read by Claude (Anthropic's AI) and isn't kept by Tidal Compass.</p>` : `<p class="when">Preview: reading the photo itself is switched on once the SeaScan server is set up.</p>`);
   $("scFile").addEventListener("change", e => { const f = e.target.files?.[0]; if (f) readSeaPhoto(f); });
-  $("sheet").hidden = false; $("sheetClose").focus();
+  showSheet();
 }
 async function readSeaPhoto(file) {
   const T = Date.now(), body = $("sheetBody");
@@ -3151,7 +3175,7 @@ function openReviewPrompt(kind) {
     $("revOwn").addEventListener("change", ok);
     $("revSend").addEventListener("click", () => k + 1 < ids.length ? step2(ids, k + 1) : done()); };
   const done = () => { $("sheetBody").innerHTML = `<p><b>Thank you.</b> Your review will appear once it's been checked, usually within 2 days.</p>` + REVIEW_RULES + `<p class="draft">Preview: nothing was sent.</p>`; };
-  step1(); $("sheet").hidden = false; $("sheetClose").focus();
+  step1(); showSheet();
 }
 function showView(v) {
   if (v === "camera") { openSeaScan(); return; }
@@ -3499,7 +3523,7 @@ function showDataSafety() {
   $("sheetBody").innerHTML = `<h3>Safety</h3>${disc}<h3>Data sources</h3>${INFO.data[1]}${TAB_OPEN.kit ? KIT_OWNERS : ""}${TAB_OPEN.coaches ? COACH_OWNERS : ""}${COUNT_NOTE()}`;
   wireCount();
   $("infoUpdated").textContent = $("updated").textContent;
-  $("sheet").hidden = false; $("sheetClose").focus({ preventScroll: true }); for (let e = $("sheetBody"); e && e !== document.body; e = e.parentElement) e.scrollTop = 0;
+  showSheet(); for (let e = $("sheetBody"); e && e !== document.body; e = e.parentElement) e.scrollTop = 0;
 }
 function showFbHub() {
   $("sheetTitle").textContent = "Feedback";
@@ -3507,14 +3531,14 @@ function showFbHub() {
     <button type="button" class="learn-more" id="hubNote">Send a note</button>
     <button type="button" class="learn-more" id="hubSurvey">Take the 2-minute survey</button>`;
   $("hubNote").addEventListener("click", showFeedback); $("hubSurvey").addEventListener("click", showSurvey);
-  $("sheet").hidden = false; $("sheetClose").focus();
+  showSheet();
 }
 const menuOpen = open => { $("menu").hidden = !open; $("menuBtn").setAttribute("aria-expanded", open); if (open) $("menu").querySelector("button").focus(); };
 $("menuBtn").addEventListener("click", e => { e.stopPropagation(); menuOpen($("menu").hidden); });
 document.addEventListener("click", e => { if (!$("menu").hidden && !e.target.closest("#menu")) menuOpen(false); });
 $("menu").querySelectorAll("[data-menu]").forEach(b => b.addEventListener("click", () => { menuOpen(false); const k = b.dataset.menu;
   if (k === "about") return showDisc();
-  if (k === "founder") { $("sheetTitle").textContent = "About"; $("sheetBody").innerHTML = ABOUT_V2 ? ABOUT_PAGE2 : ABOUT_PAGE; $("aboutFeedback")?.addEventListener("click", showFeedback); $("sheet").hidden = false; $("sheetClose").focus({ preventScroll: true }); for (let e = $("sheetBody"); e && e !== document.body; e = e.parentElement) e.scrollTop = 0; return; }
+  if (k === "founder") { $("sheetTitle").textContent = "About"; $("sheetBody").innerHTML = ABOUT_V2 ? ABOUT_PAGE2 : ABOUT_PAGE; $("aboutFeedback")?.addEventListener("click", showFeedback); showSheet(); for (let e = $("sheetBody"); e && e !== document.body; e = e.parentElement) e.scrollTop = 0; return; }
   if (k === "schools") return showView("schools");
   if (k === "feedback") return showFeedback();
   if (k === "datasafety") return showDataSafety();
@@ -3523,10 +3547,10 @@ $("menu").querySelectorAll("[data-menu]").forEach(b => b.addEventListener("click
   if (k === "learn") { $("sheetTitle").textContent = "Learn to read the sea";
     $("sheetBody").innerHTML = `<div class="lessons">${[["streams", "Tidal streams", "Light blue arrows"], ["wind", "Wind", "Yellow badge"], ["swell", "Swell", "Navy badge"], ["tide", "Tide", "White box"]].map(([k2, t, d]) => `<button type="button" data-l="${k2}" class="l-${k2}"><b>${t}</b><span>${d}</span></button>`).join("")}</div>`;
     $("sheetBody").querySelectorAll("[data-l]").forEach(x => x.addEventListener("click", () => openLesson(x.dataset.l)));
-    $("sheet").hidden = false; $("sheetClose").focus(); return; }
+    showSheet(); return; }
   $("sheetTitle").textContent = INFO[k][0]; $("sheetBody").innerHTML = INFO[k][1];
   if (k === "data") $("infoUpdated").textContent = $("updated").textContent;
-  $("sheet").hidden = false; $("sheetClose").focus(); }));
+  showSheet(); }));
 addEventListener("keydown", e => { if (e.key === "Escape") { $("sheet").hidden = true; $("finder").hidden = true; $("picker").hidden = true; menuOpen(false); } });
 new ResizeObserver(() => render()).observe($("scene"));
 // Refresh when the app comes back to the front and the data is over 30 minutes old; redraw each minute.
