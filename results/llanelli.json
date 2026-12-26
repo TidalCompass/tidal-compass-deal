@@ -1,0 +1,110 @@
+{
+ "key": "llanelli",
+ "name": "Llanelli",
+ "area": "Carmarthenshire",
+ "version": 1,
+ "place": {
+  "lat": 51.6731,
+  "lon": -4.1761,
+  "beach": null,
+  "faces": 232,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1358&TILECOL=2000&I=107&J=241",
+  "lat": 51.67567,
+  "lon": -4.18182,
+  "faces": 232,
+  "left": "E",
+  "right": "W",
+  "vmax": 0.29,
+  "axis": 90,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.6,
+  "right": 0.5
+ },
+ "gauge": {
+  "name": "Ilfracombe",
+  "km": 52,
+  "model_minus_measured": -8
+ },
+ "slack": [
+  {
+   "to": "E",
+   "after_hw": -6.09,
+   "earliest": -6.27,
+   "latest": -5.97,
+   "text": "HW-6h05"
+  },
+  {
+   "to": "W",
+   "after_hw": -0.12,
+   "earliest": -0.3,
+   "latest": 0.15,
+   "text": "HW-0h07"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "no match",
+   "minutes": null
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks SW (232°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.5km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "look",
+   "text": "The stream runs E and W, 52° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 93% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "At the Ilfracombe tide gauge (52km away) the model's high water is 8 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 3 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 0 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "0 of 1 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-26T20:13:11Z",
+ "stamp": "8039f63b5fcb"
+}

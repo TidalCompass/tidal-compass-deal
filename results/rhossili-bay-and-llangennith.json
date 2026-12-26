@@ -1,0 +1,117 @@
+{
+ "key": "rhossili-bay-and-llangennith",
+ "name": "Rhossili Bay and Llangennith",
+ "area": "Swansea",
+ "version": 1,
+ "place": {
+  "lat": 51.595,
+  "lon": -4.297,
+  "beach": "Rhossili Bay Beach",
+  "faces": 250,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1360&TILECOL=1999&I=10&J=46",
+  "lat": 51.60811,
+  "lon": -4.30303,
+  "faces": 250,
+  "left": "WSW",
+  "right": "ENE",
+  "vmax": 0.36,
+  "axis": 250,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.7,
+  "right": 0.7
+ },
+ "gauge": {
+  "name": "Ilfracombe",
+  "km": 45,
+  "model_minus_measured": -8
+ },
+ "slack": [
+  {
+   "to": "WSW",
+   "after_hw": -0.11,
+   "earliest": -0.27,
+   "latest": 0.2,
+   "text": "HW-0h06"
+  },
+  {
+   "to": "ENE",
+   "after_hw": 6.18,
+   "earliest": 6.07,
+   "latest": 6.34,
+   "text": "HW+6h11"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "no match",
+   "minutes": null
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "no match",
+   "minutes": null
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks WSW (250°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.5km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "fail",
+   "text": "The stream runs WSW and ENE, 90° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 95% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Ilfracombe tide gauge (45km away) the model's high water is 8 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "fail",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 369 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "look",
+   "text": "Slack water at the 2 nearest cells is a different pattern altogether."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "stopped",
+ "at": "2026-12-26T20:01:28Z",
+ "stamp": "2881ab82eb34"
+}
