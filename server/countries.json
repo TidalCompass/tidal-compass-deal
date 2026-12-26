@@ -1,4 +1,4 @@
 {
-  "_note": "Countries the iPhone app hides until they are switched on. The US and Canada join the 1 March 2027 launch but stay off until William confirms the insurance is in place (24 Dec 2026). Codes are the last part of each beach's label (e.g. 'USA', 'CA'). Removing a code here turns that country on in the app within a few hours, with no App Store release.",
-  "off": ["USA", "US", "CA"]
+  "_note": "Countries the iPhone app hides until they are switched on. The US and Canada join the 1 March 2027 launch but stay off until William confirms the insurance is in place (24 Dec 2026). Spain (ES, Llançà) is off because the first App Store version covers the UK, Ireland and the Channel Islands only (26 Dec 2026). Codes are the last part of each beach's label (e.g. 'USA', 'CA'). Removing a code here turns that country on in the app within a few hours, with no App Store release.",
+  "off": ["USA", "US", "CA", "ES"]
 }

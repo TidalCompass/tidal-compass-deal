@@ -20,7 +20,7 @@ struct PaywallView: View {
                         HStack {
                             Text(product.displayName).bold()
                             Spacer()
-                            Text(product.displayPrice)
+                            Text(product.displayPrice + (product.subscription?.subscriptionPeriod.unit == .year ? " a year" : product.subscription?.subscriptionPeriod.unit == .month ? " a month" : ""))
                         }
                         .padding()
                         .background(Theme.navy, in: RoundedRectangle(cornerRadius: 12))

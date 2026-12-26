@@ -160,7 +160,7 @@ struct ContentView: View {
         Toggle(isOn: $floodAlerts) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Rising Tide alerts").bold()
-                Text("Warns you in bays and by cliffs while the tide is rising, even with the app closed. Needs your location set to Always. Your location stays on your phone.")
+                Text("Warns you in bays and by cliffs while the tide is rising, even with the app closed. Needs your location set to Always. To get the tide, an approximate position (about 1.5 by 2km) is sent to the Copernicus Marine Service.")
                     .font(.footnote)
             }
         }
@@ -412,7 +412,7 @@ struct SafetyView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text("Before you go").font(.title2.bold())
-                Text("Tidal Compass shows forecast conditions. It never tells you to go or not to go. Check conditions on the beach and decide for yourself.")
+                Text("3D Beach Forecast shows forecast conditions. It never tells you to go or not to go. Check conditions on the beach and decide for yourself.")
                 if let s = streamsLine { Text(s).font(.subheadline) }
                 if let e = emergency { Text(e).bold() }   // by country (web app SOS)
                 Text("Visitor counts").font(.headline)

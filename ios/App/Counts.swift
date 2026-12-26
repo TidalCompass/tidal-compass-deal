@@ -12,7 +12,7 @@ enum Counts {
     private static let kit = (form: "1FAIpQLSd0X_yyneHycUN-eXuJftfrQ4ZY7MkqXjqkOaNbznlRY4onPw", brand: "entry.57245186", what: "entry.369209308", tab: "entry.1525966688")
 
     /// Same words as the web app's Data & safety page.
-    static let note = "To help us improve the app, it counts how many people open it each day, how many come back, and which beaches, pages and Kit Store brands they open. It doesn't record who you are. Brands may be shown their own totals."
+    static let note = "To help us improve the app, it counts how many people open it each day, how many come back, and which beaches and pages they open. It doesn't record who you are."
     static let noteMore = "In the UK, your phone remembers the last day you opened the app and whether you'd been before, so returning visits can be counted. That stays on your phone. Outside the UK, nothing is kept on your phone for this. The counts go through Google Forms into our private Google Sheet."
 
     static var on: Bool {

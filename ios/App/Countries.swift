@@ -7,7 +7,7 @@ import ForecastKit
 /// the first fetch the app's own default (US and Canada off) applies.
 enum Countries {
     private static let key = "tc-countries-off"
-    static let defaultOff: Set<String> = ["USA", "US", "CA"]
+    static let defaultOff: Set<String> = ["USA", "US", "CA", "ES"]   // ES: Llançà, outside the first App Store version (26 Dec 2026)
     static var off: Set<String> { (UserDefaults.standard.array(forKey: key) as? [String]).map(Set.init) ?? defaultOff }
 
     /// "Deal, Kent, UK" -> "UK".

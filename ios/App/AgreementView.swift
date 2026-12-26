@@ -30,7 +30,7 @@ struct AgreementView: View {
                 // Draft from the insurance thread's guide ("Draft agreement screen for the iPhone app", 24 Dec 2026), for the
                 // solicitor to correct. No X on this one screen (a clear act of agreement): William's call, as his rule is an X on every pop-up.
                 Text("Before you start").font(.title2.bold())
-                Text("**Tidal Compass is a guide, not a guarantee.** Forecasts and warnings can be wrong, late or missing. They don't see local effects such as piers, groynes or rip currents.")
+                Text("**3D Beach Forecast is a guide, not a guarantee.** Forecasts and warnings can be wrong, late or missing. They don't see local effects such as piers, groynes or rip currents.")
                 Text("**No warning doesn't mean it's safe.** The sea can be dangerous in any conditions.")
                 Text("**You make your own decisions.** Always look at the sea yourself, and check local signs, flags and official warnings. You are responsible for your own safety and for anyone in your care.")
                 Text("The app describes conditions. It never recommends doing something or not doing it, and it isn't for navigation.")
