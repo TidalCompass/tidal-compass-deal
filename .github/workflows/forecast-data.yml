@@ -28,6 +28,7 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
+      max-parallel: 10   # leave GitHub's free runners for the web app's Pages publishing (20 jobs ≈ 2 rounds, ~40 min)
       matrix:
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     steps:
