@@ -1,0 +1,49 @@
+{
+ "key": "broad-haven",
+ "name": "Broad Haven",
+ "area": "Pembrokeshire",
+ "version": 1,
+ "place": {
+  "lat": 51.7816,
+  "lon": -5.1037,
+  "beach": "Broad Haven Beach",
+  "faces": 283,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1356&TILECOL=1989&I=187&J=244",
+  "lat": 51.78378,
+  "lon": -5.12121,
+  "faces": 283,
+  "left": "WSW",
+  "right": "ENE",
+  "vmax": 0.07,
+  "axis": 250,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.1,
+  "right": 0.1
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks WNW (283°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.2km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.13kn (0.18kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "nostreams",
+ "at": "2026-12-26T21:45:57Z",
+ "stamp": "bc8b0dab00ff"
+}
