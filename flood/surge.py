@@ -1,4 +1,4 @@
-"""Builds surge.json, the per-beach limits for the Flood Tide (storm surge) screen (see README.md, "Flood Tide").
+"""Builds surge.json, the per-beach limits for the Storm Surge screen (see README.md, "Storm Surge").
 
 For each UK beach in app.js and beaches/: tide = high water that only 1 in 10 predicted tides beats (Open-Meteo sea level, m above mean sea),
 wave = the typical wave height (Met Office VHM0, m) beaten 1 hour in 10, areas = Environment Agency coastal and tidal flood

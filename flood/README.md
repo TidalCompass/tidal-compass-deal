@@ -16,10 +16,10 @@ stretch of coast with cliffs, in the UK, Ireland and the Channel Islands (Willia
 Data © OpenStreetMap contributors, via Overture Maps. These files are available under the Open Database Licence (ODbL).
 Contains OS data © Crown copyright and database right 2026 (OS Open Names, Open Government Licence).
 
-# Flood Tide (storm surge): surge.json
+# Storm Surge (called Flood Tide until 26 Dec 2026): surge.json
 
 Live for everyone since 24 Dec 2026 (v=208, William): `?surge=0` turns it off on a phone, `?surge=1` back on, `?surge=test` shows an example.
-For the UK beaches only. The "Warning Flood Tide" screen (William, 24 Dec 2026; rulebook T6) appears for the selected beach when either
+For the UK beaches only. The "Warning Storm Surge" screen (William, 24 Dec 2026; rulebook T6) appears for the selected beach when either
 
 1. an Environment Agency **flood warning or severe flood warning** (not a flood alert) is in force in one of the beach's `areas`, or
 2. from 3 hours before high water to 2 hours after, **all four** line up: high water at or above `tide`, air pressure under 1000mb at some
