@@ -1732,6 +1732,10 @@ const raceAt = T => { if (!BEACH.race) return null; const st = streamAt(T); if (
 // The shown day every 15 minutes, and the spells at a given level.
 const raceDay = T => { const k = dayKey(T), out = []; for (let t = Math.floor(T / Q) * Q - DAY; t < T + DAY; t += Q) if (dayKey(t) === k) { const r = raceAt(t); if (r) out.push([t, r.lv, r.ms]); } return out; };
 const spellsBy = (pts, ok) => { const s = []; for (const p of pts) if (ok(p)) { const l = s[s.length - 1]; if (l && p[0] - l[1] <= Q) l[1] = p[0]; else s.push([p[0], p[0]]); } return s; };
+// Every pop-up opens at its top (William, 26 Dec 2026). Focus goes to the Close button at the bottom, which used to scroll long ones down to it.
+const showSheet = () => { $("sheet").hidden = false; $("sheetClose").focus({ preventScroll: true }); $("sheet").firstElementChild.scrollTop = 0; };
+// The first paragraph of every reading is the key information, in slightly larger text (William, 26 Dec 2026); the detail follows.
+const withLead = parts => parts.join("").replace("<p>", '<p class="lead">');
 const READ = {
   race(T) { const r = raceAt(T); if (!r) return ["<p>There's no stream forecast for this time.</p>"];
     const hr = hourAt(T), st = r.st, day = raceDay(T), calm = spellsBy(day, p => p[2] < 0.5), rough = spellsBy(day, p => p[1] >= 2);
@@ -1752,14 +1756,16 @@ const READ = {
       `<p class="draft">Guidance checked against <a href="https://www.eoceanic.com/sailing/routes/51/rounding_portland_bill_by_the_'inner_passage'/" rel="noopener">eOceanic</a>, <a href="https://montymariner.co.uk/tide-stream-charts/inshore-of-portland-race/" rel="noopener">Monty Mariner</a> and <a href="https://www.pbo.co.uk/seamanship/off-track-trouble-off-portland-bill-61378" rel="noopener">PBO</a>. Draft wording for the beta.</p>`);
     return out; },
   rip(T) { const hr = hourAt(T), r = ripRisk(hr); return [
-    `<p>Rip currents are ${r ? `<b>${r}</b>` : "possible"} with waves of up to <b>${hr?.x != null ? metres(hr.x) : "–"}</b>${hr?.p != null ? ` and a <b>${Math.round(hr.p)}s</b> period` : ""}. Waves push water up the beach, and it flows back out to sea in narrow, fast channels: rips. They can carry people and boards out beyond the breaking waves in seconds, even in shallow water.</p>`,
+    `<p>Rip currents are ${r ? `<b>${r}</b>` : "possible"} with waves of up to <b>${hr?.x != null ? metres(hr.x) : "–"}</b>${hr?.p != null ? ` and a <b>${Math.round(hr.p)}s</b> period` : ""}.</p>`,
+    `<p>Waves push water up the beach, and it flows back out to sea in narrow, fast channels: rips. They can carry people and boards out beyond the breaking waves in seconds, even in shallow water.</p>`,
     `<h3>How to spot one</h3><p>Look for a darker, calmer-looking channel between the breaking waves, where fewer waves break. Sometimes there's foam, seaweed or sandy water drifting out to sea. Rips are often strongest around low tide, and next to groynes, piers and rocks.</p>`,
     `<h3>If you're caught in one</h3><p>Don't fight it by heading straight back to the beach. If you're on a board, stay with it. <b>Float to live</b>: lean back, keep calm and get your breath back. Then move parallel to the beach until you're out of it, and head back in. Raise your hand and shout for help.</p>`,
     `<p>${BEACH.country === "CA" ? "Where there are lifeguards, look for their flags and signs." : BEACH.country === "US" ? "Lifeguards fly warning flags at their stands." : "Lifeguards mark the areas they watch with red and yellow flags."} In an emergency ${SOS}.</p>`]; },
   streams(T) { if (NOSTREAM) return [`<p><b>There's almost no tidal stream at ${esc(BEACH.name)}.</b> The forecast ${BEACH.country ? "model shows" : "models show"} hardly any movement along the beach, so there are no arrows and no slack water times.</p>`,
       `<p>The water can still move: wind and breaking waves can set up a current, and the stream can be stronger further out${BEACH.country ? ", near inlets and harbour mouths," : ""} and around headlands.</p>`,
       `<p>The tide, wind and swell on this page aren't affected.</p>`];
-    if (UNSURE) return [`<p><b>Stream times aren't confirmed for ${esc(BEACH.name)} yet.</b> ${esc(BEACH.noStreams.replace(/^not shown\. /, ""))} So the app doesn't show a direction or a slack water time.</p>`,
+    if (UNSURE) return [`<p><b>Stream times aren't confirmed for ${esc(BEACH.name)} yet</b>, so the app doesn't show a direction or a slack water time.</p>`,
+      `<p>${esc(BEACH.noStreams.replace(/^not shown\. /, ""))}</p>`,
       `<p>Don't read this as slack water: the stream can still be running. Local sailing, rowing and swimming clubs, harbour offices and lifeguards know how it behaves close in.</p>`,
       `<p><b>Tip:</b> the stream is usually weaker in the shallow water close to the shore, and stronger further out in deeper water.</p>`,
       `<p>The tide, wind and swell on this page aren't affected.</p>`];
@@ -1770,8 +1776,8 @@ const READ = {
       `It's <b>speeding up</b>: it turned at slack water not long ago and is getting stronger. It turns to run ${other} in about ${until(soon)}.`,
       `It's <b>at max speed</b>, in the middle of its run between two slack waters. It turns to run ${other} in about ${until(soon)}.`,
       `It's <b>slowing down</b> towards slack water. It turns to run ${other} in about ${until(soon)}.`][stg];
-    return [`<p>The tidal stream is flowing <b>${dir}</b>, to your ${side} as you look out to sea.</p>`,
-      `<p>${phase}${tideWord(T)}</p>`,
+    return [`<p>The tidal stream is flowing <b>${dir}</b>, to your ${side} as you look out to sea. ${phase}</p>`,
+      tideWord(T) ? `<p>${tideWord(T).trim()}</p>` : "",
       windOverTide(T),
       slackNote(st, T),
       `<p>Every tide the stream goes through the same cycle: <b>slack water</b> (slowest), <b>speeding up</b>, <b>max speed</b>, <b>slowing down</b>, then slack water again as it turns and runs the other way. Slack water is short on strong springs, sometimes just 5 minutes, and lasts longer on weak neaps, sometimes around 45 minutes.</p>`,
@@ -1781,18 +1787,23 @@ const READ = {
     const k = kmh(hr.k), g = hr.g != null ? kmh(hr.g) : null, word = k < 12 ? "light" : k < 29 ? "moderate" : k < 39 ? "fresh" : k < 50 ? "strong" : "gale force";
     const from = hr.from ?? 0, off = Math.abs(((from - BEACH_FACES + 540) % 360) - 180);   // 0 = straight onshore, 180 = straight offshore
     const pts = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"], name = pts[Math.round(from / 45) % 8];
-    const out = [`<p>The wind is <b>${word}</b> from the <b>${name}</b>, averaging <b>${KN(hr.k)}kn</b> (${speed(k)}, Force ${bft(hr.k)})${g != null && g > k ? ` with gusts up to <b>${KN(hr.g)}kn</b> (${speed(g)}, Force ${bft(hr.g)})` : ""}.${g != null && g - k >= 15 ? " Gusts that much stronger than the average can catch you out, especially on a paddleboard or in a kayak." : ""}</p>`];
-    if (off <= 50) out.push(`<p>It's <b>onshore</b>: blowing from the sea onto the beach. It builds short, choppy waves and makes the sea messier, but it pushes anything floating back towards the shore. Getting in and out through the waves can be harder.</p>`);
-    else if (off >= 112) out.push(`<p>It's <b>${off < 150 ? "cross-offshore" : "offshore"}</b>: blowing from the land out to sea${off < 150 ? " at an angle" : ""}. The water near the beach is flatter, and it gets choppier and windier further out. For anything that catches the wind, such as paddleboards, kayaks, small boats and inflatables, this is the wind to be most careful of: it pushes them away from the shore. Inflatables are especially easy to lose this way. A swimmer in the water is moved far more by the tidal stream than by the wind.</p>`);
+    const dirn = off <= 50 ? "It's <b>onshore</b>: blowing from the sea onto the beach."
+      : off >= 112 ? `It's <b>${off < 150 ? "cross-offshore" : "offshore"}</b>: blowing from the land out to sea${off < 150 ? " at an angle" : ""}.`
+      : "It's <b>cross-shore</b>: blowing along the beach.";
+    const out = [`<p>The wind is <b>${word}</b> from the <b>${name}</b>, averaging <b>${KN(hr.k)}kn</b>${g != null && g > k ? ` with gusts up to <b>${KN(hr.g)}kn</b>` : ""}. ${dirn}</p>`,
+      `<p>The average is ${speed(k)} (Force ${bft(hr.k)})${g != null && g > k ? `, and the gusts are ${speed(g)} (Force ${bft(hr.g)})` : ""}.${g != null && g - k >= 15 ? " Gusts that much stronger than the average can catch you out, especially on a paddleboard or in a kayak." : ""}</p>`];
+    if (off <= 50) out.push(`<p>An onshore wind builds short, choppy waves and makes the sea messier, but it pushes anything floating back towards the shore. Getting in and out through the waves can be harder.</p>`);
+    else if (off >= 112) out.push(`<p>The water near the beach is flatter, and it gets choppier and windier further out. For anything that catches the wind, such as paddleboards, kayaks, small boats and inflatables, this is the wind to be most careful of: it pushes them away from the shore. Inflatables are especially easy to lose this way. A swimmer in the water is moved far more by the tidal stream than by the wind.</p>`);
     else { const st = streamAt(T), toSouth = Math.cos((from - ROT) * Math.PI / 180) > 0, against = st && st.v >= 0.3 && st.north === toSouth;   // toSouth: towards your right
       const side = b => pts[Math.round((((b % 360) + 360) % 360) / 45) % 8];
-      out.push(`<p>It's <b>cross-shore</b>: blowing along the beach, so it pushes boards, kayaks, boats and inflatables sideways ${toSouth ? `to the ${side(BEACH.faces + 90)} (your right)` : `to the ${side(BEACH.faces - 90)} (your left)`}, and makes the sea choppier.${BEACH.streams ? " In the water, the tidal stream moves you far more than the wind." : " There's almost no tidal stream here, but a strong wind that keeps blowing can set up a current along the shore."}` +
+      out.push(`<p>A cross-shore wind pushes boards, kayaks, boats and inflatables sideways ${toSouth ? `to the ${side(BEACH.faces + 90)} (your right)` : `to the ${side(BEACH.faces - 90)} (your left)`}, and makes the sea choppier.${BEACH.streams ? " In the water, the tidal stream moves you far more than the wind." : " There's almost no tidal stream here, but a strong wind that keeps blowing can set up a current along the shore."}` +
         (against ? "" : st && st.v >= 0.3 ? " Right now it's blowing the same way as the tidal stream, so anything on the surface is carried along faster." : "") + `</p>`); }
     const wt = windOverTide(T); if (wt) out.push(wt);
     return out; },
   swell(T) { const hr = hourAt(T); if (hr?.x == null) return ["<p>There's no wave forecast for this time.</p>"];
     const typ = hr.hs ?? hr.x / 1.8, p = hr.p != null ? Math.round(hr.p) : null;
-    const out = [`<p>The Swell badge reads <b>&lt;${metres(hr.x)}${p != null ? " @" + p + "s" : ""}</b>, where &lt; means "up to": the largest waves you're likely to meet are up to <b>${metres(hr.x)}</b> high${p != null ? `, and a wave arrives every <b>${p} seconds</b> (the period)` : ""}. ${SW2 ? "The arrowhead points the way the swell is travelling." : ""}</p>`, `<p>Most waves are around <b>${typical(typ)}</b>, but every so often a bigger one comes through, up to <b>${metres(hr.x)}</b>. Plan for the biggest, not the average.</p>`];
+    const out = [`<p>The largest waves you're likely to meet are up to <b>${metres(hr.x)}</b> high${p != null ? `, and a wave arrives every <b>${p} seconds</b>` : ""}. Most waves are around <b>${typical(typ)}</b>.</p>`,
+      `<p>The Swell badge reads <b>&lt;${metres(hr.x)}${p != null ? " @" + p + "s" : ""}</b>, where &lt; means "up to"${p != null ? ` and ${p}s is the time between waves (the period)` : ""}. ${SW2 ? "The arrowhead points the way the swell is travelling." : ""}</p>`, `<p>Every so often a bigger wave than most comes through. Plan for the biggest, not the average.</p>`];
     if (p != null) { const L = Math.round(1.56 * p * p), x6 = Math.round(p / 6 * 10) / 10;
       out.push(`<h3>The period: ${p}s</h3><p>The period is the time between one wave and the next passing the same spot. It's easy to forget, but it matters as much as the height.</p>`,
         `<p>${p < 7 ? "That's <b>short</b>. These waves were made by wind nearby: close together, steep and choppy, with less power in each one but little time to recover between them."
@@ -1827,7 +1838,8 @@ const FACT_READ = {
       : c < 18 ? ["<b>fresh</b>", "Comfortable for many people, but a wetsuit still helps if you'll be in or on the water for long."]
       : c >= 22 && BEACH.country ? ["<b>warm</b>", "Most people are comfortable in it for a long time, but you still lose heat in the water."]
       : ["<b>mild</b>", (BEACH.country ? "" : "This is about as warm as the sea gets here. ") + "You can stay in longer, but you still lose heat in the water."];
-    return [`<p>The sea is about <b>${deg(c)}</b> today at its coldest, which is ${band[0]}. ${band[1]}</p>`,
+    return [`<p>The sea is about <b>${deg(c)}</b> today at its coldest, which is ${band[0]}.</p>`,
+      `<p>${band[1]}</p>`,
       BEACH.country && c >= 22 ? "" : `<p>For the first minute in cold water you'll gasp and breathe fast: that's <b>cold water shock</b>. Get in slowly, and let your breathing settle before you swim or climb back on. If you fall in unexpectedly, float on your back for a minute until it passes.</p>`,
       c < 15 ? `<p>${c < 11 ? "Gloves, boots and a hat make a real difference. " : ""}Dress for falling in, not just for the air. Keep time in the water short, get out before you feel numb, and get warm straight away. You can keep getting colder for a while after you get out (the <b>afterdrop</b>), so have warm layers and a hot drink ready.</p>` : "",
       `<p class="draft">This is the forecast for the sea off ${BEACH.name}, which can differ from the shallow water near the beach by a degree or so.</p>`].filter(Boolean); },
@@ -1846,8 +1858,8 @@ const FACT_READ = {
       : p < 1005 ? "<b>low</b>: unsettled weather, often windy and wet"
       : p < 1022 ? "<b>about average</b>"
       : "<b>high</b>: settled weather, often light winds and calm seas";
-    const out = [`<p>The air pressure is <b>${Math.round(p)}mb</b>, which is ${band}. Average at sea level is about 1013mb.</p>`];
-    if (d != null) out.push(`<p>Over the next 6 hours it's ${Math.abs(d) < 1.5 ? "<b>steady</b>, so the weather shouldn't change much" : d < 0 ? `<b>falling</b> by ${Math.round(-d)}mb, ${d <= -6 ? "which is fast: expect the wind to pick up and the sea to get rougher" : "so the weather may turn more unsettled and windier"}` : `<b>rising</b> by ${Math.round(d)}mb, so the weather should settle${d >= 6 ? ", though a fast rise can bring a blustery spell first" : ""}`}.</p>`);
+    const out = [`<p>The air pressure is <b>${Math.round(p)}mb</b>, which is ${band}.${d == null ? "" : ` Over the next 6 hours it's ${Math.abs(d) < 1.5 ? "<b>steady</b>, so the weather shouldn't change much" : d < 0 ? `<b>falling</b> by ${Math.round(-d)}mb, ${d <= -6 ? "which is fast: expect the wind to pick up and the sea to get rougher" : "so the weather may turn more unsettled and windier"}` : `<b>rising</b> by ${Math.round(d)}mb, so the weather should settle${d >= 6 ? ", though a fast rise can bring a blustery spell first" : ""}`}.`}</p>`,
+      "<p>Average at sea level is about 1013mb.</p>"];
     out.push(`<p>Pressure also moves the sea itself. Each 1mb below average lets the sea rise about ${smallCm(1)} higher than the normal tide, so ${p < 1003 ? `today the sea may be around <b>${smallCm(1013 - p)} higher</b> than ${BEACH.bigTide ? "the tide tables say" : "usual"}. With strong onshore wind this can add up to a storm surge.` : p > 1023 ? `today it may be around <b>${smallCm(p - 1013)} lower</b> than ${BEACH.bigTide ? "the tide tables say" : "usual"}.` : "today the difference is small."} ${BEACH.country ? "The tide times and heights in this app are predictions for average pressure, so they don't allow for it." : `The ${BEACH.streams ? "Met Office" : "Copernicus"} sea levels in this app already allow for it.`}</p>`);
     return out; },
   vis() { const hn = hourAt(Date.now()); if (hn?.vis == null) return ["<p>There's no visibility forecast for now.</p>"];
@@ -1856,10 +1868,11 @@ const FACT_READ = {
       : km < 4 ? ["<b>poor</b>", "It's hard to see landmarks, and hard for boats and people on the shore to see you. Stay close in and somewhere you're easy to find."]
       : km < 10 ? ["<b>moderate</b>", "You'll see the coast clearly, but things further out are hazy."]
       : ["<b>good</b>", "You can see a long way, which makes it easier to pick landmarks and spot boats."];
-    return [`<p>Visibility is about <b>${seeing(hn.vis)}</b> right now, which is ${band[0]}. ${band[1]}</p>`,
+    return [`<p>Visibility is about <b>${seeing(hn.vis)}</b> right now, which is ${band[0]}.</p>`,
+      `<p>${band[1]}</p>`,
       `<p>From a boat, a head in the water or a low kayak is hard to spot even on a clear day. Bright colours, a bright hat or a tow float make you much easier to see, and tell someone on the shore where you're going.</p>`]; },
 };
-// ---------- Warning screens: Rising Tide, Water Quality and Flood Tide (William, 23 and 24 Dec 2026; rulebook T5, Q8, T6) ----------
+// ---------- Warning screens: Rising Tide, Water Quality and Storm Surge (William, 23 and 24 Dec 2026; rulebook T5, Q8, T6) ----------
 // Rising Tide (called Flood Tide until 24 Dec): when the phone is in a bay or by cliffs, or a location like that is selected, and the tide there is rising, a gentle red screen says "Warning Rising Tide"; X or OK closes it.
 // LIVE for all since v=174 (William, 23 Dec); ?flood=0 turns Rising Tide off (remembered per phone), ?flood=1 back on; ?at=51.165,1.4015 pretends the phone is there.
 // Places: flood/ (see its README). The location is compared with them on the phone; only in one of them is a spot rounded to about
@@ -1915,7 +1928,7 @@ async function waterWarn() {
   const id = out.length ? Math.max(...out.map(o => o.start ?? o.since ?? o.end ?? 0)) : adv ? 1 : 0, key = "tc-warn-water-" + BEACH.key;
   try { const was = JSON.parse(localStorage.getItem(key)); if (was && id <= was.id && Date.now() - was.t < (id ? DAY : 7 * DAY)) return null; } catch {}
   return { kind: "water", text: text + ".", shut: () => { try { localStorage.setItem(key, JSON.stringify({ id, t: Date.now() })); } catch {} } }; }
-// Flood Tide (William, 24 Dec 2026): storm surge. LIVE for all since v=208 (William, 24 Dec); ?surge=0 turns it off (remembered per phone), ?surge=1 back on, ?surge=test shows how it
+// Storm Surge (William, 24 Dec 2026; called Flood Tide until 26 Dec, too close to Rising Tide). LIVE for all since v=208 (William, 24 Dec); ?surge=0 turns it off (remembered per phone), ?surge=1 back on, ?surge=test shows how it
 // looks as if everything below had lined up at the next high water. Rulebook T6; tested on 10 English beaches, 2015 to 2026 (flood/README.md). Shown when either
 //   1. an Environment Agency flood warning or severe flood warning (not the more common flood alert) is in force on the coast within 6km, or
 //   2. William's combination lines up, from 3 hours before high water to 2 hours after: a high water only 1 tide in 10 beats, air pressure
@@ -1924,7 +1937,7 @@ async function waterWarn() {
 const SURGE = (() => { const q = new URLSearchParams(location.search).get("surge"); if (q === "test") return q; try { if (q === "0") localStorage.setItem("tc-surge", "0"); if (q === "1") localStorage.removeItem("tc-surge"); return localStorage.getItem("tc-surge") !== "0"; } catch { return q !== "0"; } })();
 const SURGE_HPA = 1000, SURGE_KN = 11, SURGE_BEFORE = 3 * HOUR, SURGE_AFTER = 2 * HOUR;
 let surgeLimits = null;
-const SURGE_CREDIT = " Flood Tide uses Environment Agency flood and river level data from the real-time data API (Beta).";
+const SURGE_CREDIT = " Storm Surge uses Environment Agency flood and river level data from the real-time data API (Beta).";
 async function surgeOfficial(areas) {
   if (!areas.length) return null;
   const r = await fetch("https://environment.data.gov.uk/flood-monitoring/id/floods?min-severity=2", { signal: AbortSignal.timeout?.(20000) }); if (!r.ok) throw Error("flood warnings " + r.status);
@@ -1954,7 +1967,7 @@ async function surgeWarn() {
 // One screen for all of them (William, 24 Dec 2026: a name and an icon each): the icons side by side at the top, "Warning", then each name with
 // its words, and one OK. A warning that arrives while the screen is open joins it, so nobody closes a stack of screens.
 const WARN = {
-  surge: ["Flood Tide", `<path d="M40 61V38h22M40 46h22M40 54h22M51 38v8M47 46v8M56 46v8M51 54v7"/><path d="M2 61V44C2 24 14 12 29 12c11 0 18 7 17 15-1-5-6-8-11-7-6 1-9 6-8 12 1 7 6 10 13 10"/><path d="M12 61V46c0-6 1-11 4-15M22 61V52"/><path class="fill" d="M50 14l2.5 4.5a3 3 0 1 1-5 0zM58 22l2 3.7a2.5 2.5 0 1 1-4 0zM40 3l2 3.7a2.5 2.5 0 1 1-4 0z"/>`],
+  surge: ["Storm Surge", `<path d="M40 61V38h22M40 46h22M40 54h22M51 38v8M47 46v8M56 46v8M51 54v7"/><path d="M2 61V44C2 24 14 12 29 12c11 0 18 7 17 15-1-5-6-8-11-7-6 1-9 6-8 12 1 7 6 10 13 10"/><path d="M12 61V46c0-6 1-11 4-15M22 61V52"/><path class="fill" d="M50 14l2.5 4.5a3 3 0 1 1-5 0zM58 22l2 3.7a2.5 2.5 0 1 1-4 0zM40 3l2 3.7a2.5 2.5 0 1 1-4 0z"/>`],
   rising: ["Rising Tide", `<path class="fill" d="M64 3h-9l-4 9 2 7-6 9 2 7-4 10h19z"/><circle class="fill" cx="22" cy="12" r="4.2"/><path d="M22 19v12M22 21l-8-8M22 21l8-8M22 31l-4.5 9M22 31l4.5 9"/><path class="fill" d="M9 47c2-6 7-7 13-7s11 1 13 7z"/><path d="M3 51c4.8-4 9.7-4 14.5 0s9.7 4 14.5 0 9.7-4 14.5 0 9.7 4 14.5 0M3 60c4.8-4 9.7-4 14.5 0s9.7 4 14.5 0 9.7-4 14.5 0 9.7 4 14.5 0"/>`],
   water: ["Water Quality", `<path d="M22 6h20M25 6v41a7 7 0 0 0 14 0V6"/><path class="fill" d="M25 29c2.3-2 4.7-2 7 0s4.7 2 7 0v18a7 7 0 0 1-14 0z"/><circle class="hole" cx="30" cy="38" r="1.8"/><circle class="hole" cx="34.5" cy="45" r="2.2"/>`],
 };
@@ -1995,9 +2008,11 @@ const WALK = new URLSearchParams(location.search).get("walk") !== "0";
 // Fishing (William, 20 Dec): LIVE for all (rulebook "Fishing"); ?fish=0 hides it.
 const FISH = new URLSearchParams(location.search).get("fish") !== "0";
 // No Boating (William, 24 Dec 2026): the app is for activities that launch from the beach.
-const ACTS_ALL = { swim: "Swimming", sup: "Paddleboarding", kayak: "Kayaking", sail: "Dinghy sailing", dive: "Diving", ...(WALK ? { walk: "Walking" } : {}), ...(FISH ? { fish: "Fishing" } : {}), surf: "Surfing" };
+const ACTS_ALL = { swim: "Swimming", sup: "Paddleboarding", kayak: "Kayaking", sail: "Dinghy sailing", dive: "Diving", kite: "Kitesurfing", ...(WALK ? { walk: "Walking" } : {}), ...(FISH ? { fish: "Fishing" } : {}), surf: "Surfing" };
 // A beach can list only the activities it's used for (BEACH.acts), in that order; otherwise all of them.
 const ACTS = BEACH.acts ? Object.fromEntries([...BEACH.acts, ...(WALK ? ["walk"] : []), ...(FISH ? ["fish"] : [])].map(k => [k, ACTS_ALL[k]])) : ACTS_ALL;   // Surfing last: it only works at some beaches
+// Every beach lists kitesurfing, but we don't hold each council's rules, so the card says they exist.
+const KITE_NOTE = `<p class="disc">Some beaches have kitesurfing zones, seasonal limits or bans. This app doesn't show them.</p>`;
 const VERDICT = ["Easier", "Moderate", "Challenging"];   // describes the conditions, never a go / no-go (William's rule)
 let act = localStorage.getItem("tc-act") || "swim"; if (!ACTS[act]) act = Object.keys(ACTS)[0];
 // A tide race beach opens on Boating the first time (William: Portland Bill is for boaters above all).
@@ -2025,15 +2040,15 @@ function planAt(a, T) {
   // under 0.5m an i (body height); 0.5-1m an i plus getting in and out; over 1m a warning; over 1.8m adds stronger rip currents.
   // Sources and the height conversion (an estimate): rulebook "Getting in and out".
   // Paddleboarding (William, 24 Dec 2026): the same heights as swimming; its own warning words.
-  if (x != null && (a === "swim" || a === "sup" || a === "kayak" || a === "sail")) {   // kayaking and dinghy sailing too (William, 24 Dec 2026)
+  if (x != null && (a === "swim" || a === "sup" || a === "kayak" || a === "sail" || a === "kite")) {   // kayaking and dinghy sailing too (William, 24 Dec 2026); kitesurfing 26 Dec 2026
     const xr = Math.round(x * 10) / 10;   // compare what people see (1.04 shows as 1.0m, so it's still "up to 1m")
     if (xr <= 1.0) add(0, `Waves up to ${metres(x)}: ${bodyHigh(x)}${x >= 0.5 ? ". Be careful getting in and out: if the waves break on a steep bank there's a risk of getting knocked over" : ""}`, "i");
-    else add(xr > 1.8 ? 2 : 1, `Waves up to ${metres(x)}: ${a === "sup" ? "hard to stay standing, and the board can hit you in the shallows" : a === "kayak" ? "a risk of capsizing, especially getting in and out through the breaking waves" : a === "sail" ? "harder to keep the boat flat, launch, land and recover after a capsize" : "a risk of being knocked over, hard getting in and out"}${xr > 1.8 ? ", and stronger rip currents" : ""}`); }
+    else add(xr > 1.8 ? 2 : 1, `Waves up to ${metres(x)}: ${a === "sup" ? "hard to stay standing, and the board can hit you in the shallows" : a === "kayak" ? "a risk of capsizing, especially getting in and out through the breaking waves" : a === "sail" ? "harder to keep the boat flat, launch, land and recover after a capsize" : a === "kite" ? "harder to launch, land and get out through the breaking waves, and a dropped kite can be rolled up by them" : "a risk of being knocked over, hard getting in and out"}${xr > 1.8 ? ", and stronger rip currents" : ""}`); }
   else if (x != null && ENTRY[a] && a !== "dive" && a !== "surf") {   // diving has its own wave lines (24 Dec 2026) const p = hr.p ?? 6, shore = BEACH.shoreK ?? 1;
     const e = x * (p >= 10 ? 1.3 : p >= 8 ? 1.15 : 1) * shore, l = band(e, ...ENTRY[a]), how = a === "swim" || a === "dive" ? "getting in and out" : "launching and landing";
     add(l, l === 0 ? `Entry and exit: small waves at the shore (up to ${metres(x)})` : `Waves up to ${metres(x)}${hr.p != null && p >= 8 ? ` with ${[8, 11, 18].includes(Math.round(p)) ? "an" : "a"} ${Math.round(p)}s period` : ""}: ${l === 1 ? "harder" : "difficult"} ${how}${BEACH.shoreWarn ?? ""}`); }
   // Long-period swell for swimming and paddleboarding (William, 24 Dec 2026): an i of its own from 12s, shown even beside a wave warning.
-  const SW = a === "swim" || a === "sup" || a === "kayak" || a === "sail" || a === "dive" || a === "surf";   // diving too (24 Dec 2026)   // lines carried over from swimming to paddleboarding and kayaking (24 Dec 2026)
+  const SW = a === "swim" || a === "sup" || a === "kayak" || a === "sail" || a === "dive" || a === "surf" || a === "kite";   // diving too (24 Dec 2026)   // lines carried over from swimming to paddleboarding and kayaking (24 Dec 2026)
   if (SW && x != null && hr.p != null && hr.p >= 12) add(0, `Long gaps between waves (${Math.round(hr.p)}s): powerful, with bigger sets after a calm spell`, "i");
   // Swimming (William, 24 Dec 2026): thunderstorms a warning, strong sun (UV 6+) an i.
   if (SW && hr.code != null && hr.code >= 95) add(2, "Thunderstorms: lightning is dangerous in and near the water");
@@ -2094,6 +2109,18 @@ function planAt(a, T) {
     else { if (F >= 5) add(1, `Cross-shore wind, F${F}: powerful and tiring`); else if (F === 4) add(0, "Cross-shore wind, F4: a fresh breeze", "i"); }
     if (hr.g != null && bft(hr.g) >= 6) add(1, `Gusts to ${kn(g)}kn: sudden gusts can capsize you`);
     if (S && stg !== 0 && sk >= 0.93) add(0, `The stream is running ${sdir}: it will carry you along the beach, and it's harder to sail back against`, "i");
+    if (BEACH.race) { const rc = raceAt(T); if (rc && rc.lv >= 1) add(2, `${BEACH.race} ${RACE_WORDS[rc.lv]}: overfalls and fast, rough water`); }
+  } else if (a === "kite") {
+    // Kitesurfing (added 26 Dec 2026 at William's request; rulebook "Kitesurfing"), every beach, by Beaufort force of the average wind.
+    // The kite needs wind: F0-F3 an i (hard to relaunch). Offshore (cross-offshore included) F3+ a warning. Onshore and cross-shore
+    // F4-F5 an i, F6+ a warning. Gusts F7+ a warning. Streams: the shared rule, an i from about 0.5 knots.
+    const F = bft(hr.k);
+    if (rel === "offshore" && F >= 3) add(2, `Offshore wind, F${F}: it blows you out to sea if the kite comes down, and it's often gusty close to land`);
+    else if (F <= 3) add(0, `Light wind, F${F}: a kite can drop into the water and be hard to relaunch`, "i");
+    else if (rel === "onshore") { if (F >= 6) add(1, `Onshore wind, F${F}: powerful, and it can drag you onto the beach`); else add(0, `Onshore wind, F${F}: it pushes you back towards the beach, with less room to launch and land`, "i"); }
+    else if (F >= 6) add(1, `Cross-shore wind, F${F}: powerful, and it can lift or drag you`); else add(0, `Cross-shore wind, F${F}: it pushes you along the beach`, "i");
+    if (hr.g != null && bft(hr.g) >= 7) add(1, `Gusts to ${kn(g)}kn: a sudden gust can lift or drag you`);
+    if (S && stg !== 0 && sk >= 0.93) add(0, `The stream is running ${sdir}: it will carry you along the beach`, "i");
     if (BEACH.race) { const rc = raceAt(T); if (rc && rc.lv >= 1) add(2, `${BEACH.race} ${RACE_WORDS[rc.lv]}: overfalls and fast, rough water`); }
   } else if (a === "boat") {
     // Boats at a tide race: the race sets the rating (likely calmest near slack, roughest with a hard stream against wind or swell).
@@ -2252,6 +2279,7 @@ function renderWarn(T, card) {
     // compared with the rest of that day's daylight, so on a rough day it can still carry warnings.
     + `<p class="best"><b>Optimum window ${dw === "today" || dw === "tomorrow" ? dw : "on " + dw}:</b> ${b ? `the lowest risk ${dw === "today" ? "of the day" : "that day"} is <b>${clock(b.start)}${b.end > b.start ? " to " + clock(b.end + HOUR) : ""}</b>, with ${b.n ? `${b.n} warning${b.n > 1 ? "s" : ""}` : "no warnings"}` : "no daylight hours left"}</p>`
     + (BEACH.actsNote ? `<p class="disc">${esc(BEACH.actsNote)}</p>` : "")
+    + (act === "kite" ? KITE_NOTE : "")
     + `<p class="disc">We never recommend doing something or not doing it. Conditions that are easy for one person can be challenging for someone else, depending on your <b>experience and skill</b>, <b>risk tolerance</b>, <b>fitness</b> and the <b>quality of your equipment</b>. Always look at the sea yourself.</p><p class="draft">Draft warnings for the beta.</p>`;
 }
 // ---------- Sea State Overview (William, 24 Dec 2026) ----------
@@ -2310,6 +2338,7 @@ function renderPlan(T) {
     + `<p class="best"><b>Optimum window ${dw === "today" ? "today" : "on " + dw}:</b> ${b ? (b.lv === 2 ? "none: <b>challenging</b> all day in daylight" : `${clock(b.start)}${b.end > b.start ? " to " + clock(b.end + HOUR) : ""}, <b>${VERDICT[b.lv].toLowerCase()}</b> conditions`) : "no daylight hours left"}</p>`
     + (ICONS === "flag" ? `<p class="key">${[[2, "serious dangers"], [1, "potential hazards"], [0, "gentle conditions"]].map(([l, t]) => `<span>${ICON_SVG.flag[l]}${t}</span>`).join("")}</p>` : "")
     + (BEACH.actsNote ? `<p class="disc">${esc(BEACH.actsNote)}</p>` : "")
+    + (act === "kite" ? KITE_NOTE : "")
     + `<p class="disc">We never recommend doing something or not doing it. Conditions that are easy for one person can be challenging for someone else, depending on your <b>experience and skill</b>, <b>risk tolerance</b>, <b>fitness</b> and the <b>quality of your equipment</b>. Always look at the sea yourself.</p><p class="draft">Draft ratings for the beta.</p>`;
 }
 $("actChips").addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (!b) return; act = b.dataset.act; localStorage.setItem("tc-act", act); renderPlan(viewAt()); });
@@ -2327,7 +2356,8 @@ function intensityRead(T) {
   if (ONCE) return [`<p>${rng != null && isFinite(rng) ? `The sea is rising and falling up to <b>${tideM(rng)}</b> between high and low water on this day.` : ""} The bar compares this day's tidal range with the last two weeks and the next few days: small on the left, big on the right.</p>`,
     `<h3>One tide a day</h3><p>Most coasts have two high waters a day. Along this part of the Gulf there's usually just one high and one low, and the tide is small. It's biggest when the moon is furthest north or south of the equator, and smallest about a week later, when it crosses the equator. Around then there can be two small tides in a day.</p>`,
     `<h3>What it means for you</h3><p>The sea level here changes slowly, and wind can move it as much as the tide does. A strong onshore wind can bring the water well up the beach at any time.</p>`];
-  const out = [`<p>${dw} moon is <b>${m}</b>, ${Math.round(a)} days after the last new moon.${word ? ` The tides are ${word}` : ""}${rng != null && isFinite(rng) ? `, with the sea rising and falling up to <b>${tideM(rng)}</b> between high and low water` : ""}${word ? "." : ""}</p>`,
+  const out = [(word ? `<p>The tides are ${word}${rng != null && isFinite(rng) ? `, with the sea rising and falling up to <b>${tideM(rng)}</b> between high and low water` : ""}.</p>` : "") +
+      `<p>${dw} moon is <b>${m}</b>, ${Math.round(a)} days after the last new moon.</p>`,
     `<p>The bar fills from weak neaps on the left to strong springs on the right. It compares this day's tidal range with the last two weeks and the next few days.</p>`,
     `<h3>Strong springs</h3><p>At <b>new moon</b> and <b>full moon</b>, the sun and the moon are in a line. The sun's pull adds to the moon's, so the tide waves that travel along our coasts are bigger: higher highs, lower lows, and the fastest tidal streams. The name has nothing to do with the season: the tide "springs up".</p>`,
     `<h3>Weak neaps</h3><p>At the <b>first quarter</b> and <b>last quarter</b> (the half moons), the sun pulls at right angles to the moon and partly cancels it out. The tide waves are smaller: lower highs, higher lows, and gentler streams.</p>`,
@@ -2339,16 +2369,16 @@ function intensityRead(T) {
 function openIntensity() {
   const T = viewAt();
   $("sheetTitle").textContent = dayWord(T) + " Tidal Intensity";
-  $("sheetBody").innerHTML = `<p class="when">${F_DAY.format(new Date(T))} at ${BEACH.place}</p>` + intensityRead(T).join("");
-  $("sheet").hidden = false; $("sheetClose").focus();
+  $("sheetBody").innerHTML = `<p class="when">${F_DAY.format(new Date(T))} at ${BEACH.place}</p>` + withLead(intensityRead(T));
+  showSheet();
 }
 $("gaugeBtn").addEventListener("click", openIntensity);
 $("gaugeTrack").addEventListener("click", openIntensity);
 function openFact(key) {
   const now = Date.now();
   $("sheetTitle").textContent = FACT_NAMES[key];
-  $("sheetBody").innerHTML = `<p class="when">${key === "water" || key === "uv" ? "Today, " + F_DAY.format(new Date(now)) : F_DAY.format(new Date(now)) + ", " + clock(now)} at ${BEACH.place}</p>` + FACT_READ[key]().join("");
-  $("sheet").hidden = false; $("sheetClose").focus();
+  $("sheetBody").innerHTML = `<p class="when">${key === "water" || key === "uv" ? "Today, " + F_DAY.format(new Date(now)) : F_DAY.format(new Date(now)) + ", " + clock(now)} at ${BEACH.place}</p>` + withLead(FACT_READ[key]());
+  showSheet();
 }
 $("facts").addEventListener("click", e => { const b = e.target.closest("[data-fact]"); if (b) openFact(b.dataset.fact); });
 // Why the sea may not match the forecast: one short note at the bottom of each element's pop-up (William, 23 Dec; rulebook P14).
@@ -2357,11 +2387,11 @@ const DISC = { streams: T => { const st = streamAt(T), b = streamAt(T - HOUR); r
 function openReading(key) {
   const T = viewAt();
   $("sheetTitle").textContent = NAMES[key];
-  $("sheetBody").innerHTML = `<p class="when">${F_DAY.format(new Date(T))}, ${clock(T)} at ${BEACH.place}</p>` + READ[key](T).join("") +
+  $("sheetBody").innerHTML = `<p class="when">${F_DAY.format(new Date(T))}, ${clock(T)} at ${BEACH.place}</p>` + withLead(READ[key](T)) +
     (DISC[key]?.(T) ? `<p class="when disc-note">${DISC[key](T)}</p>` : "") +
     (LESSONS[key] ? `<button type="button" class="learn-more" id="learnMore">Learn more about ${NAMES[key].toLowerCase()}</button>` : "");
   $("learnMore")?.addEventListener("click", () => openLesson(key));
-  $("sheet").hidden = false; $("sheetClose").focus();
+  showSheet();
 }
 // The stretches pop-up (wording approved by William, 20 Dec). Each stretch is drawn with the same figure as the scene, at one moment of its loop.
 const STRETCHES = [
@@ -2376,14 +2406,14 @@ function openStretch() {
   $("sheetBody").innerHTML = `<p>The sea is colder than your body, and cold muscles are stiff. A minute or two of gentle stretching on the beach warms up your shoulders, back and arms, loosens the joints and gives your breathing a chance to settle before the cold water hits. Whether you swim, paddle, sail or dive, these are the muscles that do the work in the first few minutes.</p>
 <p>Three quick stretches, about 15 seconds each. Move slowly, don't bounce, and ease off if anything hurts.</p>` +
     STRETCHES.map(([h, what, , how], i) => `<div style="display:flex;gap:12px;align-items:center;margin:10px 0">${figs[i]}<div><h3 style="margin:0 0 2px">${i + 1}. ${h}</h3><p style="margin:0 0 4px;font-size:14px"><b>${what}</b></p><p style="margin:0">${how}</p></div></div>`).join("");
-  $("sheet").hidden = false; $("sheetClose").focus();
+  showSheet();
 }
 document.addEventListener("click", e => { if (e.target.closest?.("#stretchTip")) openStretch(); });
 function openLesson(key) {
   const [title, parts] = LESSONS[key];
   $("sheetTitle").textContent = title;
   $("sheetBody").innerHTML = parts.map(([h, p]) => `<h3>${h}</h3><p>${p}</p>`).join("") + '<p class="draft">Draft lesson for the beta. Full animated lessons are coming.</p>';
-  $("sheet").hidden = false; $("sheetClose").focus();
+  showSheet();
 }
 
 
@@ -2627,15 +2657,25 @@ function wqAdvisoryHTML() {
   return (on.length ? on.map(p => `<p class="warn"><b>${p.st === "Advisory" ? "Swimming advisory" : esc(p.st)}</b> at a test point ${wqKm(p.km)}.</p>`).join("") : `<p><b>No advisory</b> at the ${n} ocean test point${n > 1 ? "s" : ""} within ${WQ_KM}km.</p>`)
     + (L.tested ? `<p>The latest test was on ${wqDay(L.tested)}. The water can change between tests.</p>` : "") + src;
 }
+// The key information at the top of the water quality pop-up: the rating, then what the live reports say (nothing if they can't tell).
+function wqLead() {
+  const n = WQ.near, L = wqLive?.list, P = wqLive?.points, by = s => L.find(x => x.state === s);
+  const rate = WQ.r ? `The official ${WQ.yr} rating here is <b>${WQ.r}</b>.` : WQ.us ? "" : `There's <b>no official rating</b> for ${esc(BEACH.place)}${n ? `. The nearest rated beach we have, ${esc(n.at)}, is <b>${n.r}</b>` : ""}.`;
+  const live = L ? (by("now") ? `A storm overflow ${wqKm(by("now").km)} is reported to be <b>releasing sewage now</b>.` : by("recent") ? `A storm overflow ${wqKm(by("recent").km)} is reported to have <b>released sewage in the last 48 hours</b>.`
+      : L.length && L.every(x => x.state === "none") ? `No sewage release has been reported within ${WQ_KM}km in the last 48 hours.` : "")
+    : P ? (P.some(p => p.on) ? `There's a <b>swimming advisory</b> ${wqKm(P.find(p => p.on).km)}.` : `There's <b>no swimming advisory</b> within ${WQ_KM}km.`) : "";
+  const t = [rate, live].filter(Boolean).join(" ");
+  return t ? `<p class="lead">${t}</p>` : "";
+}
 function openWater() {
   const body = () => {
     const n = WQ.near, how = `<p>This is a rating for the year, not a reading of today's water. It's worked out from samples taken over up to four bathing seasons.</p>`;
     const rate = WQ.r ? `<p><b>${WQ.r}</b>, the official ${WQ.yr} rating for ${esc(WQ.at)}${WQ.km >= 0.5 ? `. The samples are taken ${wqKm(WQ.km).replace(" away", " along the coast")}` : ""}.</p>${how}<p class="when">Excellent, Good, Sufficient or Poor. Source: ${wqLink(WQ.src)}.</p>`
       : WQ.us ? `<p>The US doesn't give beaches a yearly rating. North Carolina tests the water and posts a swimming advisory when there are too many bacteria: weekly from April to September, and less often in winter.</p>`
       : `<p><b>No official rating.</b> We don't have a yearly rating for ${esc(BEACH.place)}. That doesn't tell you whether the water is clean.</p>${n ? `<p>The nearest rated beach we have is <b>${esc(n.at)}</b>, ${wqKm(n.km)}: <b>${n.r}</b> (${n.yr}). It's a different stretch of coast, so the water here may be cleaner or dirtier.</p>${how}` : `<p>The nearest rated beach we have is more than ${WQ_NEAR_KM}km away, too far to tell you about the water here.</p>`}<p class="when">${n ? "Excellent, Good, Sufficient or Poor. " : ""}Source: ${wqLink(WQ.src)}.</p>`;
-    $("sheetBody").innerHTML = `<h3>${WQ.us ? "Swimming advisories" : "Yearly rating"}</h3>${rate}` + (WQ.us ? wqAdvisoryHTML() : `<h3>Sewage releases nearby</h3>` + (WQ_FEED[WQ.co] || WQ_OTHER[WQ.co] ? `<p>Storm overflows can release rainwater mixed with untreated sewage after heavy rain.</p>` : "") + wqOverflowHTML()) +
+    $("sheetBody").innerHTML = `${wqLead()}<h3>${WQ.us ? "Swimming advisories" : "Yearly rating"}</h3>${rate}` + (WQ.us ? wqAdvisoryHTML() : `<h3>Sewage releases nearby</h3>` + (WQ_FEED[WQ.co] || WQ_OTHER[WQ.co] ? `<p>Storm overflows can release rainwater mixed with untreated sewage after heavy rain.</p>` : "") + wqOverflowHTML()) +
       `<p class="when disc-note">Nobody measures the water here live. Pollution can also come from rivers, streams, farmland and streets, most often after heavy rain, so ${WQ.us ? "no advisory" : "no reported release"} doesn't mean clean water.</p>`; };
-  $("sheetTitle").textContent = "Water quality"; body(); $("sheet").hidden = false; $("sheetClose").focus({ preventScroll: true });
+  $("sheetTitle").textContent = "Water quality"; body(); showSheet();
   loadWq().then(() => { if (!$("sheet").hidden && $("sheetTitle").textContent === "Water quality") body(); });
 }
 $("tubeBtn").addEventListener("click", openWater); drawTube();
@@ -2689,7 +2729,7 @@ function openSeaScan() {
     `<label class="primary sc-take">Take a photo<input type="file" id="scFile" accept="image/*" capture="environment" hidden></label>` +
     (SEASCAN_URL ? `<p class="when">Your photo is sent to be read by Claude (Anthropic's AI) and isn't kept by Tidal Compass.</p>` : `<p class="when">Preview: reading the photo itself is switched on once the SeaScan server is set up.</p>`);
   $("scFile").addEventListener("change", e => { const f = e.target.files?.[0]; if (f) readSeaPhoto(f); });
-  $("sheet").hidden = false; $("sheetClose").focus();
+  showSheet();
 }
 async function readSeaPhoto(file) {
   const T = Date.now(), body = $("sheetBody");
@@ -2725,13 +2765,13 @@ const tabPreview = k => { const q = new URLSearchParams(location.search).get(k);
   try { if (q === "1") localStorage.setItem("tc-" + k, "1"); if (q === "0") localStorage.removeItem("tc-" + k); return !!localStorage.getItem("tc-" + k); } catch { return q === "1"; } };
 const COACH_PREVIEW = TAB_OPEN.coaches || tabPreview("coaches");   // false = "COMING SOON"
 const COMING_SOON = `<p>COMING SOON</p>`;
-// Kitesurfing is a Coach Finder button only (William, 24 Dec 2026): Risk Awareness has no kitesurfing rules.
+// Kitesurfing is in Risk Awareness too since 26 Dec 2026; added again here for beaches with their own short list (Portland Bill).
 // No Walking or Fishing here (William, 24 Dec 2026: "you don't typically get coaches for these"); they stay in Kit Store and Risk Awareness.
 const COACH_ACTS = Object.fromEntries([...Object.entries(ACTS).filter(([k]) => k !== "walk" && k !== "fish"), ["kite", "Kitesurfing"]]);
 // ?coach=<name-in-lower-case> opens that coach's profile, for the link in their email (same slug rule as ?brand=).
 let coachLink = TAB_OPEN.coaches ? new URLSearchParams(location.search).get("coach") : null;
 if (coachLink) document.head.insertAdjacentHTML("beforeend", `<meta name="robots" content="noindex">`);
-let coachAct = act, coachFrom = null, coachOpen = null, coachY = 0;   // coachY = where the list was scrolled to; coachFrom = the person's own location once they share it
+let coachAct = "all", coachFrom = null, coachOpen = null, coachY = 0;   // coachY = where the list was scrolled to; coachFrom = the person's own location once they share it
 // Unclaimed listings show only public facts (name, town, activities, website); photos, bio and reviews only once the
 // coach claims their listing. Featured (paid) listings are always claimed. Made-up sample coaches, placed around whichever beach is shown (dx, dy in km east and north of it).
 // Real listings (William, 24 Dec 2026: "only use my existing sea sense coaches", "for now we can feature them but without
@@ -2756,14 +2796,20 @@ const SAMPLE_COACHES = [...SEA_SENSE];
 // Everyone else from the coach sheet with their own website (William, 24 Dec 2026), added in groups, Kent first then clockwise.
 // Kept in coaches/coaches.json so the app stays small; off: true on a line takes that coach down straight away.
 let coachesMore = false;
-fetch("coaches/coaches.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : []).then(d => {
+// US and Canadian coaches (William, 24 Dec 2026) are in their own file and hidden until those countries are switched on.
+// ?na=1 shows them on that phone (remembered; ?na=0 turns it off). No photos or reviews until the coach gives permission.
+// Follows the beach list's own US and Canada switch (NA_LIVE / NA_SEEN, near the top); until that exists, only ?na=1 counts.
+const COACHES_NA = typeof NA_SEEN !== "undefined" ? NA_SEEN : tabPreview("na");
+const coachFile = f => fetch("coaches/" + f, { cache: "no-cache" }).then(r => r.ok ? r.json() : []).then(d => {
   SAMPLE_COACHES.push(...d.filter(c => !c.off && c.lat != null).map(c => ({ ...c, claimed: false })));
-}).catch(() => {}).finally(() => { coachesMore = true; if ($("coachView") && !$("coachView").hidden) renderCoach(); });
+}).catch(() => {});
+Promise.all(["coaches.json", ...(COACHES_NA ? ["coaches-na.json"] : [])].map(coachFile))
+  .then(() => LIST.ready).finally(() => { coachesMore = true; if ($("coachView") && !$("coachView").hidden) renderCoach(); });   // the beach list gives the clockwise order
 const BIO = { swim: "open water swimming, from first dips to longer sea swims", sup: "paddleboarding, from first strokes to sea trips", kayak: "sea kayaking, from sheltered bays to coastal journeys",
   sail: "dinghy sailing, from first sails to racing", dive: "scuba diving, from try-dives to advanced courses", surf: "surfing, from foam boards to green waves", boat: "powerboat handling and passage planning",
   walk: "guided coastal walks, from rock pools to cliff paths", fish: "sea angling, from first casts off the beach to rock and boat fishing" };
 const REVIEWS = [["Really clear about how the tide and streams work here.", 5], ["Patient, friendly and well organised.", 5], ["Great session, learned a lot about reading the sea.", 4]];
-const coachKm = c => { const o = coachFrom ?? SPOT, lat = c.lat ?? SPOT.lat + c.dy / 111.2, lon = c.lon ?? SPOT.lon + c.dx / (111.2 * Math.cos(SPOT.lat * Math.PI / 180));
+const coachKm = c => { const o = (coachAt?.near === "me" && coachFrom) || SPOT, lat = c.lat ?? SPOT.lat + c.dy / 111.2, lon = c.lon ?? SPOT.lon + c.dx / (111.2 * Math.cos(SPOT.lat * Math.PI / 180));
   const r = Math.PI / 180, a = Math.sin((lat - o.lat) * r / 2) ** 2 + Math.cos(o.lat * r) * Math.cos(lat * r) * Math.sin((lon - o.lon) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(a)); };
 const kmText = km => IMP ? (km < 1.61 ? "under 1 mile" : km < 16.1 ? (km / 1.609344).toFixed(1) + " miles" : Math.round(km / 1.609344) + " miles") : km < 1 ? "under 1km" : km < 10 ? km.toFixed(1) + "km" : Math.round(km) + "km";
 // Placeholder pictures (drawn, not photos): a head-and-shoulders portrait, and simple sea scenes for the profile.
@@ -2813,29 +2859,85 @@ const tileAct = c => c.acts.includes(coachAct) ? coachAct : c.acts[0];
 const initials = (c, size) => `<svg class="coach-photo" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#FFFFFF8C" stroke="#20243F33"/><text x="32" y="40" text-anchor="middle" font-size="22" font-weight="700" fill="#20243F" font-family="-apple-system, Helvetica, Arial, sans-serif">${esc(c.name.split(" ").map(w => w[0]).join(""))}</text></svg>`;
 const seaPic = (c, i) => `<svg class="coach-pic" viewBox="0 0 120 80" role="img" aria-label="Sample photo"><rect width="120" height="80" fill="hsl(${c.hue + i * 12},65%,${80 - i * 6}%)"/><rect y="34" width="120" height="46" fill="hsl(${c.hue + i * 8},60%,${42 + i * 4}%)"/><path d="M0 50q15-6 30 0t30 0 30 0 30 0" stroke="#fff" stroke-opacity=".6" stroke-width="2" fill="none"/><path d="M0 64q15-6 30 0t30 0 30 0 30 0" stroke="#fff" stroke-opacity=".4" stroke-width="2" fill="none"/>${i === 1 ? '<circle cx="86" cy="18" r="8" fill="#FFD700"/>' : ""}</svg>`;
 const stars = n => "★★★★★".slice(0, Math.round(n)) + "☆☆☆☆☆".slice(0, 5 - Math.round(n));
-function coachList() {
-  const list = SAMPLE_COACHES.filter(c => c.acts.includes(coachAct)).map(c => ({ ...c, km: coachKm(c) })).sort((a, b) => a.km - b.km);
-  const f = list.find(c => c.featured && c.claimed);   // one paid Featured spot at the top, clearly labelled; the rest closest first
-  return f ? [f, ...list.filter(c => c !== f)] : list;
+// Coach Finder starts with a menu, like the beach one (William, 24 Dec 2026): country, then region, then its coaches, clockwise
+// round the coast. Each coach's country and region are in coaches.json; one without them takes those of the nearest app beach.
+// coachAt: null = the menu, { country } = its regions, { country, region } or { country, all: true } = coaches there,
+// { near: "beach" | "me" } = closest first.
+const COACH_PAGE = 30;
+let coachAt = null, coachMax = COACH_PAGE, coachErr = "", coachTry = 0;
+const coachSpot = new Map();   // coach id: { at: place in the clockwise beach list, country, region }
+const coachWhere = c => { if (!coachSpot.has(c.id)) { const cos = Math.cos(c.lat * Math.PI / 180), far = b => (b.lat - c.lat) ** 2 + ((b.lon - c.lon) * cos) ** 2;
+    const at = LIST.all.reduce((m, b, i) => far(b) < far(LIST.all[m]) ? i : m, 0); coachSpot.set(c.id, { at, ...(c.country ? { country: c.country, region: c.region ?? null } : whereIs(LIST.all[at])) }); }
+  return coachSpot.get(c.id); };
+const clockwise = l => l.map(c => [coachWhere(c).at, c]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+const coachesIn = (country, region) => clockwise(SAMPLE_COACHES.filter(c => { const w = coachWhere(c); return w.country === country && (!region || w.region === region); }));
+const coachRegions = country => [...new Set(coachesIn(country).map(c => coachWhere(c).region))];
+const coachCount = n => n + (n === 1 ? " coach" : " coaches");
+const coachFind = q => clockwise(SAMPLE_COACHES.filter(c => { const w = coachWhere(c); return plain([c.name, c.org, c.town, w.region ?? "", w.country, ...c.acts.map(a => COACH_ACTS[a] ?? "")].join(" ")).includes(q); }));
+const coachPlace = () => coachAt.near ? (coachAt.near === "me" ? "Closest to me" : `Closest to ${BEACH.name}`) : coachAt.region ?? coachAt.country;
+function coachGo(to) { coachAt = to; coachOpen = null; coachMax = COACH_PAGE; coachErr = ""; coachTry++; $("coachInput").value = ""; if (to?.near === "me" && !coachFrom) coachLocate(); renderCoach(); scrollTo(0, 0); $("coachTitle").focus({ preventScroll: true }); }
+// Asked for only when "Closest to me" is tapped; never sent or kept.
+function coachLocate() { const id = ++coachTry, at = new URLSearchParams(location.search).get("at")?.split(",").map(Number); coachErr = "";
+  const done = (pos, err = "") => { if (id !== coachTry) return; coachFrom = pos; coachErr = err; renderCoach(); };
+  if (at?.length === 2 && at.every(isFinite)) { coachFrom = { lat: at[0], lon: at[1] }; return; }   // tests, as in findLocate
+  if (!navigator.geolocation) { coachErr = "none"; return; }
+  navigator.geolocation.getCurrentPosition(p => done({ lat: p.coords.latitude, lon: p.coords.longitude }), e => done(null, e.code === 1 ? "denied" : "none"), { maximumAge: 600000, timeout: 15000 }); }
+const coachCard = (c, km) => `<div class="coach-item${c.featured && c.claimed ? " feat" : ""}">${c.featured && c.claimed ? '<span class="coach-feat">Featured (paid)</span>' : ""}` +
+  `${c.claimed ? coachPhoto(c, 64) : coachThumb(c, 64)}<div class="coach-txt"><b>${esc(c.name)}</b><span>${esc(c.org)}</span><span class="coach-meta">${esc(c.town)}${km == null ? "" : ` · ${kmText(km)} away`}${c.claimed ? ` · <span class="coach-stars" aria-hidden="true">★</span> ${c.rating.toFixed(1)}` : ""}</span></div>` +
+  `<button type="button" class="coach-profile" data-coach="${c.id}">Profile</button></div>`;
+const coachCards = l => { const f = l.find(c => c.featured && c.claimed), near = coachAt?.near;   // one paid Featured spot at the top, clearly labelled
+  const all = f ? [f, ...l.filter(c => c !== f)] : l;
+  return all.slice(0, coachMax).map(c => coachCard(c, near ? coachKm(c) : null)).join("") + (all.length > coachMax ? `<button type="button" class="learn-more" data-more>Show more</button>` : ""); };
+// The menu, a country's regions, search results, or a list of coaches with the activity buttons above it.
+function coachBrowse() {
+  const q = plain($("coachInput").value.trim()), card = html => { $("coachCard").innerHTML = html; }, list = coachAt && (coachAt.near || coachAt.region || coachAt.all);
+  const back = !coachAt ? "" : coachAt.region || (coachAt.all && coachRegions(coachAt.country).length > 1) ? coachAt.country : "all countries";
+  $("coachNav").innerHTML = back ? backStrip("coachUp", back) : "";
+  $("coachUp")?.addEventListener("click", () => coachGo(back === "all countries" ? null : { country: coachAt.country }));
+  $("coachTitle").textContent = coachAt ? coachPlace() : "Coach Finder";
+  $("coachSearch").hidden = !!list; $("coachChips").hidden = true;
+  $("coachSub").textContent = !coachAt ? "A list of independent coaches, clubs and schools" : coachAt.near ? "Distances are in a straight line" : list ? "Listed clockwise around the coast" : "Choose a region";
+  if (!coachesMore) { card(`<p>Finding coaches…</p>`); return; }
+  if (!list && q) { const hits = coachFind(q); $("coachSub").textContent = hits.length ? `${coachCount(hits.length)} found` : "No coaches found";
+    card(hits.length ? coachCards(hits) : `<p>Try a town, a county or an activity.</p>`); return; }
+  if (!coachAt) { const has = new Set(SAMPLE_COACHES.map(c => coachWhere(c).country));
+    card(`<ul class="results">${menuRow('data-near="me"', "Closest to me", "", "near")}${menuRow('data-near="beach"', `Closest to ${BEACH.name}`, "", "near")}</ul><h3>Country or region</h3><ul class="results">` +
+      [...new Set([...COUNTRIES, ...has])].filter(c => has.has(c)).map(c => menuRow(`data-country="${esc(c)}"`, c, coachCount(coachesIn(c).length))).join("") + `</ul>`); return; }
+  if (!list) { const l = coachesIn(coachAt.country);
+    card(`<ul class="results">${menuRow("data-all", `All of ${coachAt.country === "USA" ? "the USA" : coachAt.country}`, coachCount(l.length))}` +
+      coachRegions(coachAt.country).map(r => menuRow(`data-region="${esc(r)}"`, r, coachCount(l.filter(c => coachWhere(c).region === r).length))).join("") + `</ul>`); return; }
+  if (coachAt.near === "me" && !coachFrom) { card(coachErr ? `<p>${coachErr === "denied" ? "Your phone isn't sharing its location with this app. On an iPhone, open Settings, Privacy & Security, Location Services, Safari Websites, and choose While Using the App." : "Your phone couldn't find its location. Try again, or choose a country or region instead."}</p><button type="button" class="learn-more" data-again>Try again</button>` : `<p>Finding the coaches closest to you…</p>`); return; }
+  const here = coachAt.near ? SAMPLE_COACHES.map(c => [coachKm(c), c]).sort((a, b) => a[0] - b[0]).map(x => x[1]) : coachesIn(coachAt.country, coachAt.region);
+  // Only activities somebody here teaches, so no button leads to an empty list.
+  const acts = Object.entries(COACH_ACTS).filter(([k]) => here.some(c => c.acts.includes(k))), on = acts.some(([k]) => k === coachAct) ? coachAct : "all";
+  $("coachChips").hidden = false;
+  $("coachChips").innerHTML = [["all", "All"], ...acts].map(([k, n]) => `<button type="button" class="chip${k === on ? " on" : ""}" data-act="${k}" aria-pressed="${k === on}">${n}</button>`).join("");
+  const lit = $("coachChips").querySelector(".on"); $("coachChips").scrollLeft = Math.max(0, lit.offsetLeft - $("coachChips").offsetLeft - 60);   // the chosen activity is always in sight
+  card(coachCards(on === "all" ? here : here.filter(c => c.acts.includes(on))));
 }
+$("coachChips").addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (!b) return; coachAct = b.dataset.act; coachMax = COACH_PAGE; renderCoach(); $("coachChips").querySelector(".on")?.focus({ preventScroll: true }); });
+$("coachInput").addEventListener("input", () => { coachMax = COACH_PAGE; renderCoach(); });
+$("coachCard").addEventListener("click", e => { const d = e.target.closest("button")?.dataset; if (!d) return;
+  if (d.near) coachGo({ near: d.near });
+  else if (d.country) coachGo(coachRegions(d.country).length > 1 ? { country: d.country } : { country: d.country, all: true });
+  else if (d.region) coachGo({ country: coachAt.country, region: d.region });
+  else if ("all" in d) coachGo({ country: coachAt.country, all: true });
+  else if ("again" in d) { coachLocate(); renderCoach(); }
+  else if ("more" in d) { coachMax += COACH_PAGE; renderCoach(); }
+  else if (d.coach) { coachY = scrollY; coachOpen = +d.coach; renderCoach(); scrollTo(0, 0); } });
 // The one strip on top of a coach or brand profile, in place of the page's title (William, 24 Dec 2026).
 const backStrip = (id, page) => `<button type="button" class="back-strip" id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5.5 4.5 12l6.5 6.5"/></svg>Back to ${page}</button>`;
 function renderCoach() {
-  $("coachSub").textContent = COACH_PREVIEW ? `A list of independent coaches, clubs and schools, closest to ${coachFrom ? "you" : BEACH.name} first` : `Qualified coaches, clubs and schools near ${BEACH.name}`;
-  if (!COACH_ACTS[coachAct]) coachAct = Object.keys(COACH_ACTS)[0];
-  $("coachChips").innerHTML = Object.entries(COACH_ACTS).map(([k, n]) => `<button type="button" class="chip${k === coachAct ? " on" : ""}" data-act="${k}" aria-pressed="${k === coachAct}">${n}</button>`).join("");
-  $("coachChips").querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => { coachAct = b.dataset.act; coachOpen = null; renderCoach(); }));
-  $("coachChips").hidden = $("coachTitle").hidden = $("coachSub").hidden = !!coachOpen || !COACH_PREVIEW;
+  $("coachChips").hidden = $("coachSearch").hidden = $("coachTitle").hidden = $("coachSub").hidden = !!coachOpen || !COACH_PREVIEW; $("coachNav").innerHTML = "";
   if (!COACH_PREVIEW) { $("coachCard").className = "coming-soon"; $("coachCard").innerHTML = COMING_SOON; return; }
   $("coachCard").className = "coach-list";
-  const banner = "";   // preview line taken out (William, 24 Dec 2026)
   if (coachLink) { const slug = n => n.toLowerCase().replace(/&/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const l = SAMPLE_COACHES.find(x => slug(x.name) === coachLink); if (l || coachesMore) coachLink = null;
-    if (l) { coachAct = l.acts[0]; coachOpen = l.id; renderCoach(); return; } }
+    if (l) { coachOpen = l.id; renderCoach(); return; } }
   if (coachOpen) { const c = SAMPLE_COACHES.find(x => x.id === coachOpen), km = coachKm(c);
-    const back = backStrip("coachBack", "Coach Finder");
+    const back = backStrip("coachBack", coachAt ? coachPlace().replace(/^C/, coachAt.near ? "c" : "C") : "Coach Finder"), away = coachAt?.near ? ` · ${kmText(km)} away` : "";
     if (!c.claimed) { $("coachCard").innerHTML = back +
-      `<div class="coach-head">${coachThumb(c, 88)}<div><h2>${esc(c.name)}</h2><p>${esc(c.org)}</p><p class="coach-meta">${esc(c.town)} · ${kmText(km)} away</p></div></div>` +
+      `<div class="coach-head">${coachThumb(c, 88)}<div><h2>${esc(c.name)}</h2><p>${esc(c.org)}</p><p class="coach-meta">${esc(c.town)}${away}</p></div></div>` +
       (c.hero ? coachImg(c.hero, "coach-hero", c.name) : "") + (c.pics?.length ? `<div class="coach-pics">${c.pics.map(p => coachImg(p, "coach-pic", c.name)).join("")}</div>` : "") +
       (c.hero || c.pics ? `<p class="coach-meta">Photos from ${esc(c.name)}\u2019s own website.</p>` : "") +
       (c.bio ? `<h3 class="coach-h">About</h3><p class="coach-about">${esc(c.bio)}</p>` : "") +
@@ -2845,7 +2947,7 @@ function renderCoach() {
       `<p class="draft">Tidal Compass lists coaches; it doesn't vouch for them, so check their qualifications and insurance.</p>`;
       $("coachBack").addEventListener("click", () => { const y = coachY; coachOpen = null; renderCoach(); scrollTo(0, y); }); return; }
     $("coachCard").innerHTML = back +
-      `<div class="coach-head">${coachPhoto(c, 88)}<div><h2>${esc(c.name)}</h2><p>${esc(c.org)}</p><p class="coach-meta">${kmText(km)} away · <span class="coach-stars" aria-label="${c.rating} out of 5">${stars(c.rating)}</span> ${c.rating.toFixed(1)} (${c.n})</p></div></div>` +
+      `<div class="coach-head">${coachPhoto(c, 88)}<div><h2>${esc(c.name)}</h2><p>${esc(c.org)}</p><p class="coach-meta">${esc(c.town)}${away} · <span class="coach-stars" aria-label="${c.rating} out of 5">${stars(c.rating)}</span> ${c.rating.toFixed(1)} (${c.n})</p></div></div>` +
       `<div class="coach-pics">${[0, 1, 2].map(i => seaPic(c, i)).join("")}</div>` +
       `<h3>About</h3><p>${esc(c.name.split(" ")[0])} coaches ${c.acts.map(a => BIO[a]).filter(Boolean).slice(0, 2).join(", and ")}. Sessions for individuals, families and groups, all year round.</p>` +
       `<p><b>Activities:</b> ${c.acts.map(a => ACTS_ALL[a] ?? COACH_ACTS[a]).filter(Boolean).join(", ")}</p>` +
@@ -2853,16 +2955,8 @@ function renderCoach() {
       `<h3>Links</h3><div class="coach-links"><span>Website</span><span>Instagram</span><span>Facebook</span></div>` +
       `<p class="draft">Sample profile: the links don't go anywhere. Coaches will write their own profiles. Tidal Compass lists coaches; it doesn't vouch for them, so check their qualifications and insurance.</p>`;
     $("coachBack").addEventListener("click", () => { const y = coachY; coachOpen = null; renderCoach(); scrollTo(0, y); }); return; }
-  const list = coachList();
-  $("coachCard").innerHTML = banner + (list.length ? list.map((c, i) => `<div class="coach-item${c.featured && i === 0 ? " feat" : ""}">${c.featured && i === 0 ? '<span class="coach-feat">Featured (paid)</span>' : ""}` +
-      `${c.claimed ? coachPhoto(c, 64) : coachThumb(c, 64)}<div class="coach-txt"><b>${esc(c.name)}</b><span>${esc(c.org)}</span><span class="coach-meta">${esc(c.town)} · ${kmText(c.km)} away${c.claimed ? ` · <span class="coach-stars" aria-hidden="true">★</span> ${c.rating.toFixed(1)}` : ""}</span></div>` +
-      `<button type="button" class="coach-profile" data-coach="${c.id}">Profile</button></div>`).join("")
-      : `<p>No ${esc(COACH_ACTS[coachAct].toLowerCase())} coaches listed near here yet.</p>`) +
-    (coachFrom ? "" : `<button type="button" class="learn-more" id="coachNear">Sort by distance from me</button>`) +
-    (REVIEWS_PREVIEW ? `<button type="button" class="learn-more" id="coachRev">Preview the review pop-up</button>` : "");
-  $("coachCard").querySelectorAll("[data-coach]").forEach(b => b.addEventListener("click", () => { coachY = scrollY; coachOpen = +b.dataset.coach; renderCoach(); scrollTo(0, 0); }));
-  $("coachRev")?.addEventListener("click", () => openReviewPrompt("coach"));
-  $("coachNear")?.addEventListener("click", () => navigator.geolocation?.getCurrentPosition(p => { coachFrom = { lat: p.coords.latitude, lon: p.coords.longitude }; renderCoach(); }, () => {}, { maximumAge: 600000, timeout: 10000 }));
+  coachBrowse();
+  if (REVIEWS_PREVIEW) { $("coachCard").insertAdjacentHTML("beforeend", `<button type="button" class="learn-more" id="coachRev">Preview the review pop-up</button>`); $("coachRev").addEventListener("click", () => openReviewPrompt("coach")); }
 }
 // ---------- Kit Store (William, 20 Dec 2026) ----------
 // Same pattern as Coach Finder: pick an activity, then one card per brand selling kit for it, A to Z.
@@ -2897,13 +2991,23 @@ const kitWord = () => kitAct === "beach" ? "Beach Life" : KIT_ACTS[kitAct].toLow
 let kitAct = act, kitOpen = null, kitY = 0, kitColour = 0;   // kitOpen = the brand whose profile is showing; kitY = where the list was scrolled to
 let kitBrands = null, kitLoading = false;
 const byName = (a, b) => a.name.localeCompare(b.name, "en-GB");
-const kitList = () => (kitBrands || []).filter(b => b.acts.includes(kitAct)).sort(byName);
+// Which country's brands (William, 24 Dec 2026: US and Canada in the first launch). Hidden with the US and Canadian beaches: the menu shows only
+// when NA_SEEN (top of this file) is on. It opens on the country of the beach shown, and nothing is kept on the phone.
+// kit/brands-na.json: `shops` = the brand's own shop in the US or Canada, `brands` = the ones sold there but not listed for the UK and Ireland.
+const KIT_LANDS = { UK: "UK and Ireland", US: "USA", CA: "Canada" };
+let kitLand = NA_SEEN && KIT_LANDS[BEACH.country] ? BEACH.country : "UK";
+// In the US and Canada a page has the name, our own words and that country's shop only. No logo, photos, products or reviews from the
+// brand's website until the brand says yes (US courts can award damages per picture), and no £ price or UK buying notes.
+const kitThere = b => { const own = b.name.replace(/ UK$/, ""); return { name: own, acts: b.acts, cats: b.cats, what: b.what, from: own === b.name ? b.from : undefined, about: own === b.name ? b.about?.split(/(?<=\.) /).filter(t => !/\bUK\b/.test(t)).join(" ") : undefined, url: b.shops[kitLand] }; };
+const kitSold = () => kitLand === "UK" ? (kitBrands || []).filter(b => !b.na) : (kitBrands || []).filter(b => b.shops?.[kitLand]).map(kitThere);
+const kitList = () => kitSold().filter(b => b.acts.includes(kitAct)).sort(byName);
 // no-cache = always ask the site if the list has changed: an older saved copy has no categories (seen on an iPhone, 24 Dec 2026).
 function loadKit() {
   if (kitLoading) return;
   kitLoading = true;
-  fetch("kit/brands.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(d => { kitBrands = d.filter(b => !b.hidden || KIT_DRAFTS); renderKit(); })   // hidden = kept on file, not shown: for now a short first list (24 Dec 2026)
+  const get = f => fetch("kit/" + f, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  Promise.all([get("brands.json"), NA_SEEN ? get("brands-na.json") : { shops: {}, brands: [] }])
+    .then(([d, na]) => { kitBrands = [...d.map(b => na.shops[b.name] ? { ...b, shops: na.shops[b.name] } : b), ...na.brands.map(b => ({ ...b, na: true }))].filter(b => !b.hidden || KIT_DRAFTS); renderKit(); })   // hidden = kept on file, not shown: for now a short first list (24 Dec 2026)
     .catch(() => { $("kitCard").innerHTML = `<p>The brands didn't load. Check your connection.</p><button type="button" class="learn-more" id="kitRetry">Try again</button>`;
       $("kitRetry").addEventListener("click", renderKit); })
     .finally(() => { kitLoading = false; });
@@ -2946,7 +3050,8 @@ function countVisit() {
 }
 // A beach counts once its forecast has been on screen for 5 seconds, so being moved on to the nearest beach doesn't count two.
 const countBeach = () => setTimeout(() => { if (!$("app").hidden && !document.hidden) tally("Beach", BEACH.name); }, 5000);
-const COUNT_NOTE = () => `<h3>Visitor counts</h3><p>To help us improve the app, it counts how many people open it each day, how many come back, and which beaches, pages and Kit Store brands they open. It doesn't record who you are. Brands may be shown their own totals.</p>` +
+const COUNT_NOTE = () => `<h3>Favourites and recent beaches</h3><p>The beaches you star and the last ones you looked at are kept on your phone so you can find them again. They aren't sent to us. To remove them, tap the location at the top of the app, then tap a star again or Clear recent beaches.</p>` +
+  `<h3>Visitor counts</h3><p>To help us improve the app, it counts how many people open it each day, how many come back, and which beaches, pages and Kit Store brands they open. It doesn't record who you are. Brands may be shown their own totals.</p>` +
   `<p>In the UK, your phone remembers the last day you opened the app and whether you'd been before, so returning visits can be counted. That stays on your phone. Outside the UK, nothing is kept on your phone for this. The counts go through Google Forms into our private Google Sheet.</p>` +
   `<label class="rev-check"><input type="checkbox" id="countOn"${countOff() ? "" : " checked"}> Count my visits</label>`;
 const wireCount = () => $("countOn").addEventListener("change", e => { try { if (e.target.checked) localStorage.removeItem("tc-count"); else { localStorage.setItem("tc-count", "off"); localStorage.removeItem("tc-visit"); } } catch {} });
@@ -3007,11 +3112,15 @@ function renderKit() {
   $("kitSub").textContent = KIT_LIVE ? `A list of brands selling ${kitWord()} kit` : "Brands selling kit for your activity";
   $("kitChips").innerHTML = Object.entries(KIT_LIVE ? KIT_ACTS : ACTS).map(([k, n]) => `<button type="button" class="chip${k === kitAct ? " on" : ""}" data-act="${k}" aria-pressed="${k === kitAct}">${n}</button>`).join("");
   $("kitChips").querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => { kitAct = b.dataset.act; kitOpen = null; renderKit(); }));
+  $("kitLandRow").hidden = !NA_SEEN || !!kitOpen || !KIT_LIVE;
+  $("kitLand").innerHTML = Object.entries(KIT_LANDS).map(([k, n]) => `<option value="${k}"${k === kitLand ? " selected" : ""}>${n}</option>`).join("");
+  $("kitLand").onchange = e => { kitLand = e.target.value; renderKit(); };
   $("kitChips").hidden = $("kitTitle").hidden = $("kitSub").hidden = !!kitOpen || !KIT_LIVE;   // a profile has only the "Back to Kit Store" strip on top (William)
   if (!KIT_LIVE) { $("kitCard").className = "coming-soon"; $("kitCard").innerHTML = COMING_SOON; return; }
   $("kitCard").className = "coach-list";
   if (!kitBrands) { $("kitCard").innerHTML = `<p>Loading brands…</p>`; loadKit(); return; }
-  if (kitLink) { const b = kitBrands.find(x => kitSlug(x.name) === kitLink); kitLink = null;
+  if (kitLink) { const named = () => kitSold().find(x => kitSlug(x.name) === kitLink), lands = [kitLand, ...Object.keys(KIT_LANDS)];   // a brand's own link opens it in a country where it's sold
+    const land = lands.find(l => { kitLand = l; return named(); }), b = land && named(); kitLand = land ?? lands[0]; kitLink = null;
     if (b) { kitAct = b.acts[0]; kitOpen = b.name; kitColour = Math.max(0, kitList().indexOf(b)) % 4; renderKit(); countKit(b.name, "Profile"); return; } }
   const list = kitList(), f = list.find(b => b.featured);
   const open = list.find(b => b.name === kitOpen);
@@ -3044,8 +3153,8 @@ const REVIEWS_PREVIEW = (() => { const q = new URLSearchParams(location.search).
 const REVIEW_RULES = `<h3>How reviews are checked</h3><p>Anyone can leave a review after signing in, about any coach or brand listed here, paid or not. We check every review before it appears and publish good and bad ones alike. We remove reviews only if they're fake, offensive, about something else, or break the law, and we never take payment to change, remove or move reviews. Coaches and brands can reply publicly. Featured (paid) listings get no say over their reviews.</p>`;
 function openReviewPrompt(kind) {
   const list = kind === "kit" ? kitList().map(b => b.name)
-    : SAMPLE_COACHES.filter(c => c.claimed && c.acts.includes(coachAct)).sort((a, b) => a.name.localeCompare(b.name, "en-GB")).map(c => c.name);
-  const actName = kind === "kit" ? kitWord() : COACH_ACTS[coachAct].toLowerCase(), picked = new Set();
+    : SAMPLE_COACHES.filter(c => c.claimed && (coachAct === "all" || c.acts.includes(coachAct))).sort((a, b) => a.name.localeCompare(b.name, "en-GB")).map(c => c.name);
+  const actName = kind === "kit" ? kitWord() : (COACH_ACTS[coachAct] ?? "coaching").toLowerCase(), picked = new Set();
   $("sheetTitle").textContent = "Quick review";
   const step1 = () => { $("sheetBody").innerHTML = `<p>${kind === "kit" ? `Have you used ${actName} kit from any of these brands?` : `Have you had a ${actName} session with any of these coaches?`} Pick any you'd like to review.</p>` +
       `<div class="chips rev-pick">${list.map((n, i) => `<button type="button" class="chip${picked.has(i) ? " on" : ""}" data-i="${i}" aria-pressed="${picked.has(i)}">${esc(n)}</button>`).join("")}</div>` +
@@ -3066,11 +3175,11 @@ function openReviewPrompt(kind) {
     $("revOwn").addEventListener("change", ok);
     $("revSend").addEventListener("click", () => k + 1 < ids.length ? step2(ids, k + 1) : done()); };
   const done = () => { $("sheetBody").innerHTML = `<p><b>Thank you.</b> Your review will appear once it's been checked, usually within 2 days.</p>` + REVIEW_RULES + `<p class="draft">Preview: nothing was sent.</p>`; };
-  step1(); $("sheet").hidden = false; $("sheetClose").focus();
+  step1(); showSheet();
 }
 function showView(v) {
   if (v === "camera") { openSeaScan(); return; }
-  $("app").hidden = v !== "forecast"; $("coachView").hidden = v !== "coach"; $("kitView").hidden = v !== "kit"; $("schoolsView").hidden = v !== "schools"; $("schoolsBar").hidden = !SCHOOLS || v !== "forecast";
+  $("app").hidden = v !== "forecast"; $("coachView").hidden = v !== "coach"; $("kitView").hidden = v !== "kit"; $("schoolsView").hidden = v !== "schools";
   document.querySelectorAll("#tabbar .tab").forEach(t => { const on = t.dataset.view === v; t.classList.toggle("on", on); if (on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current"); });
   if (v === "forecast") countBeach(); else tally("Page", { coach: "Coach Finder", kit: "Kit Store", schools: "Sea Sense" }[v]);
   if (v === "coach") renderCoach();
@@ -3084,21 +3193,89 @@ function showView(v) {
 }
 $("tabbar").addEventListener("click", e => { const t = e.target.closest("[data-view]"); if (t) showView(t.dataset.view); });
 if (SEASCAN) $("tabCamera").hidden = false;
-// Navy bar at the very top of the 3D Forecast (William, 24 Dec 2026).
-$("schoolsBar").hidden = !SCHOOLS; $("schoolsBar").addEventListener("click", () => showView("schools"));
-// ---------- Beach search (beta: the checked beaches) ----------
-// Picking another beach reloads the page for it (?beach=), and it's remembered for next time.
+// ---------- Find a beach: a menu, then lists (William, 24 Dec 2026) ----------
+// Tapping the location opens a menu: Favourites, Closest beaches, Recent beaches, Country or region. Typing searches every beach.
+// Favourites and recent beaches are kept on this phone only (tc-fav, tc-recent: beach keys, newest first).
+// Picking another beach opens its page, and it's remembered for next time.
+const keep = { get: k => { try { const l = JSON.parse(localStorage.getItem(k)); return Array.isArray(l) ? l : []; } catch { return []; } }, set: (k, l) => { try { localStorage.setItem(k, JSON.stringify(l)); } catch {} } };
+const RECENT_MAX = 10, CLOSE_MAX = 10;
+const addRecent = k => keep.set("tc-recent", [k, ...keep.get("tc-recent").filter(x => x !== k)].slice(0, RECENT_MAX + 1));   // one more than shown: the beach on screen isn't listed
+// Like countBeach: only once it has been on screen for 5 seconds, so being moved on to the nearest beach doesn't list two.
+setTimeout(() => { if (!document.hidden && !window.TC_MOVING) addRecent(BEACH.key); }, 5000);
+const plain = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+// Country and region from the label ("Keel, Achill, County Mayo, Ireland"): the last part is the country and the one before it the region.
+// UK counties are sorted into nations here: a new Scottish, Welsh or Northern Irish county must be added, or it shows under England.
+const NATIONS = { Scotland: ["South Ayrshire", "North Ayrshire", "Argyll and Bute", "Outer Hebrides", "Highland", "Caithness", "Shetland", "Orkney", "Moray", "Aberdeenshire", "Angus", "Dundee", "Fife", "Midlothian", "East Lothian", "Scottish Borders"],
+  Wales: ["Vale of Glamorgan", "Bridgend", "Neath Port Talbot", "West Glamorgan", "Swansea", "Carmarthenshire", "Pembrokeshire", "Ceredigion", "Gwynedd", "Anglesey", "Conwy", "Denbighshire"],
+  "Northern Ireland": ["County Londonderry", "County Antrim", "County Down"] };
+const COUNTRIES = ["England", "Scotland", "Wales", "Northern Ireland", "Ireland", "Isle of Man", "Channel Islands", "Spain", "USA", "Canada"];
+const whereIs = b => { const p = b.label.split(", "), last = p.at(-1), region = p.length > 2 ? p.at(-2) : null;
+  if (last === "UK") return { country: Object.keys(NATIONS).find(n => NATIONS[n].includes(region)) ?? "England", region };
+  if (["Jersey", "Guernsey", "Alderney", "Sark", "Herm"].includes(last)) return { country: "Channel Islands", region: last };
+  return { country: last === "ES" ? "Spain" : last, region }; };
+const FIND_ICON = { fav: '<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>', near: '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  recent: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.4 2"/>', place: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/>', next: '<path d="M9 5l7 7-7 7"/>', back: '<path d="M15 5l-7 7 7 7"/>' };
+const findSvg = (k, cls = "") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${FIND_ICON[k]}</svg>`;
+// find: which list is open ({ v: null } is the menu). pos: where the phone is, only after "Closest beaches" is tapped; never sent or kept.
+let find = { v: null }, findPos = null, findTry = 0;
+const beachRow = (b, note) => { const on = keep.get("tc-fav").includes(b.key), here = b.key === BEACH.key;
+  return `<li class="beach-row"><button type="button" data-beach="${b.key}"><span>${esc(b.label)}</span><small>${note ?? (here ? "Selected" : "")}</small></button>` +
+    `<button type="button" class="star${on ? " on" : ""}" data-star="${b.key}" aria-pressed="${on}" aria-label="${esc(b.label.split(", ")[0])}: favourite">${findSvg("fav")}</button></li>`; };
+const menuRow = (attr, label, note, icon) => `<li><button type="button" ${attr}>${icon ? findSvg(icon) : ""}<span>${esc(label)}</span><small>${note}</small>${findSvg("next", "go")}</button></li>`;
+const setFav = k => { const l = keep.get("tc-fav"), on = !l.includes(k); keep.set("tc-fav", on ? [...l, k] : l.filter(x => x !== k)); headStar(); return on; };
+// The star beside the location (William, 24 Dec 2026): adds the beach on screen to Favourites, in step with the stars in the menu.
+const headStar = () => { const on = keep.get("tc-fav").includes(BEACH.key); $("favBtn").classList.toggle("on", on); $("favBtn").setAttribute("aria-pressed", on); };
+$("favBtn").setAttribute("aria-label", BEACH.name + ": favourite"); $("favBtn").addEventListener("click", () => setFav(BEACH.key)); headStar();
+addEventListener("pageshow", headStar);   // coming back with the phone's back button: it may have changed on another beach's page
+function findLocate() {
+  const id = ++findTry, at = new URLSearchParams(location.search).get("at")?.split(",").map(Number), done = (pos, err) => { if (id !== findTry) return; findPos = pos; find.err = err; if (find.v === "near") listBeaches(); };
+  if (at?.length === 2 && at.every(isFinite)) return done(at);   // tests, as in floodStart
+  if (!navigator.geolocation) return done(null, "none");
+  navigator.geolocation.getCurrentPosition(p => done([p.coords.latitude, p.coords.longitude]), e => done(null, e.code === 1 ? "denied" : "none"), { maximumAge: 60000, timeout: 15000 }); }
 function listBeaches() {
-  const q = $("finderInput").value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const hits = LIST.all.filter(b => !q || (b.label + " " + (b.place ?? "") + " " + b.key).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(q));
-  $("finderList").innerHTML = hits.map(b => `<li><button type="button" data-beach="${b.key}"><span>${esc(b.label)}</span><small>${b.key === BEACH.key ? "Selected" : ""}</small></button></li>`).join("");
-  $("finderNote").textContent = hits.length ? "Listed clockwise around the coast. Type a name or county to find a beach."
-    : "That beach isn't in the beta yet. More beaches are coming once they're checked.";
-  $("finderList").querySelectorAll("[data-beach]").forEach(b => b.addEventListener("click", () => { $("finder").hidden = true; const k = b.dataset.beach;
-    if (k === BEACH.key) return; try { localStorage.setItem("tc-beach", k); } catch {}
-    if (LIVE_SITE) { location.href = PAGE(k); return; }
-    const u = new URLSearchParams(location.search); u.set("beach", k); location.href = location.pathname + "?" + u; }));
+  const q = plain($("finderInput").value.trim()), by = k => LIST.all.find(b => b.key === k), rows = l => l.map(b => beachRow(b)).join("");
+  let title = "Find a beach", html = "", note = "", back = !q && find.v;
+  if (q) { const hits = LIST.all.filter(b => plain(`${b.label} ${b.place ?? ""} ${b.key} ${whereIs(b).country}`).includes(q));
+    html = rows(hits); note = hits.length ? "" : "That beach isn't in the beta yet. More beaches are coming once they're checked."; }
+  else if (!find.v) { const n = keep.get("tc-fav").filter(by).length, here = by(BEACH.key) ?? BEACH;
+    html = beachRow(here) + menuRow('data-find="fav"', "Favourites", n || "", "fav") + menuRow('data-find="near"', "Closest beaches", "", "near")
+      + menuRow('data-find="recent"', "Recent beaches", "", "recent") + menuRow('data-find="place"', "Country or region", "", "place"); }
+  else if (find.v === "fav") { title = "Favourites"; const l = keep.get("tc-fav").map(by).filter(Boolean); html = rows(l);
+    note = l.length ? "Tap a star to take a beach off this list." : "No favourites yet. Tap the star beside any beach to add it here."; }
+  else if (find.v === "recent") { title = "Recent beaches"; const l = keep.get("tc-recent").filter(k => k !== BEACH.key).map(by).filter(Boolean).slice(0, RECENT_MAX);
+    html = rows(l) + (l.length ? '<li><button type="button" class="clear" data-clear>Clear recent beaches</button></li>' : ""); note = l.length ? "" : "No other beaches yet. The ones you look at will be listed here."; }
+  else if (find.v === "near") { title = "Closest beaches";
+    if (findPos) { const [lat, lon] = findPos, rad = Math.PI / 180, km = b => 12742 * Math.asin(Math.sqrt(Math.sin((b.lat - lat) * rad / 2) ** 2 + Math.cos(lat * rad) * Math.cos(b.lat * rad) * Math.sin((b.lon - lon) * rad / 2) ** 2));
+      html = LIST.all.map(b => [km(b), b]).sort((a, b) => a[0] - b[0]).slice(0, CLOSE_MAX).map(([d, b]) => beachRow(b, kmText(d))).join("");
+      note = "Distances are in a straight line, so the journey may be longer. Your location stays on your phone."; }
+    else if (find.err) { html = '<li><button type="button" class="clear" data-again>Try again</button></li>';
+      note = find.err === "denied" ? "Your phone isn't sharing its location with this app. On an iPhone, open Settings, Privacy & Security, Location Services, Safari Websites, and choose While Using the App." : "Your phone couldn't find its location. Try again, or choose a country or region instead."; }
+    else note = "Finding the beaches closest to you…"; }
+  else if (find.v === "place") { const all = LIST.all.map(b => ({ b, ...whereIs(b) })), count = l => l.length + (l.length === 1 ? " beach" : " beaches");
+    if (!find.country) { title = "Country or region"; const has = [...new Set([...COUNTRIES, ...all.map(x => x.country)])].filter(c => all.some(x => x.country === c));
+      html = has.map(c => menuRow(`data-country="${esc(c)}"`, c, count(all.filter(x => x.country === c)))).join(""); }
+    else { const l = all.filter(x => x.country === find.country), regions = [...new Set(l.map(x => x.region))]; title = find.region ?? find.country;
+      if (find.region || regions.length < 2) html = rows(l.filter(x => !find.region || x.region === find.region).map(x => x.b));
+      else html = regions.map(r => menuRow(`data-region="${esc(r)}"`, r, count(l.filter(x => x.region === r)))).join("");
+      note = "Listed clockwise around the coast."; } }
+  $("finderTitle").textContent = title; $("finderBack").hidden = !back; $("finderList").innerHTML = html; $("finderNote").textContent = note; $("finderNote").hidden = !note;
 }
+const findGo = to => { find = to; listBeaches(); $("finder").firstElementChild.scrollTop = 0; $("finderTitle").focus({ preventScroll: true }); };
+function pickBeach(k) { $("finder").hidden = true;
+  if (k === BEACH.key) return; addRecent(BEACH.key); try { localStorage.setItem("tc-beach", k); } catch {}
+  if (LIVE_SITE) { location.href = PAGE(k); return; }
+  const u = new URLSearchParams(location.search); u.set("beach", k); location.href = location.pathname + "?" + u; }
+$("finderList").addEventListener("click", e => { const b = e.target.closest("button"), d = b?.dataset; if (!d) return;
+  if (d.beach) pickBeach(d.beach);
+  else if (d.star) { const on = setFav(d.star);
+    // In Favourites the row stays until you leave, so a star tapped by mistake can be tapped again.
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); if (!find.v && !$("finderInput").value.trim()) { listBeaches(); $("finderList").querySelector("[data-star]").focus(); } }
+  else if (d.find) { findGo({ v: d.find }); if (d.find === "near") findLocate(); }
+  else if (d.country) findGo({ v: "place", country: d.country });
+  else if (d.region) findGo({ ...find, region: d.region });
+  else if ("clear" in d) { keep.set("tc-recent", []); listBeaches(); }
+  else if ("again" in d) { find.err = null; listBeaches(); findLocate(); } });
+$("finderBack").addEventListener("click", () => findGo(find.region ? { v: "place", country: find.country } : find.country ? { v: "place" } : { v: null }));
 // The page shows the chosen beach's name.
 $("placeName").textContent = BEACH.name; $("searchBtn").setAttribute("aria-label", `Location: ${BEACH.name}. Search for a beach`);
 $("scene").setAttribute("aria-label", "Sea at " + BEACH.place); document.title = "Tidal Compass · " + BEACH.name;
@@ -3106,7 +3283,7 @@ $("scene").setAttribute("aria-label", "Sea at " + BEACH.place); document.title =
 // If nothing has arrived after a minute, say so instead of leaving "loading" on screen.
 const loadFail = msg => { if (D) return; $("status").classList.add("fail"); $("statusText").textContent = msg; $("status").hidden = false; };
 setTimeout(() => loadFail("The forecast hasn't arrived. Check your signal and open the app again."), 60000);
-$("searchBtn").addEventListener("click", () => { $("finderInput").value = ""; listBeaches(); $("finder").hidden = false; $("finderInput").focus(); });
+$("searchBtn").addEventListener("click", () => { $("finderInput").value = ""; $("finder").hidden = false; findGo({ v: null }); });   // no keyboard until the search box is tapped: it would cover the menu
 $("finderInput").addEventListener("input", listBeaches);
 LIST.ready.then(() => { if (!$("finder").hidden) listBeaches(); });
 $("finderClose").addEventListener("click", () => { $("finder").hidden = true; });
@@ -3216,7 +3393,7 @@ const INFO = {
 const FEEDBACK = { form: "1FAIpQLSerffoY57QpUoRokMoUpVAtwOt1QxKtvex5UkDHV2o06RC7BA", activities: "entry.1735601245", ease: "entry.635823511", safer: "entry.735013416",
   price: "entry.1734935761", improve: "entry.856286144", note: "entry.1606271427", details: "entry.2122561674", email: "entry.1236423541" };
 // These must match the form's choices word for word, or Google drops the answer.
-const SV_ACTS = ["Swimming", "Paddleboarding", "Kayaking", "Surfing", "Dinghy sailing", "Diving", "Boating", "Walking", "Fishing", "Other"];
+const SV_ACTS = ["Swimming", "Paddleboarding", "Kayaking", "Surfing", "Dinghy sailing", "Diving", "Kitesurfing", "Boating", "Walking", "Fishing", "Other"];
 const SV_SAFER = ["Yes", "No"], SV_PRICE = ["Free", "£3.99 a month", "£29.99 a year"];
 const FB_TOPICS = ["Idea", "Something looks wrong", "Confusing", "I like this"];
 const fbOn = () => !!(FEEDBACK.form && FEEDBACK.note);
@@ -3346,7 +3523,7 @@ function showDataSafety() {
   $("sheetBody").innerHTML = `<h3>Safety</h3>${disc}<h3>Data sources</h3>${INFO.data[1]}${TAB_OPEN.kit ? KIT_OWNERS : ""}${TAB_OPEN.coaches ? COACH_OWNERS : ""}${COUNT_NOTE()}`;
   wireCount();
   $("infoUpdated").textContent = $("updated").textContent;
-  $("sheet").hidden = false; $("sheetClose").focus({ preventScroll: true }); for (let e = $("sheetBody"); e && e !== document.body; e = e.parentElement) e.scrollTop = 0;
+  showSheet(); for (let e = $("sheetBody"); e && e !== document.body; e = e.parentElement) e.scrollTop = 0;
 }
 function showFbHub() {
   $("sheetTitle").textContent = "Feedback";
@@ -3354,14 +3531,14 @@ function showFbHub() {
     <button type="button" class="learn-more" id="hubNote">Send a note</button>
     <button type="button" class="learn-more" id="hubSurvey">Take the 2-minute survey</button>`;
   $("hubNote").addEventListener("click", showFeedback); $("hubSurvey").addEventListener("click", showSurvey);
-  $("sheet").hidden = false; $("sheetClose").focus();
+  showSheet();
 }
 const menuOpen = open => { $("menu").hidden = !open; $("menuBtn").setAttribute("aria-expanded", open); if (open) $("menu").querySelector("button").focus(); };
 $("menuBtn").addEventListener("click", e => { e.stopPropagation(); menuOpen($("menu").hidden); });
 document.addEventListener("click", e => { if (!$("menu").hidden && !e.target.closest("#menu")) menuOpen(false); });
 $("menu").querySelectorAll("[data-menu]").forEach(b => b.addEventListener("click", () => { menuOpen(false); const k = b.dataset.menu;
   if (k === "about") return showDisc();
-  if (k === "founder") { $("sheetTitle").textContent = "About"; $("sheetBody").innerHTML = ABOUT_V2 ? ABOUT_PAGE2 : ABOUT_PAGE; $("aboutFeedback")?.addEventListener("click", showFeedback); $("sheet").hidden = false; $("sheetClose").focus({ preventScroll: true }); for (let e = $("sheetBody"); e && e !== document.body; e = e.parentElement) e.scrollTop = 0; return; }
+  if (k === "founder") { $("sheetTitle").textContent = "About"; $("sheetBody").innerHTML = ABOUT_V2 ? ABOUT_PAGE2 : ABOUT_PAGE; $("aboutFeedback")?.addEventListener("click", showFeedback); showSheet(); for (let e = $("sheetBody"); e && e !== document.body; e = e.parentElement) e.scrollTop = 0; return; }
   if (k === "schools") return showView("schools");
   if (k === "feedback") return showFeedback();
   if (k === "datasafety") return showDataSafety();
@@ -3370,10 +3547,10 @@ $("menu").querySelectorAll("[data-menu]").forEach(b => b.addEventListener("click
   if (k === "learn") { $("sheetTitle").textContent = "Learn to read the sea";
     $("sheetBody").innerHTML = `<div class="lessons">${[["streams", "Tidal streams", "Light blue arrows"], ["wind", "Wind", "Yellow badge"], ["swell", "Swell", "Navy badge"], ["tide", "Tide", "White box"]].map(([k2, t, d]) => `<button type="button" data-l="${k2}" class="l-${k2}"><b>${t}</b><span>${d}</span></button>`).join("")}</div>`;
     $("sheetBody").querySelectorAll("[data-l]").forEach(x => x.addEventListener("click", () => openLesson(x.dataset.l)));
-    $("sheet").hidden = false; $("sheetClose").focus(); return; }
+    showSheet(); return; }
   $("sheetTitle").textContent = INFO[k][0]; $("sheetBody").innerHTML = INFO[k][1];
   if (k === "data") $("infoUpdated").textContent = $("updated").textContent;
-  $("sheet").hidden = false; $("sheetClose").focus(); }));
+  showSheet(); }));
 addEventListener("keydown", e => { if (e.key === "Escape") { $("sheet").hidden = true; $("finder").hidden = true; $("picker").hidden = true; menuOpen(false); } });
 new ResizeObserver(() => render()).observe($("scene"));
 // Refresh when the app comes back to the front and the data is over 30 minutes old; redraw each minute.

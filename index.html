@@ -14,10 +14,9 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=154">
+<link rel="stylesheet" href="style.css?v=163">
 </head>
 <body>
-<button type="button" class="ss-bar" id="schoolsBar" hidden>Sign up to the Sea Sense Programme<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
 <main id="app">
   <header class="top">
     <button type="button" class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menu">
@@ -41,10 +40,13 @@
 
   <section class="place" id="place" aria-live="polite">
     <div class="half">
+      <div class="search-row">
       <button type="button" class="search" id="searchBtn" aria-label="Location: Deal. Search for a beach">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
         <span id="placeName">Deal</span>
       </button>
+      <button type="button" class="star" id="favBtn" aria-pressed="false" aria-label="Deal: favourite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button>
+      </div>
       <svg id="tideCurve" class="tide-curve" aria-label="Tide from 6 hours ago to 18 hours ahead"></svg>
       <div class="turns" id="turns"><span>Tides loading…</span></div>
     </div>
@@ -122,8 +124,13 @@
 </main>
 
 <main id="coachView" class="app-view" hidden aria-labelledby="coachTitle">
-  <h1 class="coach-title" id="coachTitle">Coach Finder</h1>
+  <div id="coachNav"></div>
+  <h1 class="coach-title" id="coachTitle" tabindex="-1">Coach Finder</h1>
   <p class="coach-sub" id="coachSub">Qualified coaches, clubs and schools near you</p>
+  <label class="search field" id="coachSearch">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+    <input id="coachInput" type="search" placeholder="Search all coaches" autocomplete="off" enterkeyhint="search" aria-label="Search coaches">
+  </label>
   <div class="chips" id="coachChips" role="group" aria-label="Activity"></div>
   <div class="plan-card coach-card" id="coachCard"></div>
 </main>
@@ -131,6 +138,7 @@
 <main id="kitView" class="app-view" hidden aria-labelledby="kitTitle">
   <h1 class="coach-title" id="kitTitle">Kit Store</h1>
   <p class="coach-sub" id="kitSub">Brands selling kit for your activity</p>
+  <label class="kit-land" id="kitLandRow" hidden><span>Brands sold in</span><select id="kitLand"></select></label>
   <div class="chips" id="kitChips" role="group" aria-label="Activity"></div>
   <div class="plan-card coach-card" id="kitCard"></div>
 </main>
@@ -167,10 +175,10 @@
 
 <div class="sheet" id="finder" hidden>
   <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="finderTitle">
-    <h2 id="finderTitle">Find a beach</h2>
+    <div class="finder-head"><button type="button" id="finderBack" aria-label="Back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="finderTitle" tabindex="-1">Find a beach</h2></div>
     <label class="search field">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
-      <input id="finderInput" type="search" placeholder="Search beaches" autocomplete="off" enterkeyhint="search" aria-label="Search beaches">
+      <input id="finderInput" type="search" placeholder="Search all beaches" autocomplete="off" enterkeyhint="search" aria-label="Search beaches">
     </label>
     <ul class="results" id="finderList"></ul>
     <p class="draft" id="finderNote"></p>
@@ -221,7 +229,7 @@
 
 <script src="schools.js?v=20"></script>
 <!-- Tests only: on the live site each beach's own page loads its file (beaches/<key>.js) before the app. -->
-<script>if (location.hostname !== "tidalcompass.github.io" && !window.TC_ENTRY) { let k = window.TC_BEACH || new URLSearchParams(location.search).get("beach"); try { k = k || localStorage.getItem("tc-beach"); } catch {} if (/^[a-z0-9-]+$/.test(k || "")) document.write('<script src="beaches/' + k + '.js?v=282"><\/script>'); }</script>
-<script src="app.js?v=282"></script>
+<script>if (location.hostname !== "tidalcompass.github.io" && !window.TC_ENTRY) { let k = window.TC_BEACH || new URLSearchParams(location.search).get("beach"); try { k = k || localStorage.getItem("tc-beach"); } catch {} if (/^[a-z0-9-]+$/.test(k || "")) document.write('<script src="beaches/' + k + '.js?v=294"><\/script>'); }</script>
+<script src="app.js?v=295"></script>
 </body>
 </html>

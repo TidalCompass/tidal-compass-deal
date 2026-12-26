@@ -1,5 +1,5 @@
 :root {
-  --ground: #FFD700; --ink: #20243F; --ink2: #20243FD9; --accent: #12459C;
+  --ground: #FFD700; --ink: #20243F; --ink2: #20243FD9; --accent: #12459C; --fav: #F07800;
   --sand: #E9C686; --stream: #9FE4FF; --swell: #0C285A; --tide: #FFFFFF; --wind: #FFD700;
   color-scheme: light;
 }
@@ -47,6 +47,32 @@ button { font: inherit; color: inherit; }
 .results { list-style: none; margin: 0 0 8px; padding: 0; }
 .results button { width: 100%; display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 8px 12px; border: 0; border-radius: 12px; background: #FFFFFF99; text-align: left; cursor: pointer; margin-bottom: 6px; }
 .results small { font-size: 13px; color: var(--ink2); }
+/* The favourites star sits inside the location box, at its right end (William, 24 Dec 2026): the box's own thin line when off, solid orange
+   when on (background yellow wasn't clear enough), the same as in the menu. The box reaches a little into the free space left of the weather, so names aren't cut shorter. */
+.search-row { position: relative; margin-right: -30px; z-index: 1; }
+.search-row .search { padding: 0 42px 0 10px; gap: 6px; }
+@media (max-width: 359px) { .search-row { margin-right: -20px; } }
+#favBtn { position: absolute; top: 0; right: 0; width: 44px; height: 44px; padding: 10px; border: 0; background: none; cursor: pointer; }
+#favBtn svg { width: 24px; height: 24px; display: block; fill: none; stroke: #20243F33; stroke-width: 1.5; stroke-linejoin: round; }
+#favBtn.on svg { fill: var(--fav); stroke: var(--fav); }
+#favBtn:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; border-radius: 12px; }
+/* Find a beach: the menu rows and the star beside each beach */
+#finder .sheet-card { min-height: 80vh; }
+.finder-head { display: flex; align-items: center; gap: 4px; margin-bottom: 12px; }
+.finder-head h2 { margin: 0; outline: none; }
+#finderBack { flex: none; width: 44px; height: 44px; margin: -8px 0 -8px -12px; padding: 10px; border: 0; background: none; cursor: pointer; }
+#finderBack[hidden] { display: none; }
+#finderBack svg, .results svg { width: 24px; height: 24px; flex: none; display: block; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.results button { gap: 12px; }
+.results button span { flex: 1; }
+.results button small { flex: none; white-space: nowrap; }
+.results svg.go { width: 18px; height: 18px; }
+.beach-row { display: flex; background: #FFFFFF99; border-radius: 12px; margin-bottom: 6px; }
+.beach-row button { background: none; margin: 0; }
+.results .star { flex: none; width: 48px; padding: 0; justify-content: center; }
+.star.on svg { fill: var(--fav); stroke: var(--fav); }
+.results .clear { justify-content: center; background: none; text-decoration: underline; }
+.results button:focus-visible, #finderBack:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 .wx { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .wx-icon svg { width: 32px; height: 32px; display: block; }
 .air { font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -128,6 +154,7 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .sheet-card h2 { font-size: 22px; }
 .sheet-card h3 { font-size: 16px; margin: 14px 0 4px; }
 .sheet-card p { margin: 0 0 10px; }
+.sheet-card .lead { font-size: 19px; line-height: 1.4; margin: 0 0 14px; }   /* the key information first, slightly larger (William) */
 .draft { font-size: 13px; color: var(--ink2); font-style: italic; }
 .primary { width: 100%; min-height: 48px; border: 0; border-radius: 12px; background: var(--ink); color: var(--ground) !important; font-weight: 600; font-size: 17px; margin-top: 10px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
@@ -230,6 +257,11 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .coming-soon { display: grid; place-items: center; min-height: 70vh; } .coming-soon p { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: .04em; color: var(--swell); }
 .coach-title { font-size: 26px; margin: 8px 0 2px; }
 .coach-sub { margin: 0 0 14px; }
+#coachNav { display: contents; }   /* so the back strip stays on screen for the whole list */
+#coachTitle { outline: none; }
+#coachNav:not(:empty) + .coach-title { margin-top: 16px; }
+.search[hidden] { display: none; }
+.coach-list .results { margin: 0; }
 .coach-card h3 { font-size: 16px; margin: 4px 0 4px; }
 .coach-card p { margin: 0 0 10px; }
 /* Coach Finder cards and profile (preview with sample coaches) */
@@ -255,6 +287,8 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .coach-links a { padding: 8px 14px; border-radius: 18px; background: var(--swell); color: var(--stream); font-weight: 600; font-size: 14px; text-decoration: none; }
 .chips[hidden] { display: none; }
 /* Kit Store categories: smaller buttons under the activity tabs, then a heading per category */
+.kit-land { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; font-size: 17px; } .kit-land[hidden] { display: none; }
+.kit-land select { flex: 1; min-height: 48px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 14px; background: #fff; color: var(--ink); font: inherit; font-weight: 700; }
 .coach-list .kit-cat { margin: 14px 0 0; font-size: 20px; }
 /* "Back to Kit Store" / "Back to Coach Finder" strip on a profile (William, 24 Dec 2026); stays at the top while scrolling */
 .back-strip { position: sticky; top: calc(8px + env(safe-area-inset-top)); z-index: 5; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--swell); color: var(--stream); font-size: 17px; font-weight: 600; text-align: left; cursor: pointer; }
@@ -401,12 +435,6 @@ img.coach-pic { aspect-ratio: 4 / 3; object-fit: cover; }
 .coach-area { display: block; width: 100%; height: auto; }
 
 /* Sea Sense for schools (schools.js) */
-.ss-bar { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: calc(44px + env(safe-area-inset-top)); border: 0; background: var(--swell); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer;
-  padding: env(safe-area-inset-top) calc(env(safe-area-inset-right) + 12px) 0 calc(env(safe-area-inset-left) + 12px); }
-.ss-bar[hidden] { display: none; } .ss-bar:not([hidden]) + #app { padding-top: 6px; }   /* the bar clears the status bar itself */
-.ss-bar svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--stream); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-@media (max-width: 360px) { .ss-bar { font-size: 15px; } }
-.ss-bar:focus-visible { outline: 3px solid var(--stream); outline-offset: -4px; }
 .ss { display: flex; flex-direction: column; gap: 24px; margin: 12px -16px 0; background: #fff; border-radius: 22px; overflow: hidden; }
 .ss > section { margin: 0 20px; }
 .ss-top { position: relative; padding: 20px 20px 62px; background: var(--swell); color: #fff; }
