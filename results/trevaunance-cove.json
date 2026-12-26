@@ -1,0 +1,123 @@
+{
+ "key": "trevaunance-cove",
+ "name": "Trevaunance Cove (St Agnes)",
+ "area": "Cornwall",
+ "version": 1,
+ "place": {
+  "lat": 50.3207,
+  "lon": -5.2018,
+  "beach": "Porth Trefownans",
+  "faces": 353,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1383&TILECOL=1988&I=178&J=96",
+  "lat": 50.32432,
+  "lon": -5.21212,
+  "faces": 353,
+  "left": "SW",
+  "right": "NE",
+  "vmax": 0.42,
+  "axis": 226,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.8,
+  "right": 0.8
+ },
+ "gauge": {
+  "name": "Newlyn",
+  "km": 34,
+  "model_minus_measured": -3
+ },
+ "slack": [
+  {
+   "to": "SW",
+   "after_hw": 1.48,
+   "earliest": 1.37,
+   "latest": 1.7,
+   "text": "HW+1h29"
+  },
+  {
+   "to": "NE",
+   "after_hw": -4.61,
+   "earliest": -4.82,
+   "latest": -4.4,
+   "text": "HW-4h37"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "SW": 1,
+    "NE": 4
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "SW": 29,
+    "NE": 27
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks N (353°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.8km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "look",
+   "text": "The stream runs SW and NE, 37° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 98% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Newlyn tide gauge (34km away) the model's high water is 3 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 4 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 8 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-26T11:40:31Z",
+ "stamp": "fcd430838e51"
+}
