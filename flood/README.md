@@ -1,6 +1,6 @@
-# Rising Tide places (the folder keeps its first name, flood)
+# Flood Tide places (the folder keeps its first name, flood)
 
-Where the "Warning Rising Tide" screen can appear: every bay up to 5km across, everywhere with "Bay" in its name, and every
+Where the "Warning Flood Tide" screen can appear: every bay up to 5km across, everywhere with "Bay" in its name, and every
 stretch of coast with cliffs, in the UK, Ireland and the Channel Islands (William, 23 Dec 2026; rulebook T5).
 
 - `<floor(lat*2)>_<floor(lon*2)>.json` = one half-degree square. Each entry is one stretch of shoreline (the high water
@@ -16,7 +16,7 @@ stretch of coast with cliffs, in the UK, Ireland and the Channel Islands (Willia
 Data © OpenStreetMap contributors, via Overture Maps. These files are available under the Open Database Licence (ODbL).
 Contains OS data © Crown copyright and database right 2026 (OS Open Names, Open Government Licence).
 
-# Storm Surge (called Flood Tide until 26 Dec 2026): surge.json
+# Storm Surge (called Flood Tide 24 to 26 Dec 2026): surge.json
 
 Live for everyone since 24 Dec 2026 (v=208, William): `?surge=0` turns it off on a phone, `?surge=1` back on, `?surge=test` shows an example.
 For the UK beaches only. The "Warning Storm Surge" screen (William, 24 Dec 2026; rulebook T6) appears for the selected beach when either

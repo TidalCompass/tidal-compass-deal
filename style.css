@@ -386,7 +386,7 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .plan-card .nowarn { color: var(--ink2); margin: 0 0 8px; line-height: 1.4; }
 .disc-note { border-top: 1px solid #20243F1F; padding-top: 8px; margin-top: 4px; }
 
-/* Warning screens (Rising Tide, Water Quality): fill the screen, X or OK closes them */
+/* Warning screens (Flood Tide, Water Quality): fill the screen, X or OK closes them */
 .flood { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; overflow-y: auto; padding: calc(env(safe-area-inset-top) + 84px) 24px calc(env(safe-area-inset-bottom) + 24px); background: #B9534A; color: #fff; text-align: center; }
 .flood:focus { outline: none; }
 .flood[hidden] { display: none; }

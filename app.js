@@ -241,7 +241,7 @@ const BEACH = (() => { const q = new URLSearchParams(location.search).get("beach
   return BEACHES[k]; })();
 // Nearest beach (William, 24 Dec 2026): each time the app is opened (once per visit, sessionStorage), it moves to the beach nearest
 // the phone. Worked out on the phone; the position is never sent anywhere. Not when the address names a beach (a beach's own page or
-// ?beach=), and not again in the same visit once a beach has been picked. The position comes from the same request as Rising Tide,
+// ?beach=), and not again in the same visit once a beach has been picked. The position comes from the same request as Flood Tide,
 // so people are asked once; if they've already allowed it, it's read straight away.
 const NEAR = (() => { let on = false;
   try { on = !window.TC_BEACH && !new URLSearchParams(location.search).get("beach") && !sessionStorage.getItem("tc-near") && new URLSearchParams(location.search).get("near") !== "0";
@@ -1872,9 +1872,9 @@ const FACT_READ = {
       `<p>${band[1]}</p>`,
       `<p>From a boat, a head in the water or a low kayak is hard to spot even on a clear day. Bright colours, a bright hat or a tow float make you much easier to see, and tell someone on the shore where you're going.</p>`]; },
 };
-// ---------- Warning screens: Rising Tide, Water Quality and Storm Surge (William, 23 and 24 Dec 2026; rulebook T5, Q8, T6) ----------
-// Rising Tide (called Flood Tide until 24 Dec): when the phone is in a bay or by cliffs, or a location like that is selected, and the tide there is rising, a gentle red screen says "Warning Rising Tide"; X or OK closes it.
-// LIVE for all since v=174 (William, 23 Dec); ?flood=0 turns Rising Tide off (remembered per phone), ?flood=1 back on; ?at=51.165,1.4015 pretends the phone is there.
+// ---------- Warning screens: Flood Tide, Water Quality and Storm Surge (William, 23 and 24 Dec 2026; rulebook T5, Q8, T6) ----------
+// Flood Tide (William: called Rising Tide 24 to 26 Dec 2026): when the phone is in a bay or by cliffs, or a location like that is selected, and the tide there is rising, a gentle red screen says "Warning Flood Tide"; X or OK closes it.
+// LIVE for all since v=174 (William, 23 Dec); ?flood=0 turns Flood Tide off (remembered per phone), ?flood=1 back on; ?at=51.165,1.4015 pretends the phone is there.
 // Places: flood/ (see its README). The location is compared with them on the phone; only in one of them is a spot rounded to about
 // 1.5km used to ask the Met Office model for the tide there. A web app can only do any of this while it's open on the screen.
 const FLOOD = (() => { const q = new URLSearchParams(location.search).get("flood"); try { if (q === "0") localStorage.setItem("tc-flood", "0"); if (q === "1") localStorage.removeItem("tc-flood"); return localStorage.getItem("tc-flood") !== "0"; } catch { return q !== "0"; } })();
@@ -1928,7 +1928,7 @@ async function waterWarn() {
   const id = out.length ? Math.max(...out.map(o => o.start ?? o.since ?? o.end ?? 0)) : adv ? 1 : 0, key = "tc-warn-water-" + BEACH.key;
   try { const was = JSON.parse(localStorage.getItem(key)); if (was && id <= was.id && Date.now() - was.t < (id ? DAY : 7 * DAY)) return null; } catch {}
   return { kind: "water", text: text + ".", shut: () => { try { localStorage.setItem(key, JSON.stringify({ id, t: Date.now() })); } catch {} } }; }
-// Storm Surge (William, 24 Dec 2026; called Flood Tide until 26 Dec, too close to Rising Tide). LIVE for all since v=208 (William, 24 Dec); ?surge=0 turns it off (remembered per phone), ?surge=1 back on, ?surge=test shows how it
+// Storm Surge (William, 24 Dec 2026; called Flood Tide 24 to 26 Dec, now the name of the cut-off warning). LIVE for all since v=208 (William, 24 Dec); ?surge=0 turns it off (remembered per phone), ?surge=1 back on, ?surge=test shows how it
 // looks as if everything below had lined up at the next high water. Rulebook T6; tested on 10 English beaches, 2015 to 2026 (flood/README.md). Shown when either
 //   1. an Environment Agency flood warning or severe flood warning (not the more common flood alert) is in force on the coast within 6km, or
 //   2. William's combination lines up, from 3 hours before high water to 2 hours after: a high water only 1 tide in 10 beats, air pressure
@@ -1968,7 +1968,7 @@ async function surgeWarn() {
 // its words, and one OK. A warning that arrives while the screen is open joins it, so nobody closes a stack of screens.
 const WARN = {
   surge: ["Storm Surge", `<path d="M40 61V38h22M40 46h22M40 54h22M51 38v8M47 46v8M56 46v8M51 54v7"/><path d="M2 61V44C2 24 14 12 29 12c11 0 18 7 17 15-1-5-6-8-11-7-6 1-9 6-8 12 1 7 6 10 13 10"/><path d="M12 61V46c0-6 1-11 4-15M22 61V52"/><path class="fill" d="M50 14l2.5 4.5a3 3 0 1 1-5 0zM58 22l2 3.7a2.5 2.5 0 1 1-4 0zM40 3l2 3.7a2.5 2.5 0 1 1-4 0z"/>`],
-  rising: ["Rising Tide", `<path class="fill" d="M64 3h-9l-4 9 2 7-6 9 2 7-4 10h19z"/><circle class="fill" cx="22" cy="12" r="4.2"/><path d="M22 19v12M22 21l-8-8M22 21l8-8M22 31l-4.5 9M22 31l4.5 9"/><path class="fill" d="M9 47c2-6 7-7 13-7s11 1 13 7z"/><path d="M3 51c4.8-4 9.7-4 14.5 0s9.7 4 14.5 0 9.7-4 14.5 0 9.7 4 14.5 0M3 60c4.8-4 9.7-4 14.5 0s9.7 4 14.5 0 9.7-4 14.5 0 9.7 4 14.5 0"/>`],
+  rising: ["Flood Tide", `<path class="fill" d="M64 3h-9l-4 9 2 7-6 9 2 7-4 10h19z"/><circle class="fill" cx="22" cy="12" r="4.2"/><path d="M22 19v12M22 21l-8-8M22 21l8-8M22 31l-4.5 9M22 31l4.5 9"/><path class="fill" d="M9 47c2-6 7-7 13-7s11 1 13 7z"/><path d="M3 51c4.8-4 9.7-4 14.5 0s9.7 4 14.5 0 9.7-4 14.5 0 9.7 4 14.5 0M3 60c4.8-4 9.7-4 14.5 0s9.7 4 14.5 0 9.7-4 14.5 0 9.7 4 14.5 0"/>`],
   water: ["Water Quality", `<path d="M22 6h20M25 6v41a7 7 0 0 0 14 0V6"/><path class="fill" d="M25 29c2.3-2 4.7-2 7 0s4.7 2 7 0v18a7 7 0 0 1-14 0z"/><circle class="hole" cx="30" cy="38" r="1.8"/><circle class="hole" cx="34.5" cy="45" r="2.2"/>`],
 };
 let warnOn = [];
@@ -2157,7 +2157,7 @@ function planAt(a, T) {
       else if (a === "fish" && xr >= 0.5) add(0, `Waves up to ${metres(x)}: waves running up the beach`, "i");
       // Long-period swell with waves over 1m: the odd wave runs much further up (a warning).
       if (xr > 1.0 && hr.p != null && hr.p >= 12) add(1, "Now and then a wave can run much further up the beach, without warning"); }
-    // Rising tide: an i on every beach with a real tide (the Rising Tide screen covers the places people get cut off).
+    // Rising tide: an i on every beach with a real tide (the Flood Tide screen covers the places people get cut off).
     const td = tideAt(T);
     if (BEACH.bigTide && td && td.rising) add(0, `Tide rising, high at ${clock(td.next.t)}: rocks, sandbars and paths under cliffs can be cut off well before high water`, "i");
     // Heat 28°C an i, 32°C+ a warning; strong sun an i; thunderstorms a warning.
@@ -3368,22 +3368,22 @@ const INFO = {
     ${BEACH.streams ? "" : `<p><b>Tidal streams:</b> ${BEACH.noStreams}</p>`}
     <p><b>Wind, weather, UV, pressure and visibility:</b> Met Office UKV (2 km) and global models, contains Met Office data licensed under CC BY-SA 4.0, via <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). <b>Water temperature</b>, and waves when the Met Office wave model can't be reached: Open-Meteo.</p>
     <p><b>Sun and moon times:</b> worked out on your phone, using formulas from SunCalc by Vladimir Agafonkin (BSD licence).</p>
-    <p><b>Map:</b> coastline, beaches and landmarks © OpenStreetMap contributors (ODbL), via Overture Maps.${FLOOD ? " Rising Tide places also contain OS data © Crown copyright and database right 2026." : ""}${SURGE && BEACH.key !== "llanca" ? SURGE_CREDIT : ""}</p>
+    <p><b>Map:</b> coastline, beaches and landmarks © OpenStreetMap contributors (ODbL), via Overture Maps.${FLOOD ? " Flood Tide places also contain OS data © Crown copyright and database right 2026." : ""}${SURGE && BEACH.key !== "llanca" ? SURGE_CREDIT : ""}</p>
     <p><b>Accuracy:</b> ${BEACH.slackNote ? BEACH.slackNote + " " : ""}Heights are above chart datum, set from the average level at the nearest standard port, so they can be out by about 0.3m; the forecast includes the effect of the weather, which tide tables leave out. Waves are the largest you're likely to meet (the Met Office's maximum wave height); close in at the beach they're often smaller. Water temperature is the day's lowest reading. ${BEACH.name} is new in the beta and hasn't been checked against local knowledge yet.</p>
     <p id="infoUpdated"></p>` : BEACH.race ? `<p><b>Tide, tidal streams and waves:</b> Met Office North-West Shelf ocean and wave models (1.5 km), for the sea in Portland Race, about 1.8km south of the Bill. Generated using E.U. Copernicus Marine Service Information. The stream is the model's east-west current there; there is no local rule.</p>
     <p><b>Wind, weather, UV, pressure and visibility:</b> Met Office UKV (2 km) and global models, contains Met Office data licensed under CC BY-SA 4.0, via <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). <b>Water temperature</b>, and waves when the Met Office wave model can't be reached: Open-Meteo.</p>
     <p><b>Sun and moon times:</b> worked out on your phone, using formulas from SunCalc by Vladimir Agafonkin (BSD licence).</p>
-    <p><b>Map:</b> coastline, beaches and landmarks © OpenStreetMap contributors (ODbL), via Overture Maps.${FLOOD ? " Rising Tide places also contain OS data © Crown copyright and database right 2026." : ""}${SURGE && BEACH.key !== "llanca" ? SURGE_CREDIT : ""}</p>
+    <p><b>Map:</b> coastline, beaches and landmarks © OpenStreetMap contributors (ODbL), via Overture Maps.${FLOOD ? " Flood Tide places also contain OS data © Crown copyright and database right 2026." : ""}${SURGE && BEACH.key !== "llanca" ? SURGE_CREDIT : ""}</p>
     <p><b>Accuracy:</b> the model's stream turns at the race agreed with published passage guides to within about 30 minutes (checked 19 to 21 Dec 2026), but its stream is much weaker than pilots report at strong springs, because its 1.5km grid smooths the race out. The race rating is a rule of thumb from the model. Heights are above chart datum, set from the Admiralty Portland tide table (checked 20 Dec 2026): the model's high and low waters come about 30 minutes early, and its tide range is about 0.5m bigger than the table's, because the forecast point is out at the race, not in Portland Harbour. Portland Bill is new in the beta and hasn't been checked against local knowledge yet.</p>
     <p id="infoUpdated"></p>` : !BEACH.streams ? `<p><b>Sea level and waves:</b> Copernicus Mediterranean Sea physics and wave models (4.2 km), for the sea about 5km off Grifeu beach, Llançà. Generated using E.U. Copernicus Marine Service Information. There are no tidal streams worth showing here.</p>
     <p><b>Wind, weather, UV and pressure:</b> Open-Meteo.com best-match weather models (CC BY 4.0). <b>Visibility:</b> NOAA GFS via Open-Meteo, because the local model's visibility reads far too low on clear mornings here. <b>Water temperature</b>, and waves when the wave model can't be reached: Open-Meteo.</p>
     <p><b>Sun and moon times:</b> worked out on your phone, using formulas from SunCalc by Vladimir Agafonkin (BSD licence).</p>
-    <p><b>Map:</b> coastline and beaches © OpenStreetMap contributors (ODbL), via Overture Maps.${FLOOD ? " Rising Tide places also contain OS data © Crown copyright and database right 2026." : ""}${SURGE && BEACH.key !== "llanca" ? SURGE_CREDIT : ""}</p>
+    <p><b>Map:</b> coastline and beaches © OpenStreetMap contributors (ODbL), via Overture Maps.${FLOOD ? " Flood Tide places also contain OS data © Crown copyright and database right 2026." : ""}${SURGE && BEACH.key !== "llanca" ? SURGE_CREDIT : ""}</p>
     <p><b>Accuracy:</b> the tide here is only about 10 to 20cm, so sea level is shown in centimetres above or below its average over the forecast, and it includes the effect of the weather. Waves are the largest you're likely to meet (the model's maximum wave height); close in at the beach they're often smaller. Water temperature is the day's lowest reading. Llançà is new in the beta and hasn't been checked against local knowledge yet.</p>
     <p id="infoUpdated"></p>` : `<p><b>Tide, tidal streams and waves:</b> Met Office North-West Shelf ocean and wave models (1.5 km), for the sea just off Deal beach. Generated using E.U. Copernicus Marine Service Information. Stream direction and turns follow the local rule for Deal (north from 2 hours before high water to 4 hours after, then south); strength comes from the model.</p>
     <p><b>Wind, weather, UV, pressure and visibility:</b> Met Office UKV (2 km) and global models, contains Met Office data licensed under CC BY-SA 4.0, via <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). <b>Water temperature</b>, and waves when the Met Office wave model can't be reached: Open-Meteo.</p>
     <p><b>Sun and moon times:</b> worked out on your phone, using formulas from SunCalc by Vladimir Agafonkin (BSD licence).</p>
-    <p><b>Map:</b> coastline and beaches © OpenStreetMap contributors (ODbL), via Overture Maps.${FLOOD ? " Rising Tide places also contain OS data © Crown copyright and database right 2026." : ""}${SURGE && BEACH.key !== "llanca" ? SURGE_CREDIT : ""}</p>
+    <p><b>Map:</b> coastline and beaches © OpenStreetMap contributors (ODbL), via Overture Maps.${FLOOD ? " Flood Tide places also contain OS data © Crown copyright and database right 2026." : ""}${SURGE && BEACH.key !== "llanca" ? SURGE_CREDIT : ""}</p>
     <p><b>Accuracy:</b> tide times are usually within about 15 minutes of the Deal tide table and heights within about 0.3m; the forecast includes the effect of the weather, which tide tables leave out. Heights are above chart datum, as in tide tables. Waves are the largest you're likely to meet (the Met Office's maximum wave height); close in at the beach they're often smaller than this. Water temperature is the day's lowest reading, because models run warm near the coast.</p>
     <p id="infoUpdated"></p>`],
   install: ["Add to Home Screen", `<p>Open this page in Safari on your iPhone, then:</p><ol><li>Tap the <b>Share</b> button (the square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol><p>Tidal Compass then opens full screen from its own icon.</p>`],

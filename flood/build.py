@@ -1,4 +1,4 @@
-"""Builds the Rising Tide places (see README.md) from OpenStreetMap data in Overture Maps and names in OS Open Names."""
+"""Builds the Flood Tide places (see README.md) from OpenStreetMap data in Overture Maps and names in OS Open Names."""
 import csv
 import io
 import json
