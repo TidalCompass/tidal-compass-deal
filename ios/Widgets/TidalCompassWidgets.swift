@@ -58,7 +58,7 @@ struct NowWidgetView: View {
             .font(.caption)
             .foregroundStyle(Theme.navy)
         } else {
-            Text("3D Forecast").font(.headline).foregroundStyle(Theme.navy)
+            Text("3D Beach Forecast").font(.headline).foregroundStyle(Theme.navy)
         }
     }
 
@@ -72,7 +72,7 @@ struct NowWidget: Widget {
         StaticConfiguration(kind: "TidalCompassNow", provider: NowProvider()) { entry in
             NowWidgetView(entry: entry).containerBackground(Theme.tideSchoolYellow, for: .widget)
         }
-        .configurationDisplayName("3D Forecast")
+        .configurationDisplayName("3D Beach Forecast")
         .description("Live tidal stream, tide, wind and swell at your beach.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
