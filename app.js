@@ -1872,7 +1872,7 @@ const FACT_READ = {
       `<p>${band[1]}</p>`,
       `<p>From a boat, a head in the water or a low kayak is hard to spot even on a clear day. Bright colours, a bright hat or a tow float make you much easier to see, and tell someone on the shore where you're going.</p>`]; },
 };
-// ---------- Warning screens: Rising Tide, Water Quality and Flood Tide (William, 23 and 24 Dec 2026; rulebook T5, Q8, T6) ----------
+// ---------- Warning screens: Rising Tide, Water Quality and Storm Surge (William, 23 and 24 Dec 2026; rulebook T5, Q8, T6) ----------
 // Rising Tide (called Flood Tide until 24 Dec): when the phone is in a bay or by cliffs, or a location like that is selected, and the tide there is rising, a gentle red screen says "Warning Rising Tide"; X or OK closes it.
 // LIVE for all since v=174 (William, 23 Dec); ?flood=0 turns Rising Tide off (remembered per phone), ?flood=1 back on; ?at=51.165,1.4015 pretends the phone is there.
 // Places: flood/ (see its README). The location is compared with them on the phone; only in one of them is a spot rounded to about
@@ -1928,7 +1928,7 @@ async function waterWarn() {
   const id = out.length ? Math.max(...out.map(o => o.start ?? o.since ?? o.end ?? 0)) : adv ? 1 : 0, key = "tc-warn-water-" + BEACH.key;
   try { const was = JSON.parse(localStorage.getItem(key)); if (was && id <= was.id && Date.now() - was.t < (id ? DAY : 7 * DAY)) return null; } catch {}
   return { kind: "water", text: text + ".", shut: () => { try { localStorage.setItem(key, JSON.stringify({ id, t: Date.now() })); } catch {} } }; }
-// Flood Tide (William, 24 Dec 2026): storm surge. LIVE for all since v=208 (William, 24 Dec); ?surge=0 turns it off (remembered per phone), ?surge=1 back on, ?surge=test shows how it
+// Storm Surge (William, 24 Dec 2026; called Flood Tide until 26 Dec, too close to Rising Tide). LIVE for all since v=208 (William, 24 Dec); ?surge=0 turns it off (remembered per phone), ?surge=1 back on, ?surge=test shows how it
 // looks as if everything below had lined up at the next high water. Rulebook T6; tested on 10 English beaches, 2015 to 2026 (flood/README.md). Shown when either
 //   1. an Environment Agency flood warning or severe flood warning (not the more common flood alert) is in force on the coast within 6km, or
 //   2. William's combination lines up, from 3 hours before high water to 2 hours after: a high water only 1 tide in 10 beats, air pressure
@@ -1937,7 +1937,7 @@ async function waterWarn() {
 const SURGE = (() => { const q = new URLSearchParams(location.search).get("surge"); if (q === "test") return q; try { if (q === "0") localStorage.setItem("tc-surge", "0"); if (q === "1") localStorage.removeItem("tc-surge"); return localStorage.getItem("tc-surge") !== "0"; } catch { return q !== "0"; } })();
 const SURGE_HPA = 1000, SURGE_KN = 11, SURGE_BEFORE = 3 * HOUR, SURGE_AFTER = 2 * HOUR;
 let surgeLimits = null;
-const SURGE_CREDIT = " Flood Tide uses Environment Agency flood and river level data from the real-time data API (Beta).";
+const SURGE_CREDIT = " Storm Surge uses Environment Agency flood and river level data from the real-time data API (Beta).";
 async function surgeOfficial(areas) {
   if (!areas.length) return null;
   const r = await fetch("https://environment.data.gov.uk/flood-monitoring/id/floods?min-severity=2", { signal: AbortSignal.timeout?.(20000) }); if (!r.ok) throw Error("flood warnings " + r.status);
@@ -1967,7 +1967,7 @@ async function surgeWarn() {
 // One screen for all of them (William, 24 Dec 2026: a name and an icon each): the icons side by side at the top, "Warning", then each name with
 // its words, and one OK. A warning that arrives while the screen is open joins it, so nobody closes a stack of screens.
 const WARN = {
-  surge: ["Flood Tide", `<path d="M40 61V38h22M40 46h22M40 54h22M51 38v8M47 46v8M56 46v8M51 54v7"/><path d="M2 61V44C2 24 14 12 29 12c11 0 18 7 17 15-1-5-6-8-11-7-6 1-9 6-8 12 1 7 6 10 13 10"/><path d="M12 61V46c0-6 1-11 4-15M22 61V52"/><path class="fill" d="M50 14l2.5 4.5a3 3 0 1 1-5 0zM58 22l2 3.7a2.5 2.5 0 1 1-4 0zM40 3l2 3.7a2.5 2.5 0 1 1-4 0z"/>`],
+  surge: ["Storm Surge", `<path d="M40 61V38h22M40 46h22M40 54h22M51 38v8M47 46v8M56 46v8M51 54v7"/><path d="M2 61V44C2 24 14 12 29 12c11 0 18 7 17 15-1-5-6-8-11-7-6 1-9 6-8 12 1 7 6 10 13 10"/><path d="M12 61V46c0-6 1-11 4-15M22 61V52"/><path class="fill" d="M50 14l2.5 4.5a3 3 0 1 1-5 0zM58 22l2 3.7a2.5 2.5 0 1 1-4 0zM40 3l2 3.7a2.5 2.5 0 1 1-4 0z"/>`],
   rising: ["Rising Tide", `<path class="fill" d="M64 3h-9l-4 9 2 7-6 9 2 7-4 10h19z"/><circle class="fill" cx="22" cy="12" r="4.2"/><path d="M22 19v12M22 21l-8-8M22 21l8-8M22 31l-4.5 9M22 31l4.5 9"/><path class="fill" d="M9 47c2-6 7-7 13-7s11 1 13 7z"/><path d="M3 51c4.8-4 9.7-4 14.5 0s9.7 4 14.5 0 9.7-4 14.5 0 9.7 4 14.5 0M3 60c4.8-4 9.7-4 14.5 0s9.7 4 14.5 0 9.7-4 14.5 0 9.7 4 14.5 0"/>`],
   water: ["Water Quality", `<path d="M22 6h20M25 6v41a7 7 0 0 0 14 0V6"/><path class="fill" d="M25 29c2.3-2 4.7-2 7 0s4.7 2 7 0v18a7 7 0 0 1-14 0z"/><circle class="hole" cx="30" cy="38" r="1.8"/><circle class="hole" cx="34.5" cy="45" r="2.2"/>`],
 };
