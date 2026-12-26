@@ -4,47 +4,47 @@
  "area": "Kent",
  "version": 1,
  "place": {
-  "lat": 51.3364,
-  "lon": 1.4302,
+  "lat": 51.35787,
+  "lon": 1.44332,
   "beach": "Ramsgate Sands",
-  "faces": 131,
+  "faces": 120,
   "stream_at": null
  },
  "app": {
   "model": "metoffice",
-  "cell": "TILEROW=1365&TILECOL=2064&I=52&J=93",
-  "lat": 51.32432,
-  "lon": 1.42424,
-  "faces": 131,
+  "cell": "TILEROW=1364&TILECOL=2064&I=140&J=223",
+  "lat": 51.35135,
+  "lon": 1.45455,
+  "faces": 120,
   "left": "NNE",
   "right": "SSW",
-  "vmax": 1.26,
-  "axis": 31,
+  "vmax": 1.33,
+  "axis": 21,
   "streams": true
  },
  "speed": {
-  "left": 2.4,
-  "right": 2.4
+  "left": 2.6,
+  "right": 2.3
  },
  "gauge": {
   "name": "Dover",
-  "km": 26,
+  "km": 28,
   "model_minus_measured": -1
  },
  "slack": [
   {
    "to": "NNE",
-   "after_hw": -1.79,
-   "earliest": -2.37,
-   "latest": -1.35,
-   "text": "HW-1h48"
+   "after_hw": -1.94,
+   "earliest": -2.63,
+   "latest": -1.4,
+   "text": "HW-1h57"
   },
   {
    "to": "SSW",
-   "after_hw": 4.48,
-   "earliest": 3.77,
-   "latest": 5.35,
-   "text": "HW+4h29"
+   "after_hw": 4.17,
+   "earliest": 3.45,
+   "latest": 5.1,
+   "text": "HW+4h10"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "disagrees",
    "minutes": {
-    "NNE": 29,
-    "SSW": 76
+    "NNE": 31,
+    "SSW": 95
    }
   },
   {
@@ -65,8 +65,37 @@
    "link": null,
    "verdict": "disagrees",
    "minutes": {
-    "NNE": 62,
-    "SSW": 86
+    "NNE": 60,
+    "SSW": 74
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Tower Hamlets Canoe Club, North Foreland to Dover",
+   "link": "https://towerhamletscanoeclub.co.uk/wiki/East_Kent_Coast:_North_Foreland_to_Dover",
+   "verdict": "agrees",
+   "minutes": {
+    "NNE": -6,
+    "SSW": -1
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Yachting Monthly, leaving Ramsgate",
+   "link": "https://www.pressreader.com/uk/yachting-monthly/20190301/282832192304474",
+   "verdict": "roughly",
+   "minutes": {
+    "NNE": -36
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, off Ramsgate",
+   "link": "https://eoceanic.com/sailing/harbours/502/resources/",
+   "verdict": "disagrees",
+   "minutes": {
+    "NNE": -66,
+    "SSW": -61
    }
   }
  ],
@@ -74,27 +103,27 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Ramsgate Sands. The coastline looks SE (131°) close in and SE (127°) over 2km."
+   "text": "Looks ESE (120°). Moved onto the beach by hand, 24 Dec 2026."
   },
   {
    "name": "Model reach",
    "state": "pass",
-   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.4km from the beach. Close to the beach the stream can turn earlier than this."
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.1km from the beach. Close to the beach the stream can turn earlier than this."
   },
   {
    "name": "Stream runs along the beach",
    "state": "pass",
-   "text": "The stream runs NNE and SSW, 10° off the line of the beach."
+   "text": "The stream runs NNE and SSW, 9° off the line of the beach."
   },
   {
    "name": "Regular tide",
    "state": "pass",
-   "text": "The regular tide explains 94% of the stream; the rest is weather."
+   "text": "The regular tide explains 93% of the stream; the rest is weather."
   },
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Dover tide gauge (26km away) the model's high water is 1 min earlier than measured, over 54 tides."
+   "text": "At the Dover tide gauge (28km away) the model's high water is 1 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -108,16 +137,16 @@
   },
   {
    "name": "Steady along the coast",
-   "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 4 min of this one."
+   "state": "look",
+   "text": "Slack water at the 2 nearest cells is within 38 min of this one."
   },
   {
    "name": "Slack water double-checked",
-   "state": "look",
-   "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "state": "fail",
+   "text": "1 of 5 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
   }
  ],
- "status": "waiting",
- "at": "2026-12-23T23:54:29Z",
- "stamp": "bedc37bbd6d0"
+ "status": "stopped",
+ "at": "2026-12-26T01:58:42Z",
+ "stamp": "ce78cfcec196"
 }

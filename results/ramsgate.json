@@ -18,33 +18,33 @@
   "faces": 131,
   "left": "NNE",
   "right": "SSW",
-  "vmax": 1.28,
+  "vmax": 1.26,
   "axis": 31,
   "streams": true
  },
  "speed": {
-  "left": 2.5,
+  "left": 2.4,
   "right": 2.4
  },
  "gauge": {
   "name": "Dover",
   "km": 26,
-  "model_minus_measured": 0
+  "model_minus_measured": -1
  },
  "slack": [
   {
    "to": "NNE",
-   "after_hw": -1.86,
-   "earliest": -2.5,
-   "latest": -1.4,
-   "text": "HW-1h52"
+   "after_hw": -1.79,
+   "earliest": -2.37,
+   "latest": -1.3,
+   "text": "HW-1h48"
   },
   {
    "to": "SSW",
-   "after_hw": 4.43,
-   "earliest": 3.73,
-   "latest": 5.23,
-   "text": "HW+4h26"
+   "after_hw": 4.48,
+   "earliest": 3.77,
+   "latest": 5.37,
+   "text": "HW+4h29"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "disagrees",
    "minutes": {
-    "NNE": 28,
-    "SSW": 76
+    "NNE": 29,
+    "SSW": 75
    }
   },
   {
@@ -65,8 +65,37 @@
    "link": null,
    "verdict": "disagrees",
    "minutes": {
-    "NNE": 61,
-    "SSW": 86
+    "NNE": 66,
+    "SSW": 88
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Tower Hamlets Canoe Club, North Foreland to Dover",
+   "link": "https://towerhamletscanoeclub.co.uk/wiki/East_Kent_Coast:_North_Foreland_to_Dover",
+   "verdict": "agrees",
+   "minutes": {
+    "NNE": 0,
+    "SSW": 15
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Yachting Monthly, leaving Ramsgate",
+   "link": "https://www.pressreader.com/uk/yachting-monthly/20190301/282832192304474",
+   "verdict": "agrees",
+   "minutes": {
+    "NNE": -30
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, off Ramsgate",
+   "link": "https://eoceanic.com/sailing/harbours/502/resources/",
+   "verdict": "roughly",
+   "minutes": {
+    "NNE": -60,
+    "SSW": -45
    }
   }
  ],
@@ -74,7 +103,7 @@
   {
    "name": "Beach and facing",
    "state": "pass",
-   "text": "Picked Ramsgate Sands. The coastline looks SE (131°) close in and SE (127°) over 2km."
+   "text": "Looks SE (131°). Position and facing looked at on the map, 24 Dec 2026."
   },
   {
    "name": "Model reach",
@@ -94,7 +123,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Dover tide gauge (26km away) the model's high water is 0 min later than measured, over 54 tides."
+   "text": "At the Dover tide gauge (26km away) the model's high water is 1 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,7 +133,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 3 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 7 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -113,11 +142,11 @@
   },
   {
    "name": "Slack water double-checked",
-   "state": "look",
-   "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "state": "pass",
+   "text": "2 of 5 other sources agree with the model within 30 minutes on both turns."
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T02:12:27Z",
- "stamp": "80ab00c02385"
+ "at": "2026-12-26T02:08:07Z",
+ "stamp": "e067257127e6"
 }
