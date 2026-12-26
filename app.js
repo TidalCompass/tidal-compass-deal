@@ -3155,7 +3155,7 @@ function openReviewPrompt(kind) {
 }
 function showView(v) {
   if (v === "camera") { openSeaScan(); return; }
-  $("app").hidden = v !== "forecast"; $("coachView").hidden = v !== "coach"; $("kitView").hidden = v !== "kit"; $("schoolsView").hidden = v !== "schools"; $("schoolsBar").hidden = !SCHOOLS || v !== "forecast";
+  $("app").hidden = v !== "forecast"; $("coachView").hidden = v !== "coach"; $("kitView").hidden = v !== "kit"; $("schoolsView").hidden = v !== "schools";
   document.querySelectorAll("#tabbar .tab").forEach(t => { const on = t.dataset.view === v; t.classList.toggle("on", on); if (on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current"); });
   if (v === "forecast") countBeach(); else tally("Page", { coach: "Coach Finder", kit: "Kit Store", schools: "Sea Sense" }[v]);
   if (v === "coach") renderCoach();
@@ -3169,8 +3169,6 @@ function showView(v) {
 }
 $("tabbar").addEventListener("click", e => { const t = e.target.closest("[data-view]"); if (t) showView(t.dataset.view); });
 if (SEASCAN) $("tabCamera").hidden = false;
-// Navy bar at the very top of the 3D Forecast (William, 24 Dec 2026).
-$("schoolsBar").hidden = !SCHOOLS; $("schoolsBar").addEventListener("click", () => showView("schools"));
 // ---------- Find a beach: a menu, then lists (William, 24 Dec 2026) ----------
 // Tapping the location opens a menu: Favourites, Closest beaches, Recent beaches, Country or region. Typing searches every beach.
 // Favourites and recent beaches are kept on this phone only (tc-fav, tc-recent: beach keys, newest first).
