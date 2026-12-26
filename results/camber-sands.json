@@ -1,0 +1,49 @@
+{
+ "key": "camber-sands",
+ "name": "Camber Sands",
+ "area": "East Sussex",
+ "version": 1,
+ "place": {
+  "lat": 50.9305,
+  "lon": 0.7878,
+  "beach": "Camber Sands",
+  "faces": 176,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1372&TILECOL=2056&I=246&J=182",
+  "lat": 50.91892,
+  "lon": 0.78788,
+  "faces": 176,
+  "left": "NE",
+  "right": "SW",
+  "vmax": 0.11,
+  "axis": 56,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.2,
+  "right": 0.2
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks S (176°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.3km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.22kn (0.26kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "nostreams",
+ "at": "2026-12-26T03:11:54Z",
+ "stamp": "238d6eb8b2cb"
+}
