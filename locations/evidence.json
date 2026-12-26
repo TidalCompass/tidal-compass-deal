@@ -452,6 +452,9 @@
   ],
   "west-mersea": [
    {"kind": "local", "port": "here", "source": "West Mersea Yacht Club, by email 24 December 2026", "turns": [{"to": "E", "after_hw": 0}]}
+  ],
+  "stonehaven": [
+   {"kind": "local", "port": "here", "source": "Aberdeen & Stonehaven Yacht Club, by email 26 December 2026 (directions from the models)", "turns": [{"to": "SW", "after_hw": -5}, {"to": "NE", "after_hw": 1}]}
   ]
  },
  "signed_off": {}
