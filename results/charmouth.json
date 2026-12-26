@@ -1,0 +1,133 @@
+{
+ "key": "charmouth",
+ "name": "Charmouth",
+ "area": "Dorset",
+ "version": 1,
+ "place": {
+  "lat": 50.73301,
+  "lon": -2.8997,
+  "beach": "Charmouth",
+  "faces": 186,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1376&TILECOL=2014&I=230&J=30",
+  "lat": 50.72973,
+  "lon": -2.90909,
+  "faces": 186,
+  "left": "E",
+  "right": "W",
+  "vmax": 0.21,
+  "axis": 80,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.3,
+  "right": 0.4
+ },
+ "gauge": {
+  "name": "Weymouth",
+  "km": 35,
+  "model_minus_measured": 1
+ },
+ "slack": [
+  {
+   "to": "E",
+   "after_hw": -2.11,
+   "earliest": -2.47,
+   "latest": -1.53,
+   "text": "HW-2h07"
+  },
+  {
+   "to": "W",
+   "after_hw": 4.6,
+   "earliest": 4.28,
+   "latest": 5.13,
+   "text": "HW+4h36"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "E": -25,
+    "W": -17
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "E": 7,
+    "W": 20
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, inshore from Straight Point to Chesil Beach",
+   "link": "https://api.eoceanic.com/sailing/harbours/498/resources",
+   "verdict": "roughly",
+   "minutes": {
+    "E": -37,
+    "W": -18
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks S (186°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.8km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs E and W, 16° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 98% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Weymouth tide gauge (35km away) the model's high water is 1 min later than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 14 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 3 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "2 of 3 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-26T06:30:57Z",
+ "stamp": "031f127fcade"
+}
