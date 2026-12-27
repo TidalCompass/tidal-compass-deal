@@ -1,0 +1,67 @@
+import SwiftUI
+
+// Shared by the app (scene fallback badges) and the widgets (medium widget scene).
+
+/// Round badge with an arrowhead running smoothly out of the circle the way the element travels (Wind and Swell).
+/// Same angle maths as the web app: seen from the beach, sea at the top, the direction towards you foreshortened by 0.75.
+/// `travelling` is the compass direction it comes FROM (as the data gives it); in this view that bearing, turned by the
+/// beach's facing, is the way the arrow points.
+struct ElementBadge: View {
+    let name: String
+    let lines: [String]
+    let fill: Color
+    let rim: Color
+    let ink: Color
+    let travelling: Double?
+    let facing: Double
+    var radius: CGFloat = 44
+    var fontSize: CGFloat = 15
+    /// Dotted underline = tappable (app); off in widgets, where nothing opens a pop-up.
+    var dotted = true
+
+    var body: some View {
+        let reach = radius * 1.75
+        ZStack {
+            BadgeShape(radius: radius, reach: reach, angle: angle).fill(fill)
+            BadgeShape(radius: radius, reach: reach, angle: angle).stroke(rim, style: StrokeStyle(lineWidth: radius > 30 ? 2.5 : 1.5, lineJoin: .round))
+            VStack(spacing: 1) {
+                Text(name).bold().underline(dotted, pattern: .dot)
+                ForEach(lines, id: \.self) { Text($0) }
+            }
+            .font(.system(size: fontSize))
+            .foregroundStyle(ink)
+        }
+        .frame(width: reach * 2, height: reach * 2)
+        .frame(width: radius * 2 + 12, height: radius * 2 + 12)   // the arrow may reach past the layout box
+        .accessibilityElement(children: .combine)
+    }
+
+    private var angle: Double? {
+        guard let d = travelling else { return nil }
+        let r = (d - (facing - 90)) * .pi / 180
+        return atan2(sin(r) * 0.75, cos(r))
+    }
+}
+
+struct BadgeShape: Shape {
+    let radius: CGFloat
+    let reach: CGFloat
+    let angle: Double?
+
+    func path(in rect: CGRect) -> Path {
+        let c = CGPoint(x: rect.midX, y: rect.midY)
+        var p = Path()
+        guard let a = angle else {
+            p.addEllipse(in: CGRect(x: c.x - radius, y: c.y - radius, width: radius * 2, height: radius * 2))
+            return p
+        }
+        // Sides of the point are tangent to the circle.
+        let a0 = acos(Double(radius / reach))
+        let tip = CGPoint(x: c.x + reach * cos(a), y: c.y + reach * sin(a))
+        p.move(to: tip)
+        p.addLine(to: CGPoint(x: c.x + radius * cos(a + a0), y: c.y + radius * sin(a + a0)))
+        p.addArc(center: c, radius: radius, startAngle: .radians(a + a0), endAngle: .radians(a - a0 + 2 * .pi), clockwise: false)
+        p.closeSubpath()
+        return p
+    }
+}
