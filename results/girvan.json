@@ -1,0 +1,49 @@
+{
+ "key": "girvan",
+ "name": "Girvan",
+ "area": "South Ayrshire",
+ "version": 1,
+ "place": {
+  "lat": 55.2353,
+  "lon": -4.8602,
+  "beach": null,
+  "faces": 258,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1290&TILECOL=1992&I=125&J=252",
+  "lat": 55.22973,
+  "lon": -4.87879,
+  "faces": 258,
+  "left": "SW",
+  "right": "NE",
+  "vmax": 0.14,
+  "axis": 226,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.3,
+  "right": 0.2
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks WSW (258°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.3km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "look",
+   "text": "Strongest tidal stream is only 0.27kn (0.37kn in a second model), but the second model is stronger."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-27T05:31:14Z",
+ "stamp": "8b4fd5f2d204"
+}

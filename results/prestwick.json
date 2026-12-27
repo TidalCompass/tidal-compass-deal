@@ -1,0 +1,49 @@
+{
+ "key": "prestwick",
+ "name": "Prestwick",
+ "area": "South Ayrshire",
+ "version": 1,
+ "place": {
+  "lat": 55.5121,
+  "lon": -4.6268,
+  "beach": null,
+  "faces": 244,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1285&TILECOL=1995&I=63&J=147",
+  "lat": 55.5,
+  "lon": -4.63636,
+  "faces": 244,
+  "left": "WSW",
+  "right": "ENE",
+  "vmax": 0.03,
+  "axis": 237,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.1,
+  "right": 0.0
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks WSW (244°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.5km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.05kn (0.11kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "nostreams",
+ "at": "2026-12-27T05:40:40Z",
+ "stamp": "a4d59caeb61f"
+}

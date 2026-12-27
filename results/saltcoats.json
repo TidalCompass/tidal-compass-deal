@@ -1,0 +1,49 @@
+{
+ "key": "saltcoats",
+ "name": "Saltcoats",
+ "area": "North Ayrshire",
+ "version": 1,
+ "place": {
+  "lat": 55.6386,
+  "lon": -4.8013,
+  "beach": "South Beach",
+  "faces": 207,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1282&TILECOL=1993&I=46&J=219",
+  "lat": 55.63513,
+  "lon": -4.81818,
+  "faces": 207,
+  "left": "SSE",
+  "right": "NNW",
+  "vmax": 0.1,
+  "axis": 160,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.2,
+  "right": 0.2
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks SSW (207°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.1km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.20kn (0.12kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "nostreams",
+ "at": "2026-12-27T05:59:49Z",
+ "stamp": "74b07ec6e2d0"
+}

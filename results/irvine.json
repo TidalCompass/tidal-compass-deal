@@ -1,0 +1,49 @@
+{
+ "key": "irvine",
+ "name": "Irvine",
+ "area": "North Ayrshire",
+ "version": 1,
+ "place": {
+  "lat": 55.612,
+  "lon": -4.7089,
+  "beach": "Ardeer Beach",
+  "faces": 219,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1283&TILECOL=1994&I=54&J=102",
+  "lat": 55.60811,
+  "lon": -4.72727,
+  "faces": 219,
+  "left": "E",
+  "right": "W",
+  "vmax": 0.04,
+  "axis": 87,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.1,
+  "right": 0.1
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks SW (219°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.2km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.07kn (0.10kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "nostreams",
+ "at": "2026-12-27T05:50:19Z",
+ "stamp": "859efd578223"
+}

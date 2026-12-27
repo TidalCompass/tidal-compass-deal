@@ -1,0 +1,49 @@
+{
+ "key": "ayr",
+ "name": "Ayr",
+ "area": "South Ayrshire",
+ "version": 1,
+ "place": {
+  "lat": 55.4565,
+  "lon": -4.6434,
+  "beach": null,
+  "faces": 283,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1286&TILECOL=1994&I=231&J=99",
+  "lat": 55.45946,
+  "lon": -4.66667,
+  "faces": 283,
+  "left": "WSW",
+  "right": "ENE",
+  "vmax": 0.06,
+  "axis": 246,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.1,
+  "right": 0.1
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks WNW (283°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.5km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.11kn (0.10kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "nostreams",
+ "at": "2026-12-27T05:35:56Z",
+ "stamp": "b851d74f6600"
+}

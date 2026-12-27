@@ -1,0 +1,49 @@
+{
+ "key": "troon",
+ "name": "Troon",
+ "area": "South Ayrshire",
+ "version": 1,
+ "place": {
+  "lat": 55.5371,
+  "lon": -4.6573,
+  "beach": "Troon",
+  "faces": 239,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1285&TILECOL=1994&I=231&J=8",
+  "lat": 55.52703,
+  "lon": -4.66667,
+  "faces": 239,
+  "left": "SSW",
+  "right": "NNE",
+  "vmax": 0.03,
+  "axis": 208,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.1,
+  "right": 0.1
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks WSW (239°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.3km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.07kn (0.14kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "nostreams",
+ "at": "2026-12-27T05:45:30Z",
+ "stamp": "15a79fdc9001"
+}

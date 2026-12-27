@@ -1,0 +1,49 @@
+{
+ "key": "stevenston",
+ "name": "Stevenston",
+ "area": "North Ayrshire",
+ "version": 1,
+ "place": {
+  "lat": 55.6299,
+  "lon": -4.7568,
+  "beach": null,
+  "faces": 194,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1283&TILECOL=1993&I=222&J=32",
+  "lat": 55.62162,
+  "lon": -4.75758,
+  "faces": 194,
+  "left": "E",
+  "right": "W",
+  "vmax": 0.04,
+  "axis": 87,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.1,
+  "right": 0.1
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks SSW (194°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.9km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.07kn (0.08kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "nostreams",
+ "at": "2026-12-27T05:55:04Z",
+ "stamp": "3c4635151ce5"
+}
