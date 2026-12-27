@@ -18,9 +18,11 @@ struct ElementBadge: View {
     var fontSize: CGFloat = 15
     /// Dotted underline = tappable (app); off in widgets, where nothing opens a pop-up.
     var dotted = true
+    /// How far the arrowhead reaches, in radii (web 1.75; shorter in the large widget's low scene).
+    var reachFactor: CGFloat = 1.75
 
     var body: some View {
-        let reach = radius * 1.75
+        let reach = radius * reachFactor
         ZStack {
             BadgeShape(radius: radius, reach: reach, angle: angle).fill(fill)
             BadgeShape(radius: radius, reach: reach, angle: angle).stroke(rim, style: StrokeStyle(lineWidth: radius > 30 ? 2.5 : 1.5, lineJoin: .round))

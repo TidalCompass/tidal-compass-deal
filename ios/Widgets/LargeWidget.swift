@@ -90,6 +90,7 @@ struct LargeWidgetView: View {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 6) { Text(Self.day(shown, f.zone) + " · " + clock).font(.system(size: 18, weight: .bold)); water }
                 HStack(spacing: 6) { Text(Self.day(shown, f.zone, weekday: false) + " · " + clock).font(.system(size: 18, weight: .bold)); water }
+                HStack(spacing: 6) { Text(weekday + " " + clock).font(.system(size: 18, weight: .bold)); water }
                 Text(weekday + " " + clock).font(.system(size: 18, weight: .bold))
                 Text(weekday + " " + clock).font(.system(size: 15, weight: .bold))
             }
@@ -252,12 +253,12 @@ struct LargeScene: View {
                 }
                 HStack(spacing: w * 0.18) {
                     ElementBadge(name: "Wind", lines: windLines(h), fill: Theme.wind, rim: Theme.navy, ink: Theme.navy,
-                                 travelling: h?.windKmh != nil ? h?.windFromDeg : nil, facing: f.facesDeg, radius: 21, fontSize: 9.5, dotted: false)
+                                 travelling: h?.windKmh != nil ? h?.windFromDeg : nil, facing: f.facesDeg, radius: 21, fontSize: 9.5, dotted: false, reachFactor: 1.5)
                     ElementBadge(name: "Swell", lines: swellLines(h), fill: Theme.swell, rim: .white, ink: .white,
-                                 travelling: h?.waveMaxM != nil ? h?.waveFromDeg : nil, facing: f.facesDeg, radius: 21, fontSize: 9.5, dotted: false)
+                                 travelling: h?.waveMaxM != nil ? h?.waveFromDeg : nil, facing: f.facesDeg, radius: 21, fontSize: 9.5, dotted: false, reachFactor: 1.5)
                 }
                 // Centred in the open sea below the Streams pill (which is drawn on top, so an arrowhead never hides it).
-                .frame(width: w).position(x: w / 2, y: 26 + (shore - 26) / 2 + 2)
+                .frame(width: w).position(x: w / 2, y: 26 + (shore - 26) / 2 + 5)
                 pill(streamsText, fill: Theme.stream).frame(maxWidth: w - 16, alignment: .leading).padding(.leading, 6).padding(.top, 5)
                 HStack(alignment: .bottom, spacing: 10) {
                     pill(tideText, fill: Theme.tide)
