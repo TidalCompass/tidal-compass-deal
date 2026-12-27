@@ -37,33 +37,116 @@ struct NowProvider: TimelineProvider {
 
 struct NowWidgetView: View {
     let entry: NowEntry
+    @Environment(\.widgetFamily) private var family
 
     var body: some View {
         // Feet and °F for US beaches, as in the app (the person's own choice lives in the app, not shared with widgets).
         let _ = (Units.imperial = entry.forecast?.imperial ?? false)
         if let f = entry.forecast {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(f.name).font(.headline)
-                if let s = f.stream(at: entry.date) {
-                    line("Streams", "\(f.streamDirection(s)) · slack \(Units.clock(s.slackAt, in: f.zone))")
+            if family == .systemMedium {
+                // Medium (mockup, William 21 Dec 2026): info column on the left, the eye-view scene on the right.
+                HStack(spacing: 10) {
+                    mediumInfo(f).frame(maxWidth: .infinity, alignment: .leading)
+                    MiniScene(f: f, at: entry.date).frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                if let t = f.tide(at: entry.date) {
-                    line("Tide", "\(t.rising ? "High" : "Low") \(Units.clock(t.next.t, in: f.zone))")
-                }
-                if let h = f.conditions(at: entry.date) {
-                    if let k = h.windKmh, let d = h.windFromDeg { line("Wind", "\(Units.compass(d)) \(Units.knots(fromKmh: k))") }
-                    if let x = h.waveMaxM { line("Swell", "<" + Units.waves(x) + (h.wavePeriodS.map { " @" + Units.seconds($0) } ?? "")) }   // same as the Swell badge: "<1.5m @6s" (< = up to, William 24 Dec)
-                }
+            } else {
+                info(f, wind: true)
             }
-            .font(.caption)
-            .foregroundStyle(Theme.navy)
         } else {
             Text("3D Beach Forecast").font(.headline).foregroundStyle(Theme.navy)
         }
     }
 
+    /// Name, then one line per element. In the medium widget Wind and Swell are badges in the scene instead.
+    private func info(_ f: Forecast, wind: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(f.name).font(.headline).lineLimit(1).minimumScaleFactor(0.7)
+            if let s = f.stream(at: entry.date) {
+                line("Streams", "\(f.streamDirection(s)) · slack \(Units.clock(s.slackAt, in: f.zone))")
+            }
+            if let t = f.tide(at: entry.date) {
+                line("Tide", "\(t.rising ? "High" : "Low") \(Units.clock(t.next.t, in: f.zone))")
+            }
+            if wind, let h = f.conditions(at: entry.date) {
+                if let k = h.windKmh, let d = h.windFromDeg { line("Wind", "\(Units.compass(d)) \(Units.knots(fromKmh: k))") }
+                if let x = h.waveMaxM { line("Swell", "<" + Units.waves(x) + (h.wavePeriodS.map { " @" + Units.seconds($0) } ?? "")) }   // same as the Swell badge: "<5ft @6s" (< = up to, William 24 Dec)
+            }
+        }
+        .font(.caption)
+        .foregroundStyle(Theme.navy)
+    }
+
+    /// Medium: the scene already shows Streams, Wind, Swell and Tide, so the column holds what it doesn't:
+    /// air temperature, water temperature (the day's lowest, William's rule) and the next slack, marked as approximate.
+    private func mediumInfo(_ f: Forecast) -> some View {
+        let h = f.conditions(at: entry.date)
+        return VStack(alignment: .leading, spacing: 3) {
+            Text(f.name).font(.headline).lineLimit(1).minimumScaleFactor(0.7)
+            if let a = h?.airC { line("Air", Units.celsius(a)) }
+            if let w = f.coldestWater(on: entry.date) { line("Water", Units.celsius(w)) }
+            if let s = f.stream(at: entry.date) { line("Slack", "about " + Units.clock(s.slackAt, in: f.zone)) }
+        }
+        .font(.caption)
+        .foregroundStyle(Theme.navy)
+    }
+
     private func line(_ name: String, _ value: String) -> some View {
         (Text(name).bold() + Text(" " + value)).lineLimit(1).minimumScaleFactor(0.8)
+    }
+}
+
+/// The scene in small: sea from the beach, a light blue Streams strip along the top, the round Wind and Swell badges,
+/// and a white Tide strip along the bottom, as in the app's eye view (no person, William 21 Dec 2026).
+struct MiniScene: View {
+    let f: Forecast
+    let at: Date
+
+    var body: some View {
+        let h = f.conditions(at: at)
+        VStack(spacing: 0) {
+            strip(streamsText, fill: Theme.stream)
+            Spacer(minLength: 0)
+            // 14pt apart so the Swell arrowhead never touches the Wind badge (first Simulator run, 27 Dec).
+            HStack(spacing: 14) {
+                ElementBadge(name: "Wind", lines: windLines(h), fill: Theme.wind, rim: Theme.navy, ink: Theme.navy,
+                             travelling: h?.windKmh != nil ? h?.windFromDeg : nil, facing: f.facesDeg,
+                             radius: 21, fontSize: 9, dotted: false)
+                ElementBadge(name: "Swell", lines: swellLines(h), fill: Theme.swell, rim: .white, ink: .white,
+                             travelling: h?.waveMaxM != nil ? h?.waveFromDeg : nil, facing: f.facesDeg,
+                             radius: 21, fontSize: 9, dotted: false)
+            }
+            Spacer(minLength: 0)
+            strip(tideText, fill: Theme.tide)
+        }
+        .background(LinearGradient(colors: [Color(red: 0.05, green: 0.33, blue: 0.55), Color(red: 0.25, green: 0.68, blue: 0.78)],
+                                   startPoint: .top, endPoint: .bottom))
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+    }
+
+    private func strip(_ text: String, fill: Color) -> some View {
+        Text(text).font(.system(size: 10, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+            .foregroundStyle(Theme.navy).frame(maxWidth: .infinity).padding(.vertical, 3).background(fill)
+    }
+
+    private var streamsText: String {
+        guard let s = f.stream(at: at) else { return f.streams == nil ? "No tidal streams shown" : "Streams" }
+        return "Streams \(f.streamDirection(s))"
+    }
+
+    private var tideText: String {
+        guard let t = f.tide(at: at) else { return "Tide" }
+        return "Tide \(t.rising ? "rising" : "falling") · \(t.rising ? "High" : "Low") \(Units.clock(t.next.t, in: f.zone))"
+    }
+
+    private func windLines(_ h: HourlyConditions?) -> [String] {
+        guard let k = h?.windKmh else { return ["–"] }
+        let a = Units.knotsValue(fromKmh: k), g = h?.gustKmh.map { Units.knotsValue(fromKmh: $0) }
+        return [g.map { $0 > a ? "\(a)-\($0)" : "\(a)" } ?? "\(a)", "kn"]
+    }
+
+    private func swellLines(_ h: HourlyConditions?) -> [String] {
+        guard let x = h?.waveMaxM else { return ["–"] }
+        return ["<" + Units.waves(x)] + (h?.wavePeriodS.map { ["@" + Units.seconds($0)] } ?? [])
     }
 }
 
