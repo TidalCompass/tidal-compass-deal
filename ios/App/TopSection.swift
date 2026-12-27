@@ -1,17 +1,10 @@
 import SwiftUI
+import WidgetKit
 import ForecastKit
 
 // The top of the forecast screen, laid out like the web app (William, 27 Dec 2026: "the layout at the top of the app is
 // completely different to the web app, which is the one I want"). Sizes and colours follow style.css:
 // .top, .place, .search-row, .tide-curve, .turns, .wx, .facts, .gauge, .sky and .daterow.
-
-extension Theme {
-    static let ink2 = navy.opacity(0xD9 / 255.0)        // --ink2: softer text for numbers
-    static let boxFill = Color.white.opacity(0x59 / 255.0)
-    static let boxLine = navy.opacity(0x33 / 255.0)
-    static let accent = Color(red: 0x12 / 255, green: 0x45 / 255, blue: 0x9C / 255)   // --accent: the tide curve
-    static let fav = Color(red: 0xF0 / 255, green: 0x78 / 255, blue: 0)              // --fav: favourite star
-}
 
 /// Dotted underline under an element's name only, never the number (William, 20 Dec 2026).
 struct DottedName: View {
@@ -49,7 +42,13 @@ enum Favourites {
     @discardableResult static func toggle(_ k: String) -> Bool {
         var l = all; let on = !l.contains(k)
         if on { l.append(k) } else { l.removeAll { $0 == k } }
-        UserDefaults.standard.set(l, forKey: key); return on
+        UserDefaults.standard.set(l, forKey: key); share(); return on
+    }
+    /// The large widget's top-right beach is the first favourite that isn't the beach on screen, so favourites are
+    /// copied where the widget can read them.
+    static func share() {
+        UserDefaults(suiteName: ForecastClient.appGroup)?.set(all, forKey: key)
+        WidgetCenter.shared.reloadAllTimelines()
     }
 }
 
@@ -120,59 +119,6 @@ struct PlaceHeader: View {
             .font(.system(size: narrow ? 14 : 15)).lineLimit(1).padding(.vertical, 2)
         }
         .buttonStyle(.plain)
-    }
-}
-
-/// The weather now as a solid navy icon (web ICON / weather()).
-struct WeatherIcon: View {
-    let h: HourlyConditions?
-    var body: some View {
-        let (name, word) = Self.symbol(h)
-        Image(systemName: name).font(.system(size: 28)).foregroundStyle(Theme.navy).symbolRenderingMode(.monochrome)
-            .frame(width: 34, height: 32).accessibilityLabel(word)
-    }
-    static func symbol(_ h: HourlyConditions?) -> (String, String) {
-        guard let c = h?.weatherCode else { return ("cloud.fill", "Weather") }
-        let night = h?.isDay == 0
-        if c <= 1 { return night ? ("moon.fill", "Clear") : ("sun.max.fill", "Sunny") }
-        if c == 2 { return night ? ("cloud.fill", "Part cloud") : ("cloud.sun.fill", "Part cloud") }
-        if c == 3 { return ("cloud.fill", "Cloudy") }
-        if c < 50 { return ("cloud.fog.fill", "Fog") }
-        if c < 70 { return ("cloud.rain.fill", c < 60 ? "Drizzle" : "Rain") }
-        if c < 80 || c == 85 || c == 86 { return ("cloud.snow.fill", "Snow") }
-        return c < 90 ? ("cloud.rain.fill", "Showers") : ("cloud.bolt.fill", "Storm")
-    }
-}
-
-/// The sea level from 6 hours ago to 18 hours ahead, with a dot for now a quarter of the way along (web drawCurve).
-struct TideCurve: View {
-    let f: Forecast
-    let now: Date
-    var body: some View {
-        Canvas { ctx, size in
-            let w = size.width, h = 24.0, n = 48
-            let pts: [(Double, Double)] = (0...n).compactMap { i in
-                level(now.addingTimeInterval((Double(i) / Double(n) * 24 - 6) * 3600)).map { (Double(i) / Double(n) * w, $0) }
-            }
-            guard pts.count >= 8, let here = level(now) else {
-                ctx.stroke(Path { p in p.move(to: CGPoint(x: 0, y: h / 2)); p.addLine(to: CGPoint(x: w, y: h / 2)) }, with: .color(Theme.accent), lineWidth: 2.5); return
-            }
-            let vs = pts.map(\.1), lo = vs.min()!, span = max(0.3, vs.max()! - lo)
-            let y = { (v: Double) in (0.9 - 0.8 * (v - lo) / span) * h }
-            var p = Path()
-            for (i, q) in pts.enumerated() { let pt = CGPoint(x: q.0, y: y(q.1)); i == 0 ? p.move(to: pt) : p.addLine(to: pt) }
-            ctx.stroke(p, with: .color(Theme.accent), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-            let c = CGPoint(x: w / 4, y: y(here))
-            ctx.fill(Path(ellipseIn: CGRect(x: c.x - 4.5, y: c.y - 4.5, width: 9, height: 9)), with: .color(Theme.navy))
-        }
-        .accessibilityLabel("Tide from 6 hours ago to 18 hours ahead")
-    }
-    /// Straight between the hourly levels (web levelAt).
-    private func level(_ t: Date) -> Double? {
-        let L = f.hours.filter { $0.levelM != nil }
-        guard let i = L.firstIndex(where: { $0.t >= t }), i >= 1 else { return nil }
-        let a = L[i - 1], b = L[i], span = b.t.timeIntervalSince(a.t)
-        return a.levelM! + (b.levelM! - a.levelM!) * (span > 0 ? t.timeIntervalSince(a.t) / span : 0)
     }
 }
 
@@ -260,10 +206,8 @@ struct IntensityRow: View {
         .buttonStyle(.plain)
         .accessibilityLabel(cf.map { "Today's tidal intensity: coefficient \($0) of 120" } ?? "Today's tidal intensity: not known yet")
     }
-    static let from = Color(red: 0xE8 / 255, green: 0xA3 / 255, blue: 0x97 / 255)
-    static func mix(_ t: Double) -> Color {   // #E8A397 towards #A9443B
-        Color(red: (0xE8 + (0xA9 - 0xE8) * t) / 255, green: (0xA3 + (0x44 - 0xA3) * t) / 255, blue: (0x97 + (0x3B - 0x97) * t) / 255)
-    }
+    static let from = IntensityColours.from
+    static func mix(_ t: Double) -> Color { IntensityColours.mix(t) }
 }
 
 /// Sunrise and sunset on the left, moonrise and moonset on the right in time order (web .sky).

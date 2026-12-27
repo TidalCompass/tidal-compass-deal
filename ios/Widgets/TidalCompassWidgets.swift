@@ -13,6 +13,9 @@ struct TidalCompassWidgets: WidgetBundle {
 struct NowEntry: TimelineEntry {
     let date: Date
     let forecast: Forecast?
+    /// Large widget: the top-right place, and the time its ‹ › arrows moved to (nil = now).
+    var second: Forecast? = nil
+    var stepped: Date? = nil
 }
 
 struct NowProvider: TimelineProvider {
@@ -21,15 +24,26 @@ struct NowProvider: TimelineProvider {
     func placeholder(in context: Context) -> NowEntry { NowEntry(date: Date(), forecast: nil) }
 
     func getSnapshot(in context: Context, completion: @escaping (NowEntry) -> Void) {
-        completion(NowEntry(date: Date(), forecast: ForecastClient().cached(beach)))
+        let c = ForecastClient()
+        completion(NowEntry(date: Date(), forecast: c.cached(beach), second: WidgetStep.second(after: beach).flatMap(c.cached)))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<NowEntry>) -> Void) {
         let beach = self.beach
         Task {
-            let f = try? await ForecastClient().forecast(for: beach)
+            let c = ForecastClient()
+            let f = (try? await c.forecast(for: beach)) ?? c.cached(beach)
+            var second: Forecast? = nil
+            if let b2 = WidgetStep.second(after: beach) { second = (try? await c.forecast(for: b2)) ?? c.cached(b2) }
             let start = Date()
-            let entries = (0..<6).map { NowEntry(date: start.addingTimeInterval(Double($0) * 3600), forecast: f) }
+            if let shown = WidgetStep.shown, let set = WidgetStep.setAt {
+                // Moved with ‹ ›: show that time, then back to now 15 minutes after the last tap.
+                let back = set.addingTimeInterval(WidgetStep.keepFor)
+                completion(Timeline(entries: [NowEntry(date: start, forecast: f, second: second, stepped: shown),
+                                              NowEntry(date: back, forecast: f, second: second)], policy: .after(back.addingTimeInterval(3600))))
+                return
+            }
+            let entries = (0..<6).map { NowEntry(date: start.addingTimeInterval(Double($0) * 3600), forecast: f, second: second) }
             completion(Timeline(entries: entries, policy: .after(start.addingTimeInterval(3 * 3600))))
         }
     }
@@ -43,7 +57,9 @@ struct NowWidgetView: View {
         // Feet and °F for US beaches, as in the app (the person's own choice lives in the app, not shared with widgets).
         let _ = (Units.imperial = entry.forecast?.imperial ?? false)
         if let f = entry.forecast {
-            if family == .systemMedium {
+            if family == .systemLarge {
+                LargeWidgetView(f: f, second: entry.second, shown: entry.stepped ?? entry.date, atNow: entry.stepped == nil)
+            } else if family == .systemMedium {
                 // Medium (mockup, William 21 Dec 2026): info column on the left, the eye-view scene on the right.
                 HStack(spacing: 10) {
                     mediumInfo(f).frame(maxWidth: .infinity, alignment: .leading)
@@ -160,6 +176,6 @@ struct NowWidget: Widget {
         }
         .configurationDisplayName("3D Beach Forecast")
         .description("Live tidal stream, tide, wind and swell at your beach.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }

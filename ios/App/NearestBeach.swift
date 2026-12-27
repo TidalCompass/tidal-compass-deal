@@ -10,7 +10,7 @@ final class NearestBeach: NSObject, CLLocationManagerDelegate {
     static let all: [BeachListing] = Bundle.main.url(forResource: "Beaches", withExtension: "json")
         .flatMap { try? Data(contentsOf: $0) }.flatMap { try? Beaches.decode($0) } ?? []
     /// Only beaches in countries that are switched on (Countries).
-    static var list: [BeachListing] { all.filter { Countries.isOn(label: $0.label) } }
+    static var list: [BeachListing] { let u = Countries.unlocked; return all.filter { Countries.isOn(label: $0.label) || u.contains($0.key) } }
     private let manager = CLLocationManager()
     private var done: ((String) -> Void)?
 

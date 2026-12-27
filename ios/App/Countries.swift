@@ -20,6 +20,12 @@ enum Countries {
     }
     static let northernIreland: Set<String> = ["County Antrim", "County Down", "County Londonderry", "County Armagh", "County Fermanagh", "County Tyrone", "Antrim", "Down", "Londonderry", "Derry"]
     static func isOn(label: String) -> Bool { !off.contains(code(label)) }
+
+    /// Beaches someone has opened on this phone although their country is off (William's own Llançà, 27 Dec 2026). A
+    /// hidden beach only shows in Find a beach when its full name is typed; once picked it stays on this phone's lists.
+    private static let unlockKey = "tc-unlocked-beaches"
+    static var unlocked: Set<String> { Set(UserDefaults.standard.stringArray(forKey: unlockKey) ?? []) }
+    static func unlock(_ beach: String) { UserDefaults.standard.set(Array(unlocked.union([beach])), forKey: unlockKey) }
     static func isOn(country: String?) -> Bool { country.map { !off.contains($0) } ?? true }
 
     static func refresh() async {
