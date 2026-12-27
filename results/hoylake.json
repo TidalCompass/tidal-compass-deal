@@ -1,0 +1,120 @@
+{
+ "key": "hoylake",
+ "name": "Hoylake",
+ "area": "Wirral",
+ "version": 1,
+ "place": {
+  "lat": 53.3948,
+  "lon": -3.1841,
+  "beach": "East Hoyle Bank",
+  "faces": 313,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1326&TILECOL=2011&I=204&J=148",
+  "lat": 53.4054,
+  "lon": -3.18182,
+  "faces": 313,
+  "left": "SSE",
+  "right": "NNW",
+  "vmax": 0.47,
+  "axis": 164,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.9,
+  "right": 0.6
+ },
+ "gauge": {
+  "name": "Liverpool",
+  "km": 13,
+  "model_minus_measured": -14
+ },
+ "slack": [
+  {
+   "to": "SSE",
+   "after_hw": -5.14,
+   "earliest": -5.52,
+   "latest": -4.83,
+   "text": "HW-5h08"
+  },
+  {
+   "to": "NNW",
+   "after_hw": 0.17,
+   "earliest": -0.47,
+   "latest": 0.93,
+   "text": "HW+0h10"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "SSE": -25,
+    "NNW": -46
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "no match",
+   "minutes": null
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks NW (313°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.2km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "look",
+   "text": "The stream runs SSE and NNW, 59° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "look",
+   "text": "The regular tide explains 88% of the stream; the rest is weather. The stream swings round instead of stopping, so there is no clean slack water."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Liverpool tide gauge (13km away) the model's high water is 14 min earlier than measured, over 53 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 5 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 15 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-27T05:11:03Z",
+ "stamp": "c84c7795af54"
+}
