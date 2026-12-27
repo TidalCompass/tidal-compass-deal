@@ -72,8 +72,12 @@ public enum Access {
         date <= now.addingTimeInterval(rangeDays * 86400)
     }
 
+    /// The subscription barrier. OFF for the beta: all 5 days are open to everyone (William, 27 Dec 2026: "for now make the
+    /// 5-day forecast available, then when we're live we'll put up the payment barrier"). Set true for the App Store launch.
+    nonisolated(unsafe) public static var paywallOn = false
+
     public static func canView(_ date: Date, now: Date = Date(), subscribed: Bool) -> Bool {
-        if subscribed { return true }
+        if subscribed || !paywallOn { return true }
         let hourStart = floor(now.timeIntervalSince1970 / 3600) * 3600
         return date.timeIntervalSince1970 < hourStart + 3600
     }

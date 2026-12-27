@@ -77,6 +77,8 @@ final class ForecastKitTests: XCTestCase {
 
     func testFreeIsNowOnly() {
         let now = Date(timeIntervalSince1970: 1_798_092_000 + 20 * 60)
+        XCTAssertTrue(Access.canView(now.addingTimeInterval(3 * 86400), now: now, subscribed: false))   // beta: barrier off
+        Access.paywallOn = true; defer { Access.paywallOn = false }
         XCTAssertTrue(Access.canView(now, now: now, subscribed: false))
         XCTAssertFalse(Access.canView(now.addingTimeInterval(3600), now: now, subscribed: false))
         XCTAssertTrue(Access.canView(now.addingTimeInterval(3 * 86400), now: now, subscribed: true))

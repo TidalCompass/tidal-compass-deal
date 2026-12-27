@@ -33,10 +33,13 @@ struct RiskAwarenessCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Risk Awareness").font(.headline)
+            // The chosen activity is scrolled into view, so it never sits off the edge looking unselected (beta check, 27 Dec 2026).
+            ScrollViewReader { sv in
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     ForEach(forecast.activities) { a in
                         Button(a.name) { act = a.rawValue }
+                            .id(a.rawValue)
                             .font(.subheadline.bold())
                             .padding(.horizontal, 10).padding(.vertical, 6)
                             .background(a == activity ? Theme.navy : .white.opacity(0.5), in: Capsule())
@@ -45,6 +48,9 @@ struct RiskAwarenessCard: View {
                     }
                 }
                 .padding(.trailing, 24)   // the last one can scroll clear of the fade
+            }
+            .onAppear { sv.scrollTo(activity.rawValue, anchor: .center) }
+            .onChange(of: activity) { _, a in withAnimation { sv.scrollTo(a.rawValue, anchor: .center) } }
             }
             // Right edge fades out, so a row that ends neatly on a small iPhone still shows there's more to swipe (27 Dec 2026).
             .mask(LinearGradient(stops: [.init(color: .black, location: 0.9), .init(color: .clear, location: 1)], startPoint: .leading, endPoint: .trailing))

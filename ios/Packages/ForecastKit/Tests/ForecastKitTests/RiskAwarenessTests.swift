@@ -86,9 +86,9 @@ final class RiskAwarenessTests: XCTestCase {
         let c = try XCTUnwrap(try beach([["windKmh": 2, "windFromDeg": 90, "waveMaxM": 0.1]]).seaOverview(at: t0))
         XCTAssertTrue(c.hasPrefix("It's a quiet sea today. "), c)
         XCTAssertTrue(c.hasSuffix("There's barely a breath of wind and hardly a ripple on the water."), c)
-        // Offshore gale and big long-period swell.
+        // Offshore near gale (Force 7, Beaufort name since 27 Dec 2026) and big long-period swell.
         let l = try XCTUnwrap(try beach([["windKmh": 30 * 1.852, "windFromDeg": 270, "waveMaxM": 2.4, "wavePeriodS": 13]]).seaOverview(at: t0))
-        XCTAssertTrue(l.hasSuffix("There's a gale blowing off the land, and some very big, powerful waves rolling in, with quiet spells between the sets."), l)
+        XCTAssertTrue(l.hasSuffix("There's a near gale blowing off the land, and some very big, powerful waves rolling in, with quiet spells between the sets."), l)
     }
 
     /// The same made-up hours run through the web app's own planAt and mergeWarn (app.js v=199, in node):

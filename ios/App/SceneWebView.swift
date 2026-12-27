@@ -19,16 +19,23 @@ struct SceneWebView: UIViewRepresentable {
     /// The forecast the rest of the app shows; a newer one is passed in without reloading the page.
     var forecast: Forecast? = nil
     var onLesson: (String) -> Void = { _ in }
+    /// The web app's own pop-up for that tap (READ in app.js), so the words match the web exactly.
+    var onRead: ((Reading) -> Void)? = nil
     var onWater: () -> Void = {}
+    /// The page's height whenever it changes (Risk Awareness grows and shrinks with the activity and the time shown).
+    var onHeight: (CGFloat) -> Void = { _ in }
 
     static let webRoot = Bundle.main.resourceURL!.appendingPathComponent("Web", isDirectory: true)
 
     /// Everything but the scene is hidden; the web app's own date row, share button, warnings and notices are the app's job.
+    /// The map strip under the scene: 12pt gap + 140pt strip (style.css .map-strip).
+    static let mapHeight: CGFloat = 152
     static let hideCSS = """
     body > *:not(#app) { display: none !important; }
-    #app > *:not(#scene) { display: none !important; }
+    #app > *:not(#scene):not(.map-strip):not(.plan) { display: none !important; }
+    #launch { display: none !important; }
+    .map-strip { margin: 12px 0 0 !important; }
     #app { padding: 0 !important; margin: 0 !important; max-width: none !important; }
-    #scene { border-radius: 0 !important; }
     #shareBtn, #soundBtn { display: none !important; }
     html, body { background: transparent !important; margin: 0 !important; overflow: hidden !important; }
     """
@@ -47,11 +54,14 @@ struct SceneWebView: UIViewRepresentable {
         // Lesson taps: caught before the page's own handlers and sent to the app.
         let taps = """
         document.addEventListener('click', e => {
-          if (e.target.closest('#tubeBtn')) { e.stopImmediatePropagation(); e.preventDefault(); window.webkit.messageHandlers.tc.postMessage({ water: true }); return; }
+          if (e.target.closest('#tubeBtn')) { e.stopImmediatePropagation(); e.preventDefault(); Promise.resolve(window.tcApp && window.tcApp.water ? window.tcApp.water() : null).catch(() => null).then(r => window.webkit.messageHandlers.tc.postMessage({ water: true, read: r })); return; }
           const b = e.target.closest('[data-lesson]'); if (!b) return;
-          e.stopImmediatePropagation(); e.preventDefault(); window.webkit.messageHandlers.tc.postMessage({ lesson: b.dataset.lesson }); }, true);
+          e.stopImmediatePropagation(); e.preventDefault(); let r = null; try { r = window.tcApp && window.tcApp.read(b.dataset.lesson); } catch (x) { console.error(x); }
+          window.webkit.messageHandlers.tc.postMessage({ lesson: b.dataset.lesson, read: r }); }, true);
         """
-        ucc.addUserScript(WKUserScript(source: css + "\n" + taps, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+        // The page tells the app how tall it is, so the web view grows with Risk Awareness and nothing scrolls inside it.
+        let size = "new ResizeObserver(() => window.webkit.messageHandlers.tc.postMessage({ height: Math.ceil(document.getElementById('app').getBoundingClientRect().height) })).observe(document.getElementById('app'));"
+        ucc.addUserScript(WKUserScript(source: css + "\n" + taps + "\n" + size, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         ucc.add(context.coordinator, name: "tc")
         let cfg = WKWebViewConfiguration()
         cfg.userContentController = ucc
@@ -87,8 +97,13 @@ struct SceneWebView: UIViewRepresentable {
 
         func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
             guard let d = m.body as? [String: Any] else { return }
-            if let k = d["lesson"] as? String { parent.onLesson(k) }
-            if d["water"] != nil { parent.onWater() }
+            if let h = d["height"] as? Double, h > 0 { parent.onHeight(CGFloat(h)); return }
+            if let k = d["lesson"] as? String {
+                if let r = d["read"] as? [String: Any], let onRead = parent.onRead, let read = Reading(web: r) { onRead(read) } else { parent.onLesson(k) }
+            }
+            if d["water"] != nil {
+                if let r = d["read"] as? [String: Any], let onRead = parent.onRead, let read = Reading(web: r) { onRead(read) } else { parent.onWater() }
+            }
         }
 
         func webView(_ web: WKWebView, didFinish navigation: WKNavigation!) { ready = true; setForecast(web); setTime(web) }
