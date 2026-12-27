@@ -25,7 +25,7 @@ struct WebPanel: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let ucc = WKUserContentController()
         // Before the page's scripts: the beach, its forecast, and no first-open notice, flood checks or nearest-beach jump.
-        var start = "window.TC_BEACH = \(SceneWebView.js(beach)); try { localStorage.setItem('tc-disclaimer', '2'); localStorage.setItem('tc-flood', '0'); localStorage.setItem('tc-surge', '0'); sessionStorage.setItem('tc-near', '1'); } catch (e) {}"
+        var start = "window.TC_BEACH = \(SceneWebView.js(beach)); try { localStorage.setItem('tc-disclaimer', '2'); \(Counts.on ? "localStorage.removeItem('tc-count');" : "localStorage.setItem('tc-count', 'off');") localStorage.setItem('tc-flood', '0'); localStorage.setItem('tc-surge', '0'); sessionStorage.setItem('tc-near', '1'); } catch (e) {}"
         if let entry = try? String(contentsOf: SceneWebView.webRoot.appendingPathComponent("beaches/\(beach).js"), encoding: .utf8) { start += "\n" + entry }
         if let j = SceneWebView.json(forecast) { start += "\nwindow.TC_FORECAST = \(j);" }
         ucc.addUserScript(WKUserScript(source: start, injectionTime: .atDocumentStart, forMainFrameOnly: true))
@@ -33,6 +33,8 @@ struct WebPanel: UIViewRepresentable {
         const s = document.createElement('style'); s.textContent = \(SceneWebView.js(Self.css)); document.head.appendChild(s);
         document.getElementById('disclaimer').hidden = true;
         document.addEventListener('click', e => { if (e.target.closest('#sheetClose, #sheet .x-close')) { e.stopImmediatePropagation(); e.preventDefault(); window.webkit.messageHandlers.tc.postMessage({ close: true }); } }, true);
+        // Data & safety's "Count my visits" switch is the app's own (Counts.on), not just the page's storage.
+        document.addEventListener('change', e => { if (e.target.id === 'countOn') window.webkit.messageHandlers.tc.postMessage({ count: e.target.checked }); });
         try { window.tcApp.menu(\(SceneWebView.js(page))); } catch (e) { console.error(e); }
         window.scrollTo(0, 0);
         """
@@ -57,7 +59,9 @@ struct WebPanel: UIViewRepresentable {
         var parent: WebPanel
         init(_ p: WebPanel) { parent = p }
         func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
-            if let d = m.body as? [String: Any], d["close"] != nil { parent.close() }
+            guard let d = m.body as? [String: Any] else { return }
+            if d["close"] != nil { parent.close() }
+            if let on = d["count"] as? Bool { Counts.on = on }
         }
         // Web links and email links open outside the app.
         func webView(_ web: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {

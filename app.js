@@ -3474,7 +3474,7 @@ function showSurvey() {
     <p class="fb-q" id="priceL"><b>4.</b> The app will be free to use for seeing live conditions, but if you want to see future conditions it will be £3.99/month or £29.99/year. What option would you go for?</p>${chips("price", SV_PRICE)}
     <label class="fb-q" for="svImprove"><b>5.</b> Is there anything you can think of that might help us improve the app?</label>
     <textarea id="svImprove" rows="4" maxlength="2000"></textarea>
-    <p class="when">We also send the beach you're looking at, the app version and your type of phone. Nothing else.</p>
+    <p class="when">We also send the beach and time you were looking at, the app version and your type of phone. Nothing else.</p>
     <p class="fb-msg" id="svMsg" role="status"></p>
     <button type="button" class="primary" id="svSend">Send answers</button>`;
   const root = $("sheetBody"); wireChips(root);
