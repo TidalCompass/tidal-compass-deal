@@ -310,6 +310,8 @@ const kmh = kn => Math.round(kn * 1.852);
 // whole knots for display (kmh(hr.k) -> kn() gives the same as Math.round(hr.k) to within the rounding).
 const kn = kph => Math.round(kph / 1.852), KN = v => Math.round(v);
 // Beaufort force from knots (William, 23 Dec: shown in brackets in the Wind pop-up with km/h).
+// Beaufort names (William, 27 Dec 2026: "use Beaufort scale" for how windy it is, in every pop-up and overview).
+const BFT_NAME = ["calm", "light air", "light breeze", "gentle breeze", "moderate breeze", "fresh breeze", "strong breeze", "near gale", "gale", "strong gale", "storm", "violent storm", "hurricane force"];
 const bft = k => { const i = [1, 4, 7, 11, 17, 22, 28, 34, 41, 48, 56, 64].findIndex(x => Math.round(k) < x); return i < 0 ? 12 : i; };
 // Units (24 Dec 2026): US beaches (units: "imperial") show feet, °F, miles, and mph beside the knots; everywhere else is metric. Only what's
 // shown changes: every rule and threshold in the code stays in metric.
@@ -370,20 +372,29 @@ const waveAt = (W, T) => { const i = (W ?? []).findIndex(q => q.t >= T); if (i <
 // Put the Met Office waves into each hour. Open-Meteo's (kept in h.om) stand in only once the Met Office waves have failed
 // or don't reach that far; while they're still loading the hour shows no waves rather than the rougher numbers.
 let wavesPending = false;
-const applyWaves = d => { for (const h of d.hours ?? []) { const q = waveAt(d.waves, h.t), o = q ?? (wavesPending ? null : h.om ?? null);
+// Where the phone couldn't get some of the Met Office waves itself, the same Met Office waves from our forecast server stand in
+// before Open-Meteo (27 Dec 2026: William's phone showed Open-Meteo's <3ft @5s while the Met Office said <2ft @10s).
+const applyWaves = d => { for (const h of d.hours ?? []) { const q = waveAt(d.waves, h.t) ?? waveAt(d.swaves, h.t), o = q ?? (wavesPending ? null : h.om ?? null);
   Object.assign(h, { hs: o?.hs ?? null, x: o?.x ?? null, p: o?.p ?? null, d: o?.d ?? null, w: o?.w ?? null, wsrc: q ? "mo" : o ? "om" : null }); } };
+const SERVER = k => `https://raw.githubusercontent.com/TidalCompass/tidal-compass-deal/forecast-data/v1/${k}.json`;
+const serverWaves = async () => { const F = await getJson(SERVER(BEACH.key));
+  return (F.hours ?? []).filter(h => h.waveMaxM != null && h.waveSigM != null && h.waveSource && h.waveSource !== "openmeteo")
+    .map(h => ({ t: Date.parse(h.t), hs: h.waveSigM, x: h.waveMaxM, p: h.wavePeriodS ?? null, d: h.waveFromDeg ?? null, w: h.swellM ?? null })); };
+// Any hour from now to the end of the forecast without Met Office waves of the phone's own: fetch the server's once per load.
+const fillWaves = async () => { const now = Math.floor(Date.now() / HOUR) * HOUR, gap = (D?.hours ?? []).some(h => h.t >= now && h.t <= now + SPAN && !waveAt(D.waves, h.t));
+  if (!gap) return; const sw = await serverWaves().catch(e => { console.warn("server waves", e); return []; }); if (sw.length && D) { D.swaves = sw; applyWaves(D); render(); } };
 // Highs and lows pinned down with the 15-minute sea level: 5 readings around each turn found in the hourly levels,
 // and the top of a parabola through the highest (or lowest) and its neighbours. Turns already pinned down are kept.
 const Q = 15 * 60000;
 const sharpen = async (tt, old = []) => {
-  const keep = tt.map(p => old.find(o => o.q && o.k === p.k && Math.abs(o.t - p.t) < 90 * 60000) ?? null), todo = tt.filter((p, i) => !keep[i]);
+  const keep = tt.map(p => old.find(o => o.q > Date.now() - HOUR && o.k === p.k && Math.abs(o.t - p.t) < 90 * 60000) ?? null), todo = tt.filter((p, i) => !keep[i]);
   const ts = todo.flatMap(p => { const c = Math.round((p.t - LATE) / Q) * Q; return [-2, -1, 0, 1, 2].map(k => c + k * Q); }), vals = ts.length ? await moVals("zos15", ts) : [];
   let j = 0;
   return tt.map((p, i) => { if (keep[i]) return keep[i]; const rough = p.k > 0 ? { ...p, t: p.t - LATE + LATE_HW } : p; const v = vals.slice(j * 5, j * 5 + 5), t0 = ts[j * 5]; j++;
     if (v.some(x => x == null)) return rough;
     const m = v.indexOf(p.k > 0 ? Math.max(...v) : Math.min(...v)); if (m < 1 || m > 3) return rough;
     const a = v[m - 1], b = v[m], c = v[m + 1], bend = a - 2 * b + c, x = bend ? (a - c) / (2 * bend) : 0;
-    return { t: Math.round(t0 + (m + x) * Q) + (p.k > 0 ? LATE_HW : LATE), h: (b - (a - c) * x / 4) * SIZE, k: p.k, q: 1 }; }); };
+    return { t: Math.round(t0 + (m + x) * Q) + (p.k > 0 ? LATE_HW : LATE), h: (b - (a - c) * x / 4) * SIZE, k: p.k, q: Date.now() }; }); };   // q = when pinned down (kept for an hour, 27 Dec 2026: older runs' times were kept for days)
 
 let D = null; // the loaded forecast
 const CACHE = BEACH.cache; // bump when the stored data changes shape
@@ -474,6 +485,7 @@ async function loadWaves() {
   // No Open-Meteo at all: still show the Met Office waves, hour by hour.
   if (!D.hours.length && D.waves.length) for (let t = D.waves[0].t; t <= D.waves[D.waves.length - 1].t; t += HOUR) D.hours.push({ t });
   applyWaves(D); save(D);
+  fillWaves();
 }
 // Then the rest of the Met Office forecast, to 5 days ahead, every 2 hours, in the background.
 async function extend() {
@@ -1800,13 +1812,13 @@ const READ = {
       `<p><b>Tip:</b> the stream is usually weaker in the shallow water close to the shore, and stronger further out in deeper water.</p>`,
       `<p>Anything floating, including you, drifts ${dir} with it. ${st.v >= 0.5 ? "When it runs this hard it's hard to make headway against, whether you're swimming or paddling, so start up-stream of where you want to finish, and stay close to the shore." : "Right now most people can make headway against it, but you'll still drift if you stop."}</p>`]; },
   wind(T) { const hr = hourAt(T); if (hr?.k == null) return ["<p>There's no wind forecast for this time.</p>"];
-    const k = kmh(hr.k), g = hr.g != null ? kmh(hr.g) : null, word = k < 12 ? "light" : k < 29 ? "moderate" : k < 39 ? "fresh" : k < 50 ? "strong" : "gale force";
+    const k = kmh(hr.k), g = hr.g != null ? kmh(hr.g) : null, F = bft(hr.k), word = BFT_NAME[F];
     const from = hr.from ?? 0, off = Math.abs(((from - BEACH_FACES + 540) % 360) - 180);   // 0 = straight onshore, 180 = straight offshore
     const pts = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"], name = pts[Math.round(from / 45) % 8];
     const dirn = off <= 50 ? "It's <b>onshore</b>: blowing from the sea onto the beach."
       : off >= 112 ? `It's <b>${off < 150 ? "cross-offshore" : "offshore"}</b>: blowing from the land out to sea${off < 150 ? " at an angle" : ""}.`
       : "It's <b>cross-shore</b>: blowing along the beach.";
-    const out = [`<p>The wind is <b>${word}</b> from the <b>${name}</b>, averaging <b>${KN(hr.k)}kn</b>${g != null && g > k ? ` with gusts up to <b>${KN(hr.g)}kn</b>` : ""}. ${dirn}</p>`,
+    const out = [`<p>The wind is ${F === 0 ? "" : F === 12 ? "" : "a "}<b>${word}</b>${F === 12 ? " wind" : ""} from the <b>${name}</b>, averaging <b>${KN(hr.k)}kn</b>${g != null && g > k ? ` with gusts up to <b>${KN(hr.g)}kn</b>` : ""}. ${dirn}</p>`,
       `<p>The average is ${speed(k)} (Force ${bft(hr.k)})${g != null && g > k ? `, and the gusts are ${speed(g)} (Force ${bft(hr.g)})` : ""}.${g != null && g - k >= 15 ? " Gusts that much stronger than the average can catch you out, especially on a paddleboard or in a kayak." : ""}</p>`];
     if (off <= 50) out.push(`<p>An onshore wind builds short, choppy waves and makes the sea messier, but it pushes anything floating back towards the shore. Getting in and out through the waves can be harder.</p>`);
     else if (off >= 112) out.push(`<p>The water near the beach is flatter, and it gets choppier and windier further out. For anything that catches the wind, such as paddleboards, kayaks, small boats and inflatables, this is the wind to be most careful of: it pushes them away from the shore. Inflatables are especially easy to lose this way. A swimmer in the water is moved far more by the tidal stream than by the wind.</p>`);
@@ -2320,8 +2332,8 @@ function seaOverview(T) {
   else if (td && !BEACH.bigTide) out.push("There's hardly any tide here.");
   // Wind and waves in one sentence.
   let wind = null;
-  if (F != null) { if (F <= 1) wind = "barely a breath of wind";
-    else { const word = F <= 3 ? "a light breeze" : F === 4 ? "a steady breeze" : F === 5 ? "a fresh breeze" : F === 6 ? "a strong wind" : "a gale";
+  if (F != null) { if (F <= 1) wind = "barely a breath of wind";   // Beaufort calm or light air
+    else { const word = F === 12 ? "hurricane-force wind" : "a " + BFT_NAME[F];
       const off = hr.from != null ? Math.abs(((hr.from - BEACH_FACES + 540) % 360) - 180) : 90, rel = off <= 50 ? "onshore" : off >= 112 ? "offshore" : "cross";
       const wx = hr.from != null ? Math.cos((hr.from - ROT) * Math.PI / 180) : 0, sx = st ? (st.north ? -1 : 1) : 0;
       wind = `${word} ${rel === "onshore" ? "blowing onto the beach" : rel === "offshore" ? "blowing off the land" : st && st.v >= 0.2 && wx * sx > 0 ? "blowing the same way" : "blowing along the beach"}`; } }
@@ -3599,5 +3611,7 @@ if (window.webkit?.messageHandlers?.tc) window.tcApp = { time: t => { sel = t; r
       learn: LESSONS[key] ? `Learn more about ${NAMES[key].toLowerCase()}` : null,
       lesson: LESSONS[key] ? { title: LESSONS[key][0], when: "", parts: [LESSONS[key][1].map(([h, p]) => `<h3>${h}</h3><p>${p}</p>`).join("") + '<p class="draft">Draft lesson for the beta. Full animated lessons are coming.</p>'], disc: null, noLead: true } : null }; },
   // The water quality pop-up as the web shows it once the live reports are in: its title and the sheet's HTML.
+  // The ☰ menu's pages (About, Data & safety, Feedback), opened in the app's own panel with the web's words and forms.
+  menu: k => { if (k === "datasafety") showDataSafety(); else $("menu").querySelector(`[data-menu="${k}"]`)?.click(); },
   water: async () => { await loadWq(); openWater(); $("sheet").hidden = true; return { title: "Water quality", when: "", parts: [$("sheetBody").innerHTML], disc: null }; } };
 }

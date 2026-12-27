@@ -22,6 +22,9 @@ struct ContentView: View {
     @State private var picker = false
     @State private var timePicker = false
     @State private var pageHeight: CGFloat = 0
+    @State private var menuOpen = false
+    @State private var webPage: String?
+    @State private var seaSense = false
     @State private var sceneWidth: CGFloat = 0
     @State private var reading: Reading?
     @State private var water = false
@@ -36,7 +39,22 @@ struct ContentView: View {
                     // The top laid out as the web app (William, 27 Dec 2026): ☰ and logo, place and facts, Tidal Intensity,
                     // sun and moon, then the date and time boxes.
                     VStack(alignment: .leading, spacing: 0) {
-                        TopBar { showSafety = true }.padding(.bottom, 10)
+                        TopBar { withAnimation(.easeOut(duration: 0.15)) { menuOpen.toggle() } }.padding(.bottom, 10)
+                            .overlay(alignment: .topLeading) {   // the web app's drop-down menu, under the ☰
+                                if menuOpen {
+                                    MenuCard { key in
+                                        menuOpen = false
+                                        switch key {
+                                        case "schools": seaSense = true
+                                        case "settings": showSafety = true
+                                        default: webPage = key
+                                        }
+                                    }
+                                    .offset(x: -4, y: 48)
+                                    .transition(.opacity)
+                                }
+                            }
+                            .zIndex(5)
                         if let e = store.error {   // a saved copy is on screen
                             Label(e, systemImage: "wifi.slash").font(.footnote.bold()).padding(10)
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -98,6 +116,7 @@ struct ContentView: View {
         }
         .foregroundStyle(Theme.navy)
         .background(Theme.tideSchoolYellow.ignoresSafeArea())
+        .simultaneousGesture(TapGesture().onEnded { if menuOpen { menuOpen = false } }, including: menuOpen ? .all : .subviews)
         .refreshable { await store.refresh() }
         .task { await store.refresh() }
         // A beach counts once its forecast has been on screen for 5 seconds (web countBeach), so being moved on to the
@@ -130,6 +149,10 @@ struct ContentView: View {
         }
         .onAppear { FloodMonitor.shared.onWarning = { show(.init(kind: .rising, text: FloodWarning.text(at: nil))) } }
         .onChange(of: store.forecast?.generatedAt) { _, _ in Task { await checkSelectedBeach() } }
+        .fullScreenCover(item: Binding(get: { webPage.map { WebPage(id: $0) } }, set: { webPage = $0?.id })) { p in
+            if let f = store.forecast { WebPanel(beach: f.beach, forecast: f, page: p.id) { webPage = nil }.ignoresSafeArea() }
+        }
+        .fullScreenCover(isPresented: $seaSense) { SeaSenseView() }
         .sheet(item: $reading) { r in ReadingView(r: r).presentationDetents([.large]) }
         .sheet(isPresented: $timePicker) {
             if let f = store.forecast {
@@ -385,6 +408,8 @@ struct CompassStrip: View {
         .accessibilityLabel("Looking out to sea towards \(Units.compass(facing))")
     }
 }
+
+struct WebPage: Identifiable { let id: String }
 
 enum Explain: String, Identifiable { case streams, wind, swell, tide; var id: Self { self } }
 

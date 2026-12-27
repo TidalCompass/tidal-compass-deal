@@ -415,9 +415,11 @@ public extension Forecast {
         // Wind and waves in one sentence.
         var wind: String? = nil
         if let F {
-            if F <= 1 { wind = "barely a breath of wind" }
+            // Beaufort names (William, 27 Dec 2026), as the web's BFT_NAME.
+            let names = ["calm", "light air", "light breeze", "gentle breeze", "moderate breeze", "fresh breeze", "strong breeze", "near gale", "gale", "strong gale", "storm", "violent storm", "hurricane force"]
+            if F <= 1 { wind = "barely a breath of wind" }   // Beaufort calm or light air
             else {
-                let word = F <= 3 ? "a light breeze" : F == 4 ? "a steady breeze" : F == 5 ? "a fresh breeze" : F == 6 ? "a strong wind" : "a gale"
+                let word = F >= 12 ? "hurricane-force wind" : "a " + names[F]
                 let r = h.windFromDeg.map(rel) ?? "cross-shore"
                 let wx = h.windFromDeg.map { cos(($0 - (facesDeg - 90)) * .pi / 180) } ?? 0, sx: Double = st.map { $0.towardsLeft ? -1 : 1 } ?? 0
                 let how = r == "onshore" ? "blowing onto the beach" : r == "offshore" ? "blowing off the land"
