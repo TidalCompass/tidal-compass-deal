@@ -21,7 +21,10 @@ struct BeachPicker: View {
                 searchBox
                 let q = Self.plain(query.trimmingCharacters(in: .whitespaces))
                 if !q.isEmpty {
-                    let hits = NearestBeach.list.filter { Self.plain("\($0.label) \($0.key) \(Self.whereIs($0).country)").contains(q) }
+                    let shown = NearestBeach.list
+                    // A beach in a country that is off appears only when its whole name is typed (William's Llançà).
+                    let hidden = NearestBeach.all.filter { b in Self.plain(b.name) == q && !shown.contains { $0.key == b.key } }
+                    let hits = shown.filter { Self.plain("\($0.label) \($0.key) \(Self.whereIs($0).country)").contains(q) } + hidden
                     ForEach(hits) { row($0) }
                     if hits.isEmpty { note("That beach isn't in the beta yet. More beaches are coming once they're checked.") }
                 } else {
@@ -107,7 +110,7 @@ struct BeachPicker: View {
     private func row(_ b: BeachListing, note: String? = nil) -> some View {
         let on = favs.contains(b.key)
         return HStack(spacing: 0) {
-            Button { Recent.add(current); pick(b.key); dismiss() } label: {
+            Button { if !Countries.isOn(label: b.label) { Countries.unlock(b.key) }; Recent.add(current); pick(b.key); dismiss() } label: {
                 HStack(spacing: 12) {
                     Text(b.label).frame(maxWidth: .infinity, alignment: .leading).multilineTextAlignment(.leading)
                     Text(note ?? (b.key == current ? "Selected" : "")).font(.system(size: 13)).foregroundStyle(Theme.ink2)

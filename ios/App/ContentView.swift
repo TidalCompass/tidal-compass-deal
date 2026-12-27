@@ -30,6 +30,7 @@ struct ContentView: View {
     @State private var water = false
     @State private var waterShut: (() -> Void)?
     @State private var showSettings = false
+    @State private var menuClosedAt = Date.distantPast
     @State private var showSafety = Legal.agreed && !UserDefaults.standard.bool(forKey: "seenSafety")
     @State private var showTerms = !Legal.agreed
 
@@ -40,7 +41,9 @@ struct ContentView: View {
                     // The top laid out as the web app (William, 27 Dec 2026): ☰ and logo, place and facts, Tidal Intensity,
                     // sun and moon, then the date and time boxes.
                     VStack(alignment: .leading, spacing: 0) {
-                        TopBar { withAnimation(.easeOut(duration: 0.15)) { menuOpen.toggle() } }.padding(.bottom, 10)
+                        TopBar {   // the page's tap-to-close fires first on the same tap, so a tap that just closed it doesn't reopen it
+                            if Date().timeIntervalSince(menuClosedAt) > 0.4 { withAnimation(.easeOut(duration: 0.15)) { menuOpen.toggle() } }
+                        }.padding(.bottom, 10)
                             .overlay(alignment: .topLeading) {   // the web app's drop-down menu, under the ☰
                                 if menuOpen {
                                     MenuCard { key in
@@ -62,10 +65,12 @@ struct ContentView: View {
                                 .background(.white.opacity(0.6), in: RoundedRectangle(cornerRadius: 10))
                                 .padding(.bottom, 10)
                         }
-                        PlaceHeader(f: f, now: Date(), search: { picker = true }) { key in
-                            let now = Date()
-                            reading = Reading(title: Readings.factNames[key] ?? "", when: (key == "water" || key == "uv" ? "Today, " + DateTimeRow.day(now, f.zone) : DateTimeRow.day(now, f.zone) + ", " + Units.clock(now, in: f.zone)) + " at " + f.name,
-                                              paragraphs: Readings.lead(Readings.fact(key, f, now: now)))
+                        // Follows the time you choose (27 Dec 2026: with 5 days open, Sunday's tide times must never show on Thursday).
+                        let top = followNow ? Date() : shown
+                        PlaceHeader(f: f, now: top, search: { picker = true }) { key in
+                            let t = followNow ? Date() : shown, day = Readings.dayWord(t, f).dropLast(2)
+                            reading = Reading(title: Readings.factNames[key] ?? "", when: (key == "water" || key == "uv" ? day + ", " + DateTimeRow.day(t, f.zone) : DateTimeRow.day(t, f.zone) + ", " + Units.clock(t, in: f.zone)) + " at " + f.name,
+                                              paragraphs: Readings.lead(Readings.fact(key, f, now: t, atNow: followNow)))
                         }
                         if f.bigTide ?? true {   // a tide of a few centimetres has no strong springs or weak neaps to speak of
                             IntensityRow(f: f, shown: shown) {
@@ -123,9 +128,9 @@ struct ContentView: View {
         }
         .foregroundStyle(Theme.navy)
         .background(Theme.tideSchoolYellow.ignoresSafeArea())
-        .simultaneousGesture(TapGesture().onEnded { if menuOpen { menuOpen = false } }, including: menuOpen ? .all : .subviews)
+        .simultaneousGesture(TapGesture().onEnded { if menuOpen { menuOpen = false; menuClosedAt = Date() } }, including: menuOpen ? .all : .subviews)
         .refreshable { await store.refresh() }
-        .task { await store.refresh() }
+        .task { UserDefaults(suiteName: ForecastClient.appGroup)?.set(Favourites.all, forKey: Favourites.key); await store.refresh() }
         // A beach counts once its forecast has been on screen for 5 seconds (web countBeach), so being moved on to the
         // nearest beach doesn't count two.
         .task(id: store.beach) {

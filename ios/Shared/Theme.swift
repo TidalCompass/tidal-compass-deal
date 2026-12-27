@@ -14,6 +14,15 @@ enum Theme {
     static let info = Color(red: 0x3F / 255, green: 0x7F / 255, blue: 0xBF / 255)        // i lines
 }
 
+// From the web app's style.css (shared with the widgets).
+extension Theme {
+    static let ink2 = navy.opacity(0xD9 / 255.0)        // --ink2: softer text for numbers
+    static let boxFill = Color.white.opacity(0x59 / 255.0)
+    static let boxLine = navy.opacity(0x33 / 255.0)
+    static let accent = Color(red: 0x12 / 255, green: 0x45 / 255, blue: 0x9C / 255)   // --accent: the tide curve
+    static let fav = Color(red: 0xF0 / 255, green: 0x78 / 255, blue: 0)              // --fav: favourite star
+}
+
 /// Every pop-up has an X box at the top right to exit quickly (William, 23 Dec 2026). It stays put while the content scrolls.
 struct CloseBox: View {
     var ink: Color = Theme.navy

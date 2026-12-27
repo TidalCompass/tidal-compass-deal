@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import StoreKit
+import ForecastKit
 
 /// Subscriptions with StoreKit 2 (no server needed: Apple signs every transaction).
 /// Freemium (William, 19 Dec 2026): free = live "now" only; any forecast ahead needs a subscription. No free trial.
@@ -38,6 +39,7 @@ final class SubscriptionStore {
             if case .verified(let t) = result, Self.productIDs.contains(t.productID), t.revocationDate == nil { active = true }
         }
         isSubscribed = active
+        UserDefaults(suiteName: ForecastClient.appGroup)?.set(active, forKey: "subscribed")   // the widget's ‹ › arrows
     }
 
     /// Returns true when the purchase went through.
