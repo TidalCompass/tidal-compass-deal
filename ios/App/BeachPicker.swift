@@ -30,7 +30,18 @@ struct BeachPicker: View {
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search for a beach")
             .navigationTitle("Beaches")
             .navigationBarTitleDisplayMode(.inline)
+            // The X sits in the bar, so it moves out of the way while typing and never covers the search's own Cancel
+            // (it overlapped as an overlay, beta check 27 Dec 2026).
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark").font(.system(size: 16, weight: .bold)).frame(width: 34, height: 34)
+                            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.navy, lineWidth: 1.5))
+                    }
+                    .foregroundStyle(Theme.navy)
+                    .accessibilityLabel("Close")
+                }
+            }
         }
-        .closeBox { dismiss() }
     }
 }

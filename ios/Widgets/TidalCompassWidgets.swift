@@ -81,7 +81,7 @@ struct NowWidgetView: View {
     private func mediumInfo(_ f: Forecast) -> some View {
         let h = f.conditions(at: entry.date)
         return VStack(alignment: .leading, spacing: 3) {
-            Text(f.name).font(.headline).lineLimit(1).minimumScaleFactor(0.7)
+            Text(f.name).font(.headline).lineLimit(2).minimumScaleFactor(0.8)   // long names (East Wittering and Bracklesham Bay) on two lines
             if let a = h?.airC { line("Air", Units.celsius(a)) }
             if let w = f.coldestWater(on: entry.date) { line("Water", Units.celsius(w)) }
             if let s = f.stream(at: entry.date) { line("Slack", "about " + Units.clock(s.slackAt, in: f.zone)) }
@@ -129,7 +129,10 @@ struct MiniScene: View {
     }
 
     private var streamsText: String {
-        guard let s = f.stream(at: at) else { return f.streams == nil ? "No tidal streams shown" : "Streams" }
+        // Same words as the scene's Streams strip (app.js streamStrip).
+        if f.noStreams != nil { return "Streams almost none at this beach" }
+        if f.streamsUnsure == true { return "Streams times not confirmed here yet" }
+        guard let s = f.stream(at: at) else { return "Streams" }
         return "Streams \(f.streamDirection(s))"
     }
 

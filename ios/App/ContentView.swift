@@ -10,6 +10,8 @@ struct ContentView: View {
     @Environment(SubscriptionStore.self) private var subscription
     @Environment(\.scenePhase) private var phase
     @State private var shown = Date()
+    /// True until the person steps the time: the shown time then moves on with the clock while the app stays open.
+    @State private var followNow = true
     @State private var paywall = false
     @State private var explain: Explain?
     @State private var warnings: [WarningItem] = []   // Flood Tide and Rising Tide share one screen (web v=208)
@@ -25,13 +27,14 @@ struct ContentView: View {
 
     var body: some View {
         ScrollView {
-            if let f = store.forecast {
+            if let f = store.forecast, f.hours.last.map({ $0.t > Date() }) ?? false {
                 VStack(alignment: .leading, spacing: 14) {
-                    // ☰ menu, top left as on the web: Data & safety, Sea Sense for schools, units, counts, terms.
-                    Button { showSafety = true } label: {
-                        Image(systemName: "line.3.horizontal").font(.title2.bold()).foregroundStyle(Theme.navy).padding(.vertical, 4)
+                    menuButton
+                    if let e = store.error {   // a saved copy is on screen
+                        Label(e, systemImage: "wifi.slash").font(.footnote.bold()).padding(10)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(.white.opacity(0.6), in: RoundedRectangle(cornerRadius: 10))
                     }
-                    .accessibilityLabel("Menu")
                     header(f)
                     intensity(f)
                     timeRow(f)
@@ -53,9 +56,20 @@ struct ContentView: View {
                 }
                 .padding()
             } else if store.loading {
-                ProgressView().padding(.top, 80)
+                ProgressView().padding(.top, 80).frame(maxWidth: .infinity)
             } else {
-                Text(store.error ?? "No forecast yet.").padding(.top, 80)
+                // No forecast to show (no signal and nothing saved, or the saved one has run out): never a dead end,
+                // the menu and the beach search stay (beta check, 27 Dec 2026).
+                VStack(alignment: .leading, spacing: 20) {
+                    menuButton
+                    Text(store.forecast == nil ? (store.error ?? "No forecast yet.")
+                         : "The saved forecast for \(store.forecast?.name ?? "this beach") has run out. Check your signal, then pull down to try again.")
+                    Button { picker = true } label: { Label("Choose another beach", systemImage: "magnifyingglass") }
+                        .bold().buttonStyle(.borderedProminent).tint(Theme.navy)
+                }
+                .padding()
+                .padding(.top, 40)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .foregroundStyle(Theme.navy)
@@ -69,10 +83,17 @@ struct ContentView: View {
             if !Task.isCancelled, let n = store.forecast?.name { Counts.count("Beach", n) }
         }
         .onChange(of: phase) { old, p in
-            if p == .active { shown = Date(); if !showSafety { Counts.visit() }; Task { await store.refresh(); await checkSurge() }; Task { await subscription.loadProducts() } }
+            if p == .active { shown = Date(); followNow = true; if !showSafety { Counts.visit() }; Task { await store.refresh(); await checkSurge() }; Task { await subscription.loadProducts() } }
             if old == .background, p != .background { openNearest() }   // opened again after being away
         }
         .onAppear { openNearest() }
+        // "Now" keeps up with the clock while the app stays open (it read 10:09 at 10:12 in the beta check).
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(60))
+                if followNow { shown = Date() }
+            }
+        }
         .sheet(isPresented: $paywall) { PaywallView() }
         // Terms first, then the safety notice (which starts the visit count and the location question).
         .fullScreenCover(isPresented: $showTerms, onDismiss: { if !UserDefaults.standard.bool(forKey: "seenSafety") { showSafety = true } }) {
@@ -217,6 +238,14 @@ struct ContentView: View {
         }
     }
 
+    // ☰ menu, top left as on the web: Data & safety, Sea Sense for schools, units, counts, terms.
+    private var menuButton: some View {
+        Button { showSafety = true } label: {
+            Image(systemName: "line.3.horizontal").font(.title2.bold()).foregroundStyle(Theme.navy).padding(.vertical, 4)
+        }
+        .accessibilityLabel("Menu")
+    }
+
     // ‹ time › and Now. The buttons always show; for non-subscribers they open the subscribe prompt.
     private func timeRow(_ f: Forecast) -> some View {
         HStack {
@@ -224,14 +253,14 @@ struct ContentView: View {
             Text(Units.clock(shown, in: f.zone)).font(.title3.monospacedDigit().bold())
             Button { step(1) } label: { Image(systemName: "chevron.right") }
             Spacer()
-            Button("Now") { shown = Date() }.bold()
+            Button("Now") { shown = Date(); followNow = true }.bold()
         }
     }
 
     private func step(_ hours: Int) {
         let next = shown.addingTimeInterval(Double(hours) * 3600)
         guard next >= Date().addingTimeInterval(-3600), Access.inRange(next) else { return }
-        if Access.canView(next, subscribed: subscription.isSubscribed) { shown = next } else { paywall = true }
+        if Access.canView(next, subscribed: subscription.isSubscribed) { shown = next; followNow = false } else { paywall = true }
     }
 
     // The four elements in their own colours, laid out like the eye-view scene: Streams strip at the top,
