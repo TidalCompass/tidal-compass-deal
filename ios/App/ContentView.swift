@@ -36,7 +36,7 @@ struct ContentView: View {
                     intensity(f)
                     timeRow(f)
                     // The 3D scene from the bundled web app; the native badges below stay as a fallback for VoiceOver users.
-                    SceneWebView(beach: f.beach, shown: Calendar.current.isDate(shown, equalTo: Date(), toGranularity: .hour) ? nil : shown) { key in
+                    SceneWebView(beach: f.beach, shown: Calendar.current.isDate(shown, equalTo: Date(), toGranularity: .hour) ? nil : shown, forecast: f) { key in
                         explain = Explain(rawValue: key)
                     } onWater: { water = true }
                     .id(f.beach)

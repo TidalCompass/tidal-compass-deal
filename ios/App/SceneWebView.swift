@@ -1,10 +1,13 @@
 import SwiftUI
 import WebKit
+import ForecastKit
 
 /// The 3D scene, drawn by the web app's own code bundled inside the app (William's choice via the coordinator, 24 Dec 2026):
 /// it opens without a signal and always matches the web app, while everything around it stays native (guideline 4.2).
 /// The bundle's Web/ folder is copied from the repo root at build time (project.yml "Copy web scene"). Only the scene is
-/// shown: the rest of the page is hidden by `hideCSS`. The page fetches its own Met Office and Open-Meteo data, as on the web.
+/// shown: the rest of the page is hidden by `hideCSS`. The page is handed the app's own forecast (`forecast`, the data server's
+/// file, as window.TC_FORECAST), so it fetches no weather or tide data itself (water quality overflow feeds still come from the page) and shows the same figures as the widget and
+/// the native screens (27 Dec 2026: the scene's own Open-Meteo fetch gave 7-12kn while the widget said 6-10kn).
 /// Taps on Streams, Wind, Swell and Tide come back to the app (`onLesson`) so they open the app's own pop-ups, and so does
 /// a tap on the water quality test tube (`onWater`), which the page draws itself from the bundled water/ratings.json.
 /// The page is served from the bundle as tcapp://app/ (WebFiles below) rather than file://, so its own fetches of bundled
@@ -13,6 +16,8 @@ struct SceneWebView: UIViewRepresentable {
     let beach: String
     /// The time shown; nil = now.
     let shown: Date?
+    /// The forecast the rest of the app shows; a newer one is passed in without reloading the page.
+    var forecast: Forecast? = nil
     var onLesson: (String) -> Void = { _ in }
     var onWater: () -> Void = {}
 
@@ -36,6 +41,7 @@ struct SceneWebView: UIViewRepresentable {
         // beaches kept in beaches/<key>.js. No nearest-beach jump, Rising Tide or Flood Tide checks inside the scene.
         var start = "window.TC_BEACH = \(Self.js(beach)); try { localStorage.setItem('tc-flood', '0'); localStorage.setItem('tc-surge', '0'); sessionStorage.setItem('tc-near', '1'); } catch (e) {}"
         if let entry = try? String(contentsOf: Self.webRoot.appendingPathComponent("beaches/\(beach).js"), encoding: .utf8) { start += "\n" + entry }
+        if let j = Self.json(forecast) { start += "\nwindow.TC_FORECAST = \(j);"; context.coordinator.sent = forecast?.generatedAt }
         ucc.addUserScript(WKUserScript(source: start, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let css = "const s = document.createElement('style'); s.textContent = \(Self.js(Self.hideCSS)); document.head.appendChild(s);"
         // Lesson taps: caught before the page's own handlers and sent to the app.
@@ -63,7 +69,11 @@ struct SceneWebView: UIViewRepresentable {
     func updateUIView(_ web: WKWebView, context: Context) {
         context.coordinator.parent = self   // another beach = a new view (ContentView gives it .id(beach))
         context.coordinator.setTime(web)
+        // A newer forecast from the app (the 3-hourly server run): hand it over and redraw.
+        context.coordinator.setForecast(web)
     }
+
+    static func json(_ f: Forecast?) -> String? { (try? f?.encoded()).flatMap { String(data: $0, encoding: .utf8) } }
 
     static func js(_ s: String) -> String {
         (try? String(data: JSONSerialization.data(withJSONObject: [s]), encoding: .utf8)).map { String($0.dropFirst().dropLast()) } ?? "\"\""
@@ -72,6 +82,7 @@ struct SceneWebView: UIViewRepresentable {
     final class Coordinator: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         var parent: SceneWebView
         var ready = false
+        var sent: Date?
         init(_ p: SceneWebView) { parent = p }
 
         func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
@@ -80,13 +91,20 @@ struct SceneWebView: UIViewRepresentable {
             if d["water"] != nil { parent.onWater() }
         }
 
-        func webView(_ web: WKWebView, didFinish navigation: WKNavigation!) { ready = true; setTime(web) }
+        func webView(_ web: WKWebView, didFinish navigation: WKNavigation!) { ready = true; setForecast(web); setTime(web) }
 
-        /// The page's own picker state: `sel` is the chosen hour (ms) or null for now; render() redraws.
+        /// Waits for the page: one that arrives while it loads is handed over when it has finished.
+        func setForecast(_ web: WKWebView) {
+            guard ready, let f = parent.forecast, f.generatedAt != sent, let j = SceneWebView.json(f) else { return }
+            sent = f.generatedAt
+            web.evaluateJavaScript("try { window.tcApp.forecast(\(j)); } catch (e) { console.error(e); }")
+        }
+
+        /// The page's own picker state: the chosen hour (ms) or null for now (window.tcApp in app.js, which redraws).
         func setTime(_ web: WKWebView) {
             guard ready else { return }
             let t = parent.shown.map { String(Int64($0.timeIntervalSince1970 * 1000)) } ?? "null"
-            web.evaluateJavaScript("try { sel = \(t); render(); } catch (e) {}")
+            web.evaluateJavaScript("try { window.tcApp.time(\(t)); } catch (e) { console.error(e); }")
         }
 
         // Links out of the scene (none expected) open in Safari, never inside the app.

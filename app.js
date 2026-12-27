@@ -416,7 +416,21 @@ const noaaTides = async (from, to) => { const q = `${NOAA}${BEACH.noaa}&begin_da
   const tt = (hl.predictions ?? []).map(p => ({ t: noaaT(p.t), h: p.v === "" ? null : num(+p.v), k: p.type === "H" ? 1 : -1, q: 1 })).filter(p => p.h != null);
   if (zs.length < 20) zs = between(tt).filter(p => p.t >= from);
   return [zs, [], tt]; };
+// (The app sets the time and newer forecasts through window.tcApp, at the end of this file.)
+// Inside the iPhone app the scene is handed the app's own forecast (the data server's file, window.TC_FORECAST), so the
+// scene, widget and native screens all show the same figures and the phone fetches no weather or tide data itself (27 Dec 2026).
+// Server file: times ISO, levels above chart datum, wind km/h, streamMs + = flowing left (curSign already applied).
+const fromServer = F => { const t = x => Date.parse(x), cd = BEACH.cd ?? 0, at = t(F.generatedAt) || Date.now();
+  const hours = (F.hours ?? []).map(h => ({ t: t(h.t), c: h.airC, code: h.weatherCode, day: h.isDay, sea: h.waterC,
+    om: h.waveMaxM == null ? null : { hs: h.waveSigM ?? null, x: h.waveMaxM, p: h.wavePeriodS ?? null, d: h.waveFromDeg ?? null, w: h.swellM ?? null },
+    k: h.windKmh == null ? null : h.windKmh / 1.852, g: h.gustKmh == null ? null : h.gustKmh / 1.852, from: h.windFromDeg,
+    uv: h.uv, hpa: h.pressureMb, vis: h.visibilityKm == null ? null : h.visibilityKm * 1000 }));
+  const level = (F.hours ?? []).filter(h => h.levelM != null).map(h => ({ t: t(h.t), h: h.levelM - cd }));
+  const flow = BEACH.streams ? (F.hours ?? []).filter(h => h.streamMs != null).map(h => ({ t: t(h.t), v: h.streamMs })) : null;
+  const tides = (F.tides ?? []).map(p => ({ t: t(p.t), h: p.heightM - cd, k: p.type === "high" ? 1 : -1, q: 1 }));
+  return { at, hours, omTides: [], level, moTides: tides, flow, waves: [], src: { mo: at, om: at, wav: at }, app: true }; };
 async function load() {
+  if (window.TC_FORECAST) { wavesPending = false; const d = fromServer(window.TC_FORECAST); applyWaves(d); D = d; return; }
   const now = Date.now(), h0 = Math.floor(now / HOUR) * HOUR, old = D;
   const [om, mo] = await Promise.all([
     Promise.all([getJson(MARINE), getJson(SKY)]).catch(e => { console.warn("Open-Meteo", e); return null; }),
@@ -453,6 +467,7 @@ async function load() {
 }
 // The Met Office waves for the next 40 hours, every 2 hours; loaded after the tides so the page appears sooner.
 async function loadWaves() {
+  if (window.TC_FORECAST) return;
   const st = BEACH.wavStep ?? 2, h0 = Math.floor((Date.now() - 2 * HOUR) / (st * HOUR)) * st * HOUR, wv = await moWaves(h0, h0 + 42 * HOUR, st).catch(e => { console.warn("Met Office waves", e); return []; });
   wavesPending = false;
   if (wv.length >= 6) { D.waves = wv; D.src.wav = Date.now(); } else if (D.src.wav && Date.now() - D.src.wav > 6 * HOUR) D.waves = [];
@@ -462,6 +477,7 @@ async function loadWaves() {
 }
 // Then the rest of the Met Office forecast, to 5 days ahead, every 2 hours, in the background.
 async function extend() {
+  if (window.TC_FORECAST) return;
   // NOAA and Canadian beaches: the tide already reaches 5 days; only the rest of the waves (global model, every 3 hours) is left.
   if (TIDE_5D) { if (!D) return; const end = Math.floor(Date.now() / HOUR) * HOUR + SPAN + 3 * HOUR, wFrom = D.waves?.length ? D.waves[D.waves.length - 1].t + 3 * HOUR : Math.floor((Date.now() - 2 * HOUR) / (3 * HOUR)) * 3 * HOUR;
     if (wFrom >= end) return; const wv = await moWaves(wFrom, end, 3).catch(() => []); wavesPending = false; if (wv.length) { D.waves = [...D.waves, ...wv]; D.src.wav ??= Date.now(); applyWaves(D); save(D); } return; }
@@ -3572,7 +3588,9 @@ $("discSos").innerHTML = `In an emergency ${SOS}.`;
 if (schoolsLink) showView("schools"); else if (coachLink) showView("coach"); else if (brandVisit) showView("kit"); else if (seen !== DISC_VERSION) showDisc(); else floodStart();
 if (seen === DISC_VERSION) countVisit();   // otherwise once the notice is closed
 countBeach();
-D = restore();
+D = window.TC_FORECAST ? null : restore();
 if (D) { render(); if (Date.now() - D.at <= 30 * 60000) extend().then(render).catch(() => {}); }
 if (!D || Date.now() - D.at > 30 * 60000) refresh();
+// The iPhone app's way in (SceneWebView.swift): everything here is inside a block, so the app can't reach `sel` or refresh() itself.
+if (window.webkit?.messageHandlers?.tc) window.tcApp = { time: t => { sel = t; render(); }, forecast: f => { window.TC_FORECAST = f; refresh(); } };
 }
