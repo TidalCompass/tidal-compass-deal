@@ -1,0 +1,49 @@
+{
+ "key": "scarista",
+ "name": "Scarista (Harris)",
+ "area": "Outer Hebrides",
+ "version": 1,
+ "place": {
+  "lat": 57.8259,
+  "lon": -7.0514,
+  "beach": "Tràigh Sgarasta",
+  "faces": 326,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1237&TILECOL=1967&I=170&J=111",
+  "lat": 57.82432,
+  "lon": -7.06061,
+  "faces": 326,
+  "left": "WNW",
+  "right": "ESE",
+  "vmax": 0.03,
+  "axis": 298,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.1,
+  "right": 0.1
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks NW (326°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.6km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "look",
+   "text": "Strongest tidal stream is only 0.06kn (0.90kn in a second model), but the second model is stronger."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-27T08:14:14Z",
+ "stamp": "d0f4087296e4"
+}

@@ -1,0 +1,49 @@
+{
+ "key": "sollas",
+ "name": "Sollas (North Uist)",
+ "area": "Outer Hebrides",
+ "version": 1,
+ "place": {
+  "lat": 57.66878,
+  "lon": -7.33921,
+  "beach": "Tràigh Ear",
+  "faces": 350,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1240&TILECOL=1964&I=55&J=155",
+  "lat": 57.67567,
+  "lon": -7.36364,
+  "faces": 350,
+  "left": "WSW",
+  "right": "ENE",
+  "vmax": 0.13,
+  "axis": 250,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.3,
+  "right": 0.2
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks N (350°). Moved onto the beach by hand, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.6km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "look",
+   "text": "Strongest tidal stream is only 0.25kn (0.58kn in a second model), but the second model is stronger."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-27T08:09:32Z",
+ "stamp": "b3875746b925"
+}
