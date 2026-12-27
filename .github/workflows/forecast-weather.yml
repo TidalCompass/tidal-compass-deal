@@ -1,0 +1,41 @@
+# Hourly wind and weather refresh for the published forecast files (27 Dec 2026). The full build (forecast-data.yml)
+# runs every 6 hours because the Met Office ocean models change slowly and a run takes over an hour; wind changes faster,
+# so this updates just the next 2 days of wind and weather in every file, in a few minutes, using the Open-Meteo key.
+name: Forecast weather
+
+on:
+  schedule:
+    - cron: "47 * * * *"   # hourly, after Open-Meteo's hourly model updates
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: forecast-publish   # never at the same time as the full build's publish step
+  cancel-in-progress: false
+
+jobs:
+  weather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch what is published now
+        run: git clone -q --depth 1 -b forecast-data "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" out
+      - name: Refresh wind and weather
+        env:
+          OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
+        run: python3 -u server/build_forecast.py --weather-only --out out/v1
+      - name: Publish
+        run: |
+          cd out
+          rm -rf .git && git init -q -b forecast-data   # one commit only, so the branch never grows
+          git config user.name "forecast-bot"
+          git config user.email "forecast-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Weather $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" forecast-data

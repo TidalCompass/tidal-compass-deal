@@ -12,7 +12,7 @@ python3 server/build_forecast.py deal --out /tmp/fc
 ```
 
 ## Where it runs (beta)
-GitHub Actions, every 3 hours (`.github/workflows/forecast-data.yml`), published on the `forecast-data` branch:
+GitHub Actions: full build every 6 hours (`.github/workflows/forecast-data.yml`), wind and weather for the next 2 days refreshed hourly (`forecast-weather.yml`, `--weather-only`), published on the `forecast-data` branch:
 `https://raw.githubusercontent.com/tidalcompass/tidal-compass-deal/forecast-data/v1/deal.json`.
 Free while the repo is public. Good enough for TestFlight; not for the paid launch (raw GitHub has no uptime promise).
 
