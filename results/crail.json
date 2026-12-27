@@ -1,0 +1,113 @@
+{
+ "key": "crail",
+ "name": "Crail",
+ "area": "Fife",
+ "version": 1,
+ "place": {
+  "lat": 56.2619,
+  "lon": -2.6176,
+  "beach": null,
+  "faces": 167,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1270&TILECOL=2018&I=89&J=57",
+  "lat": 56.25675,
+  "lon": -2.60606,
+  "faces": 167,
+  "left": "NE",
+  "right": "SW",
+  "vmax": 0.67,
+  "axis": 44,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.3,
+  "right": 1.3
+ },
+ "gauge": {
+  "name": "Leith",
+  "km": 46,
+  "model_minus_measured": -24
+ },
+ "slack": [
+  {
+   "to": "NE",
+   "after_hw": 1.48,
+   "earliest": 1.18,
+   "latest": 1.83,
+   "text": "HW+1h29"
+  },
+  {
+   "to": "SW",
+   "after_hw": -4.68,
+   "earliest": -5.24,
+   "latest": -4.3,
+   "text": "HW-4h41"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "NE": -6,
+    "SW": -1
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks SSE (167°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.9km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs NE and SW, 33° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 92% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "At the Leith tide gauge (46km away) the model's high water is 24 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "look",
+   "text": "Slack water at the 2 nearest cells is a different pattern altogether."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "1 of 1 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-27T17:44:39Z",
+ "stamp": "dbb50961f8ad"
+}

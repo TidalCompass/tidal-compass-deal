@@ -1,0 +1,113 @@
+{
+ "key": "st-andrews",
+ "name": "St Andrews",
+ "area": "Fife",
+ "version": 1,
+ "place": {
+  "lat": 56.3355,
+  "lon": -2.7808,
+  "beach": "East Sands",
+  "faces": 64,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1268&TILECOL=2016&I=159&J=144",
+  "lat": 56.33784,
+  "lon": -2.75758,
+  "faces": 64,
+  "left": "WNW",
+  "right": "ESE",
+  "vmax": 0.16,
+  "axis": 293,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.3,
+  "right": 0.3
+ },
+ "gauge": {
+  "name": "Leith",
+  "km": 46,
+  "model_minus_measured": -24
+ },
+ "slack": [
+  {
+   "to": "WNW",
+   "after_hw": 4.66,
+   "earliest": 4.0,
+   "latest": 5.37,
+   "text": "HW+4h40"
+  },
+  {
+   "to": "ESE",
+   "after_hw": -1.86,
+   "earliest": -2.43,
+   "latest": -1.15,
+   "text": "HW-1h51"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "disagrees",
+   "minutes": {
+    "WNW": 166,
+    "ESE": 156
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks ENE (64°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.5km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "look",
+   "text": "The stream runs WNW and ESE, 41° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "fail",
+   "text": "The regular tide explains 40% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "At the Leith tide gauge (46km away) the model's high water is 24 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "fail",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 35 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "look",
+   "text": "Slack water at the 2 nearest cells is within 44 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "0 of 1 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "stopped",
+ "at": "2026-12-27T17:33:47Z",
+ "stamp": "2d57a84bd5bb"
+}

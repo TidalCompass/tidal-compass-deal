@@ -1,0 +1,123 @@
+{
+ "key": "broughty-ferry",
+ "name": "Broughty Ferry",
+ "area": "Dundee",
+ "version": 1,
+ "place": {
+  "lat": 56.4657,
+  "lon": -2.8598,
+  "beach": "Broughty Ferry Beach",
+  "faces": 142,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1266&TILECOL=2015&I=151&J=15",
+  "lat": 56.45946,
+  "lon": -2.84848,
+  "faces": 142,
+  "left": "ENE",
+  "right": "WSW",
+  "vmax": 1.01,
+  "axis": 79,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.5,
+  "right": 2.0
+ },
+ "gauge": {
+  "name": "Leith",
+  "km": 57,
+  "model_minus_measured": -24
+ },
+ "slack": [
+  {
+   "to": "ENE",
+   "after_hw": 0.18,
+   "earliest": 0.08,
+   "latest": 0.4,
+   "text": "HW+0h11"
+  },
+  {
+   "to": "WSW",
+   "after_hw": -5.54,
+   "earliest": -5.92,
+   "latest": -5.33,
+   "text": "HW-5h33"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "ENE": -54,
+    "WSW": -24
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Visit My Harbour, Tayport, across the Tay",
+   "link": "https://www.visitmyharbour.com/harbours/east-and-north-scotland/tayport/expanded.asp",
+   "verdict": "roughly",
+   "minutes": {
+    "WSW": -28,
+    "ENE": -43
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks SE (142°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.0km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs ENE and WSW, 27° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 98% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "At the Leith tide gauge (57km away) the model's high water is 24 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 4 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 0 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-27T17:22:53Z",
+ "stamp": "54f90509f7d7"
+}
