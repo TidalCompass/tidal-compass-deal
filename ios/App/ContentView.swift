@@ -79,7 +79,7 @@ struct ContentView: View {
                             }
                             .padding(.vertical, 16)
                         }
-                        SkyRow(f: f, shown: shown).padding(.top, 4).padding(.bottom, 2)
+                        SkyRow(f: f, shown: shown).padding(.top, (f.bigTide ?? true) ? 4 : 12).padding(.bottom, 2)
                         DateTimeRow(f: f, shown: shown, atNow: followNow, lastHour: lastHour(f), step: { step($0, f) }, pick: { timePicker = true }) {
                             shown = Date(); followNow = true
                         }

@@ -31,7 +31,7 @@ struct TideCurve: View {
     let now: Date
     var body: some View {
         Canvas { ctx, size in
-            let w = size.width, h = 24.0, n = 48
+            let w = size.width, h = size.height, n = 48
             let pts: [(Double, Double)] = (0...n).compactMap { i in
                 level(now.addingTimeInterval((Double(i) / Double(n) * 24 - 6) * 3600)).map { (Double(i) / Double(n) * w, $0) }
             }
@@ -39,7 +39,7 @@ struct TideCurve: View {
                 ctx.stroke(Path { p in p.move(to: CGPoint(x: 0, y: h / 2)); p.addLine(to: CGPoint(x: w, y: h / 2)) }, with: .color(Theme.accent), lineWidth: 2.5); return
             }
             let vs = pts.map(\.1), lo = vs.min()!, span = max(0.3, vs.max()! - lo)
-            let y = { (v: Double) in (0.9 - 0.8 * (v - lo) / span) * h }
+            let y = { (v: Double) in 5 + (1 - (v - lo) / span) * (h - 10) }   // 5pt clear top and bottom so the dot is never cut
             var p = Path()
             for (i, q) in pts.enumerated() { let pt = CGPoint(x: q.0, y: y(q.1)); i == 0 ? p.move(to: pt) : p.addLine(to: pt) }
             ctx.stroke(p, with: .color(Theme.accent), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
