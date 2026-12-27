@@ -1,0 +1,133 @@
+{
+ "key": "east-runton",
+ "name": "East Runton",
+ "area": "Norfolk",
+ "version": 1,
+ "place": {
+  "lat": 52.938,
+  "lon": 1.272,
+  "beach": null,
+  "faces": 21,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1335&TILECOL=2062&I=123&J=77",
+  "lat": 52.94594,
+  "lon": 1.27273,
+  "faces": 21,
+  "left": "WNW",
+  "right": "ESE",
+  "vmax": 0.83,
+  "axis": 293,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.5,
+  "right": 1.6
+ },
+ "gauge": {
+  "name": "Cromer",
+  "km": 2,
+  "model_minus_measured": -6
+ },
+ "slack": [
+  {
+   "to": "WNW",
+   "after_hw": 3.04,
+   "earliest": 2.83,
+   "latest": 3.32,
+   "text": "HW+3h02"
+  },
+  {
+   "to": "ESE",
+   "after_hw": -3.03,
+   "earliest": -3.48,
+   "latest": -2.67,
+   "text": "HW-3h02"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "WNW": -17,
+    "ESE": -14
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "WNW": 10,
+    "ESE": 22
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Finstrokes shore dive, Sheringham",
+   "link": "https://finstrokes.com/shore-dive/sheringham-gullies",
+   "verdict": "disagrees",
+   "minutes": {
+    "WNW": 64,
+    "ESE": 130
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks NNE (21°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.9km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs WNW and ESE, 2° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 98% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Cromer tide gauge (2km away) the model's high water is 6 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 15 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "fail",
+   "text": "2 of 3 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
+  }
+ ],
+ "status": "stopped",
+ "at": "2026-12-27T23:03:02Z",
+ "stamp": "515d0631ebd9"
+}
