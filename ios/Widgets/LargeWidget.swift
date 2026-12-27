@@ -358,7 +358,8 @@ struct SmallWidgetView: View {
                 Image(systemName: icon).font(.system(size: 14)).accessibilityLabel(word)
                 Text(h?.airC.map(Units.celsius) ?? "–").font(.system(size: 16, weight: .bold)).lineLimit(1).fixedSize()
             }
-            TideCurve(f: f, now: at).frame(height: 16)
+            // The 3D Forecast scene is the star (William, 27 Dec 2026), so it takes all the room left; the tide curve is
+            // left out (the Tide strip gives the next turn).
             LargeScene(f: f, at: at, compact: true)
         }
         .foregroundStyle(Theme.navy)
@@ -370,9 +371,9 @@ struct MediumWidgetView: View {
     let f: Forecast
     let at: Date
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 10) {
             PlaceColumn(f: f, at: at)
-            .frame(width: 140, alignment: .leading)
+            .frame(width: 118, alignment: .leading)
             LargeScene(f: f, at: at, compact: true)
         }
         .foregroundStyle(Theme.navy)
