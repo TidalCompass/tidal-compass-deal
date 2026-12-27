@@ -22,6 +22,8 @@ struct SceneWebView: UIViewRepresentable {
     /// The web app's own pop-up for that tap (READ in app.js), so the words match the web exactly.
     var onRead: ((Reading) -> Void)? = nil
     var onWater: () -> Void = {}
+    /// The page's height whenever it changes (Risk Awareness grows and shrinks with the activity and the time shown).
+    var onHeight: (CGFloat) -> Void = { _ in }
 
     static let webRoot = Bundle.main.resourceURL!.appendingPathComponent("Web", isDirectory: true)
 
@@ -30,7 +32,8 @@ struct SceneWebView: UIViewRepresentable {
     static let mapHeight: CGFloat = 152
     static let hideCSS = """
     body > *:not(#app) { display: none !important; }
-    #app > *:not(#scene):not(.map-strip) { display: none !important; }
+    #app > *:not(#scene):not(.map-strip):not(.plan) { display: none !important; }
+    #launch { display: none !important; }
     .map-strip { margin: 12px 0 0 !important; }
     #app { padding: 0 !important; margin: 0 !important; max-width: none !important; }
     #shareBtn, #soundBtn { display: none !important; }
@@ -56,7 +59,9 @@ struct SceneWebView: UIViewRepresentable {
           e.stopImmediatePropagation(); e.preventDefault(); let r = null; try { r = window.tcApp && window.tcApp.read(b.dataset.lesson); } catch (x) { console.error(x); }
           window.webkit.messageHandlers.tc.postMessage({ lesson: b.dataset.lesson, read: r }); }, true);
         """
-        ucc.addUserScript(WKUserScript(source: css + "\n" + taps, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+        // The page tells the app how tall it is, so the web view grows with Risk Awareness and nothing scrolls inside it.
+        let size = "new ResizeObserver(() => window.webkit.messageHandlers.tc.postMessage({ height: Math.ceil(document.getElementById('app').getBoundingClientRect().height) })).observe(document.getElementById('app'));"
+        ucc.addUserScript(WKUserScript(source: css + "\n" + taps + "\n" + size, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         ucc.add(context.coordinator, name: "tc")
         let cfg = WKWebViewConfiguration()
         cfg.userContentController = ucc
@@ -92,6 +97,7 @@ struct SceneWebView: UIViewRepresentable {
 
         func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
             guard let d = m.body as? [String: Any] else { return }
+            if let h = d["height"] as? Double, h > 0 { parent.onHeight(CGFloat(h)); return }
             if let k = d["lesson"] as? String {
                 if let r = d["read"] as? [String: Any], let onRead = parent.onRead, let read = Reading(web: r) { onRead(read) } else { parent.onLesson(k) }
             }

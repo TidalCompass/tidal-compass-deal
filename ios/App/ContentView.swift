@@ -21,6 +21,8 @@ struct ContentView: View {
     @State private var floodShownFor: String?   // the beach whose rising tide already warned this session
     @State private var picker = false
     @State private var timePicker = false
+    @State private var pageHeight: CGFloat = 0
+    @State private var sceneWidth: CGFloat = 0
     @State private var reading: Reading?
     @State private var water = false
     @State private var waterShut: (() -> Void)?
@@ -59,20 +61,19 @@ struct ContentView: View {
                         }
                         .padding(.top, 14)
                     }
-                    // The 3D scene and its map from the bundled web app, so the map has the web's stream, wind and swell
-                    // markers for the time shown (William, 27 Dec 2026). The native badges stay as a fallback for VoiceOver users.
+                    // The 3D scene, its map, Sea State Overview and Risk Awareness are the bundled web app's own, so they match
+                    // the web exactly (William, 27 Dec 2026: "identical to the web app"); the page reports its height. The
+                    // native badges stay as a fallback for VoiceOver users.
                     Color.clear.aspectRatio(1 / 1.08, contentMode: .fit)
-                        .padding(.bottom, SceneWebView.mapHeight)
-                        .overlay {
+                        .padding(.bottom, max(SceneWebView.mapHeight, pageHeight - sceneWidth * 1.08))
+                        .background(GeometryReader { g in Color.clear.onAppear { sceneWidth = g.size.width }.onChange(of: g.size.width) { _, w in sceneWidth = w } })
+                        .overlay(alignment: .top) {
                             SceneWebView(beach: f.beach, shown: followNow ? nil : shown, forecast: f) { key in
                                 explain = Explain(rawValue: key)
-                            } onRead: { reading = $0 } onWater: { water = true }
+                            } onRead: { reading = $0 } onWater: { water = true } onHeight: { pageHeight = $0 }
                             .id(f.beach)
-                            .accessibilityHidden(true)
                         }
                     elements(f).accessibilityElement(children: .contain).frame(height: 0).opacity(0)
-                    SeaOverviewCard(forecast: f, shown: shown)
-                    RiskAwarenessCard(forecast: f, shown: shown)   // its disclaimer replaces the old one-line note
                     floodToggle
                     ForEach(f.credits, id: \.self) { Text($0).font(.caption2) }
                     if surgeBeach == f.beach { Text(Surge.credit).font(.caption2) }   // Environment Agency licence

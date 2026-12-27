@@ -404,6 +404,9 @@ struct Reading: Identifiable {
     let when: String
     let paragraphs: [String]
     var caveat: String? = nil
+    /// "Learn more about wind" and the lesson it opens (web openLesson).
+    var learn: String? = nil
+    var lesson: [String: Any]? = nil
 }
 
 extension Reading {
@@ -412,11 +415,12 @@ extension Reading {
     init?(web d: [String: Any]) {
         guard let title = d["title"] as? String, let parts = d["parts"] as? [String] else { return nil }
         var ps = Self.paragraphs(parts.joined())
-        if !ps.contains(where: { $0.hasPrefix("@lead ") }), let i = ps.firstIndex(where: { !$0.hasPrefix("@") && !$0.hasPrefix("### ") }) {
+        if d["noLead"] as? Bool != true, !ps.contains(where: { $0.hasPrefix("@lead ") }), let i = ps.firstIndex(where: { !$0.hasPrefix("@") && !$0.hasPrefix("### ") }) {
             ps[i] = "@lead " + ps[i]   // web withLead: the first plain paragraph
         }
         self.init(title: title, when: d["when"] as? String ?? "", paragraphs: ps,
-                  caveat: (d["disc"] as? String).map { Self.plain(Self.inline($0)) })
+                  caveat: (d["disc"] as? String).map { Self.plain(Self.inline($0)) },
+                  learn: d["learn"] as? String, lesson: d["lesson"] as? [String: Any])
     }
     static func paragraphs(_ html: String) -> [String] {
         let re = try! NSRegularExpression(pattern: "<(h3|p|li)([^>]*)>(.*?)</\\1>", options: [.dotMatchesLineSeparators, .caseInsensitive])
@@ -444,7 +448,7 @@ extension Reading {
 
 struct ReadingView: View {
     @Environment(\.dismiss) private var dismiss
-    let r: Reading
+    @State var r: Reading
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
@@ -471,8 +475,16 @@ struct ReadingView: View {
                     Divider().overlay(Theme.navy.opacity(0x1F / 255.0)).padding(.top, 4)
                     Text(.init(c)).font(.system(size: 13)).foregroundStyle(Theme.ink2)
                 }
+                if let l = r.learn, let d = r.lesson, let next = Reading(web: d) {   // web .learn-more
+                    Button { r = next } label: {
+                        Text(l).font(.system(size: 16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 44)
+                            .overlay(Capsule().stroke(Theme.navy, lineWidth: 1.5))
+                    }
+                    .padding(.top, 6)
+                }
             }
             .padding(20).frame(maxWidth: .infinity, alignment: .topLeading)
+            .id(r.id)   // a lesson opened from "Learn more" starts at the top
         }
         .foregroundStyle(Theme.navy).background(Theme.tideSchoolYellow.ignoresSafeArea())
         .closeBox { dismiss() }
