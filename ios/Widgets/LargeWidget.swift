@@ -85,24 +85,28 @@ struct LargeWidgetView: View {
 
     private var dateRow: some View {
         HStack(spacing: 6) {
-            // The time must always show: on small phones the weekday, then the date, drop first.
+            // The time must always show, and the day too: the weekday, then the date, then the water temperature drop first.
+            let clock = Units.clock(shown, in: f.zone), weekday = String(Self.day(shown, f.zone).prefix(3))
             ViewThatFits(in: .horizontal) {
-                Text(Self.day(shown, f.zone) + " · " + Units.clock(shown, in: f.zone))
-                Text(Self.day(shown, f.zone, weekday: false) + " · " + Units.clock(shown, in: f.zone))
-                Text(Units.clock(shown, in: f.zone))
+                HStack(spacing: 6) { Text(Self.day(shown, f.zone) + " · " + clock).font(.system(size: 18, weight: .bold)); water }
+                HStack(spacing: 6) { Text(Self.day(shown, f.zone, weekday: false) + " · " + clock).font(.system(size: 18, weight: .bold)); water }
+                Text(weekday + " " + clock).font(.system(size: 18, weight: .bold))
+                Text(weekday + " " + clock).font(.system(size: 15, weight: .bold))
             }
-            .font(.system(size: 18, weight: .bold)).lineLimit(1)
-            .layoutPriority(2)
-            if let w = f.coldestWater(on: shown) {   // the day's lowest water temperature (William's rule)
-                HStack(spacing: 3) { Image(systemName: "water.waves"); Text(Units.celsius(w)) }.font(.system(size: 16))
-                    .lineLimit(1).fixedSize()
-                    .accessibilityElement(children: .ignore).accessibilityLabel("Water \(Units.celsius(w))")
-            }
-            Spacer(minLength: 4)
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .leading)
             Button(intent: StepIntent(hours: -1)) { arrow("chevron.left") }.buttonStyle(.plain).disabled(atNow).opacity(atNow ? 0.35 : 1)
                 .accessibilityLabel("An hour earlier")
             Button(intent: StepIntent(hours: 1)) { arrow("chevron.right") }.buttonStyle(.plain).accessibilityLabel("An hour later")
             Button(intent: RefreshIntent()) { arrow("arrow.clockwise") }.buttonStyle(.plain).accessibilityLabel("Refresh, back to now")
+        }
+    }
+
+    /// The day's lowest water temperature (William's rule).
+    @ViewBuilder private var water: some View {
+        if let w = f.coldestWater(on: shown) {
+            HStack(spacing: 3) { Image(systemName: "water.waves"); Text(Units.celsius(w)) }.font(.system(size: 16))
+                .accessibilityElement(children: .ignore).accessibilityLabel("Water \(Units.celsius(w))")
         }
     }
 
@@ -246,14 +250,15 @@ struct LargeScene: View {
                     line.addQuadCurve(to: CGPoint(x: size.width, y: shore - 3), control: CGPoint(x: size.width / 2, y: shore + 10))
                     ctx.stroke(line, with: .color(.white), lineWidth: 3)
                 }
-                pill(streamsText, fill: Theme.stream).frame(maxWidth: w - 16, alignment: .leading).padding(.leading, 6).padding(.top, 5)
                 HStack(spacing: w * 0.18) {
                     ElementBadge(name: "Wind", lines: windLines(h), fill: Theme.wind, rim: Theme.navy, ink: Theme.navy,
-                                 travelling: h?.windKmh != nil ? h?.windFromDeg : nil, facing: f.facesDeg, radius: 24, fontSize: 10.5, dotted: false)
+                                 travelling: h?.windKmh != nil ? h?.windFromDeg : nil, facing: f.facesDeg, radius: 21, fontSize: 9.5, dotted: false)
                     ElementBadge(name: "Swell", lines: swellLines(h), fill: Theme.swell, rim: .white, ink: .white,
-                                 travelling: h?.waveMaxM != nil ? h?.waveFromDeg : nil, facing: f.facesDeg, radius: 24, fontSize: 10.5, dotted: false)
+                                 travelling: h?.waveMaxM != nil ? h?.waveFromDeg : nil, facing: f.facesDeg, radius: 21, fontSize: 9.5, dotted: false)
                 }
-                .frame(width: w).position(x: w / 2, y: (26 + shore) / 2)
+                // Centred in the open sea below the Streams pill (which is drawn on top, so an arrowhead never hides it).
+                .frame(width: w).position(x: w / 2, y: 26 + (shore - 26) / 2 + 2)
+                pill(streamsText, fill: Theme.stream).frame(maxWidth: w - 16, alignment: .leading).padding(.leading, 6).padding(.top, 5)
                 HStack(alignment: .bottom, spacing: 10) {
                     pill(tideText, fill: Theme.tide)
                     Spacer(minLength: 0)
