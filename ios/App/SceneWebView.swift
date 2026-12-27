@@ -26,11 +26,13 @@ struct SceneWebView: UIViewRepresentable {
     static let webRoot = Bundle.main.resourceURL!.appendingPathComponent("Web", isDirectory: true)
 
     /// Everything but the scene is hidden; the web app's own date row, share button, warnings and notices are the app's job.
+    /// The map strip under the scene: 12pt gap + 140pt strip (style.css .map-strip).
+    static let mapHeight: CGFloat = 152
     static let hideCSS = """
     body > *:not(#app) { display: none !important; }
-    #app > *:not(#scene) { display: none !important; }
+    #app > *:not(#scene):not(.map-strip) { display: none !important; }
+    .map-strip { margin: 12px 0 0 !important; }
     #app { padding: 0 !important; margin: 0 !important; max-width: none !important; }
-    #scene { border-radius: 0 !important; }
     #shareBtn, #soundBtn { display: none !important; }
     html, body { background: transparent !important; margin: 0 !important; overflow: hidden !important; }
     """

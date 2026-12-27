@@ -59,16 +59,18 @@ struct ContentView: View {
                         }
                         .padding(.top, 14)
                     }
-                    // The 3D scene from the bundled web app; the native badges below stay as a fallback for VoiceOver users.
-                    SceneWebView(beach: f.beach, shown: followNow ? nil : shown, forecast: f) { key in
-                        explain = Explain(rawValue: key)
-                    } onRead: { reading = $0 } onWater: { water = true }
-                    .id(f.beach)
-                    .aspectRatio(1 / 1.08, contentMode: .fit)
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
-                    .accessibilityHidden(true)
+                    // The 3D scene and its map from the bundled web app, so the map has the web's stream, wind and swell
+                    // markers for the time shown (William, 27 Dec 2026). The native badges stay as a fallback for VoiceOver users.
+                    Color.clear.aspectRatio(1 / 1.08, contentMode: .fit)
+                        .padding(.bottom, SceneWebView.mapHeight)
+                        .overlay {
+                            SceneWebView(beach: f.beach, shown: followNow ? nil : shown, forecast: f) { key in
+                                explain = Explain(rawValue: key)
+                            } onRead: { reading = $0 } onWater: { water = true }
+                            .id(f.beach)
+                            .accessibilityHidden(true)
+                        }
                     elements(f).accessibilityElement(children: .contain).frame(height: 0).opacity(0)
-                    MapStrip(beach: f.beach, facing: f.facesDeg)   // every 3D forecast has its map (William)
                     SeaOverviewCard(forecast: f, shown: shown)
                     RiskAwarenessCard(forecast: f, shown: shown)   // its disclaimer replaces the old one-line note
                     floodToggle
