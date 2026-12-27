@@ -21,6 +21,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import glob
 import json
 import math
 import os
@@ -239,6 +240,49 @@ def open_meteo(beach: dict):
     return marine, sky
 
 
+# Hourly weather refresh (27 Dec 2026): the full build (tides, streams, waves from the Met Office) takes over an hour and
+# the ocean models only update once or twice a day, so it runs every 6 hours. In between, this refreshes just the wind and
+# weather for the next 2 days, once an hour, so the app's wind is never more than about an hour old.
+# Kept small for the Open-Meteo plan's monthly allowance: 6 variables, 2 days, no past days.
+QUICK_VARS = ("temperature_2m", "weather_code", "is_day", "wind_speed_10m", "wind_gusts_10m", "wind_direction_10m")
+QUICK_FIELDS = {"temperature_2m": "airC", "weather_code": "weatherCode", "is_day": "isDay",
+                "wind_speed_10m": "windKmh", "wind_gusts_10m": "gustKmh", "wind_direction_10m": "windFromDeg"}
+
+
+def refresh_weather(path: str) -> bool:
+    """Update one published forecast file in place with the latest wind and weather. False if nothing changed."""
+    with open(path) as f:
+        data = json.load(f)
+    b = BEACHES.get(data.get("beach"))
+    if not b:
+        return False
+    key = os.environ.get("OPEN_METEO_API_KEY")
+    host = "customer-" if key else ""
+    sky = get_json(f"https://{host}api.open-meteo.com/v1/forecast?latitude={b['lat']}&longitude={b['lon']}"
+                   f"&timeformat=unixtime&timezone=GMT&forecast_days=2&wind_speed_unit=kmh&models={b['weather_models']}"
+                   f"&hourly={','.join(QUICK_VARS)}" + (f"&apikey={urllib.parse.quote(key)}" if key else ""))
+    if not sky or "hourly" not in sky:
+        return False
+    a, models = sky["hourly"], b["weather_models"].split(",")
+    rows = {n_t: n for n, n_t in enumerate(a["time"])}
+    changed = 0
+    for h in data.get("hours", []):
+        n = rows.get(int(datetime.strptime(h["t"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()))
+        if n is None:
+            continue
+        for var, field in QUICK_FIELDS.items():
+            v = model_value(a, var, n, models)
+            if v is not None:
+                h[field] = v
+                changed += 1
+    if not changed:
+        return False
+    data["generatedAt"] = iso(int(time.time()))
+    with open(path, "w") as f:
+        json.dump(data, f, separators=(",", ":"))
+    return True
+
+
 def model_value(hourly: dict, var: str, n: int, models: list[str]):
     """First model in the list that has a value (Met Office first), else the plain variable."""
     for m in models:
@@ -449,7 +493,26 @@ def main():
     ap.add_argument("beaches", nargs="*", default=list(BEACHES), help="beach keys (default: all)")
     ap.add_argument("--out", default="forecast/v1", help="output folder")
     ap.add_argument("--shard", default=None, help="i/n: build only every n-th beach starting at i (parallel jobs, 428+ beaches)")
+    ap.add_argument("--weather-only", action="store_true", help="refresh wind and weather in the files already in --out (hourly job)")
     args = ap.parse_args()
+    if args.weather_only:
+        files = sorted(glob.glob(os.path.join(args.out, "*.json")))
+        files = [p for p in files if os.path.basename(p)[:-5] in BEACHES]
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            done = sum(pool.map(refresh_weather, files))
+        print(f"weather refreshed for {done} of {len(files)} beaches")
+        index = os.path.join(args.out, "index.json")
+        if os.path.exists(index):
+            with open(index) as f:
+                ix = json.load(f)
+            for e in ix.get("beaches", []):
+                p = os.path.join(args.out, e["beach"] + ".json")
+                if os.path.exists(p):
+                    with open(p) as f:
+                        e["generatedAt"] = json.load(f).get("generatedAt", e["generatedAt"])
+            with open(index, "w") as f:
+                json.dump(ix, f, separators=(",", ":"))
+        sys.exit(0 if done or not files else 1)
     os.makedirs(args.out, exist_ok=True)
     print("Open-Meteo: commercial key in use" if os.environ.get("OPEN_METEO_API_KEY") else "Open-Meteo: no key (free tier)")
     index = []

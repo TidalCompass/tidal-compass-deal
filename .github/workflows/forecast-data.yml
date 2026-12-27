@@ -1,4 +1,5 @@
-# Tidal Compass data server (beta hosting): builds one forecast file per beach every 3 hours
+# Tidal Compass data server (beta hosting): builds one forecast file per beach every 6 hours (wind and weather are
+# refreshed hourly in between by forecast-weather.yml)
 # and publishes them on the `forecast-data` branch, which the iPhone app and widgets read:
 #   https://raw.githubusercontent.com/tidalcompass/tidal-compass-deal/forecast-data/v1/deal.json
 # Free on a public repo. Before the paid launch: add the OPEN_METEO_API_KEY secret (commercial plan)
@@ -7,12 +8,8 @@ name: Forecast data
 
 on:
   schedule:
-    - cron: "17 */3 * * *"   # 3-hourly; the Met Office models update once or twice a day
+    - cron: "17 */6 * * *"   # 6-hourly: the Met Office tide, stream and wave models update once or twice a day, and a full run takes over an hour
   workflow_dispatch: {}        # "Run workflow" button for a manual refresh
-  # Schedules only run from the default branch, so until PR 8 merges, a push to its branch runs the server too.
-  push:
-    branches: [claude/project-thread-ddfmhr]
-    paths: ["server/**", ".github/workflows/forecast-data.yml"]
 
 permissions:
   contents: write
@@ -50,7 +47,17 @@ jobs:
     needs: build
     if: always()
     runs-on: ubuntu-latest
+    concurrency:
+      group: forecast-publish   # one writer at a time with the hourly weather refresh
+      cancel-in-progress: false
     steps:
+      - name: Start from what is published now
+        run: |
+          git clone -q --depth 1 -b forecast-data "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" out \
+            || { mkdir -p out && git -C out init -q -b forecast-data; }
+          mkdir -p out/v1
+          cp out/v1/index.json old-index.json 2>/dev/null || echo '{"beaches":[]}' > old-index.json
+      # New files go over the old ones; a beach whose job failed or ran out of time keeps its last file.
       - uses: actions/download-artifact@v4
         with:
           pattern: forecast-*
@@ -61,16 +68,18 @@ jobs:
           python3 - <<'PY'
           import json, glob, os
           parts = sorted(glob.glob("out/v1/index-*.json"))
-          beaches, schema = [], 1
+          old = {b["beach"]: b for b in json.load(open("old-index.json")).get("beaches", [])}
+          schema = 1
           for p in parts:
-              j = json.load(open(p)); schema = j["schema"]; beaches += j["beaches"]; os.remove(p)
-          json.dump({"schema": schema, "beaches": sorted(beaches, key=lambda b: b["beach"])}, open("out/v1/index.json", "w"), separators=(",", ":"))
-          print(len(beaches), "beaches")
+              j = json.load(open(p)); schema = j["schema"]; os.remove(p)
+              for b in j["beaches"]: old[b["beach"]] = b
+          json.dump({"schema": schema, "beaches": sorted(old.values(), key=lambda b: b["beach"])}, open("out/v1/index.json", "w"), separators=(",", ":"))
+          print(len(old), "beaches,", len(parts), "job indexes")
           PY
       - name: Publish to the forecast-data branch
         run: |
           cd out
-          git init -q -b forecast-data
+          rm -rf .git && git init -q -b forecast-data   # one commit only, so the branch never grows
           git config user.name "forecast-bot"
           git config user.email "forecast-bot@users.noreply.github.com"
           git add -A
