@@ -46,7 +46,7 @@ struct NowWidgetView: View {
             if family == .systemMedium {
                 // Medium (mockup, William 21 Dec 2026): info column on the left, the eye-view scene on the right.
                 HStack(spacing: 10) {
-                    info(f, wind: false).frame(maxWidth: .infinity, alignment: .leading)
+                    mediumInfo(f).frame(maxWidth: .infinity, alignment: .leading)
                     MiniScene(f: f, at: entry.date).frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             } else {
@@ -71,6 +71,20 @@ struct NowWidgetView: View {
                 if let k = h.windKmh, let d = h.windFromDeg { line("Wind", "\(Units.compass(d)) \(Units.knots(fromKmh: k))") }
                 if let x = h.waveMaxM { line("Swell", "<" + Units.waves(x) + (h.wavePeriodS.map { " @" + Units.seconds($0) } ?? "")) }   // same as the Swell badge: "<5ft @6s" (< = up to, William 24 Dec)
             }
+        }
+        .font(.caption)
+        .foregroundStyle(Theme.navy)
+    }
+
+    /// Medium: the scene already shows Streams, Wind, Swell and Tide, so the column holds what it doesn't:
+    /// air temperature, water temperature (the day's lowest, William's rule) and the next slack, marked as approximate.
+    private func mediumInfo(_ f: Forecast) -> some View {
+        let h = f.conditions(at: entry.date)
+        return VStack(alignment: .leading, spacing: 3) {
+            Text(f.name).font(.headline).lineLimit(1).minimumScaleFactor(0.7)
+            if let a = h?.airC { line("Air", Units.celsius(a)) }
+            if let w = f.coldestWater(on: entry.date) { line("Water", Units.celsius(w)) }
+            if let s = f.stream(at: entry.date) { line("Slack", "about " + Units.clock(s.slackAt, in: f.zone)) }
         }
         .font(.caption)
         .foregroundStyle(Theme.navy)
