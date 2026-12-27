@@ -198,7 +198,7 @@ struct TideLines: View {
     }
     private func line(_ label: String, _ ts: [TideTurn], _ brackets: Bool) -> some View {
         let s = ts.prefix(2).map { Units.clock($0.t, in: f.zone) + (brackets ? " (\(Units.metres($0.heightM)))" : " " + Units.metres($0.heightM)) }.joined(separator: " · ")
-        return (Text(label).bold().foregroundStyle(Theme.navy) + Text(" " + (s.isEmpty ? "–" : s)).foregroundStyle(Theme.ink2)).fixedSize()
+        return (Text(label).bold().foregroundStyle(Theme.navy) + Text(" " + (s.isEmpty ? "–" : s)).foregroundStyle(Theme.ink2))
     }
 }
 
@@ -449,7 +449,7 @@ struct ReadingView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 Text(r.title).font(.system(size: 22, weight: .bold)).padding(.trailing, 50)
-                Text(r.when).font(.system(size: 13)).foregroundStyle(Theme.ink2).padding(.bottom, 4)
+                if !r.when.isEmpty { Text(r.when).font(.system(size: 13)).foregroundStyle(Theme.ink2).padding(.bottom, 4) }
                 ForEach(Array(r.paragraphs.enumerated()), id: \.offset) { _, p in
                     if p.hasPrefix("### ") {
                         Text(p.dropFirst(4)).font(.system(size: 16, weight: .bold)).padding(.top, 4)
