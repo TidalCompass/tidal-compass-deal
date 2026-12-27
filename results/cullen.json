@@ -1,0 +1,113 @@
+{
+ "key": "cullen",
+ "name": "Cullen",
+ "area": "Moray",
+ "version": 1,
+ "place": {
+  "lat": 57.6949,
+  "lon": -2.8376,
+  "beach": null,
+  "faces": 29,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1240&TILECOL=2015&I=151&J=7",
+  "lat": 57.7027,
+  "lon": -2.84848,
+  "faces": 29,
+  "left": "W",
+  "right": "E",
+  "vmax": 0.45,
+  "axis": 274,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.9,
+  "right": 0.8
+ },
+ "gauge": {
+  "name": "Aberdeen",
+  "km": 76,
+  "model_minus_measured": -24
+ },
+ "slack": [
+  {
+   "to": "W",
+   "after_hw": 4.65,
+   "earliest": 4.35,
+   "latest": 4.82,
+   "text": "HW+4h39"
+  },
+  {
+   "to": "E",
+   "after_hw": -1.69,
+   "earliest": -1.97,
+   "latest": -1.48,
+   "text": "HW-1h41"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "W": 45,
+    "E": 29
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks NNE (29°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.1km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs W and E, 25° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 82% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "At the Aberdeen tide gauge (76km away) the model's high water is 24 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 6 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 11 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "0 of 1 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-27T14:15:42Z",
+ "stamp": "78c8463a5b4c"
+}
