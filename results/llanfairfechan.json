@@ -1,0 +1,120 @@
+{
+ "key": "llanfairfechan",
+ "name": "Llanfairfechan",
+ "area": "Conwy",
+ "version": 1,
+ "place": {
+  "lat": 53.2657,
+  "lon": -3.9577,
+  "beach": null,
+  "faces": 339,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1329&TILECOL=2002&I=213&J=39",
+  "lat": 53.27027,
+  "lon": -3.9697,
+  "faces": 339,
+  "left": "WSW",
+  "right": "ENE",
+  "vmax": 0.25,
+  "axis": 248,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.4,
+  "right": 0.5
+ },
+ "gauge": {
+  "name": "Llandudno",
+  "km": 11,
+  "model_minus_measured": 3
+ },
+ "slack": [
+  {
+   "to": "WSW",
+   "after_hw": -4.3,
+   "earliest": -4.7,
+   "latest": -3.5,
+   "text": "HW-4h18"
+  },
+  {
+   "to": "ENE",
+   "after_hw": 2.35,
+   "earliest": 1.83,
+   "latest": 3.08,
+   "text": "HW+2h21"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "disagrees",
+   "minutes": {
+    "WSW": 50,
+    "ENE": 128
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "no match",
+   "minutes": null
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks NNW (339°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.9km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs WSW and ENE, 1° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "look",
+   "text": "The regular tide explains 81% of the stream; the rest is weather. The stream swings round instead of stopping, so there is no clean slack water."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Llandudno tide gauge (11km away) the model's high water is 3 min later than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "look",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 17 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "look",
+   "text": "Slack water at the 2 nearest cells is within 109 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-27T02:29:30Z",
+ "stamp": "c44093752f5f"
+}
