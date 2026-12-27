@@ -1513,16 +1513,17 @@ const lastT = () => { const ends = [D?.hours, D?.level, D?.flow].filter(x => x?.
 function render() {
   if (!D) return;
   const now = Date.now(), T = viewAt(), tides = tidesOf();
-  // Header: weather, air temperature, tide line from 6 h ago to 18 h ahead, next high and low as "+/- m from now".
-  const hn = hourAt(now), [icon, word] = weather(hn);
+  // Header: weather, air temperature, tide line from 6 h before to 18 h after the chosen time, and that day's highs and lows.
+  // It follows the time you choose (27 Dec 2026: with 5 days open, Sunday's tide times must never show on Thursday).
+  const hn = hourAt(T), [icon, word] = weather(hn);
   $("wxIcon").innerHTML = `<svg viewBox="0 0 24 24" role="img" aria-label="${word}">${ICON[icon]}</svg>`;
   $("airT").textContent = hn?.c != null ? deg(hn.c) : "–";
   // Two rows: the day's highs, then the day's lows, earliest first (like a tide table), with heights above chart datum
   // in brackets where they fit on one line, and times only where they don't.
-  const line = (k, hts) => { const ps = tides.filter(p => dayKey(p.t) === dayKey(now) && p.k === k).slice(0, 2);
+  const line = (k, hts) => { const ps = tides.filter(p => dayKey(p.t) === dayKey(T) && p.k === k).slice(0, 2);
     return `<span><b>${k > 0 ? "High" : "Low"}</b> ${ps.length ? ps.map(p => clock(p.t) + (hts === "short" ? " " + tideH(p.h) : hts ? " (" + tideH(p.h) + ")" : "")).join(" · ") : "–"}</span>`; };
-  // Right half: water temperature (today's lowest), UV index (today's peak; one decimal below 1, so a dull winter day isn't shown as 0), air pressure and visibility now.
-  const today = (D.hours ?? []).filter(h => dayKey(h.t) === dayKey(now)), lowest = k => { const v = today.map(h => h[k]).filter(x => x != null); return v.length ? Math.min(...v) : null; };
+  // Right half: water temperature (the day's lowest), UV index (the day's peak; one decimal below 1, so a dull winter day isn't shown as 0), air pressure and visibility at the chosen time.
+  const today = (D.hours ?? []).filter(h => dayKey(h.t) === dayKey(T)), lowest = k => { const v = today.map(h => h[k]).filter(x => x != null); return v.length ? Math.min(...v) : null; };
   const peak = k => { const v = today.map(h => h[k]).filter(x => x != null); return v.length ? Math.max(...v) : null; };
   const sea = lowest("sea"), uv = peak("uv"), vis = hn?.vis;
   const fact = (k, v) => `<button type="button" class="fact" data-fact="${FACT_KEY[k]}"><b>${k}:</b> ${v ?? "–"}</button>`;   // dotted underline: tap for a reading
@@ -1535,7 +1536,7 @@ function render() {
   const fit = min => { tu.style.fontSize = ""; let fz = parseFloat(getComputedStyle(tu).fontSize);
     while (tu.scrollWidth > tu.clientWidth + 1 && fz > min) { fz -= 0.5; tu.style.fontSize = fz + "px"; } return tu.scrollWidth <= tu.clientWidth + 1; };
   if (tides.length && !fit(12)) { tu.innerHTML = line(1, "short") + line(-1, "short"); fit(10.5); }
-  drawCurve(now);
+  drawCurve(T);
 
   $("dayVal").textContent = F_DAY.format(new Date(T)); $("hourVal").textContent = clock(T);
   const h0 = Math.floor(now / HOUR) * HOUR, end = Math.floor(lastT() / HOUR) * HOUR;
@@ -1856,9 +1857,13 @@ const NAMES = { race: BEACH.race ?? "Tide race", rip: "Rip currents", streams: "
 // The four header facts (top right) get the same kind of reading, for today and now.
 const FACT_KEY = { "Water Temp": "water", "UV Index": "uv", "Air Pressure": "pressure", "Visibility": "vis" };
 const FACT_NAMES = { water: "Water temperature", uv: "UV index", pressure: "Air pressure", vis: "Visibility" };
-const todayHours = () => { const now = Date.now(); return (D?.hours ?? []).filter(h => dayKey(h.t) === dayKey(now)); };
+const todayHours = () => { const T = viewAt(); return (D?.hours ?? []).filter(h => dayKey(h.t) === dayKey(T)); };
+// "today", "tomorrow" or "on Thursday" for the chosen day; "right now" or "at 19:00 on Thursday" for the chosen time.
+const dayP = () => { const w = dayWord(viewAt()); return w === "Today's" ? "today" : w === "Tomorrow's" ? "tomorrow" : "on " + w.slice(0, -2); };
+const forDay = () => { const d = dayP(); return d.startsWith("on ") ? "for " + d.slice(3) : "for " + d; };
+const atP = () => sel == null ? "right now" : `at ${clock(viewAt())}${dayP() === "today" ? "" : " " + dayP()}`;
 const FACT_READ = {
-  water() { const v = todayHours().map(h => h.sea).filter(x => x != null); if (!v.length) return ["<p>There's no water temperature forecast for today.</p>"];
+  water() { const v = todayHours().map(h => h.sea).filter(x => x != null); if (!v.length) return [`<p>There's no water temperature forecast ${forDay()}.</p>`];
     const c = Math.min(...v);
     const band = c < 6 ? ["<b>very cold</b>", "Even people used to winter sea keep their time in the water short at this temperature, and a fall in from a board or kayak is serious. Cold water shock and losing the use of your hands come quickly."]
       : c < 11 ? ["<b>cold</b>", "This is winter water. Your body reacts to it within seconds, even if you're in the sea all year."]
@@ -1866,37 +1871,37 @@ const FACT_READ = {
       : c < 18 ? ["<b>fresh</b>", "Comfortable for many people, but a wetsuit still helps if you'll be in or on the water for long."]
       : c >= 22 && BEACH.country ? ["<b>warm</b>", "Most people are comfortable in it for a long time, but you still lose heat in the water."]
       : ["<b>mild</b>", (BEACH.country ? "" : "This is about as warm as the sea gets here. ") + "You can stay in longer, but you still lose heat in the water."];
-    return [`<p>The sea is about <b>${deg(c)}</b> today at its coldest, which is ${band[0]}.</p>`,
+    return [`<p>The sea is about <b>${deg(c)}</b> ${dayP()} at its coldest, which is ${band[0]}.</p>`,
       `<p>${band[1]}</p>`,
       BEACH.country && c >= 22 ? "" : `<p>For the first minute in cold water you'll gasp and breathe fast: that's <b>cold water shock</b>. Get in slowly, and let your breathing settle before you swim or climb back on. If you fall in unexpectedly, float on your back for a minute until it passes.</p>`,
       c < 15 ? `<p>${c < 11 ? "Gloves, boots and a hat make a real difference. " : ""}Dress for falling in, not just for the air. Keep time in the water short, get out before you feel numb, and get warm straight away. You can keep getting colder for a while after you get out (the <b>afterdrop</b>), so have warm layers and a hot drink ready.</p>` : "",
       `<p class="draft">This is the forecast for the sea off ${BEACH.name}, which can differ from the shallow water near the beach by a degree or so.</p>`].filter(Boolean); },
-  uv() { const v = todayHours().map(h => h.uv).filter(x => x != null); if (!v.length) return ["<p>There's no UV forecast for today.</p>"];
+  uv() { const v = todayHours().map(h => h.uv).filter(x => x != null); if (!v.length) return [`<p>There's no UV forecast ${forDay()}.</p>`];
     const u = Math.max(...v), shown = u > 0 && u < 0.95 ? u.toFixed(1) : Math.round(u);
     const pk = todayHours().reduce((a, h) => h.uv != null && (a == null || h.uv > a.uv) ? h : a, null);
-    const band = u < 3 ? ["<b>low</b>", "You don't need sun protection today."]
+    const band = u < 3 ? ["<b>low</b>", `You don't need sun protection ${dayP()}.`]
       : u < 6 ? ["<b>moderate</b>", "Use sun cream on your face, neck and the backs of your shoulders, and wear sunglasses on the beach."]
       : u < 8 ? ["<b>high</b>", "You'll burn in well under an hour. Use water-resistant sun cream, cover up with a top and hat, and find some shade on the beach."]
       : ["<b>very high</b>", "You can burn in 15 to 20 minutes. Cover up, use water-resistant sun cream often, and avoid the middle of the day."];
-    return [`<p>The UV index peaks at <b>${shown}</b> today${pk && u >= 1 ? `, around <b>${clock(pk.t)}</b>` : ""}, which is ${band[0]}. ${band[1]}</p>`,
+    return [`<p>The UV index peaks at <b>${shown}</b> ${dayP()}${pk && u >= 1 ? `, around <b>${clock(pk.t)}</b>` : ""}, which is ${band[0]}. ${band[1]}</p>`,
       `<p>Water and wet sand reflect sunlight, so you get more UV in the sea than on land, and water washes sun cream off. ${u < 3 ? "Low sun can still dazzle you on the water, so it's worth knowing where your landmarks are before you head out." : "Put more on after you've been in the water, and keep an eye on children."}</p>`]; },
-  pressure() { const hn = hourAt(Date.now()); if (hn?.hpa == null) return ["<p>There's no air pressure forecast for now.</p>"];
-    const p = hn.hpa, ahead = hourAt(Date.now() + 6 * HOUR)?.hpa, d = ahead != null ? ahead - p : null;
+  pressure() { const T = viewAt(), hn = hourAt(T); if (hn?.hpa == null) return ["<p>There's no air pressure forecast for this time.</p>"];
+    const p = hn.hpa, ahead = hourAt(T + 6 * HOUR)?.hpa, d = ahead != null ? ahead - p : null;
     const band = p < 990 ? "<b>very low</b>: a deep area of low pressure, which usually brings strong winds and rough seas"
       : p < 1005 ? "<b>low</b>: unsettled weather, often windy and wet"
       : p < 1022 ? "<b>about average</b>"
       : "<b>high</b>: settled weather, often light winds and calm seas";
-    const out = [`<p>The air pressure is <b>${Math.round(p)}mb</b>, which is ${band}.${d == null ? "" : ` Over the next 6 hours it's ${Math.abs(d) < 1.5 ? "<b>steady</b>, so the weather shouldn't change much" : d < 0 ? `<b>falling</b> by ${Math.round(-d)}mb, ${d <= -6 ? "which is fast: expect the wind to pick up and the sea to get rougher" : "so the weather may turn more unsettled and windier"}` : `<b>rising</b> by ${Math.round(d)}mb, so the weather should settle${d >= 6 ? ", though a fast rise can bring a blustery spell first" : ""}`}.`}</p>`,
+    const out = [`<p>The air pressure is <b>${Math.round(p)}mb</b>${sel == null ? "" : " " + atP()}, which is ${band}.${d == null ? "" : ` Over the next 6 hours it's ${Math.abs(d) < 1.5 ? "<b>steady</b>, so the weather shouldn't change much" : d < 0 ? `<b>falling</b> by ${Math.round(-d)}mb, ${d <= -6 ? "which is fast: expect the wind to pick up and the sea to get rougher" : "so the weather may turn more unsettled and windier"}` : `<b>rising</b> by ${Math.round(d)}mb, so the weather should settle${d >= 6 ? ", though a fast rise can bring a blustery spell first" : ""}`}.`}</p>`,
       "<p>Average at sea level is about 1013mb.</p>"];
-    out.push(`<p>Pressure also moves the sea itself. Each 1mb below average lets the sea rise about ${smallCm(1)} higher than the normal tide, so ${p < 1003 ? `today the sea may be around <b>${smallCm(1013 - p)} higher</b> than ${BEACH.bigTide ? "the tide tables say" : "usual"}. With strong onshore wind this can add up to a storm surge.` : p > 1023 ? `today it may be around <b>${smallCm(p - 1013)} lower</b> than ${BEACH.bigTide ? "the tide tables say" : "usual"}.` : "today the difference is small."} ${BEACH.country ? "The tide times and heights in this app are predictions for average pressure, so they don't allow for it." : `The ${BEACH.streams ? "Met Office" : "Copernicus"} sea levels in this app already allow for it.`}</p>`);
+    out.push(`<p>Pressure also moves the sea itself. Each 1mb below average lets the sea rise about ${smallCm(1)} higher than the normal tide, so ${p < 1003 ? `${dayP()} the sea may be around <b>${smallCm(1013 - p)} higher</b> than ${BEACH.bigTide ? "the tide tables say" : "usual"}. With strong onshore wind this can add up to a storm surge.` : p > 1023 ? `${dayP()} it may be around <b>${smallCm(p - 1013)} lower</b> than ${BEACH.bigTide ? "the tide tables say" : "usual"}.` : `${dayP()} the difference is small.`} ${BEACH.country ? "The tide times and heights in this app are predictions for average pressure, so they don't allow for it." : `The ${BEACH.streams ? "Met Office" : "Copernicus"} sea levels in this app already allow for it.`}</p>`);
     return out; },
-  vis() { const hn = hourAt(Date.now()); if (hn?.vis == null) return ["<p>There's no visibility forecast for now.</p>"];
+  vis() { const hn = hourAt(viewAt()); if (hn?.vis == null) return ["<p>There's no visibility forecast for this time.</p>"];
     const km = hn.vis / 1000;
     const band = km < 1 ? ["<b>fog</b>", "Boats can't see you and you can lose sight of the shore very quickly. Even close to the beach it's very hard to see or be seen."]
       : km < 4 ? ["<b>poor</b>", "It's hard to see landmarks, and hard for boats and people on the shore to see you. Stay close in and somewhere you're easy to find."]
       : km < 10 ? ["<b>moderate</b>", "You'll see the coast clearly, but things further out are hazy."]
       : ["<b>good</b>", "You can see a long way, which makes it easier to pick landmarks and spot boats."];
-    return [`<p>Visibility is about <b>${seeing(hn.vis)}</b> right now, which is ${band[0]}.</p>`,
+    return [`<p>Visibility is about <b>${seeing(hn.vis)}</b> ${atP()}, which is ${band[0]}.</p>`,
       `<p>${band[1]}</p>`,
       `<p>From a boat, a head in the water or a low kayak is hard to spot even on a clear day. Bright colours, a bright hat or a tow float make you much easier to see, and tell someone on the shore where you're going.</p>`]; },
 };
@@ -2403,9 +2408,9 @@ function openIntensity() {
 $("gaugeBtn").addEventListener("click", openIntensity);
 $("gaugeTrack").addEventListener("click", openIntensity);
 function openFact(key) {
-  const now = Date.now();
+  const T = viewAt();   // the chosen day and time, as the header shows them (27 Dec 2026)
   $("sheetTitle").textContent = FACT_NAMES[key];
-  $("sheetBody").innerHTML = `<p class="when">${key === "water" || key === "uv" ? "Today, " + F_DAY.format(new Date(now)) : F_DAY.format(new Date(now)) + ", " + clock(now)} at ${BEACH.place}</p>` + withLead(FACT_READ[key]());
+  $("sheetBody").innerHTML = `<p class="when">${key === "water" || key === "uv" ? dayWord(T).slice(0, -2) + ", " + F_DAY.format(new Date(T)) : F_DAY.format(new Date(T)) + ", " + clock(T)} at ${BEACH.place}</p>` + withLead(FACT_READ[key]());
   showSheet();
 }
 $("facts").addEventListener("click", e => { const b = e.target.closest("[data-fact]"); if (b) openFact(b.dataset.fact); });

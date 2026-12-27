@@ -65,10 +65,12 @@ struct ContentView: View {
                                 .background(.white.opacity(0.6), in: RoundedRectangle(cornerRadius: 10))
                                 .padding(.bottom, 10)
                         }
-                        PlaceHeader(f: f, now: Date(), search: { picker = true }) { key in
-                            let now = Date()
-                            reading = Reading(title: Readings.factNames[key] ?? "", when: (key == "water" || key == "uv" ? "Today, " + DateTimeRow.day(now, f.zone) : DateTimeRow.day(now, f.zone) + ", " + Units.clock(now, in: f.zone)) + " at " + f.name,
-                                              paragraphs: Readings.lead(Readings.fact(key, f, now: now)))
+                        // Follows the time you choose (27 Dec 2026: with 5 days open, Sunday's tide times must never show on Thursday).
+                        let top = followNow ? Date() : shown
+                        PlaceHeader(f: f, now: top, search: { picker = true }) { key in
+                            let t = followNow ? Date() : shown, day = Readings.dayWord(t, f).dropLast(2)
+                            reading = Reading(title: Readings.factNames[key] ?? "", when: (key == "water" || key == "uv" ? day + ", " + DateTimeRow.day(t, f.zone) : DateTimeRow.day(t, f.zone) + ", " + Units.clock(t, in: f.zone)) + " at " + f.name,
+                                              paragraphs: Readings.lead(Readings.fact(key, f, now: t, atNow: followNow)))
                         }
                         if f.bigTide ?? true {   // a tide of a few centimetres has no strong springs or weak neaps to speak of
                             IntensityRow(f: f, shown: shown) {
