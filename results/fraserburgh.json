@@ -1,0 +1,113 @@
+{
+ "key": "fraserburgh",
+ "name": "Fraserburgh",
+ "area": "Aberdeenshire",
+ "version": 1,
+ "place": {
+  "lat": 57.6922,
+  "lon": -2.0447,
+  "beach": "Phingask Shore",
+  "faces": 12,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1240&TILECOL=2024&I=230&J=7",
+  "lat": 57.7027,
+  "lon": -2.0303,
+  "faces": 12,
+  "left": "WNW",
+  "right": "ESE",
+  "vmax": 0.76,
+  "axis": 282,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.5,
+  "right": 1.3
+ },
+ "gauge": {
+  "name": "Aberdeen",
+  "km": 61,
+  "model_minus_measured": -23
+ },
+ "slack": [
+  {
+   "to": "WNW",
+   "after_hw": 2.45,
+   "earliest": 2.33,
+   "latest": 2.55,
+   "text": "HW+2h27"
+  },
+  {
+   "to": "ESE",
+   "after_hw": -3.97,
+   "earliest": -4.32,
+   "latest": -3.72,
+   "text": "HW-3h58"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "WNW": 7,
+    "ESE": 5
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks NNE (12°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.4km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs WNW and ESE, 0° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 92% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "At the Aberdeen tide gauge (61km away) the model's high water is 23 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "look",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 16 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 2 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "1 of 1 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-27T15:12:42Z",
+ "stamp": "f3d78ef1357a"
+}
