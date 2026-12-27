@@ -107,7 +107,7 @@ struct NowWidgetView: View {
     }
 
     private func line(_ name: String, _ value: String) -> some View {
-        (Text(name).bold() + Text(" " + value)).lineLimit(1).minimumScaleFactor(0.8)
+        (Text(name).bold() + Text(" " + value)).lineLimit(1).minimumScaleFactor(0.6)   // small widget on small phones (SE)
     }
 }
 

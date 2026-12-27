@@ -218,7 +218,7 @@ struct LargeScene: View {
             let w = g.size.width, ht = g.size.height, shore = ht * 0.70
             // Badge size from the open sea between the Streams pill and the shore, so an arrowhead pointing straight up or
             // down never meets either (small phones get smaller badges).
-            let r = max(19, min(21, (shore - 26) / 2.45))
+            let r = max(19, min(27, (shore - 26) / 2.45))   // the original widget's size (~27pt) where the scene allows
             ZStack(alignment: .topLeading) {
                 Canvas { ctx, size in
                     // Sea: deep blue to turquoise, soft streaks.
@@ -228,7 +228,7 @@ struct LargeScene: View {
                     for i in 0..<7 {
                         let y = 26 + Double(i) * (shore - 30) / 7
                         var p = Path(); p.move(to: CGPoint(x: 0, y: y))
-                        for x in stride(from: 0.0, through: size.width, by: 12) { p.addLine(to: CGPoint(x: x, y: y + sin(x / 40 + Double(i)) * 1.5)) }
+                        for x in stride(from: 0.0, through: size.width + 12, by: 12) { p.addLine(to: CGPoint(x: x, y: y + sin(x / 40 + Double(i)) * 1.5)) }
                         ctx.stroke(p, with: .color(Color(red: 0.10, green: 0.30, blue: 0.48).opacity(0.35)), lineWidth: 2)
                     }
                     // Stream arrows lie flat on the sea; size follows the stream's strength (never a speed in words).
@@ -274,8 +274,10 @@ struct LargeScene: View {
         .clipShape(RoundedRectangle(cornerRadius: 14))
     }
 
+    /// The element's name bold, the rest regular (design rule; William's original widget).
     private func pill(_ text: String, fill: Color) -> some View {
-        Text(text).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+        let name = text.prefix { $0 != " " }, rest = text.dropFirst(name.count)
+        return (Text(name).bold() + Text(rest)).font(.system(size: 12.5)).lineLimit(1).minimumScaleFactor(0.7)
             .padding(.horizontal, 8).padding(.vertical, 3).background(fill, in: Capsule()).foregroundStyle(Theme.navy)
     }
 
