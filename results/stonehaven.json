@@ -1,0 +1,123 @@
+{
+ "key": "stonehaven",
+ "name": "Stonehaven",
+ "area": "Aberdeenshire",
+ "version": 1,
+ "place": {
+  "lat": 56.964,
+  "lon": -2.2065,
+  "beach": "Stonehaven Beach",
+  "faces": 76,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1255&TILECOL=2023&I=44&J=178",
+  "lat": 56.95946,
+  "lon": -2.18182,
+  "faces": 76,
+  "left": "NE",
+  "right": "SW",
+  "vmax": 0.41,
+  "axis": 34,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.8,
+  "right": 0.8
+ },
+ "gauge": {
+  "name": "Aberdeen",
+  "km": 21,
+  "model_minus_measured": -23
+ },
+ "slack": [
+  {
+   "to": "NE",
+   "after_hw": 0.91,
+   "earliest": 0.8,
+   "latest": 1.0,
+   "text": "HW+0h55"
+  },
+  {
+   "to": "SW",
+   "after_hw": -5.34,
+   "earliest": -5.75,
+   "latest": -5.0,
+   "text": "HW-5h21"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "NE": -34,
+    "SW": -30
+   }
+  },
+  {
+   "kind": "local",
+   "name": "Aberdeen & Stonehaven Yacht Club, by email 26 December 2026 (directions from the models)",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "SW": -18,
+    "NE": -5
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks ENE (76°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.6km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "look",
+   "text": "The stream runs NE and SW, 48° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 99% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "At the Aberdeen tide gauge (21km away) the model's high water is 23 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 3 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 26 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs one more source that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-27T15:59:22Z",
+ "stamp": "ce185bd77b6f"
+}
