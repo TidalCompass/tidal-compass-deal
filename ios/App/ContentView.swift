@@ -62,7 +62,7 @@ struct ContentView: View {
                     // The 3D scene from the bundled web app; the native badges below stay as a fallback for VoiceOver users.
                     SceneWebView(beach: f.beach, shown: followNow ? nil : shown, forecast: f) { key in
                         explain = Explain(rawValue: key)
-                    } onWater: { water = true }
+                    } onRead: { reading = $0 } onWater: { water = true }
                     .id(f.beach)
                     .aspectRatio(1 / 1.08, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 16))
@@ -101,7 +101,7 @@ struct ContentView: View {
         // nearest beach doesn't count two.
         .task(id: store.beach) {
             try? await Task.sleep(for: .seconds(5))
-            if !Task.isCancelled, let n = store.forecast?.name { Counts.count("Beach", n) }
+            if !Task.isCancelled, let n = store.forecast?.name { Counts.count("Beach", n); Recent.add(store.beach) }
         }
         .onChange(of: phase) { old, p in
             if p == .active { shown = Date(); followNow = true; if !showSafety { Counts.visit() }; Task { await store.refresh(); await checkSurge() }; Task { await subscription.loadProducts() } }

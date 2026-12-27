@@ -19,6 +19,8 @@ struct SceneWebView: UIViewRepresentable {
     /// The forecast the rest of the app shows; a newer one is passed in without reloading the page.
     var forecast: Forecast? = nil
     var onLesson: (String) -> Void = { _ in }
+    /// The web app's own pop-up for that tap (READ in app.js), so the words match the web exactly.
+    var onRead: ((Reading) -> Void)? = nil
     var onWater: () -> Void = {}
 
     static let webRoot = Bundle.main.resourceURL!.appendingPathComponent("Web", isDirectory: true)
@@ -49,7 +51,8 @@ struct SceneWebView: UIViewRepresentable {
         document.addEventListener('click', e => {
           if (e.target.closest('#tubeBtn')) { e.stopImmediatePropagation(); e.preventDefault(); window.webkit.messageHandlers.tc.postMessage({ water: true }); return; }
           const b = e.target.closest('[data-lesson]'); if (!b) return;
-          e.stopImmediatePropagation(); e.preventDefault(); window.webkit.messageHandlers.tc.postMessage({ lesson: b.dataset.lesson }); }, true);
+          e.stopImmediatePropagation(); e.preventDefault(); let r = null; try { r = window.tcApp && window.tcApp.read(b.dataset.lesson); } catch (x) { console.error(x); }
+          window.webkit.messageHandlers.tc.postMessage({ lesson: b.dataset.lesson, read: r }); }, true);
         """
         ucc.addUserScript(WKUserScript(source: css + "\n" + taps, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         ucc.add(context.coordinator, name: "tc")
@@ -87,7 +90,9 @@ struct SceneWebView: UIViewRepresentable {
 
         func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
             guard let d = m.body as? [String: Any] else { return }
-            if let k = d["lesson"] as? String { parent.onLesson(k) }
+            if let k = d["lesson"] as? String {
+                if let r = d["read"] as? [String: Any], let onRead = parent.onRead, let read = Reading(web: r) { onRead(read) } else { parent.onLesson(k) }
+            }
             if d["water"] != nil { parent.onWater() }
         }
 

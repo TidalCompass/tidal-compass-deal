@@ -3592,5 +3592,8 @@ D = window.TC_FORECAST ? null : restore();
 if (D) { render(); if (Date.now() - D.at <= 30 * 60000) extend().then(render).catch(() => {}); }
 if (!D || Date.now() - D.at > 30 * 60000) refresh();
 // The iPhone app's way in (SceneWebView.swift): everything here is inside a block, so the app can't reach `sel` or refresh() itself.
-if (window.webkit?.messageHandlers?.tc) window.tcApp = { time: t => { sel = t; render(); }, forecast: f => { window.TC_FORECAST = f; refresh(); } };
+// Inside the iPhone app: the app sets the time and the forecast, and shows the scene's pop-ups natively with these same words.
+if (window.webkit?.messageHandlers?.tc) window.tcApp = { time: t => { sel = t; render(); }, forecast: f => { window.TC_FORECAST = f; refresh(); },
+  read: key => { if (!READ[key] || !D) return null; const T = viewAt();
+    return { title: NAMES[key], when: `${F_DAY.format(new Date(T))}, ${clock(T)} at ${BEACH.place}`, parts: READ[key](T).filter(Boolean), disc: DISC[key]?.(T) || null }; } };
 }

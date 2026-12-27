@@ -405,6 +405,28 @@ struct Reading: Identifiable {
     var caveat: String? = nil
 }
 
+extension Reading {
+    /// A pop-up from the web app (tcApp.read): its HTML paragraphs turned into the Markdown that ReadingView shows.
+    init?(web d: [String: Any]) {
+        guard let title = d["title"] as? String, let parts = d["parts"] as? [String] else { return nil }
+        self.init(title: title, when: d["when"] as? String ?? "", paragraphs: parts.flatMap(Self.paragraphs),
+                  caveat: (d["disc"] as? String).map { Self.plain(Self.inline($0)) })
+    }
+    static func paragraphs(_ html: String) -> [String] {
+        var s = html.replacingOccurrences(of: "<h3[^>]*>(.*?)</h3>", with: "\u{1}### $1\u{1}", options: .regularExpression)
+        s = s.replacingOccurrences(of: "<br\\s*/?>", with: "\n", options: .regularExpression)
+        s = s.replacingOccurrences(of: "</?p[^>]*>", with: "\u{1}", options: .regularExpression)
+        return s.components(separatedBy: "\u{1}").map { plain(inline($0)).trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+    }
+    static func inline(_ s: String) -> String {
+        s.replacingOccurrences(of: "</?b>", with: "**", options: .regularExpression)
+            .replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
+    }
+    static func plain(_ s: String) -> String {
+        [("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&#39;", "'"), ("&nbsp;", " "), ("&amp;", "&")].reduce(s) { $0.replacingOccurrences(of: $1.0, with: $1.1) }
+    }
+}
+
 struct ReadingView: View {
     @Environment(\.dismiss) private var dismiss
     let r: Reading
