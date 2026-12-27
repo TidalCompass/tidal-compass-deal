@@ -391,7 +391,7 @@ struct MediumWidgetView: View {
     var body: some View {
         HStack(spacing: 10) {
             PlaceColumn(f: f, at: at, water: true)
-            .frame(width: 118, alignment: .leading)
+            .frame(width: 128, alignment: .leading)
             LargeScene(f: f, at: at, compact: true)
         }
         .foregroundStyle(Theme.navy)
