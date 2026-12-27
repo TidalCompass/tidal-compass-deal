@@ -1,9 +1,9 @@
 # Compiles the iPhone app (and runs ForecastKit's tests) on a GitHub macOS runner, with no signing, so every change is
 # checked by a real Xcode before William builds it on his Mac. Free while the repository is public.
 name: iOS build
+# Manual start only (27 Dec 2026): the app is now built on William's Mac, and GitHub's macOS runners never picked the job
+# up, so every push emailed William a "Run failed". The workflow is also switched off in the repository's Actions settings.
 on:
-  push:
-    paths: ["ios/**", ".github/workflows/ios-build.yml", "app.js", "index.html", "style.css", "beaches/**"]
   workflow_dispatch:
 concurrency:
   group: ios-build-${{ github.ref }}
