@@ -24,6 +24,10 @@ struct ElementBadge: View {
         ZStack {
             BadgeShape(radius: radius, reach: reach, angle: angle).fill(fill)
             BadgeShape(radius: radius, reach: reach, angle: angle).stroke(rim, style: StrokeStyle(lineWidth: radius > 30 ? 2.5 : 1.5, lineJoin: .round))
+            // Then the circle over the point with its own rim, as the web app draws it, so it reads as a round badge with an
+            // arrowhead rather than a teardrop.
+            Circle().fill(fill).frame(width: radius * 2, height: radius * 2)
+            Circle().stroke(rim, lineWidth: radius > 30 ? 2.5 : 1.5).frame(width: radius * 2, height: radius * 2)
             VStack(spacing: 1) {
                 Text(name).bold().underline(dotted, pattern: .dot)
                 ForEach(lines, id: \.self) { Text($0) }

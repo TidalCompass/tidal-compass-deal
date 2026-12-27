@@ -72,11 +72,12 @@ struct LargeWidgetView: View {
                 PlaceColumn(f: f, at: shown)
                 if let s = second { PlaceColumn(f: s, at: shown) } else { PlaceColumn(f: f, at: shown, seaOnly: true) }
             }
-            Spacer(minLength: 6)
+            Spacer(minLength: 3)
             dateRow
-            Spacer(minLength: 6)
-            LargeScene(f: f, at: shown).frame(height: 132)
-            Spacer(minLength: 6)
+            Spacer(minLength: 3)
+            // Takes the room that's left, up to the 14 Plus size, so small phones (SE) keep their margins.
+            LargeScene(f: f, at: shown).frame(minHeight: 92, maxHeight: 132).layoutPriority(-1)
+            Spacer(minLength: 3)
             intensity
         }
         .foregroundStyle(Theme.navy)
@@ -84,8 +85,14 @@ struct LargeWidgetView: View {
 
     private var dateRow: some View {
         HStack(spacing: 6) {
-            Text(Self.day(shown, f.zone) + " · " + Units.clock(shown, in: f.zone)).font(.system(size: 18, weight: .bold))
-                .lineLimit(1).minimumScaleFactor(0.7)
+            // The time must always show: on small phones the weekday, then the date, drop first.
+            ViewThatFits(in: .horizontal) {
+                Text(Self.day(shown, f.zone) + " · " + Units.clock(shown, in: f.zone))
+                Text(Self.day(shown, f.zone, weekday: false) + " · " + Units.clock(shown, in: f.zone))
+                Text(Units.clock(shown, in: f.zone))
+            }
+            .font(.system(size: 18, weight: .bold)).lineLimit(1)
+            .layoutPriority(2)
             if let w = f.coldestWater(on: shown) {   // the day's lowest water temperature (William's rule)
                 HStack(spacing: 3) { Image(systemName: "water.waves"); Text(Units.celsius(w)) }.font(.system(size: 16))
                     .lineLimit(1).fixedSize()
@@ -122,8 +129,8 @@ struct LargeWidgetView: View {
         .accessibilityLabel(cf.map { "Tidal intensity: coefficient \($0) of 120" } ?? "Tidal intensity: not known yet")
     }
 
-    static func day(_ d: Date, _ tz: TimeZone) -> String {
-        let fm = DateFormatter(); fm.locale = Locale(identifier: "en_GB"); fm.timeZone = tz; fm.dateFormat = "EEE d MMM"
+    static func day(_ d: Date, _ tz: TimeZone, weekday: Bool = true) -> String {
+        let fm = DateFormatter(); fm.locale = Locale(identifier: "en_GB"); fm.timeZone = tz; fm.dateFormat = weekday ? "EEE d MMM" : "d MMM"
         return fm.string(from: d)
     }
 }
@@ -239,7 +246,7 @@ struct LargeScene: View {
                     line.addQuadCurve(to: CGPoint(x: size.width, y: shore - 3), control: CGPoint(x: size.width / 2, y: shore + 10))
                     ctx.stroke(line, with: .color(.white), lineWidth: 3)
                 }
-                pill(streamsText, fill: Theme.stream).padding(.leading, 6).padding(.top, 5)
+                pill(streamsText, fill: Theme.stream).frame(maxWidth: w - 16, alignment: .leading).padding(.leading, 6).padding(.top, 5)
                 HStack(spacing: w * 0.18) {
                     ElementBadge(name: "Wind", lines: windLines(h), fill: Theme.wind, rim: Theme.navy, ink: Theme.navy,
                                  travelling: h?.windKmh != nil ? h?.windFromDeg : nil, facing: f.facesDeg, radius: 24, fontSize: 10.5, dotted: false)
@@ -247,10 +254,10 @@ struct LargeScene: View {
                                  travelling: h?.waveMaxM != nil ? h?.waveFromDeg : nil, facing: f.facesDeg, radius: 24, fontSize: 10.5, dotted: false)
                 }
                 .frame(width: w).position(x: w / 2, y: (26 + shore) / 2)
-                HStack(alignment: .bottom) {
+                HStack(alignment: .bottom, spacing: 10) {
                     pill(tideText, fill: Theme.tide)
-                    Spacer(minLength: 6)
-                    CompassStrip(facing: f.facesDeg).frame(width: min(120, w * 0.34), height: 22)
+                    Spacer(minLength: 0)
+                    CompassStrip(facing: f.facesDeg).frame(width: min(110, w * 0.30), height: 22)
                 }
                 .padding(.horizontal, 6).frame(width: w).position(x: w / 2, y: ht - 15)
             }
