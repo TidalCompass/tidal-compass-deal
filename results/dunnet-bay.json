@@ -1,0 +1,49 @@
+{
+ "key": "dunnet-bay",
+ "name": "Dunnet Bay",
+ "area": "Highland",
+ "version": 1,
+ "place": {
+  "lat": 58.6048,
+  "lon": -3.3568,
+  "beach": "Dunnet Beach",
+  "faces": 284,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1220&TILECOL=2009&I=186&J=129",
+  "lat": 58.60811,
+  "lon": -3.36364,
+  "faces": 284,
+  "left": "SSW",
+  "right": "NNE",
+  "vmax": 0.02,
+  "axis": 194,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.0,
+  "right": 0.0
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks WNW (284°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.5km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "look",
+   "text": "Strongest tidal stream is only 0.05kn (3.09kn in a second model), but the second model is stronger."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-27T11:18:55Z",
+ "stamp": "e9997010682c"
+}

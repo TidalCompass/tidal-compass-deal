@@ -1,0 +1,49 @@
+{
+ "key": "thurso",
+ "name": "Thurso",
+ "area": "Highland",
+ "version": 1,
+ "place": {
+  "lat": 58.597,
+  "lon": -3.521,
+  "beach": null,
+  "faces": 358,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1220&TILECOL=2008&I=1&J=129",
+  "lat": 58.60811,
+  "lon": -3.51515,
+  "faces": 358,
+  "left": "W",
+  "right": "E",
+  "vmax": 0.08,
+  "axis": 278,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.2,
+  "right": 0.1
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks N (358°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.3km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "look",
+   "text": "Strongest tidal stream is only 0.16kn (0.78kn in a second model), but the second model is stronger."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-27T11:14:13Z",
+ "stamp": "36f22dc6812f"
+}

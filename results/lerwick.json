@@ -1,0 +1,49 @@
+{
+ "key": "lerwick",
+ "name": "Lerwick",
+ "area": "Shetland",
+ "version": 1,
+ "place": {
+  "lat": 60.14089,
+  "lon": -1.16795,
+  "beach": null,
+  "faces": 150,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1186&TILECOL=2034&I=229&J=101",
+  "lat": 60.13513,
+  "lon": -1.15152,
+  "faces": 150,
+  "left": "ENE",
+  "right": "WSW",
+  "vmax": 0.05,
+  "axis": 58,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.1,
+  "right": 0.1
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks SSE (150°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.1km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "look",
+   "text": "Strongest tidal stream is only 0.09kn (0.59kn in a second model), but the second model is stronger."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-27T11:23:31Z",
+ "stamp": "9d55e31c060e"
+}
