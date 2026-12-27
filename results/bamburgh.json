@@ -1,0 +1,133 @@
+{
+ "key": "bamburgh",
+ "name": "Bamburgh",
+ "area": "Northumberland",
+ "version": 1,
+ "place": {
+  "lat": 55.6104,
+  "lon": -1.7068,
+  "beach": null,
+  "faces": 22,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1283&TILECOL=2028&I=177&J=102",
+  "lat": 55.60811,
+  "lon": -1.69697,
+  "faces": 22,
+  "left": "NW",
+  "right": "SE",
+  "vmax": 0.62,
+  "axis": 321,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.2,
+  "right": 1.1
+ },
+ "gauge": {
+  "name": "North Shields",
+  "km": 69,
+  "model_minus_measured": -26
+ },
+ "slack": [
+  {
+   "to": "NW",
+   "after_hw": 2.03,
+   "earliest": 1.77,
+   "latest": 2.28,
+   "text": "HW+2h02"
+  },
+  {
+   "to": "SE",
+   "after_hw": -4.29,
+   "earliest": -4.63,
+   "latest": -4.02,
+   "text": "HW-4h17"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "NW": -28,
+    "SE": -35
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "NW": 4,
+    "SE": 1
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Visit My Harbour, Farne Islands",
+   "link": "https://www.visitmyharbour.com/harbours/north-east-england/farne-islands-lindisfarne/expanded.asp",
+   "verdict": "disagrees",
+   "minutes": {
+    "SE": -100,
+    "NW": -104
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks NNE (22°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.7km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs NW and SE, 29° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 99% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "At the North Shields tide gauge (69km away) the model's high water is 26 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 4 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 15 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "fail",
+   "text": "1 of 3 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
+  }
+ ],
+ "status": "stopped",
+ "at": "2026-12-27T20:57:19Z",
+ "stamp": "d0b8ac047c63"
+}
