@@ -11,7 +11,7 @@ settings:
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
-    DEVELOPMENT_TEAM: ""          # your Apple Team ID (10 characters) once enrolled; see ios/README.md
+    DEVELOPMENT_TEAM: H4Q643388C   # Tidal Compass Ltd (Apple Developer Program, active 27 Dec 2026)
     CODE_SIGN_STYLE: Automatic
     TARGETED_DEVICE_FAMILY: "1"   # iPhone only for the beta
     ENABLE_USER_SCRIPT_SANDBOXING: NO   # "Copy web scene" reads the web app files from the repo root
