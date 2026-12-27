@@ -23,7 +23,7 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
 
     private let manager = CLLocationManager()
     private let tide = FloodTideClient()
-    private var tiles: [String: FloodTile] = [:]
+    private var tiles: [String: FloodTile] = [:]   // only touched on the main actor (a crash on 27 Dec came from two location updates at once)
     private var lastWarned: [(lat: Double, lon: Double, at: Date)] = []   // one rising tide warns once within 1km
     private let placeRadius: CLLocationDistance = 700
     private let refreshID = "flood-refresh"
@@ -106,7 +106,7 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
     // MARK: Work
 
     /// Watch the 19 nearest place spots, plus one circle around the phone that triggers a re-pick when left.
-    private func rewatch(around loc: CLLocation) async {
+    @MainActor private func rewatch(around loc: CLLocation) async {
         let c = loc.coordinate
         let loaded = await loadTiles(lat: c.latitude, lon: c.longitude)
         let near = FloodPlaces.nearest(19, of: FloodPlaces.watchSpots(in: loaded), to: c.latitude, c.longitude)
@@ -127,7 +127,7 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
     }
 
     /// With the app open (or after a location fix): already in a place while the tide rises -> warn.
-    private func checkNow(at loc: CLLocation) async {
+    @MainActor private func checkNow(at loc: CLLocation) async {
         let c = loc.coordinate
         let loaded = await loadTiles(lat: c.latitude, lon: c.longitude)
         guard FloodPlaces.contains(lat: c.latitude, lon: c.longitude, accuracy: loc.horizontalAccuracy, in: loaded) else { return }
@@ -135,7 +135,7 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
         if await tide.rising(lat: c.latitude, lon: c.longitude) == true { warn(id: id, lat: c.latitude, lon: c.longitude) }
     }
 
-    private func entered(_ r: CLCircularRegion) async {
+    @MainActor private func entered(_ r: CLCircularRegion) async {
         let c = r.center
         switch await tide.rising(lat: c.latitude, lon: c.longitude) {
         case true?:
@@ -150,7 +150,7 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
         }
     }
 
-    private func warn(id: String, lat: Double, lon: Double) {
+    @MainActor private func warn(id: String, lat: Double, lon: Double) {
         let now = Date(), k = 111_320 * cos(lat * .pi / 180)
         lastWarned.removeAll { now.timeIntervalSince($0.at) >= FloodWarning.quiet }
         if lastWarned.contains(where: { hypot(($0.lon - lon) * k, ($0.lat - lat) * 111_320) < FloodWarning.quietMetres }) { return }
@@ -174,7 +174,7 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
     private func pendingIDs() -> [String] { manager.monitoredRegions.map { "timed-" + $0.identifier } }
 
     /// Place tiles within about 30km, fetched from the web app's flood/ folder and kept on disk.
-    private func loadTiles(lat: Double, lon: Double) async -> [FloodTile] {
+    @MainActor private func loadTiles(lat: Double, lon: Double) async -> [FloodTile] {
         var keys = Set<String>()
         for a in stride(from: -0.3, through: 0.3, by: 0.3) { for o in stride(from: -0.45, through: 0.45, by: 0.45) { keys.insert(FloodTile.key(lat: lat + a, lon: lon + o)) } }
         var out: [FloodTile] = []
