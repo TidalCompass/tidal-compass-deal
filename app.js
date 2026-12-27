@@ -416,8 +416,9 @@ const noaaTides = async (from, to) => { const q = `${NOAA}${BEACH.noaa}&begin_da
   const tt = (hl.predictions ?? []).map(p => ({ t: noaaT(p.t), h: p.v === "" ? null : num(+p.v), k: p.type === "H" ? 1 : -1, q: 1 })).filter(p => p.h != null);
   if (zs.length < 20) zs = between(tt).filter(p => p.t >= from);
   return [zs, [], tt]; };
+// (The app sets the time and newer forecasts through window.tcApp, at the end of this file.)
 // Inside the iPhone app the scene is handed the app's own forecast (the data server's file, window.TC_FORECAST), so the
-// scene, widget and native screens all show the same figures and the phone fetches nothing itself (27 Dec 2026).
+// scene, widget and native screens all show the same figures and the phone fetches no weather or tide data itself (27 Dec 2026).
 // Server file: times ISO, levels above chart datum, wind km/h, streamMs + = flowing left (curSign already applied).
 const fromServer = F => { const t = x => Date.parse(x), cd = BEACH.cd ?? 0, at = t(F.generatedAt) || Date.now();
   const hours = (F.hours ?? []).map(h => ({ t: t(h.t), c: h.airC, code: h.weatherCode, day: h.isDay, sea: h.waterC,
@@ -3590,4 +3591,6 @@ countBeach();
 D = window.TC_FORECAST ? null : restore();
 if (D) { render(); if (Date.now() - D.at <= 30 * 60000) extend().then(render).catch(() => {}); }
 if (!D || Date.now() - D.at > 30 * 60000) refresh();
+// The iPhone app's way in (SceneWebView.swift): everything here is inside a block, so the app can't reach `sel` or refresh() itself.
+if (window.webkit?.messageHandlers?.tc) window.tcApp = { time: t => { sel = t; render(); }, forecast: f => { window.TC_FORECAST = f; refresh(); } };
 }
