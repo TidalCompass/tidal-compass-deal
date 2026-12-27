@@ -44,7 +44,10 @@ struct RiskAwarenessCard: View {
                             .accessibilityAddTraits(a == activity ? .isSelected : [])
                     }
                 }
+                .padding(.trailing, 24)   // the last one can scroll clear of the fade
             }
+            // Right edge fades out, so a row that ends neatly on a small iPhone still shows there's more to swipe (27 Dec 2026).
+            .mask(LinearGradient(stops: [.init(color: .black, location: 0.9), .init(color: .clear, location: 1)], startPoint: .leading, endPoint: .trailing))
             content
             if let note = forecast.actsNote { Text(note).font(.footnote) }
             Text("We never recommend doing something or not doing it. Conditions that are easy for one person can be challenging for someone else, depending on your **experience and skill**, **risk tolerance**, **fitness** and the **quality of your equipment**. Always look at the sea yourself.")

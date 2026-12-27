@@ -36,12 +36,18 @@ struct AgreementView: View {
                 Text("The app describes conditions. It never recommends doing something or not doing it, and it isn't for navigation.")
                 Text("In an emergency, \(emergency).")
                 Text("By tapping **I agree**, you agree to the [Terms of use](\(Legal.terms.absoluteString)). The [Privacy policy](\(Legal.privacy.absoluteString)) explains how we use your information. The test version is for people aged 18 or over.")
-                Button { Legal.agree(); onAgree() } label: {
-                    Text("I agree").bold().frame(maxWidth: .infinity).padding(.vertical, 14)
-                        .background(Theme.navy, in: RoundedRectangle(cornerRadius: 12)).foregroundStyle(.white)
-                }
             }
             .padding().padding(.top, 40)
+        }
+        // Always in view at the bottom: on an iPhone SE it sat just below the screen, so the text could look finished
+        // with no way on (size check, 27 Dec 2026).
+        .safeAreaInset(edge: .bottom) {
+            Button { Legal.agree(); onAgree() } label: {
+                Text("I agree").bold().frame(maxWidth: .infinity).padding(.vertical, 14)
+                    .background(Theme.navy, in: RoundedRectangle(cornerRadius: 12)).foregroundStyle(.white)
+            }
+            .padding(.horizontal).padding(.vertical, 10)
+            .background(Theme.tideSchoolYellow)
         }
         .tint(Theme.navy).foregroundStyle(Theme.navy).background(Theme.tideSchoolYellow.ignoresSafeArea())
         .interactiveDismissDisabled()
