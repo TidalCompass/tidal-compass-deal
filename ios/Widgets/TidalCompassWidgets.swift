@@ -130,8 +130,8 @@ struct MiniScene: View {
 
     private var streamsText: String {
         // Same words as the scene's Streams strip (app.js streamStrip).
+        if f.streamsUnsure == true { return "Streams times not confirmed here yet" }   // first: these beaches have a noStreams note too
         if f.noStreams != nil { return "Streams almost none at this beach" }
-        if f.streamsUnsure == true { return "Streams times not confirmed here yet" }
         guard let s = f.stream(at: at) else { return "Streams" }
         return "Streams \(f.streamDirection(s))"
     }

@@ -35,8 +35,7 @@ struct BeachPicker: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { dismiss() } label: {
-                        Image(systemName: "xmark").font(.system(size: 16, weight: .bold)).frame(width: 34, height: 34)
-                            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.navy, lineWidth: 1.5))
+                        Image(systemName: "xmark").font(.system(size: 16, weight: .bold))   // iOS draws the bar button's own shape
                     }
                     .foregroundStyle(Theme.navy)
                     .accessibilityLabel("Close")

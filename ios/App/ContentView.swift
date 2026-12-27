@@ -64,7 +64,7 @@ struct ContentView: View {
                     menuButton
                     Text(store.forecast == nil ? (store.error ?? "No forecast yet.")
                          : "The saved forecast for \(store.forecast?.name ?? "this beach") has run out. Check your signal, then pull down to try again.")
-                    Button { picker = true } label: { Label("Choose another beach", systemImage: "magnifyingglass") }
+                    Button { picker = true } label: { Label("Choose another beach", systemImage: "magnifyingglass").foregroundStyle(.white) }
                         .bold().buttonStyle(.borderedProminent).tint(Theme.navy)
                 }
                 .padding()
@@ -110,7 +110,8 @@ struct ContentView: View {
             if let f = store.forecast { ExplainView(text: text(e, f), caveat: caveat(e, f)).presentationDetents([.medium]) }
         }
         .sheet(isPresented: $showSafety, onDismiss: { UserDefaults.standard.set(true, forKey: "seenSafety"); Counts.visit(); NearestBeach.shared.askPermission { key in Task { await store.select(key) } } }) {
-            SafetyView(emergency: store.forecast?.emergencyLine, streamsLine: store.forecast.flatMap(SafetyView.streamsLine), store: store).presentationDetents([.medium, .large])
+            SafetyView(emergency: store.forecast?.emergencyLine ?? "In an emergency call 999 and ask for the Coastguard.",   // first version: Great Britain only
+                       streamsLine: store.forecast.flatMap(SafetyView.streamsLine), store: store).presentationDetents([.medium, .large])
         }
     }
 
