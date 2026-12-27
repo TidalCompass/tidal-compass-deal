@@ -38,6 +38,8 @@ struct ElementBadge: View {
                 ForEach(lines, id: \.self) { Text($0) }
             }
             .font(.system(size: fontSize))
+            .lineLimit(1).minimumScaleFactor(0.75)   // longer figures ("25-35", "<12ft") shrink rather than cross the rim
+            .frame(width: radius * 1.7)
             .foregroundStyle(ink)
         }
         .frame(width: reach * 2, height: reach * 2)
