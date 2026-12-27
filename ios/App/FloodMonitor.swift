@@ -2,7 +2,10 @@ import Foundation
 import CoreLocation
 import UserNotifications
 import UIKit
+import os
 import ForecastKit
+
+private let log = Logger(subsystem: "com.tidalcompass.beachforecast", category: "flood")
 
 /// Rising Tide alerts with the app closed (William, 23 Dec 2026; rulebook T5).
 ///
@@ -20,6 +23,8 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
 
     /// Called on the main thread when the full-screen warning should show (app open, or a notification tapped).
     var onWarning: (() -> Void)?
+    /// Called on the main thread when location or notification permission changes, so the switch's note can update.
+    var onPermissionChange: (() -> Void)?
 
     private let manager = CLLocationManager()
     private let tide = FloodTideClient()
@@ -43,16 +48,38 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
     /// The person turned alerts on: ask for notifications, then location ("While Using" first, then "Always").
     func turnOn() {
         UserDefaults.standard.set(true, forKey: Self.enabledKey)
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { granted, _ in
+            log.info("notifications granted: \(granted)")
+            DispatchQueue.main.async { self.onPermissionChange?() }
+        }
+        log.info("alerts on, location status \(self.manager.authorizationStatus.rawValue)")
         if manager.authorizationStatus == .notDetermined { manager.requestWhenInUseAuthorization() } else { startWatching() }
     }
 
     func turnOff() {
         UserDefaults.standard.set(false, forKey: Self.enabledKey)
+        // Cancel the timed alerts while the watched areas (which name them) are still known, then stop watching.
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: pendingIDs())
         manager.stopMonitoringSignificantLocationChanges()
         manager.stopUpdatingLocation()
         for r in manager.monitoredRegions { manager.stopMonitoring(for: r) }
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: pendingIDs())
+        log.info("alerts off")
+    }
+
+    /// Why alerts can't fully work right now, in words for the person, or nil when they can (simulator test 27 Dec:
+    /// with location set to Never the switch turned on and said nothing, so someone could think they were covered).
+    func problem() async -> String? {
+        let n = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+        switch manager.authorizationStatus {
+        case .denied, .restricted:
+            return "Alerts can't work: location for this app is set to Never. Set it to Always in Settings."
+        case .authorizedWhenInUse:
+            return "Alerts only work while the app is open: location is set to While Using. Set it to Always in Settings."
+        default:
+            break
+        }
+        if n == .denied { return "Alerts can't reach you: notifications for this app are off. Turn them on in Settings." }
+        return nil
     }
 
     private func startWatching() {
@@ -64,13 +91,17 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
             manager.requestAlwaysAuthorization()   // iOS asks once; without it, alerts only work with the app open
             manager.requestLocation()
         default:
-            break
+            log.info("not watching: location status \(self.manager.authorizationStatus.rawValue)")
         }
     }
 
     // MARK: CLLocationManagerDelegate
 
-    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) { if enabled { startWatching() } }
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        log.info("location status now \(manager.authorizationStatus.rawValue)")
+        if enabled { startWatching() }
+        DispatchQueue.main.async { self.onPermissionChange?() }
+    }
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard enabled, let loc = locations.last else { return }
@@ -83,10 +114,11 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
         }
     }
 
-    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) { log.error("location failed: \(error.localizedDescription)") }
 
     func locationManager(_ manager: CLLocationManager, didEnterRegion region: CLRegion) {
         guard enabled, let r = region as? CLCircularRegion, r.identifier != refreshID else { return }
+        log.info("entered \(r.identifier)")
         background { done in
             Task {
                 await self.entered(r)
@@ -124,6 +156,7 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
         refresh.notifyOnEntry = false
         refresh.notifyOnExit = true
         manager.startMonitoring(for: refresh)
+        log.info("watching \(near.count) places from \(loaded.count) tiles, re-pick circle \(Int(reach))m")
     }
 
     /// With the app open (or after a location fix): already in a place while the tide rises -> warn.
@@ -132,12 +165,16 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
         let loaded = await loadTiles(lat: c.latitude, lon: c.longitude)
         guard FloodPlaces.contains(lat: c.latitude, lon: c.longitude, accuracy: loc.horizontalAccuracy, in: loaded) else { return }
         let id = String(format: "here-%.2f,%.2f", c.latitude, c.longitude)
-        if await tide.rising(lat: c.latitude, lon: c.longitude) == true { warn(id: id, lat: c.latitude, lon: c.longitude) }
+        let rising = await tide.rising(lat: c.latitude, lon: c.longitude)
+        log.info("in a flood place, rising: \(String(describing: rising))")
+        if rising == true { warn(id: id, lat: c.latitude, lon: c.longitude) }
     }
 
     @MainActor private func entered(_ r: CLCircularRegion) async {
         let c = r.center
-        switch await tide.rising(lat: c.latitude, lon: c.longitude) {
+        let rising = await tide.rising(lat: c.latitude, lon: c.longitude)
+        log.info("\(r.identifier) rising: \(String(describing: rising))")
+        switch rising {
         case true?:
             warn(id: r.identifier, lat: c.latitude, lon: c.longitude)
         case false?:
@@ -168,7 +205,9 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
         content.interruptionLevel = .timeSensitive
         content.userInfo = ["flood": true]
         let trigger = date.map { UNTimeIntervalNotificationTrigger(timeInterval: max(1, $0.timeIntervalSinceNow), repeats: false) }
-        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger)) { error in
+            if let error { log.error("notification \(id) failed: \(error.localizedDescription)") } else { log.info("notification \(id) scheduled, at \(String(describing: date))") }
+        }
     }
 
     private func pendingIDs() -> [String] { manager.monitoredRegions.map { "timed-" + $0.identifier } }
