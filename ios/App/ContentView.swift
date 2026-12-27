@@ -20,6 +20,8 @@ struct ContentView: View {
     @State private var floodAlerts = UserDefaults.standard.bool(forKey: FloodMonitor.enabledKey)
     @State private var floodShownFor: String?   // the beach whose rising tide already warned this session
     @State private var picker = false
+    @State private var timePicker = false
+    @State private var reading: Reading?
     @State private var water = false
     @State private var waterShut: (() -> Void)?
     @State private var showSafety = Legal.agreed && !UserDefaults.standard.bool(forKey: "seenSafety")
@@ -29,17 +31,36 @@ struct ContentView: View {
         ScrollView {
             if let f = store.forecast, f.hours.last.map({ $0.t > Date() }) ?? false {
                 VStack(alignment: .leading, spacing: 14) {
-                    menuButton
-                    if let e = store.error {   // a saved copy is on screen
-                        Label(e, systemImage: "wifi.slash").font(.footnote.bold()).padding(10)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(.white.opacity(0.6), in: RoundedRectangle(cornerRadius: 10))
+                    // The top laid out as the web app (William, 27 Dec 2026): ☰ and logo, place and facts, Tidal Intensity,
+                    // sun and moon, then the date and time boxes.
+                    VStack(alignment: .leading, spacing: 0) {
+                        TopBar { showSafety = true }.padding(.bottom, 10)
+                        if let e = store.error {   // a saved copy is on screen
+                            Label(e, systemImage: "wifi.slash").font(.footnote.bold()).padding(10)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(.white.opacity(0.6), in: RoundedRectangle(cornerRadius: 10))
+                                .padding(.bottom, 10)
+                        }
+                        PlaceHeader(f: f, now: Date(), search: { picker = true }) { key in
+                            let now = Date()
+                            reading = Reading(title: Readings.factNames[key] ?? "", when: (key == "water" || key == "uv" ? "Today, " + DateTimeRow.day(now, f.zone) : DateTimeRow.day(now, f.zone) + ", " + Units.clock(now, in: f.zone)) + " at " + f.name,
+                                              paragraphs: Readings.fact(key, f, now: now))
+                        }
+                        if f.bigTide ?? true {   // a tide of a few centimetres has no strong springs or weak neaps to speak of
+                            IntensityRow(f: f, shown: shown) {
+                                reading = Reading(title: Readings.dayWord(shown, f) + " Tidal Intensity", when: DateTimeRow.day(shown, f.zone) + " at " + f.name,
+                                                  paragraphs: Readings.intensity(shown, f))
+                            }
+                            .padding(.vertical, 16)
+                        }
+                        SkyRow(f: f, shown: shown).padding(.top, 4).padding(.bottom, 2)
+                        DateTimeRow(f: f, shown: shown, atNow: followNow, lastHour: lastHour(f), step: { step($0, f) }, pick: { timePicker = true }) {
+                            shown = Date(); followNow = true
+                        }
+                        .padding(.top, 14)
                     }
-                    header(f)
-                    intensity(f)
-                    timeRow(f)
                     // The 3D scene from the bundled web app; the native badges below stay as a fallback for VoiceOver users.
-                    SceneWebView(beach: f.beach, shown: Calendar.current.isDate(shown, equalTo: Date(), toGranularity: .hour) ? nil : shown, forecast: f) { key in
+                    SceneWebView(beach: f.beach, shown: followNow ? nil : shown, forecast: f) { key in
                         explain = Explain(rawValue: key)
                     } onWater: { water = true }
                     .id(f.beach)
@@ -106,6 +127,15 @@ struct ContentView: View {
         }
         .onAppear { FloodMonitor.shared.onWarning = { show(.init(kind: .rising, text: FloodWarning.text(at: nil))) } }
         .onChange(of: store.forecast?.generatedAt) { _, _ in Task { await checkSelectedBeach() } }
+        .sheet(item: $reading) { r in ReadingView(r: r).presentationDetents([.medium, .large]) }
+        .sheet(isPresented: $timePicker) {
+            if let f = store.forecast {
+                TimePicker(f: f, start: shown, lastHour: lastHour(f)) { t in
+                    if Access.canView(t, subscribed: subscription.isSubscribed) { shown = t; followNow = t <= Date() } else { paywall = true }
+                }
+                .presentationDetents([.medium])
+            }
+        }
         .sheet(item: $explain) { e in
             if let f = store.forecast { ExplainView(text: text(e, f), caveat: caveat(e, f)).presentationDetents([.medium]) }
         }
@@ -190,55 +220,6 @@ struct ContentView: View {
         .onChange(of: floodAlerts) { _, on in on ? FloodMonitor.shared.turnOn() : FloodMonitor.shared.turnOff() }
     }
 
-    // Header: place, air temperature, water temperature (the day's coldest), today's tide times.
-    private func header(_ f: Forecast) -> some View {
-        let h = f.conditions(at: shown)
-        return VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline) {
-                // Tap the place to search for another beach (as the web app's search box).
-                Button { picker = true } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "magnifyingglass").font(.headline)
-                        Text(f.name).font(.title.bold())
-                    }
-                }
-                .accessibilityLabel("Location: \(f.name). Search for a beach")
-                Spacer()
-                if let c = h?.airC { Text(Units.celsius(c)).font(.title.bold()) }
-            }
-            if let w = f.coldestWater(on: shown) { fact("Water Temp", Units.celsius(w)) }
-            if let p = h?.pressureMb { fact("Air Pressure", Units.millibars(p)) }
-            let day = f.tides(on: shown)
-            tideLine("High", day.filter { $0.type == .high }, f)
-            tideLine("Low", day.filter { $0.type == .low }, f)
-        }
-    }
-
-    private func tideLine(_ label: String, _ turns: [TideTurn], _ f: Forecast) -> some View {
-        HStack(spacing: 4) {
-            Text(label).bold()
-            Text(turns.map { Units.clock($0.t, in: f.zone) + " (" + Units.metres($0.heightM) + ")" }.joined(separator: "  "))
-        }
-    }
-
-    private func fact(_ name: String, _ value: String) -> some View {
-        HStack(spacing: 4) { Text(name).bold(); Text(value) }
-    }
-
-    private func intensity(_ f: Forecast) -> some View {
-        let c = f.coefficient(on: shown)
-        return VStack(alignment: .leading, spacing: 4) {
-            Text("Today's Tidal Intensity").bold() + Text(TidalIntensity.phrase(c).map { ": " + $0 } ?? "")
-            GeometryReader { g in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Theme.navy.opacity(0.15))
-                    Capsule().fill(Theme.intensity).frame(width: g.size.width * TidalIntensity.gauge(c))
-                }
-            }
-            .frame(height: 8)
-        }
-    }
-
     // ☰ menu, top left as on the web: Data & safety, Sea Sense for schools, units, counts, terms.
     private var menuButton: some View {
         Button { showSafety = true } label: {
@@ -247,20 +228,20 @@ struct ContentView: View {
         .accessibilityLabel("Menu")
     }
 
-    // ‹ time › and Now. The buttons always show; for non-subscribers they open the subscribe prompt.
-    private func timeRow(_ f: Forecast) -> some View {
-        HStack {
-            Button { step(-1) } label: { Image(systemName: "chevron.left") }
-            Text(Units.clock(shown, in: f.zone)).font(.title3.monospacedDigit().bold())
-            Button { step(1) } label: { Image(systemName: "chevron.right") }
-            Spacer()
-            Button("Now") { shown = Date(); followNow = true }.bold()
-        }
+    /// The last whole hour the forecast reaches, within the 5 days shown (web lastT).
+    private func lastHour(_ f: Forecast) -> Date {
+        let h0 = floor(Date().timeIntervalSince1970 / 3600) * 3600
+        let end = min(h0 + Access.rangeDays * 86400, f.hours.last?.t.timeIntervalSince1970 ?? h0)
+        return Date(timeIntervalSince1970: floor(end / 3600) * 3600)
     }
 
-    private func step(_ hours: Int) {
-        let next = shown.addingTimeInterval(Double(hours) * 3600)
-        guard next >= Date().addingTimeInterval(-3600), Access.inRange(next) else { return }
+    /// The arrows: a day or an hour either way, kept between now and the end of the forecast (web go). Later times open
+    /// the subscribe prompt for non-subscribers; the buttons always show.
+    private func step(_ by: TimeInterval, _ f: Forecast) {
+        let h0 = Date(timeIntervalSince1970: floor(Date().timeIntervalSince1970 / 3600) * 3600)
+        let t = (followNow ? h0 : shown).addingTimeInterval(by)
+        if t <= h0 { shown = Date(); followNow = true; return }
+        let next = min(t, lastHour(f))
         if Access.canView(next, subscribed: subscription.isSubscribed) { shown = next; followNow = false } else { paywall = true }
     }
 
