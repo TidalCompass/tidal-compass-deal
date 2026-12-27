@@ -18,18 +18,22 @@ public struct ForecastClient: Sendable {
         self.cacheFolder = cacheFolder
     }
 
-    /// Latest forecast for a beach ("deal"). Falls back to the cached copy when offline.
+    /// Latest forecast for a beach ("deal"). Falls back to the cached copy when offline (widgets).
     public func forecast(for beach: String) async throws -> Forecast {
-        do {
-            let (data, response) = try await URLSession.shared.data(from: baseURL.appendingPathComponent("\(beach).json"))
-            if let http = response as? HTTPURLResponse, http.statusCode != 200 { throw ForecastError.http(http.statusCode) }
-            let f = try Forecast.decode(data)
-            save(data, beach: beach)
-            return f
-        } catch {
+        do { return try await fetch(beach) } catch {
             if let cached = cached(beach) { return cached }
             throw error
         }
+    }
+
+    /// Latest forecast from the server, saved for next time; throws when it can't be reached (no saved-copy fallback,
+    /// so the app can say it is showing a saved copy).
+    public func fetch(_ beach: String) async throws -> Forecast {
+        let (data, response) = try await URLSession.shared.data(from: baseURL.appendingPathComponent("\(beach).json"))
+        if let http = response as? HTTPURLResponse, http.statusCode != 200 { throw ForecastError.http(http.statusCode) }
+        let f = try Forecast.decode(data)
+        save(data, beach: beach)
+        return f
     }
 
     public func cached(_ beach: String) -> Forecast? {

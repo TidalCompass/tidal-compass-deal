@@ -41,12 +41,19 @@ final class ForecastStore {
         loading = true
         defer { loading = false }
         do {
-            let new = try await client.forecast(for: beach)
+            let new = try await client.fetch(beach)
             if new.generatedAt != forecast?.generatedAt { WidgetCenter.shared.reloadAllTimelines() }
             forecast = new
             error = nil
         } catch {
-            self.error = "Couldn't reach the forecast. Showing the last one saved."
+            // No signal: keep the saved copy if there is one, and say so (beta check, 27 Dec 2026).
+            if forecast == nil { forecast = client.cached(beach) }
+            if let f = forecast {
+                let at = f.generatedAt.formatted(.dateTime.weekday(.abbreviated).hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
+                self.error = "No signal: showing the forecast saved \(at)."
+            } else {
+                self.error = "Couldn't reach the forecast for this beach. Check your signal, then pull down to try again, or choose another beach."
+            }
         }
     }
 }

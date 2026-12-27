@@ -5,7 +5,7 @@ import FoundationNetworking
 
 // Rising Tide warning (William, 23 Dec 2026; called Flood Tide until 24 Dec; rulebook T5). Ported from the web app (app.js: inFloodPlace, floodLevel, floodRising).
 // In any bay or by cliffs (UK, Ireland, Channel Islands), while the tide there is rising (from low water to high water),
-// a gentle red screen says "Warning Rising Tide". Places: the repo's flood/ tiles (OpenStreetMap via Overture, ODbL).
+// a gentle red screen says "Warning Flood Tide". Places: the repo's flood/ tiles (OpenStreetMap via Overture, ODbL).
 
 public enum FloodWarning {
     public static let title = "Warning"

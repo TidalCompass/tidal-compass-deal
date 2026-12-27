@@ -133,7 +133,7 @@ struct WaterQualityView: View {
     @ViewBuilder private func content(_ m: WaterQuality.Match) -> some View {
         Text(m.us ? "Swimming advisories" : "Yearly rating").font(.headline)
         if let o = m.own {
-            Text("**\(o.rating)**, the official \(String(o.year)) rating for \(o.at)" + (o.km >= 0.5 ? ". The samples are taken \(WaterQuality.kmWords(o.km).replacingOccurrences(of: " away", with: " along the coast"))" : "") + ".")
+            Text(.init("**\(o.rating)**, the official \(String(o.year)) rating for \(o.at)" + (o.km >= 0.5 ? ". The samples are taken \(WaterQuality.kmWords(o.km).replacingOccurrences(of: " away", with: " along the coast"))" : "") + "."))
             Text(how)
             (Text("Excellent, Good, Sufficient or Poor. Source: ") + link(o.source) + Text(".")).font(.footnote)
         } else if m.us {
@@ -170,7 +170,7 @@ struct WaterQualityView: View {
                 let by = { (s: WaterQuality.State) in L.filter { $0.state(at) == s } }
                 let now = by(.now), recent = by(.recent), quiet = by(.none).count, off = by(.offline).count, warned = now.count + recent.count
                 ForEach(Array(now.enumerated()), id: \.offset) { _, x in
-                    Text("**Releasing now**, \(WaterQuality.kmWords(x.km))" + (x.start.map { ", since \(WaterQuality.when($0, tz))" } ?? "") + ".")
+                    Text(.init("**Releasing now**, \(WaterQuality.kmWords(x.km))" + (x.start.map { ", since \(WaterQuality.when($0, tz))" } ?? "") + "."))
                 }
                 ForEach(Array(recent.enumerated()), id: \.offset) { _, x in
                     Text("**Released in the last 48 hours**, \(WaterQuality.kmWords(x.km)). It ended \(x.end.map { WaterQuality.when($0, tz) } ?? "recently").")
