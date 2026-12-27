@@ -218,7 +218,7 @@ struct LargeScene: View {
             let w = g.size.width, ht = g.size.height, shore = ht * 0.70
             // Badge size from the open sea between the Streams pill and the shore, so an arrowhead pointing straight up or
             // down never meets either (small phones get smaller badges).
-            let r = max(17, min(21, (shore - 26 - 4) / 2.7))
+            let r = max(19, min(21, (shore - 26) / 2.45))
             ZStack(alignment: .topLeading) {
                 Canvas { ctx, size in
                     // Sea: deep blue to turquoise, soft streaks.
@@ -256,9 +256,9 @@ struct LargeScene: View {
                 }
                 HStack(spacing: w * 0.18) {
                     ElementBadge(name: "Wind", lines: windLines(h), fill: Theme.wind, rim: Theme.navy, ink: Theme.navy,
-                                 travelling: h?.windKmh != nil ? h?.windFromDeg : nil, facing: f.facesDeg, radius: r, fontSize: max(8.5, r * 0.45), dotted: false, reachFactor: 1.35)
+                                 travelling: h?.windKmh != nil ? h?.windFromDeg : nil, facing: f.facesDeg, radius: r, fontSize: r * 0.45, dotted: false, reachFactor: 1.35, lineSpacing: 0, maxShift: 3.5)
                     ElementBadge(name: "Swell", lines: swellLines(h), fill: Theme.swell, rim: .white, ink: .white,
-                                 travelling: h?.waveMaxM != nil ? h?.waveFromDeg : nil, facing: f.facesDeg, radius: r, fontSize: max(8.5, r * 0.45), dotted: false, reachFactor: 1.35)
+                                 travelling: h?.waveMaxM != nil ? h?.waveFromDeg : nil, facing: f.facesDeg, radius: r, fontSize: r * 0.45, dotted: false, reachFactor: 1.35, lineSpacing: 0, maxShift: 3.5)
                 }
                 // Centred in the open sea below the Streams pill (which is drawn on top, so an arrowhead never hides it).
                 .frame(width: w).position(x: w / 2, y: 26 + (shore - 26) / 2)

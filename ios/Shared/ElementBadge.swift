@@ -20,6 +20,9 @@ struct ElementBadge: View {
     var dotted = true
     /// How far the arrowhead reaches, in radii (web 1.75; shorter in the large widget's low scene).
     var reachFactor: CGFloat = 1.75
+    var lineSpacing: CGFloat = 1
+    /// Large widget: move the badge up or down so its arrowhead, not its centre, is balanced in the space (up to `maxShift`).
+    var maxShift: CGFloat = 0
 
     var body: some View {
         let reach = radius * reachFactor
@@ -30,7 +33,7 @@ struct ElementBadge: View {
             // arrowhead rather than a teardrop.
             Circle().fill(fill).frame(width: radius * 2, height: radius * 2)
             Circle().stroke(rim, lineWidth: radius > 30 ? 2.5 : 1.5).frame(width: radius * 2, height: radius * 2)
-            VStack(spacing: 1) {
+            VStack(spacing: lineSpacing) {
                 Text(name).bold().underline(dotted, pattern: .dot)
                 ForEach(lines, id: \.self) { Text($0) }
             }
@@ -39,7 +42,15 @@ struct ElementBadge: View {
         }
         .frame(width: reach * 2, height: reach * 2)
         .frame(width: radius * 2 + 12, height: radius * 2 + 12)   // the arrow may reach past the layout box
+        .offset(y: shift)
         .accessibilityElement(children: .combine)
+    }
+
+    /// Arrow pointing up: move down; pointing down: move up (half the difference between the two reaches, capped).
+    private var shift: CGFloat {
+        guard maxShift > 0, let a = angle else { return 0 }
+        let reach = radius * reachFactor, up = max(radius, -reach * CGFloat(sin(a))), down = max(radius, reach * CGFloat(sin(a)))
+        return max(-maxShift, min(maxShift, (up - down) / 2))
     }
 
     private var angle: Double? {
