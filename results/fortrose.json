@@ -1,0 +1,118 @@
+{
+ "key": "fortrose",
+ "name": "Fortrose",
+ "area": "Highland",
+ "version": 1,
+ "place": {
+  "lat": 57.5785,
+  "lon": -4.1167,
+  "beach": null,
+  "faces": 184,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1242&TILECOL=2001&I=28&J=157",
+  "lat": 57.58108,
+  "lon": -4.12121,
+  "faces": 184,
+  "left": "NNE",
+  "right": "SSW",
+  "vmax": 0.84,
+  "axis": 27,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.1,
+  "right": 1.6
+ },
+ "slack": [
+  {
+   "to": "NNE",
+   "after_hw": 0.05,
+   "earliest": -0.48,
+   "latest": 0.37,
+   "text": "HW+0h03"
+  },
+  {
+   "to": "SSW",
+   "after_hw": -5.12,
+   "earliest": -6.22,
+   "latest": -4.27,
+   "text": "HW-5h07"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "disagrees",
+   "minutes": {
+    "NNE": 73,
+    "SSW": 104
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Visit My Harbour, Chanonry Narrows",
+   "link": "https://visitmyharbour.com/harbours/east-and-north-scotland/inverness-marina/expanded.asp",
+   "verdict": "disagrees",
+   "minutes": {
+    "SSW": -68,
+    "NNE": -86
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks S (184°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.4km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "fail",
+   "text": "The stream runs NNE and SSW, 67° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 93% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "No open tide gauge close enough to test the model's high water."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 10 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 10 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "fail",
+   "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
+  }
+ ],
+ "status": "stopped",
+ "at": "2026-12-27T12:42:53Z",
+ "stamp": "be9cc0822185"
+}

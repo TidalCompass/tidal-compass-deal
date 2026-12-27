@@ -1,0 +1,115 @@
+{
+ "key": "cromarty",
+ "name": "Cromarty",
+ "area": "Highland",
+ "version": 1,
+ "place": {
+  "lat": 57.6776,
+  "lon": -4.0428,
+  "beach": null,
+  "faces": 322,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1240&TILECOL=2001&I=204&J=155",
+  "lat": 57.67567,
+  "lon": -4.06061,
+  "faces": 322,
+  "left": "W",
+  "right": "E",
+  "vmax": 0.16,
+  "axis": 260,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.3,
+  "right": 0.2
+ },
+ "slack": [
+  {
+   "to": "W",
+   "after_hw": -5.77,
+   "earliest": -6.48,
+   "latest": -5.17,
+   "text": "HW-5h46"
+  },
+  {
+   "to": "E",
+   "after_hw": -0.16,
+   "earliest": -0.42,
+   "latest": 0.18,
+   "text": "HW-0h10"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "W": -4,
+    "E": -36
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Visit My Harbour, Cromarty Firth entrance",
+   "link": "https://www.visitmyharbour.com/harbour/cromarty-harbour/",
+   "verdict": "no match",
+   "minutes": null
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks NW (322°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.1km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs W and E, 28° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 84% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "No open tide gauge close enough to test the model's high water."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 7 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 29 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "fail",
+   "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
+  }
+ ],
+ "status": "stopped",
+ "at": "2026-12-27T12:32:06Z",
+ "stamp": "a31ea49daa97"
+}

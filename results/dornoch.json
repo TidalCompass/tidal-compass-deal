@@ -1,0 +1,108 @@
+{
+ "key": "dornoch",
+ "name": "Dornoch",
+ "area": "Highland",
+ "version": 1,
+ "place": {
+  "lat": 57.8793,
+  "lon": -4.0141,
+  "beach": "Dornoch Sands",
+  "faces": 102,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1236&TILECOL=2002&I=125&J=71",
+  "lat": 57.87838,
+  "lon": -4,
+  "faces": 102,
+  "left": "NE",
+  "right": "SW",
+  "vmax": 0.38,
+  "axis": 36,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.6,
+  "right": 0.7
+ },
+ "slack": [
+  {
+   "to": "NE",
+   "after_hw": 0.52,
+   "earliest": 0.18,
+   "latest": 0.77,
+   "text": "HW+0h31"
+  },
+  {
+   "to": "SW",
+   "after_hw": -5.36,
+   "earliest": -5.72,
+   "latest": -5.08,
+   "text": "HW-5h22"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "disagrees",
+   "minutes": {
+    "NE": -81,
+    "SW": -65
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks ESE (102°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.8km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs NE and SW, 24° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 89% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "No open tide gauge close enough to test the model's high water."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 3 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 19 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "0 of 1 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-27T12:10:04Z",
+ "stamp": "5531aa214960"
+}
