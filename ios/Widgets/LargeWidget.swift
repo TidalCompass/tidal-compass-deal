@@ -147,6 +147,8 @@ struct PlaceColumn: View {
     let f: Forecast
     let at: Date
     var seaOnly = false
+    /// Medium widget: the day's lowest water temperature beside the air temperature.
+    var water = false
 
     var body: some View {
         let h = f.conditions(at: at), (icon, word) = WeatherIcon.symbol(h), tidal = !seaOnly && hasTide
@@ -156,6 +158,10 @@ struct PlaceColumn: View {
                 Image(systemName: seaOnly ? "water.waves" : icon).font(.system(size: 26)).symbolRenderingMode(.monochrome)
                 Text(seaOnly ? (h?.waveMaxM.map { "<" + Units.waves($0) } ?? "–") : (h?.airC.map(Units.celsius) ?? "–"))
                     .font(.system(size: 30, weight: .bold)).lineLimit(1).minimumScaleFactor(0.6)
+                if water, let w = f.coldestWater(on: at) {
+                    HStack(spacing: 2) { Image(systemName: "water.waves"); Text(Units.celsius(w)) }.font(.system(size: 13)).lineLimit(1).fixedSize()
+                        .accessibilityElement(children: .ignore).accessibilityLabel("Water \(Units.celsius(w))")
+                }
             }
             if tidal { TideCurve(f: f, now: at).frame(height: 24) } else { WaveLine().frame(height: 24) }
             Group {
@@ -213,6 +219,8 @@ struct LargeScene: View {
     let at: Date
     /// Small and medium widgets: shorter strip words, smaller badges, no compass strip.
     var compact = false
+    /// Small widget: the shortest words ("Slack about 17:23", "Tide · Low 20:34"); the arrows already show the direction.
+    var tiny = false
 
     var body: some View {
         let h = f.conditions(at: at), s = f.stream(at: at)
@@ -291,12 +299,22 @@ struct LargeScene: View {
         guard let s = f.stream(at: at) else { return "Streams" }
         let then = s.towardsLeft ? (f.streams?.right ?? "") : (f.streams?.left ?? "")
         // Slack times are approximate (William, 23 Dec 2026), hence "about".
-        if compact { return "Streams \(f.streamDirection(s)) · slack about \(Units.clock(s.slackAt, in: f.zone))" }
+        // "about": stream times are approximate (William, 23 Dec 2026).
+        if tiny { return "Slack about \(Units.clock(s.slackAt, in: f.zone))" }
+        if compact { return "Streams \(Self.short(f.streamDirection(s))) · slack about \(Units.clock(s.slackAt, in: f.zone))" }
         return "Streams flowing \(f.streamDirection(s)) · slack about \(Units.clock(s.slackAt, in: f.zone)), then \(then)"
+    }
+
+    /// "north-east" -> "NE" for the compact strips.
+    static func short(_ d: String) -> String {
+        let m = ["north": "N", "south": "S", "east": "E", "west": "W"]
+        let parts = d.lowercased().split(separator: "-").map { m[String($0)] }
+        return parts.allSatisfy { $0 != nil } && !parts.isEmpty ? parts.map { $0! }.joined() : d
     }
 
     private var tideText: String {
         guard let t = f.tide(at: at) else { return "Tide" }
+        if tiny { return "Tide · \(t.rising ? "High" : "Low") \(Units.clock(t.next.t, in: f.zone))" }
         if compact { return "Tide \(t.rising ? "rising" : "falling") · \(t.rising ? "High" : "Low") \(Units.clock(t.next.t, in: f.zone))" }
         return "Tide \(t.rising ? "rising" : "falling") · \(t.rising ? "High" : "Low") in \(Units.duration(t.next.t.timeIntervalSince(at)))"
     }
@@ -360,7 +378,7 @@ struct SmallWidgetView: View {
             }
             // The 3D Forecast scene is the star (William, 27 Dec 2026), so it takes all the room left; the tide curve is
             // left out (the Tide strip gives the next turn).
-            LargeScene(f: f, at: at, compact: true)
+            LargeScene(f: f, at: at, compact: true, tiny: true)
         }
         .foregroundStyle(Theme.navy)
     }
@@ -372,7 +390,7 @@ struct MediumWidgetView: View {
     let at: Date
     var body: some View {
         HStack(spacing: 10) {
-            PlaceColumn(f: f, at: at)
+            PlaceColumn(f: f, at: at, water: true)
             .frame(width: 118, alignment: .leading)
             LargeScene(f: f, at: at, compact: true)
         }
