@@ -1,0 +1,113 @@
+{
+ "key": "oban",
+ "name": "Oban",
+ "area": "Argyll and Bute",
+ "version": 1,
+ "place": {
+  "lat": 56.43739,
+  "lon": -5.47092,
+  "beach": null,
+  "faces": 290,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1266&TILECOL=1985&I=152&J=87",
+  "lat": 56.44594,
+  "lon": -5.48485,
+  "faces": 290,
+  "left": "SSW",
+  "right": "NNE",
+  "vmax": 0.18,
+  "axis": 212,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.3,
+  "right": 0.4
+ },
+ "gauge": {
+  "name": "Tobermory",
+  "km": 42,
+  "model_minus_measured": -13
+ },
+ "slack": [
+  {
+   "to": "SSW",
+   "after_hw": 0.56,
+   "earliest": -0.93,
+   "latest": 2.97,
+   "text": "HW+0h34"
+  },
+  {
+   "to": "NNE",
+   "after_hw": -5.46,
+   "earliest": -6.72,
+   "latest": -4.15,
+   "text": "HW-5h27"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "disagrees",
+   "minutes": {
+    "SSW": -79,
+    "NNE": -42
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks WNW (290°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.3km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs SSW and NNE, 12° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "fail",
+   "text": "The regular tide explains 36% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Tobermory tide gauge (42km away) the model's high water is 13 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "fail",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 672 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "look",
+   "text": "Slack water at the 2 nearest cells is within 62 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "0 of 1 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "stopped",
+ "at": "2026-12-27T06:57:31Z",
+ "stamp": "a648765f90e6"
+}
