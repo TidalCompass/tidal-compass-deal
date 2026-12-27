@@ -92,7 +92,8 @@ struct MiniScene: View {
         VStack(spacing: 0) {
             strip(streamsText, fill: Theme.stream)
             Spacer(minLength: 0)
-            HStack(spacing: 6) {
+            // 14pt apart so the Swell arrowhead never touches the Wind badge (first Simulator run, 27 Dec).
+            HStack(spacing: 14) {
                 ElementBadge(name: "Wind", lines: windLines(h), fill: Theme.wind, rim: Theme.navy, ink: Theme.navy,
                              travelling: h?.windKmh != nil ? h?.windFromDeg : nil, facing: f.facesDeg,
                              radius: 21, fontSize: 9, dotted: false)
