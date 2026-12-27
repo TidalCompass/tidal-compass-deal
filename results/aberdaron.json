@@ -1,0 +1,133 @@
+{
+ "key": "aberdaron",
+ "name": "Aberdaron",
+ "area": "Gwynedd",
+ "version": 1,
+ "place": {
+  "lat": 52.8012,
+  "lon": -4.7008,
+  "beach": "Traeth Aberdaron",
+  "faces": 201,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1338&TILECOL=1994&I=143&J=91",
+  "lat": 52.78378,
+  "lon": -4.69697,
+  "faces": 201,
+  "left": "E",
+  "right": "W",
+  "vmax": 0.46,
+  "axis": 83,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.8,
+  "right": 0.9
+ },
+ "gauge": {
+  "name": "Holyhead",
+  "km": 57,
+  "model_minus_measured": -6
+ },
+ "slack": [
+  {
+   "to": "E",
+   "after_hw": 2.38,
+   "earliest": 2.23,
+   "latest": 2.5,
+   "text": "HW+2h23"
+  },
+  {
+   "to": "W",
+   "after_hw": -3.45,
+   "earliest": -3.92,
+   "latest": -3.1,
+   "text": "HW-3h27"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "disagrees",
+   "minutes": {
+    "E": -65,
+    "W": -78
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "E": 52,
+    "W": 42
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Yachting forum, Bardsey Sound",
+   "link": "https://forums.ybw.com/threads/bardsey-sound.126401/",
+   "verdict": "roughly",
+   "minutes": {
+    "W": 55,
+    "E": 21
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks SSW (201°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 2.0km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs E and W, 28° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 97% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "At the Holyhead tide gauge (57km away) the model's high water is 6 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 6 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "look",
+   "text": "Slack water at the 2 nearest cells is within 54 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "0 of 3 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-27T00:36:58Z",
+ "stamp": "03589d0af9b5"
+}

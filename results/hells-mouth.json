@@ -1,0 +1,49 @@
+{
+ "key": "hells-mouth",
+ "name": "Hell's Mouth (Porth Neigwl)",
+ "area": "Gwynedd",
+ "version": 1,
+ "place": {
+  "lat": 52.816,
+  "lon": -4.5716,
+  "beach": "Porth Neigwl",
+  "faces": 213,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1337&TILECOL=1995&I=240&J=217",
+  "lat": 52.81081,
+  "lon": -4.57576,
+  "faces": 213,
+  "left": "E",
+  "right": "W",
+  "vmax": 0.09,
+  "axis": 90,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.1,
+  "right": 0.2
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks SSW (213°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.6km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "look",
+   "text": "Strongest tidal stream is only 0.17kn (0.34kn in a second model), but the second model is stronger."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-27T00:24:08Z",
+ "stamp": "a9d342032233"
+}
