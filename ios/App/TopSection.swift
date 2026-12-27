@@ -61,6 +61,7 @@ struct PlaceHeader: View {
     let search: () -> Void
     let fact: (String) -> Void
     @State private var fav = false
+    private var narrow: Bool { UIScreen.main.bounds.width < 380 }   // web: 14px facts on phones under 380px wide
 
     var body: some View {
         let hn = f.conditions(at: now)
@@ -104,7 +105,7 @@ struct PlaceHeader: View {
                 factRow("Air Pressure", "pressure", hn?.pressureMb.map(Units.millibars))
                 factRow("Visibility", "vis", hn?.visibilityKm.map { Readings.seeing($0).replacingOccurrences(of: " miles", with: "mi") })
             }
-            .frame(maxWidth: .infinity, alignment: .trailing)
+            .fixedSize(horizontal: true, vertical: false)
         }
         .onAppear { fav = Favourites.has(f.beach) }
         .onChange(of: f.beach) { _, k in fav = Favourites.has(k) }
@@ -116,7 +117,7 @@ struct PlaceHeader: View {
                 DottedName(text: name + ":")
                 Text(value ?? "–").foregroundStyle(Theme.ink2).monospacedDigit()
             }
-            .font(.system(size: 15)).lineLimit(1).padding(.vertical, 2)
+            .font(.system(size: narrow ? 14 : 15)).lineLimit(1).padding(.vertical, 2)
         }
         .buttonStyle(.plain)
     }
@@ -305,10 +306,10 @@ struct DateTimeRow: View {
         let base = atNow ? h0 : shown, noNext = base.addingTimeInterval(3600) > lastHour
         HStack(spacing: 8) {
             stepper(Self.day(shown, f.zone), label: "date", prevOff: atNow, nextOff: noNext, by: 86400)
-                .layoutPriority(1)
             stepper(Units.clock(shown, in: f.zone), label: "time", prevOff: atNow, nextOff: noNext, by: 3600)
+                .frame(maxWidth: 150)
             Button(action: now) {
-                Text("Now").font(.system(size: 16, weight: .semibold)).padding(.horizontal, 14).frame(minHeight: 44)
+                Text("Now").font(.system(size: 16, weight: .semibold)).lineLimit(1).fixedSize().padding(.horizontal, 14).frame(minHeight: 44)
                     .foregroundStyle(atNow ? Theme.ink2 : Theme.tideSchoolYellow)
                     .background(atNow ? Theme.navy.opacity(0x26 / 255.0) : Theme.navy, in: Capsule())
             }
@@ -318,15 +319,15 @@ struct DateTimeRow: View {
     }
     private func stepper(_ value: String, label: String, prevOff: Bool, nextOff: Bool, by: TimeInterval) -> some View {
         HStack(spacing: 0) {
-            Button { step(-by) } label: { Image(systemName: "chevron.left").font(.system(size: 16, weight: .bold)).frame(width: 30, height: 42) }
+            Button { step(-by) } label: { Image(systemName: "chevron.left").font(.system(size: 16, weight: .bold)).frame(width: 28, height: 42) }
                 .disabled(prevOff).opacity(prevOff ? 0.25 : 1)
                 .accessibilityLabel(by > 3600 ? "Previous day" : "An hour earlier")
             Button(action: pick) {
-                Text(value).font(.system(size: 16, weight: .semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8)
+                Text(value).font(.system(size: 16, weight: .semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.75)
                     .frame(maxWidth: .infinity, minHeight: 42)
             }
             .accessibilityLabel("Choose the \(label)")
-            Button { step(by) } label: { Image(systemName: "chevron.right").font(.system(size: 16, weight: .bold)).frame(width: 30, height: 42) }
+            Button { step(by) } label: { Image(systemName: "chevron.right").font(.system(size: 16, weight: .bold)).frame(width: 28, height: 42) }
                 .disabled(nextOff).opacity(nextOff ? 0.25 : 1)
                 .accessibilityLabel(by > 3600 ? "Next day" : "An hour later")
         }
@@ -406,20 +407,34 @@ struct Reading: Identifiable {
 }
 
 extension Reading {
-    /// A pop-up from the web app (tcApp.read): its HTML paragraphs turned into the Markdown that ReadingView shows.
+    /// A pop-up from the web app (tcApp.read / tcApp.water): its HTML turned into ReadingView's paragraphs, keeping the web's
+    /// styles: "### " heading, "@lead " the larger key point, "@when " small grey note, "@warn " orange-edged warning.
     init?(web d: [String: Any]) {
         guard let title = d["title"] as? String, let parts = d["parts"] as? [String] else { return nil }
-        self.init(title: title, when: d["when"] as? String ?? "", paragraphs: parts.flatMap(Self.paragraphs),
+        var ps = Self.paragraphs(parts.joined())
+        if !ps.contains(where: { $0.hasPrefix("@lead ") }), let i = ps.firstIndex(where: { !$0.hasPrefix("@") && !$0.hasPrefix("### ") }) {
+            ps[i] = "@lead " + ps[i]   // web withLead: the first plain paragraph
+        }
+        self.init(title: title, when: d["when"] as? String ?? "", paragraphs: ps,
                   caveat: (d["disc"] as? String).map { Self.plain(Self.inline($0)) })
     }
     static func paragraphs(_ html: String) -> [String] {
-        var s = html.replacingOccurrences(of: "<h3[^>]*>(.*?)</h3>", with: "\u{1}### $1\u{1}", options: .regularExpression)
-        s = s.replacingOccurrences(of: "<br\\s*/?>", with: "\n", options: .regularExpression)
-        s = s.replacingOccurrences(of: "</?p[^>]*>", with: "\u{1}", options: .regularExpression)
-        return s.components(separatedBy: "\u{1}").map { plain(inline($0)).trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        let re = try! NSRegularExpression(pattern: "<(h3|p|li)([^>]*)>(.*?)</\\1>", options: [.dotMatchesLineSeparators, .caseInsensitive])
+        let ns = html as NSString
+        return re.matches(in: html, range: NSRange(location: 0, length: ns.length)).compactMap { m in
+            let tag = ns.substring(with: m.range(at: 1)).lowercased(), attrs = ns.substring(with: m.range(at: 2))
+            var text = ns.substring(with: m.range(at: 3)).replacingOccurrences(of: "<br\\s*/?>", with: "\n", options: .regularExpression)
+            text = plain(inline(text)).trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !text.isEmpty else { return nil }
+            if tag == "h3" { return "### " + text }
+            if tag == "li" { return "• " + text }
+            for c in ["lead", "when", "warn"] where attrs.contains(c) { return "@\(c) " + text }
+            if attrs.contains("draft") { return "@when " + text }
+            return text
+        }
     }
     static func inline(_ s: String) -> String {
-        s.replacingOccurrences(of: "</?b>", with: "**", options: .regularExpression)
+        s.replacingOccurrences(of: "</?(b|strong)>", with: "**", options: .regularExpression)
             .replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
     }
     static func plain(_ s: String) -> String {
@@ -435,14 +450,27 @@ struct ReadingView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text(r.title).font(.system(size: 22, weight: .bold)).padding(.trailing, 50)
                 Text(r.when).font(.system(size: 13)).foregroundStyle(Theme.ink2).padding(.bottom, 4)
-                ForEach(Array(r.paragraphs.enumerated()), id: \.offset) { i, p in
+                ForEach(Array(r.paragraphs.enumerated()), id: \.offset) { _, p in
                     if p.hasPrefix("### ") {
                         Text(p.dropFirst(4)).font(.system(size: 16, weight: .bold)).padding(.top, 4)
+                    } else if p.hasPrefix("@lead ") {
+                        Text(.init(String(p.dropFirst(6)))).font(.system(size: 19)).padding(.bottom, 4)
+                    } else if p.hasPrefix("@when ") {
+                        Text(.init(String(p.dropFirst(6)))).font(.system(size: 13)).foregroundStyle(Theme.ink2)
+                    } else if p.hasPrefix("@warn ") {
+                        Text(.init(String(p.dropFirst(6)))).font(.system(size: 16))
+                            .padding(.vertical, 4).padding(.leading, 10).frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Theme.boxFill, in: UnevenRoundedRectangle(bottomTrailingRadius: 8, topTrailingRadius: 8))
+                            .overlay(alignment: .leading) { Rectangle().fill(Color(red: 0xE0 / 255, green: 0x7B / 255, blue: 0)).frame(width: 4) }
                     } else {
-                        Text(.init(p)).font(.system(size: i == 0 ? 19 : 16)).fixedSize(horizontal: false, vertical: true)
+                        Text(.init(p)).font(.system(size: 16))
                     }
                 }
-                if let c = r.caveat { Text(c).font(.footnote).padding(.top, 8) }   // P14 note, always last
+                .fixedSize(horizontal: false, vertical: true)
+                if let c = r.caveat {   // P14 note, always last, above a thin line (web .disc-note)
+                    Divider().overlay(Theme.navy.opacity(0x1F / 255.0)).padding(.top, 4)
+                    Text(.init(c)).font(.system(size: 13)).foregroundStyle(Theme.ink2)
+                }
             }
             .padding(20).frame(maxWidth: .infinity, alignment: .topLeading)
         }

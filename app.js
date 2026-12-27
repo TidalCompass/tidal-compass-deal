@@ -3595,5 +3595,8 @@ if (!D || Date.now() - D.at > 30 * 60000) refresh();
 // Inside the iPhone app: the app sets the time and the forecast, and shows the scene's pop-ups natively with these same words.
 if (window.webkit?.messageHandlers?.tc) window.tcApp = { time: t => { sel = t; render(); }, forecast: f => { window.TC_FORECAST = f; refresh(); },
   read: key => { if (!READ[key] || !D) return null; const T = viewAt();
-    return { title: NAMES[key], when: `${F_DAY.format(new Date(T))}, ${clock(T)} at ${BEACH.place}`, parts: READ[key](T).filter(Boolean), disc: DISC[key]?.(T) || null }; } };
+    return { title: NAMES[key], when: `${F_DAY.format(new Date(T))}, ${clock(T)} at ${BEACH.place}`, parts: READ[key](T).filter(Boolean), disc: DISC[key]?.(T) || null,
+      learn: LESSONS[key] ? `Learn more about ${NAMES[key].toLowerCase()}` : null }; },
+  // The water quality pop-up as the web shows it once the live reports are in: its title and the sheet's HTML.
+  water: async () => { await loadWq(); openWater(); $("sheet").hidden = true; return { title: "Water quality", when: "", parts: [$("sheetBody").innerHTML], disc: null }; } };
 }

@@ -44,12 +44,12 @@ struct ContentView: View {
                         PlaceHeader(f: f, now: Date(), search: { picker = true }) { key in
                             let now = Date()
                             reading = Reading(title: Readings.factNames[key] ?? "", when: (key == "water" || key == "uv" ? "Today, " + DateTimeRow.day(now, f.zone) : DateTimeRow.day(now, f.zone) + ", " + Units.clock(now, in: f.zone)) + " at " + f.name,
-                                              paragraphs: Readings.fact(key, f, now: now))
+                                              paragraphs: Readings.lead(Readings.fact(key, f, now: now)))
                         }
                         if f.bigTide ?? true {   // a tide of a few centimetres has no strong springs or weak neaps to speak of
                             IntensityRow(f: f, shown: shown) {
                                 reading = Reading(title: Readings.dayWord(shown, f) + " Tidal Intensity", when: DateTimeRow.day(shown, f.zone) + " at " + f.name,
-                                                  paragraphs: Readings.intensity(shown, f))
+                                                  paragraphs: Readings.lead(Readings.intensity(shown, f)))
                             }
                             .padding(.vertical, 16)
                         }
@@ -129,7 +129,7 @@ struct ContentView: View {
         }
         .onAppear { FloodMonitor.shared.onWarning = { show(.init(kind: .rising, text: FloodWarning.text(at: nil))) } }
         .onChange(of: store.forecast?.generatedAt) { _, _ in Task { await checkSelectedBeach() } }
-        .sheet(item: $reading) { r in ReadingView(r: r).presentationDetents([.medium, .large]) }
+        .sheet(item: $reading) { r in ReadingView(r: r).presentationDetents([.large]) }
         .sheet(isPresented: $timePicker) {
             if let f = store.forecast {
                 TimePicker(f: f, start: shown, lastHour: lastHour(f)) { t in

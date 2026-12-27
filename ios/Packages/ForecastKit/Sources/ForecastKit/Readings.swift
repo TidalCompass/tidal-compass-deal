@@ -4,6 +4,8 @@ import Foundation
 /// intensityRead (app.js). Each item is one paragraph in Markdown (**bold**); "### " starts a heading. The first paragraph
 /// is the lead. When the web wording changes, change it here too.
 public enum Readings {
+    /// Marks the first paragraph as the larger key point (web withLead), for ReadingView.
+    public static func lead(_ ps: [String]) -> [String] { ps.isEmpty ? ps : ["@lead " + ps[0]] + ps.dropFirst() }
     public static let factNames = ["water": "Water temperature", "uv": "UV index", "pressure": "Air pressure", "vis": "Visibility"]
 
     static func overseas(_ f: Forecast) -> Bool {

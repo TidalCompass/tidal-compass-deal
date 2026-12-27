@@ -51,7 +51,7 @@ struct SceneWebView: UIViewRepresentable {
         // Lesson taps: caught before the page's own handlers and sent to the app.
         let taps = """
         document.addEventListener('click', e => {
-          if (e.target.closest('#tubeBtn')) { e.stopImmediatePropagation(); e.preventDefault(); window.webkit.messageHandlers.tc.postMessage({ water: true }); return; }
+          if (e.target.closest('#tubeBtn')) { e.stopImmediatePropagation(); e.preventDefault(); Promise.resolve(window.tcApp && window.tcApp.water ? window.tcApp.water() : null).catch(() => null).then(r => window.webkit.messageHandlers.tc.postMessage({ water: true, read: r })); return; }
           const b = e.target.closest('[data-lesson]'); if (!b) return;
           e.stopImmediatePropagation(); e.preventDefault(); let r = null; try { r = window.tcApp && window.tcApp.read(b.dataset.lesson); } catch (x) { console.error(x); }
           window.webkit.messageHandlers.tc.postMessage({ lesson: b.dataset.lesson, read: r }); }, true);
@@ -95,7 +95,9 @@ struct SceneWebView: UIViewRepresentable {
             if let k = d["lesson"] as? String {
                 if let r = d["read"] as? [String: Any], let onRead = parent.onRead, let read = Reading(web: r) { onRead(read) } else { parent.onLesson(k) }
             }
-            if d["water"] != nil { parent.onWater() }
+            if d["water"] != nil {
+                if let r = d["read"] as? [String: Any], let onRead = parent.onRead, let read = Reading(web: r) { onRead(read) } else { parent.onWater() }
+            }
         }
 
         func webView(_ web: WKWebView, didFinish navigation: WKNavigation!) { ready = true; setForecast(web); setTime(web) }

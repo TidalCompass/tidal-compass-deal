@@ -52,7 +52,7 @@ struct BeachPicker: View {
                 if l.isEmpty { note("No other beaches yet. The ones you look at will be listed here.") }
                 else { Button("Clear recent beaches") { Recent.clear(); path = [] }.underline().frame(maxWidth: .infinity).padding(.vertical, 10) }
             }
-        case .closest: ClosestList(row: { AnyView(row($0, note: $1)) }, screen: { AnyView(screen("Closest beaches", content: $0)) })
+        case .closest: ClosestList(row: { AnyView(row($0, note: $1)) }, screen: { v in AnyView(screen("Closest beaches") { v }) })
         case .countries:
             let all = NearestBeach.list.map { ($0, Self.whereIs($0)) }
             let has = (Self.countries + all.map(\.1.country)).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.filter { c in all.contains { $0.1.country == c } }
