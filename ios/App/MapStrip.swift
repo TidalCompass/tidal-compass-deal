@@ -68,14 +68,24 @@ struct MapStrip: View {
                 let dot = Path(ellipseIn: CGRect(x: c.x - 3.5, y: c.y - 3.5, width: 7, height: 7))
                 ctx.fill(dot, with: .color(Theme.navy)); ctx.stroke(dot, with: .color(.white), lineWidth: 1.2)
             }
-            let label = Text(l.name).font(.system(size: 10, weight: .semibold)).foregroundColor(Theme.navy)
+            let label = ctx.resolve(Text(l.name).font(.system(size: 10, weight: .semibold)).foregroundColor(Theme.navy))
+            let lw = label.measure(in: size).width
+            // Names stay inside the frame: a name below its landmark slides in from the edge; one beside it that would run off
+            // goes on the other side when it fits there.
+            func beside(_ right: Bool) {
+                let fits = right ? c.x + 8 + lw <= size.width - 4 : c.x - 8 - lw >= 4
+                let other = right ? c.x - 8 - lw >= 4 : c.x + 8 + lw <= size.width - 4
+                let r = fits || !other ? right : !right
+                ctx.draw(label, at: CGPoint(x: c.x + (r ? 8 : -8), y: c.y), anchor: r ? .leading : .trailing)
+            }
             if let side = l.side {
-                ctx.draw(label, at: CGPoint(x: c.x + (side == "r" ? 8 : -8), y: c.y), anchor: side == "r" ? .leading : .trailing)
+                beside(side == "r")
             } else if l.y > 0 && l.kind != "pier" {
-                ctx.draw(label, at: CGPoint(x: c.x, y: c.y + 12), anchor: .center)
+                // Only for landmarks on the map: one outside the frame doesn't get a stray name at the edge.
+                let x = (0...size.width).contains(c.x) ? min(max(c.x, lw / 2 + 4), size.width - lw / 2 - 4) : c.x
+                ctx.draw(label, at: CGPoint(x: x, y: c.y + 12), anchor: .center)
             } else {
-                let right = l.x < m.w / 2 - 90 * px
-                ctx.draw(label, at: CGPoint(x: c.x + (right ? 8 : -8), y: c.y), anchor: right ? .leading : .trailing)
+                beside(l.x < m.w / 2 - 90 * px)
             }
         }
         // You.
