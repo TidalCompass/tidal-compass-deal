@@ -49,10 +49,10 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
     func turnOn() {
         UserDefaults.standard.set(true, forKey: Self.enabledKey)
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { granted, _ in
-            log.info("notifications granted: \(granted)")
+            log.info("notifications granted: \(granted, privacy: .public)")
             DispatchQueue.main.async { self.onPermissionChange?() }
         }
-        log.info("alerts on, location status \(self.manager.authorizationStatus.rawValue)")
+        log.info("alerts on, location status \(self.manager.authorizationStatus.rawValue, privacy: .public)")
         if manager.authorizationStatus == .notDetermined { manager.requestWhenInUseAuthorization() } else { startWatching() }
     }
 
@@ -91,14 +91,14 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
             manager.requestAlwaysAuthorization()   // iOS asks once; without it, alerts only work with the app open
             manager.requestLocation()
         default:
-            log.info("not watching: location status \(self.manager.authorizationStatus.rawValue)")
+            log.info("not watching: location status \(self.manager.authorizationStatus.rawValue, privacy: .public)")
         }
     }
 
     // MARK: CLLocationManagerDelegate
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        log.info("location status now \(manager.authorizationStatus.rawValue)")
+        log.info("location status now \(manager.authorizationStatus.rawValue, privacy: .public)")
         if enabled { startWatching() }
         DispatchQueue.main.async { self.onPermissionChange?() }
     }
@@ -114,7 +114,7 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
         }
     }
 
-    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) { log.error("location failed: \(error.localizedDescription)") }
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) { log.error("location failed: \(error.localizedDescription, privacy: .public)") }
 
     func locationManager(_ manager: CLLocationManager, didEnterRegion region: CLRegion) {
         guard enabled, let r = region as? CLCircularRegion, r.identifier != refreshID else { return }
@@ -156,24 +156,27 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
         refresh.notifyOnEntry = false
         refresh.notifyOnExit = true
         manager.startMonitoring(for: refresh)
-        log.info("watching \(near.count) places from \(loaded.count) tiles, re-pick circle \(Int(reach))m")
+        log.info("watching \(near.count, privacy: .public) places from \(loaded.count, privacy: .public) tiles, re-pick circle \(Int(reach), privacy: .public)m")
     }
 
     /// With the app open (or after a location fix): already in a place while the tide rises -> warn.
     @MainActor private func checkNow(at loc: CLLocation) async {
         let c = loc.coordinate
         let loaded = await loadTiles(lat: c.latitude, lon: c.longitude)
-        guard FloodPlaces.contains(lat: c.latitude, lon: c.longitude, accuracy: loc.horizontalAccuracy, in: loaded) else { return }
+        guard FloodPlaces.contains(lat: c.latitude, lon: c.longitude, accuracy: loc.horizontalAccuracy, in: loaded) else {
+            log.info("not in a flood place (\(loaded.count, privacy: .public) tiles loaded)")
+            return
+        }
         let id = String(format: "here-%.2f,%.2f", c.latitude, c.longitude)
         let rising = await tide.rising(lat: c.latitude, lon: c.longitude)
-        log.info("in a flood place, rising: \(String(describing: rising))")
+        log.info("in a flood place, rising: \(String(describing: rising), privacy: .public)")
         if rising == true { warn(id: id, lat: c.latitude, lon: c.longitude) }
     }
 
     @MainActor private func entered(_ r: CLCircularRegion) async {
         let c = r.center
         let rising = await tide.rising(lat: c.latitude, lon: c.longitude)
-        log.info("\(r.identifier) rising: \(String(describing: rising))")
+        log.info("\(r.identifier) rising: \(String(describing: rising), privacy: .public)")
         switch rising {
         case true?:
             warn(id: r.identifier, lat: c.latitude, lon: c.longitude)
@@ -206,7 +209,7 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
         content.userInfo = ["flood": true]
         let trigger = date.map { UNTimeIntervalNotificationTrigger(timeInterval: max(1, $0.timeIntervalSinceNow), repeats: false) }
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger)) { error in
-            if let error { log.error("notification \(id) failed: \(error.localizedDescription)") } else { log.info("notification \(id) scheduled, at \(String(describing: date))") }
+            if let error { log.error("notification \(id) failed: \(error.localizedDescription, privacy: .public)") } else { log.info("notification \(id) scheduled, at \(String(describing: date), privacy: .public)") }
         }
     }
 

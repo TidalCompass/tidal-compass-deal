@@ -255,20 +255,26 @@ struct ContentView: View {
     }
 
     private var floodToggle: some View {
-        Toggle(isOn: $floodAlerts) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Flood Tide alerts").bold()
-                Text("Warns you in bays and by cliffs while the tide is rising, even with the app closed. Needs your location set to Always. To get the tide, an approximate position (about 1.5 by 2km) is sent to the Copernicus Marine Service.")
-                    .font(.footnote)
-                if floodAlerts, let floodProblem {
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle(isOn: $floodAlerts) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Flood Tide alerts").bold()
+                    Text("Warns you in bays and by cliffs while the tide is rising, even with the app closed. Needs your location set to Always. To get the tide, an approximate position (about 1.5 by 2km) is sent to the Copernicus Marine Service.")
+                        .font(.footnote)
+                }
+            }
+            .tint(Theme.navy)
+            .onChange(of: floodAlerts) { _, on in on ? FloodMonitor.shared.turnOn() : FloodMonitor.shared.turnOff(); checkFloodPermission() }
+            // Below the switch, not in its label, so VoiceOver reaches the button on its own.
+            if floodAlerts, let floodProblem {
+                VStack(alignment: .leading, spacing: 6) {
                     Text(floodProblem).font(.footnote.bold()).foregroundStyle(Color(red: 0.725, green: 0.325, blue: 0.29))
                     Button("Open Settings") { if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) } }
                         .font(.footnote.bold()).buttonStyle(.bordered).tint(Theme.navy)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .tint(Theme.navy)
-        .onChange(of: floodAlerts) { _, on in on ? FloodMonitor.shared.turnOn() : FloodMonitor.shared.turnOff(); checkFloodPermission() }
         .onAppear { FloodMonitor.shared.onPermissionChange = { checkFloodPermission() }; checkFloodPermission() }
         .onChange(of: phase) { _, p in if p == .active { checkFloodPermission() } }   // back from Settings
     }
