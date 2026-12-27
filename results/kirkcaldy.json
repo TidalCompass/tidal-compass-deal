@@ -1,0 +1,123 @@
+{
+ "key": "kirkcaldy",
+ "name": "Kirkcaldy",
+ "area": "Fife",
+ "version": 1,
+ "place": {
+  "lat": 56.118,
+  "lon": -3.144,
+  "beach": "Pathhead Sands",
+  "faces": 136,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1273&TILECOL=2012&I=36&J=67",
+  "lat": 56.10811,
+  "lon": -3.15152,
+  "faces": 136,
+  "left": "ENE",
+  "right": "WSW",
+  "vmax": 0.25,
+  "axis": 60,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.4,
+  "right": 0.5
+ },
+ "gauge": {
+  "name": "Leith",
+  "km": 14,
+  "model_minus_measured": -22
+ },
+ "slack": [
+  {
+   "to": "ENE",
+   "after_hw": 0.04,
+   "earliest": -0.42,
+   "latest": 0.7,
+   "text": "HW+0h02"
+  },
+  {
+   "to": "WSW",
+   "after_hw": -5.95,
+   "earliest": -6.57,
+   "latest": -5.17,
+   "text": "HW-5h57"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "ENE": -24,
+    "WSW": 3
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "US Sailing Directions Pub. 192, outer Firth of Forth, north side",
+   "link": "https://www.scribd.com/document/714547563/Pub192bk",
+   "verdict": "roughly",
+   "minutes": {
+    "WSW": -43,
+    "ENE": -57
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks SE (136°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.2km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs ENE and WSW, 14° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 93% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "At the Leith tide gauge (14km away) the model's high water is 22 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 9 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 12 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-27T18:15:53Z",
+ "stamp": "ba6706005331"
+}

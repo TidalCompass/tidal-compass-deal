@@ -1,0 +1,123 @@
+{
+ "key": "kinghorn",
+ "name": "Kinghorn",
+ "area": "Fife",
+ "version": 1,
+ "place": {
+  "lat": 56.0677,
+  "lon": -3.1738,
+  "beach": "Kinghorn Beach",
+  "faces": 107,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1274&TILECOL=2012&I=36&J=23",
+  "lat": 56.06757,
+  "lon": -3.15152,
+  "faces": 107,
+  "left": "NE",
+  "right": "SW",
+  "vmax": 0.53,
+  "axis": 45,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.9,
+  "right": 1.0
+ },
+ "gauge": {
+  "name": "Leith",
+  "km": 9,
+  "model_minus_measured": -22
+ },
+ "slack": [
+  {
+   "to": "NE",
+   "after_hw": 0.64,
+   "earliest": 0.42,
+   "latest": 1.03,
+   "text": "HW+0h38"
+  },
+  {
+   "to": "SW",
+   "after_hw": -5.43,
+   "earliest": -5.73,
+   "latest": -5.03,
+   "text": "HW-5h26"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "NE": 9,
+    "SW": 33
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "US Sailing Directions Pub. 192, north of Inchkeith",
+   "link": "https://www.scribd.com/document/714547563/Pub192bk",
+   "verdict": "roughly",
+   "minutes": {
+    "SW": -19,
+    "NE": -33
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks ESE (107°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.4km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs NE and SW, 28° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 92% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "At the Leith tide gauge (9km away) the model's high water is 22 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 13 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 12 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-27T18:24:58Z",
+ "stamp": "4e36deb961d6"
+}

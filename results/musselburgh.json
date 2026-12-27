@@ -1,0 +1,49 @@
+{
+ "key": "musselburgh",
+ "name": "Musselburgh",
+ "area": "East Lothian",
+ "version": 1,
+ "place": {
+  "lat": 55.9474,
+  "lon": -3.0592,
+  "beach": "Fisherrow Sands",
+  "faces": 330,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1276&TILECOL=2013&I=45&J=74",
+  "lat": 55.95946,
+  "lon": -3.06061,
+  "faces": 330,
+  "left": "WSW",
+  "right": "ENE",
+  "vmax": 0.12,
+  "axis": 248,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.2,
+  "right": 0.2
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks NNW (330°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.3km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "look",
+   "text": "Strongest tidal stream is only 0.23kn (0.38kn in a second model), but the second model is stronger."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-27T18:41:22Z",
+ "stamp": "b31ac07bc06a"
+}
