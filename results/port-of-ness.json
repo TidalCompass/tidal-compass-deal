@@ -1,0 +1,113 @@
+{
+ "key": "port-of-ness",
+ "name": "Port of Ness (Lewis)",
+ "area": "Outer Hebrides",
+ "version": 1,
+ "place": {
+  "lat": 58.4908,
+  "lon": -6.2267,
+  "beach": "Tràigh a' Phuirt",
+  "faces": 92,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1223&TILECOL=1977&I=81&J=40",
+  "lat": 58.48648,
+  "lon": -6.21212,
+  "faces": 92,
+  "left": "NW",
+  "right": "SE",
+  "vmax": 0.48,
+  "axis": 317,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.9,
+  "right": 0.9
+ },
+ "gauge": {
+  "name": "Kinlochbervie",
+  "km": 69,
+  "model_minus_measured": -14
+ },
+ "slack": [
+  {
+   "to": "NW",
+   "after_hw": 0.55,
+   "earliest": -0.2,
+   "latest": 3.12,
+   "text": "HW+0h33"
+  },
+  {
+   "to": "SE",
+   "after_hw": -5.98,
+   "earliest": -8.92,
+   "latest": -4.25,
+   "text": "HW-5h59"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "NW": -36,
+    "SE": -10
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks E (92°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.0km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "look",
+   "text": "The stream runs NW and SE, 45° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 94% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "At the Kinlochbervie tide gauge (69km away) the model's high water is 14 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "look",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 25 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 8 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "0 of 1 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-27T09:52:27Z",
+ "stamp": "018d80008b65"
+}

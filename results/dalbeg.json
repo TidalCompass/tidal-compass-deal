@@ -1,0 +1,108 @@
+{
+ "key": "dalbeg",
+ "name": "Dalbeg (Lewis)",
+ "area": "Outer Hebrides",
+ "version": 1,
+ "place": {
+  "lat": 58.3139,
+  "lon": -6.7367,
+  "beach": "Dalbeg Beach",
+  "faces": 293,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1226&TILECOL=1971&I=29&J=248",
+  "lat": 58.31081,
+  "lon": -6.75758,
+  "faces": 293,
+  "left": "WSW",
+  "right": "ENE",
+  "vmax": 0.4,
+  "axis": 239,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.7,
+  "right": 0.8
+ },
+ "slack": [
+  {
+   "to": "WSW",
+   "after_hw": 2.46,
+   "earliest": -2.72,
+   "latest": 6.4,
+   "text": "HW+2h27"
+  },
+  {
+   "to": "ENE",
+   "after_hw": -4.25,
+   "earliest": -5.27,
+   "latest": -2.18,
+   "text": "HW-4h15"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "WSW": -20,
+    "ENE": -15
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks WNW (293°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.3km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "look",
+   "text": "The stream runs WSW and ENE, 36° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 87% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "No open tide gauge close enough to test the model's high water."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 11 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 9 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "1 of 1 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-27T09:18:35Z",
+ "stamp": "f58747ccf3aa"
+}
