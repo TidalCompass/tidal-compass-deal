@@ -1,0 +1,123 @@
+{
+ "key": "sango-sands",
+ "name": "Sango Sands (Durness)",
+ "area": "Highland",
+ "version": 1,
+ "place": {
+  "lat": 58.5688,
+  "lon": -4.7375,
+  "beach": "Bàgh Saingea",
+  "faces": 36,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1221&TILECOL=1994&I=54&J=24",
+  "lat": 58.58108,
+  "lon": -4.72727,
+  "faces": 36,
+  "left": "NW",
+  "right": "SE",
+  "vmax": 0.22,
+  "axis": 305,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.4,
+  "right": 0.4
+ },
+ "gauge": {
+  "name": "Kinlochbervie",
+  "km": 22,
+  "model_minus_measured": -11
+ },
+ "slack": [
+  {
+   "to": "NW",
+   "after_hw": 2.19,
+   "earliest": 1.98,
+   "latest": 2.75,
+   "text": "HW+2h12"
+  },
+  {
+   "to": "SE",
+   "after_hw": -3.93,
+   "earliest": -4.4,
+   "latest": -3.28,
+   "text": "HW-3h56"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "NW": -29,
+    "SE": -16
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Pesda Press, east of Cape Wrath",
+   "link": "https://issuu.com/pesdapress/docs/ne_scotland_sea_kayaking_sample",
+   "verdict": "roughly",
+   "minutes": {
+    "SE": -53,
+    "NW": -59
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks NE (36°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.5km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs NW and SE, 1° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 98% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Kinlochbervie tide gauge (22km away) the model's high water is 11 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 5 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "look",
+   "text": "Slack water at the 2 nearest cells is within 46 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-27T10:25:57Z",
+ "stamp": "3da6014b102b"
+}

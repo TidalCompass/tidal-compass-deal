@@ -1,0 +1,113 @@
+{
+ "key": "strathy-bay",
+ "name": "Strathy Bay",
+ "area": "Highland",
+ "version": 1,
+ "place": {
+  "lat": 58.5665,
+  "lon": -4.0002,
+  "beach": "Strath Bay Beach",
+  "faces": 360,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1221&TILECOL=2002&I=125&J=24",
+  "lat": 58.58108,
+  "lon": -4,
+  "faces": 360,
+  "left": "WNW",
+  "right": "ESE",
+  "vmax": 0.38,
+  "axis": 296,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.7,
+  "right": 0.7
+ },
+ "gauge": {
+  "name": "Wick",
+  "km": 55,
+  "model_minus_measured": -25
+ },
+ "slack": [
+  {
+   "to": "WNW",
+   "after_hw": 3.02,
+   "earliest": 2.82,
+   "latest": 3.42,
+   "text": "HW+3h01"
+  },
+  {
+   "to": "ESE",
+   "after_hw": -3.18,
+   "earliest": -3.48,
+   "latest": -2.88,
+   "text": "HW-3h11"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "WNW": 6,
+    "ESE": 11
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks N (360°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.6km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs WNW and ESE, 26° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 96% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "At the Wick tide gauge (55km away) the model's high water is 25 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 7 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 6 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "1 of 1 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-27T10:49:18Z",
+ "stamp": "cbd0e7ed615f"
+}
