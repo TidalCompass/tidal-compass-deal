@@ -147,11 +147,21 @@ struct PlaceColumn: View {
     let f: Forecast
     let at: Date
     var seaOnly = false
+    /// Medium widget: the day's lowest water temperature beside the air temperature.
+    var water = false
 
     var body: some View {
         let h = f.conditions(at: at), (icon, word) = WeatherIcon.symbol(h), tidal = !seaOnly && hasTide
         VStack(alignment: .leading, spacing: 4) {
-            Text(seaOnly ? "\(f.name) · Sea" : "\(f.name) · \(word)").font(.system(size: 15)).lineLimit(1).minimumScaleFactor(0.7)
+            HStack(spacing: 4) {
+                // Medium widget: the water temperature takes the weather word's place (the icon shows the weather).
+                Text(seaOnly ? "\(f.name) · Sea" : water ? f.name : "\(f.name) · \(word)").font(.system(size: 15)).lineLimit(1).minimumScaleFactor(0.7)
+                if water, let w = f.coldestWater(on: at) {
+                    Spacer(minLength: 2)
+                    HStack(spacing: 2) { Image(systemName: "water.waves"); Text(Units.celsius(w)) }.font(.system(size: 13)).lineLimit(1).fixedSize()
+                        .accessibilityElement(children: .ignore).accessibilityLabel("Water \(Units.celsius(w))")
+                }
+            }
             HStack(spacing: 8) {
                 Image(systemName: seaOnly ? "water.waves" : icon).font(.system(size: 26)).symbolRenderingMode(.monochrome)
                 Text(seaOnly ? (h?.waveMaxM.map { "<" + Units.waves($0) } ?? "–") : (h?.airC.map(Units.celsius) ?? "–"))
@@ -211,6 +221,10 @@ struct WaveLine: View {
 struct LargeScene: View {
     let f: Forecast
     let at: Date
+    /// Small and medium widgets: shorter strip words, smaller badges, no compass strip.
+    var compact = false
+    /// Small widget: the shortest words ("Slack about 17:23", "Tide · Low 20:34"); the arrows already show the direction.
+    var tiny = false
 
     var body: some View {
         let h = f.conditions(at: at), s = f.stream(at: at)
@@ -218,7 +232,8 @@ struct LargeScene: View {
             let w = g.size.width, ht = g.size.height, shore = ht * 0.70
             // Badge size from the open sea between the Streams pill and the shore, so an arrowhead pointing straight up or
             // down never meets either (small phones get smaller badges).
-            let r = max(19, min(21, (shore - 26) / 2.45))
+            let top = compact ? 22.0 : 26.0
+            let r = max(compact ? 15 : 19, min(27, (shore - top) / 2.45))   // the original widget's size (~27pt) where the scene allows
             ZStack(alignment: .topLeading) {
                 Canvas { ctx, size in
                     // Sea: deep blue to turquoise, soft streaks.
@@ -228,15 +243,16 @@ struct LargeScene: View {
                     for i in 0..<7 {
                         let y = 26 + Double(i) * (shore - 30) / 7
                         var p = Path(); p.move(to: CGPoint(x: 0, y: y))
-                        for x in stride(from: 0.0, through: size.width, by: 12) { p.addLine(to: CGPoint(x: x, y: y + sin(x / 40 + Double(i)) * 1.5)) }
+                        for x in stride(from: 0.0, through: size.width + 12, by: 12) { p.addLine(to: CGPoint(x: x, y: y + sin(x / 40 + Double(i)) * 1.5)) }
                         ctx.stroke(p, with: .color(Color(red: 0.10, green: 0.30, blue: 0.48).opacity(0.35)), lineWidth: 2)
                     }
                     // Stream arrows lie flat on the sea; size follows the stream's strength (never a speed in words).
                     if let s, f.noStreams == nil {
                         let len = 8 + 10 * s.strength, dir: Double = s.towardsLeft ? -1 : 1
                         for row in 0..<4 {
-                            for col in 0..<6 {
-                                let x = (Double(col) + (row % 2 == 0 ? 0.25 : 0.75)) * size.width / 6, y = 34 + Double(row) * (shore - 40) / 4
+                            let cols = max(3, Int(size.width / 60))
+                            for col in 0..<cols {
+                                let x = (Double(col) + (row % 2 == 0 ? 0.25 : 0.75)) * size.width / Double(cols), y = 34 + Double(row) * (shore - 40) / 4
                                 var a = Path()
                                 a.move(to: CGPoint(x: x - dir * len / 2, y: y)); a.addLine(to: CGPoint(x: x + dir * len / 2, y: y))
                                 a.move(to: CGPoint(x: x + dir * (len / 2 - 4), y: y - 3)); a.addLine(to: CGPoint(x: x + dir * len / 2, y: y))
@@ -254,42 +270,56 @@ struct LargeScene: View {
                     line.addQuadCurve(to: CGPoint(x: size.width, y: shore - 3), control: CGPoint(x: size.width / 2, y: shore + 10))
                     ctx.stroke(line, with: .color(.white), lineWidth: 3)
                 }
-                HStack(spacing: w * 0.18) {
+                HStack(spacing: w * (compact ? 0.08 : 0.18)) {
                     ElementBadge(name: "Wind", lines: windLines(h), fill: Theme.wind, rim: Theme.navy, ink: Theme.navy,
                                  travelling: h?.windKmh != nil ? h?.windFromDeg : nil, facing: f.facesDeg, radius: r, fontSize: r * 0.45, dotted: false, reachFactor: 1.35, lineSpacing: 0, maxShift: 3.5)
                     ElementBadge(name: "Swell", lines: swellLines(h), fill: Theme.swell, rim: .white, ink: .white,
                                  travelling: h?.waveMaxM != nil ? h?.waveFromDeg : nil, facing: f.facesDeg, radius: r, fontSize: r * 0.45, dotted: false, reachFactor: 1.35, lineSpacing: 0, maxShift: 3.5)
                 }
                 // Centred in the open sea below the Streams pill (which is drawn on top, so an arrowhead never hides it).
-                .frame(width: w).position(x: w / 2, y: 26 + (shore - 26) / 2)
+                .frame(width: w).position(x: w / 2, y: top + (shore - top) / 2)
                 pill(streamsText, fill: Theme.stream).frame(maxWidth: w - 16, alignment: .leading).padding(.leading, 6).padding(.top, 5)
                 HStack(alignment: .bottom, spacing: 10) {
                     pill(tideText, fill: Theme.tide)
                     Spacer(minLength: 0)
-                    CompassStrip(facing: f.facesDeg).frame(width: min(110, w * 0.30), height: 22)
+                    if !compact { CompassStrip(facing: f.facesDeg).frame(width: min(110, w * 0.30), height: 22) }
                 }
-                .padding(.horizontal, 6).frame(width: w).position(x: w / 2, y: ht - 15)
+                .padding(.horizontal, compact ? 5 : 6).frame(width: w).position(x: w / 2, y: ht - (compact ? 13 : 15))
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 14))
     }
 
+    /// The element's name bold, the rest regular (design rule; William's original widget).
     private func pill(_ text: String, fill: Color) -> some View {
-        Text(text).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+        let name = text.prefix { $0 != " " }, rest = text.dropFirst(name.count)
+        return (Text(name).bold() + Text(rest)).font(.system(size: compact ? 11 : 12.5)).lineLimit(1).minimumScaleFactor(0.7)
             .padding(.horizontal, 8).padding(.vertical, 3).background(fill, in: Capsule()).foregroundStyle(Theme.navy)
     }
 
     private var streamsText: String {
-        if f.streamsUnsure == true { return "Streams times not confirmed here yet" }
-        if f.noStreams != nil { return "Streams almost none at this beach" }
+        if f.streamsUnsure == true { return compact ? "Streams not confirmed" : "Streams times not confirmed here yet" }
+        if f.noStreams != nil { return compact ? "Streams almost none" : "Streams almost none at this beach" }
         guard let s = f.stream(at: at) else { return "Streams" }
         let then = s.towardsLeft ? (f.streams?.right ?? "") : (f.streams?.left ?? "")
         // Slack times are approximate (William, 23 Dec 2026), hence "about".
+        // "about": stream times are approximate (William, 23 Dec 2026).
+        if tiny { return "Slack about \(Units.clock(s.slackAt, in: f.zone))" }
+        if compact { return "Streams \(Self.short(f.streamDirection(s))) · slack about \(Units.clock(s.slackAt, in: f.zone))" }
         return "Streams flowing \(f.streamDirection(s)) · slack about \(Units.clock(s.slackAt, in: f.zone)), then \(then)"
+    }
+
+    /// "north-east" -> "NE" for the compact strips.
+    static func short(_ d: String) -> String {
+        let m = ["north": "N", "south": "S", "east": "E", "west": "W"]
+        let parts = d.lowercased().split(separator: "-").map { m[String($0)] }
+        return parts.allSatisfy { $0 != nil } && !parts.isEmpty ? parts.map { $0! }.joined() : d
     }
 
     private var tideText: String {
         guard let t = f.tide(at: at) else { return "Tide" }
+        if tiny { return "Tide · \(t.rising ? "High" : "Low") \(Units.clock(t.next.t, in: f.zone))" }
+        if compact { return "Tide \(t.rising ? "rising" : "falling") · \(t.rising ? "High" : "Low") \(Units.clock(t.next.t, in: f.zone))" }
         return "Tide \(t.rising ? "rising" : "falling") · \(t.rising ? "High" : "Low") in \(Units.duration(t.next.t.timeIntervalSince(at)))"
     }
 
@@ -333,5 +363,41 @@ struct CompassStrip: View {
             ctx.fill(ptr, with: .color(Theme.navy))
         }
         .accessibilityLabel("Facing \(Units.compass(facing))")
+    }
+}
+
+/// Small widget (William, 27 Dec 2026: "the two smaller widgets can be improved"), in the large widget's style: the beach,
+/// weather and air temperature, the tide curve, then the scene.
+struct SmallWidgetView: View {
+    let f: Forecast
+    let at: Date
+    var body: some View {
+        let h = f.conditions(at: at), (icon, word) = WeatherIcon.symbol(h)
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 4) {
+                Text(f.name).font(.system(size: 14, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                Spacer(minLength: 2)
+                Image(systemName: icon).font(.system(size: 14)).accessibilityLabel(word)
+                Text(h?.airC.map(Units.celsius) ?? "–").font(.system(size: 16, weight: .bold)).lineLimit(1).fixedSize()
+            }
+            // The 3D Forecast scene is the star (William, 27 Dec 2026), so it takes all the room left; the tide curve is
+            // left out (the Tide strip gives the next turn).
+            LargeScene(f: f, at: at, compact: true, tiny: true)
+        }
+        .foregroundStyle(Theme.navy)
+    }
+}
+
+/// Medium widget: the large widget's left place column beside the scene.
+struct MediumWidgetView: View {
+    let f: Forecast
+    let at: Date
+    var body: some View {
+        HStack(spacing: 10) {
+            PlaceColumn(f: f, at: at, water: true)
+            .frame(width: 128, alignment: .leading)
+            LargeScene(f: f, at: at, compact: true, tiny: true)
+        }
+        .foregroundStyle(Theme.navy)
     }
 }

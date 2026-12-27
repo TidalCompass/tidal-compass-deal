@@ -60,13 +60,9 @@ struct NowWidgetView: View {
             if family == .systemLarge {
                 LargeWidgetView(f: f, second: entry.second, shown: entry.stepped ?? entry.date, atNow: entry.stepped == nil)
             } else if family == .systemMedium {
-                // Medium (mockup, William 21 Dec 2026): info column on the left, the eye-view scene on the right.
-                HStack(spacing: 10) {
-                    mediumInfo(f).frame(maxWidth: .infinity, alignment: .leading)
-                    MiniScene(f: f, at: entry.date).frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
+                MediumWidgetView(f: f, at: entry.date)
             } else {
-                info(f, wind: true)
+                SmallWidgetView(f: f, at: entry.date)
             }
         } else {
             Text("3D Beach Forecast").font(.headline).foregroundStyle(Theme.navy)
@@ -107,7 +103,7 @@ struct NowWidgetView: View {
     }
 
     private func line(_ name: String, _ value: String) -> some View {
-        (Text(name).bold() + Text(" " + value)).lineLimit(1).minimumScaleFactor(0.8)
+        (Text(name).bold() + Text(" " + value)).lineLimit(1).minimumScaleFactor(0.6)   // small widget on small phones (SE)
     }
 }
 
