@@ -1,0 +1,123 @@
+{
+ "key": "seaton-sluice",
+ "name": "Seaton Sluice",
+ "area": "Northumberland",
+ "version": 1,
+ "place": {
+  "lat": 55.0851,
+  "lon": -1.4747,
+  "beach": "South Beach",
+  "faces": 27,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1293&TILECOL=2031&I=27&J=173",
+  "lat": 55.09459,
+  "lon": -1.48485,
+  "faces": 27,
+  "left": "NNW",
+  "right": "SSE",
+  "vmax": 0.43,
+  "axis": 343,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.8,
+  "right": 0.8
+ },
+ "gauge": {
+  "name": "North Shields",
+  "km": 9,
+  "model_minus_measured": -25
+ },
+ "slack": [
+  {
+   "to": "NNW",
+   "after_hw": 2.5,
+   "earliest": 2.09,
+   "latest": 2.85,
+   "text": "HW+2h30"
+  },
+  {
+   "to": "SSE",
+   "after_hw": -3.77,
+   "earliest": -4.19,
+   "latest": -3.47,
+   "text": "HW-3h46"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "NNW": 37,
+    "SSE": 38
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "NNW": 31,
+    "SSE": 29
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks NNE (27°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.2km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "look",
+   "text": "The stream runs NNW and SSE, 46° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 96% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "At the North Shields tide gauge (9km away) the model's high water is 25 min earlier than measured, over 53 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 5 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 6 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-27T22:04:58Z",
+ "stamp": "5a7cf05ee276"
+}

@@ -1,0 +1,133 @@
+{
+ "key": "sandsend",
+ "name": "Sandsend",
+ "area": "North Yorkshire",
+ "version": 1,
+ "place": {
+  "lat": 54.5012,
+  "lon": -0.6688,
+  "beach": "West Cliff Beach",
+  "faces": 41,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1305&TILECOL=2040&I=106&J=37",
+  "lat": 54.51351,
+  "lon": -0.66667,
+  "faces": 41,
+  "left": "NW",
+  "right": "SE",
+  "vmax": 0.58,
+  "axis": 305,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.1,
+  "right": 1.1
+ },
+ "gauge": {
+  "name": "Whitby",
+  "km": 4,
+  "model_minus_measured": -19
+ },
+ "slack": [
+  {
+   "to": "NW",
+   "after_hw": 2.09,
+   "earliest": 1.74,
+   "latest": 2.4,
+   "text": "HW+2h05"
+  },
+  {
+   "to": "SE",
+   "after_hw": -4.16,
+   "earliest": -4.44,
+   "latest": -3.9,
+   "text": "HW-4h09"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "NW": -8,
+    "SE": -3
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "NW": -5,
+    "SE": -9
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Whitby Harbour passage plan, Rock Buoy",
+   "link": "https://www.northyorks.gov.uk/sites/default/files/2026-03/Whitby%20Port%20Passage%20Plan_0.pdf",
+   "verdict": "agrees",
+   "minutes": {
+    "NW": 4,
+    "SE": 4
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks NE (41°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.4km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs NW and SE, 6° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 99% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "At the Whitby tide gauge (4km away) the model's high water is 19 min earlier than measured, over 53 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 9 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 3 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "pass",
+   "text": "3 of 3 other sources agree with the model within 30 minutes on both turns."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-27T22:18:51Z",
+ "stamp": "52a81424e4cc"
+}
