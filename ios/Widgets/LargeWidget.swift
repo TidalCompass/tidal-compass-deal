@@ -153,15 +153,19 @@ struct PlaceColumn: View {
     var body: some View {
         let h = f.conditions(at: at), (icon, word) = WeatherIcon.symbol(h), tidal = !seaOnly && hasTide
         VStack(alignment: .leading, spacing: 4) {
-            Text(seaOnly ? "\(f.name) · Sea" : "\(f.name) · \(word)").font(.system(size: 15)).lineLimit(1).minimumScaleFactor(0.7)
+            HStack(spacing: 4) {
+                // Medium widget: the water temperature takes the weather word's place (the icon shows the weather).
+                Text(seaOnly ? "\(f.name) · Sea" : water ? f.name : "\(f.name) · \(word)").font(.system(size: 15)).lineLimit(1).minimumScaleFactor(0.7)
+                if water, let w = f.coldestWater(on: at) {
+                    Spacer(minLength: 2)
+                    HStack(spacing: 2) { Image(systemName: "water.waves"); Text(Units.celsius(w)) }.font(.system(size: 13)).lineLimit(1).fixedSize()
+                        .accessibilityElement(children: .ignore).accessibilityLabel("Water \(Units.celsius(w))")
+                }
+            }
             HStack(spacing: 8) {
                 Image(systemName: seaOnly ? "water.waves" : icon).font(.system(size: 26)).symbolRenderingMode(.monochrome)
                 Text(seaOnly ? (h?.waveMaxM.map { "<" + Units.waves($0) } ?? "–") : (h?.airC.map(Units.celsius) ?? "–"))
                     .font(.system(size: 30, weight: .bold)).lineLimit(1).minimumScaleFactor(0.6)
-                if water, let w = f.coldestWater(on: at) {
-                    HStack(spacing: 2) { Image(systemName: "water.waves"); Text(Units.celsius(w)) }.font(.system(size: 13)).lineLimit(1).fixedSize()
-                        .accessibilityElement(children: .ignore).accessibilityLabel("Water \(Units.celsius(w))")
-                }
             }
             if tidal { TideCurve(f: f, now: at).frame(height: 24) } else { WaveLine().frame(height: 24) }
             Group {
@@ -392,7 +396,7 @@ struct MediumWidgetView: View {
         HStack(spacing: 10) {
             PlaceColumn(f: f, at: at, water: true)
             .frame(width: 128, alignment: .leading)
-            LargeScene(f: f, at: at, compact: true)
+            LargeScene(f: f, at: at, compact: true, tiny: true)
         }
         .foregroundStyle(Theme.navy)
     }
