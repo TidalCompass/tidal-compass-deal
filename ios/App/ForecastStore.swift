@@ -31,6 +31,8 @@ final class ForecastStore {
         guard key != beach else { return }
         beach = key
         forecast = client.cached(key)
+        // Always: refresh() only tells the widgets about newer data, so going back to a saved beach left them on the last one.
+        WidgetCenter.shared.reloadAllTimelines()
         await refresh()
     }
 

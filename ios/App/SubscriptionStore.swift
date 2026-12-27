@@ -21,9 +21,15 @@ final class SubscriptionStore {
                 await self?.refreshEntitlement()
             }
         }
-        do { products = try await Product.products(for: Self.productIDs).sorted { $0.price < $1.price } }
-        catch { products = [] }
+        await loadProducts()
         await refreshEntitlement()
+    }
+
+    /// Prices from Apple, asked for only while there are none: at launch, when the app comes back to the front and when the
+    /// paywall opens, so opening the app without a signal doesn't leave subscriptions unavailable until a restart.
+    func loadProducts() async {
+        guard products.isEmpty, let found = try? await Product.products(for: Self.productIDs), !found.isEmpty else { return }
+        products = found.sorted { $0.price < $1.price }
     }
 
     func refreshEntitlement() async {

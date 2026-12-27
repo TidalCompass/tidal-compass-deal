@@ -45,6 +45,7 @@ struct PaywallView: View {
             .foregroundStyle(Theme.navy)
             .background(Theme.tideSchoolYellow.ignoresSafeArea())
             .closeBox { dismiss() }
+            .task { await store.loadProducts() }
         }
     }
 }

@@ -69,7 +69,7 @@ struct ContentView: View {
             if !Task.isCancelled, let n = store.forecast?.name { Counts.count("Beach", n) }
         }
         .onChange(of: phase) { old, p in
-            if p == .active { shown = Date(); if !showSafety { Counts.visit() }; Task { await store.refresh(); await checkSurge() } }
+            if p == .active { shown = Date(); if !showSafety { Counts.visit() }; Task { await store.refresh(); await checkSurge() }; Task { await subscription.loadProducts() } }
             if old == .background, p != .background { openNearest() }   // opened again after being away
         }
         .onAppear { openNearest() }
