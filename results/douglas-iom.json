@@ -1,0 +1,123 @@
+{
+ "key": "douglas-iom",
+ "name": "Douglas",
+ "area": "Isle of Man",
+ "version": 1,
+ "place": {
+  "lat": 54.15885,
+  "lon": -4.47486,
+  "beach": "Douglas Beach",
+  "faces": 117,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1312&TILECOL=1997&I=81&J=68",
+  "lat": 54.14865,
+  "lon": -4.45455,
+  "faces": 117,
+  "left": "NE",
+  "right": "SW",
+  "vmax": 0.91,
+  "axis": 44,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.8,
+  "right": 1.5
+ },
+ "gauge": {
+  "name": "Port Erin",
+  "km": 21,
+  "model_minus_measured": -1
+ },
+ "slack": [
+  {
+   "to": "NE",
+   "after_hw": -6.01,
+   "earliest": -6.25,
+   "latest": -5.83,
+   "text": "HW-6h00"
+  },
+  {
+   "to": "SW",
+   "after_hw": -0.19,
+   "earliest": -0.32,
+   "latest": -0.1,
+   "text": "HW-0h11"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "NE": 4,
+    "SW": 2
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "NE": 29,
+    "SW": 33
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks ESE (117°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.7km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs NE and SW, 17° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 99% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Port Erin tide gauge (21km away) the model's high water is 1 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 4 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 4 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-28T23:17:52Z",
+ "stamp": "f9385a474ff6"
+}

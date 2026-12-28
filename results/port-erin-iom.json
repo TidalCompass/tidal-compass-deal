@@ -1,0 +1,130 @@
+{
+ "key": "port-erin-iom",
+ "name": "Port Erin",
+ "area": "Isle of Man",
+ "version": 1,
+ "place": {
+  "lat": 54.08574,
+  "lon": -4.76036,
+  "beach": "Port Erin Beach",
+  "faces": 275,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1313&TILECOL=1993&I=134&J=148",
+  "lat": 54.08108,
+  "lon": -4.78788,
+  "faces": 275,
+  "left": "SSW",
+  "right": "NNE",
+  "vmax": 0.61,
+  "axis": 203,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.1,
+  "right": 1.2
+ },
+ "gauge": {
+  "name": "Port Erin",
+  "km": 1,
+  "model_minus_measured": -1
+ },
+ "slack": [
+  {
+   "to": "SSW",
+   "after_hw": 5.88,
+   "earliest": 5.57,
+   "latest": 6.3,
+   "text": "HW+5h53"
+  },
+  {
+   "to": "NNE",
+   "after_hw": -0.13,
+   "earliest": -0.28,
+   "latest": 0.15,
+   "text": "HW-0h08"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "no match",
+   "minutes": null
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "disagrees",
+   "minutes": {
+    "SSW": 52,
+    "NNE": 90
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Visit My Harbour, Calf Sound",
+   "link": "https://visitmyharbour.com/harbours/wales-nw-england/port-erin/expanded.asp",
+   "verdict": "disagrees",
+   "minutes": {
+    "NNE": 94,
+    "SSW": 125
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks W (275°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.9km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs SSW and NNE, 18° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 94% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Port Erin tide gauge (1km away) the model's high water is 1 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 5 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "look",
+   "text": "Slack water at the 2 nearest cells is a different pattern altogether."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "fail",
+   "text": "0 of 3 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
+  }
+ ],
+ "status": "stopped",
+ "at": "2026-12-28T23:49:45Z",
+ "stamp": "779add59a662"
+}
