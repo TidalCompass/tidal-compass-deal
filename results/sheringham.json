@@ -18,33 +18,33 @@
   "faces": 7,
   "left": "W",
   "right": "E",
-  "vmax": 0.84,
+  "vmax": 0.86,
   "axis": 276,
   "streams": true
  },
  "speed": {
   "left": 1.4,
-  "right": 1.6
+  "right": 1.7
  },
  "gauge": {
   "name": "Cromer",
   "km": 6,
-  "model_minus_measured": -2
+  "model_minus_measured": -6
  },
  "slack": [
   {
    "to": "W",
-   "after_hw": 3.29,
+   "after_hw": 3.31,
    "earliest": 3.13,
-   "latest": 3.47,
-   "text": "HW+3h17"
+   "latest": 3.58,
+   "text": "HW+3h19"
   },
   {
    "to": "E",
-   "after_hw": -2.71,
-   "earliest": -3.0,
-   "latest": -2.52,
-   "text": "HW-2h43"
+   "after_hw": -2.69,
+   "earliest": -3.12,
+   "latest": -2.37,
+   "text": "HW-2h41"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "W": -24,
-    "E": -21
+    "W": -23,
+    "E": -20
    }
   },
   {
@@ -65,8 +65,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "W": -16,
-    "E": -9
+    "W": -13,
+    "E": -6
    }
   },
   {
@@ -75,8 +75,18 @@
    "link": "https://finstrokes.com/shore-dive/sheringham-gullies",
    "verdict": "disagrees",
    "minutes": {
-    "W": 76,
-    "E": 150
+    "W": 80,
+    "E": 151
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Overstrand to Walcott coastal strategy: turns about half way between high and low water",
+   "link": "https://www.north-norfolk.gov.uk/media/3136/coastal_environment_013_2.pdf",
+   "verdict": "agrees",
+   "minutes": {
+    "E": 25,
+    "W": 14
    }
   }
  ],
@@ -104,7 +114,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Cromer tide gauge (6km away) the model's high water is 2 min earlier than measured, over 54 tides."
+   "text": "At the Cromer tide gauge (6km away) the model's high water is 6 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -114,7 +124,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 1 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -124,10 +134,10 @@
   {
    "name": "Slack water double-checked",
    "state": "fail",
-   "text": "2 of 3 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
+   "text": "3 of 4 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
   }
  ],
  "status": "stopped",
- "at": "2026-12-25T18:53:21Z",
- "stamp": "e866cb9f76c9"
+ "at": "2026-12-28T21:10:07Z",
+ "stamp": "700b7902d221"
 }

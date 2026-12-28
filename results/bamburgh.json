@@ -29,22 +29,22 @@
  "gauge": {
   "name": "North Shields",
   "km": 69,
-  "model_minus_measured": -26
+  "model_minus_measured": -19
  },
  "slack": [
   {
    "to": "NW",
-   "after_hw": 2.03,
-   "earliest": 1.77,
-   "latest": 2.28,
-   "text": "HW+2h02"
+   "after_hw": 1.97,
+   "earliest": 1.82,
+   "latest": 2.2,
+   "text": "HW+1h58"
   },
   {
    "to": "SE",
-   "after_hw": -4.29,
-   "earliest": -4.63,
-   "latest": -4.02,
-   "text": "HW-4h17"
+   "after_hw": -4.36,
+   "earliest": -4.68,
+   "latest": -4.07,
+   "text": "HW-4h21"
   }
  ],
  "basis": "the model's high water here",
@@ -55,7 +55,7 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "NW": -28,
+    "NW": -29,
     "SE": -35
    }
   },
@@ -66,7 +66,7 @@
    "verdict": "agrees",
    "minutes": {
     "NW": 4,
-    "SE": 1
+    "SE": 0
    }
   },
   {
@@ -75,8 +75,18 @@
    "link": "https://www.visitmyharbour.com/harbours/north-east-england/farne-islands-lindisfarne/expanded.asp",
    "verdict": "disagrees",
    "minutes": {
-    "SE": -100,
-    "NW": -104
+    "SE": -103,
+    "NW": -105
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Divernet, wreck of the Acclivity: slack about 2 hours after high and low water (directions from the models)",
+   "link": "https://divernet.com/scuba-diving/wreck-tours/wreck-tour-97-the-acclivity/",
+   "verdict": "agrees",
+   "minutes": {
+    "NW": -1,
+    "SE": -9
    }
   }
  ],
@@ -104,7 +114,7 @@
   {
    "name": "High water v measured",
    "state": "look",
-   "text": "At the North Shields tide gauge (69km away) the model's high water is 26 min earlier than measured, over 54 tides."
+   "text": "At the North Shields tide gauge (69km away) the model's high water is 19 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -114,7 +124,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 4 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 7 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -124,10 +134,10 @@
   {
    "name": "Slack water double-checked",
    "state": "fail",
-   "text": "1 of 3 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
+   "text": "2 of 4 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
   }
  ],
  "status": "stopped",
- "at": "2026-12-27T20:57:19Z",
- "stamp": "d0b8ac047c63"
+ "at": "2026-12-28T20:43:42Z",
+ "stamp": "7c0e8010cbd4"
 }

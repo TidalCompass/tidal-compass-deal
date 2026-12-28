@@ -18,7 +18,7 @@
   "faces": 67,
   "left": "WNW",
   "right": "ESE",
-  "vmax": 0.26,
+  "vmax": 0.27,
   "axis": 294,
   "streams": true
  },
@@ -29,22 +29,22 @@
  "gauge": {
   "name": "Leith",
   "km": 42,
-  "model_minus_measured": -27
+  "model_minus_measured": -24
  },
  "slack": [
   {
    "to": "WNW",
-   "after_hw": 4.18,
+   "after_hw": 4.2,
    "earliest": 4.0,
-   "latest": 4.43,
-   "text": "HW+4h11"
+   "latest": 4.4,
+   "text": "HW+4h12"
   },
   {
    "to": "ESE",
-   "after_hw": -2.0,
-   "earliest": -2.25,
-   "latest": -1.75,
-   "text": "HW-2h00"
+   "after_hw": -2.02,
+   "earliest": -2.49,
+   "latest": -1.78,
+   "text": "HW-2h01"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +55,18 @@
    "link": null,
    "verdict": "disagrees",
    "minutes": {
-    "WNW": 73,
+    "WNW": 74,
     "ESE": 78
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "North Sea Pilot, Part II (out of copyright), Fast Castle to the Bass",
+   "link": "https://archive.org/details/northseapilotpt02deptgoog",
+   "verdict": "disagrees",
+   "minutes": {
+    "ESE": 64,
+    "WNW": 66
    }
   }
  ],
@@ -79,12 +89,12 @@
   {
    "name": "Regular tide",
    "state": "pass",
-   "text": "The regular tide explains 93% of the stream; the rest is weather."
+   "text": "The regular tide explains 94% of the stream; the rest is weather."
   },
   {
    "name": "High water v measured",
    "state": "look",
-   "text": "At the Leith tide gauge (42km away) the model's high water is 27 min earlier than measured, over 54 tides."
+   "text": "At the Leith tide gauge (42km away) the model's high water is 24 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -94,7 +104,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 7 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 6 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -103,11 +113,11 @@
   },
   {
    "name": "Slack water double-checked",
-   "state": "look",
-   "text": "0 of 1 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "state": "fail",
+   "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
   }
  ],
- "status": "waiting",
- "at": "2026-12-27T19:59:07Z",
- "stamp": "003b0407f8ec"
+ "status": "stopped",
+ "at": "2026-12-28T20:29:24Z",
+ "stamp": "a06f5aed31f2"
 }
