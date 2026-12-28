@@ -1,0 +1,128 @@
+{
+ "key": "skerries",
+ "name": "Skerries",
+ "area": "Dublin",
+ "version": 1,
+ "place": {
+  "lat": 53.5743,
+  "lon": -6.1015,
+  "beach": "South Beach",
+  "faces": 72,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1323&TILECOL=1978&I=178&J=122",
+  "lat": 53.56757,
+  "lon": -6.09091,
+  "faces": 72,
+  "left": "NNW",
+  "right": "SSE",
+  "vmax": 0.54,
+  "axis": 329,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.0,
+  "right": 1.0
+ },
+ "slack": [
+  {
+   "to": "NNW",
+   "after_hw": 4.89,
+   "earliest": 4.6,
+   "latest": 5.1,
+   "text": "HW+4h54"
+  },
+  {
+   "to": "SSE",
+   "after_hw": -1.39,
+   "earliest": -1.72,
+   "latest": -1.22,
+   "text": "HW-1h24"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "NNW": -6,
+    "SSE": -6
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "NNW": 0,
+    "SSE": 4
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, Skerries, close inshore",
+   "link": "https://eoceanic.com/sailing/harbours/79/resources/",
+   "verdict": "disagrees",
+   "minutes": {
+    "SSE": -29,
+    "NNW": -73
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks ENE (72°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.0km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs NNW and SSE, 13° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 98% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "No open tide gauge close enough to test the model's high water."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 16 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "fail",
+   "text": "2 of 3 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
+  }
+ ],
+ "status": "stopped",
+ "at": "2026-12-28T16:59:00Z",
+ "stamp": "5bba40f7bf78"
+}
