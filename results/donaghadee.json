@@ -1,0 +1,143 @@
+{
+ "key": "donaghadee",
+ "name": "Donaghadee",
+ "area": "Ards and North Down",
+ "version": 1,
+ "place": {
+  "lat": 54.6434,
+  "lon": -5.5375,
+  "beach": null,
+  "faces": 33,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1302&TILECOL=1985&I=63&J=126",
+  "lat": 54.64865,
+  "lon": -5.51515,
+  "faces": 33,
+  "left": "N",
+  "right": "S",
+  "vmax": 0.85,
+  "axis": 354,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.7,
+  "right": 1.6
+ },
+ "gauge": {
+  "name": "Bangor",
+  "km": 9,
+  "model_minus_measured": -13
+ },
+ "slack": [
+  {
+   "to": "N",
+   "after_hw": -1.06,
+   "earliest": -1.3,
+   "latest": -0.7,
+   "text": "HW-1h04"
+  },
+  {
+   "to": "S",
+   "after_hw": 5.05,
+   "earliest": 4.72,
+   "latest": 5.65,
+   "text": "HW+5h03"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "N": -10,
+    "S": -5
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "N": -9,
+    "S": -16
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, Donaghadee Sound",
+   "link": "https://www.eoceanic.com/sailing/routes/65/donaghadee_sound",
+   "verdict": "agrees",
+   "minutes": {
+    "S": 14,
+    "N": 10
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Oileáin island guide, Donaghadee Sound",
+   "link": "https://oileain.online/viewdownload-oileain/",
+   "verdict": "agrees",
+   "minutes": {
+    "S": -3,
+    "N": -11
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks NNE (33°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.6km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "look",
+   "text": "The stream runs N and S, 51° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 99% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "pass",
+   "text": "At the Bangor tide gauge (9km away) the model's high water is 13 min earlier than measured, over 54 tides."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 0 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 3 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "pass",
+   "text": "4 of 4 other sources agree with the model within 30 minutes on both turns."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-28T16:02:07Z",
+ "stamp": "c1d7e855db78"
+}
