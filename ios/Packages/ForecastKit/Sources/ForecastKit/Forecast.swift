@@ -103,7 +103,7 @@ public struct HourlyConditions: Codable, Sendable, Equatable {
     public let levelM: Double?
     /// Along-shore stream, m/s; + = towards `StreamSides.left`.
     public let streamMs: Double?
-    /// Largest wave someone will meet (Met Office VCMX). Always show this one, with the most common wave and the period (`swellSize`).
+    /// Largest wave someone will meet (Met Office VCMX). Always show this one, with the significant height and the period (`swellSize`).
     public let waveMaxM: Double?
     public let waveSigM: Double?
     public let wavePeriodS: Double?
@@ -122,7 +122,7 @@ public struct HourlyConditions: Codable, Sendable, Equatable {
     public let visibilityKm: Double?
     public let waterC: Double?
 
-    /// "1-3ft": the most common wave, then the largest. nil without a wave forecast.
+    /// "2-3ft": the significant wave height official forecasts give, then the largest. nil without a wave forecast.
     public var swellSize: String? { waveMaxM.map { Units.swellRange(maxM: $0, sigM: waveSigM) } }
 }
 

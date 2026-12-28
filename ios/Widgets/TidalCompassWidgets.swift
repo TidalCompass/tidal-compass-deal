@@ -81,7 +81,7 @@ struct NowWidgetView: View {
             }
             if wind, let h = f.conditions(at: entry.date) {
                 if let k = h.windKmh, let d = h.windFromDeg { line("Wind", "\(Units.compass(d)) \(Units.knots(fromKmh: k))") }
-                if let size = h.swellSize { line("Swell", size + (h.wavePeriodS.map { " @" + Units.seconds($0) } ?? "")) }   // same as the Swell badge: "2-5ft @6s" (most common, then largest; William, 28 Dec)
+                if let size = h.swellSize { line("Swell", size + (h.wavePeriodS.map { " @" + Units.seconds($0) } ?? "")) }   // same as the Swell badge: "3-5ft @6s" (official forecast height, then largest; William, 28 Dec)
             }
         }
         .font(.caption)
