@@ -3618,5 +3618,9 @@ if (window.webkit?.messageHandlers?.tc) window.tcApp = { time: t => { sel = t; r
   // The water quality pop-up as the web shows it once the live reports are in: its title and the sheet's HTML.
   // The ☰ menu's pages (About, Data & safety, Feedback), opened in the app's own panel with the web's words and forms.
   menu: k => { if (k === "datasafety") showDataSafety(); else $("menu").querySelector(`[data-menu="${k}"]`)?.click(); },
-  water: async () => { await loadWq(); openWater(); $("sheet").hidden = true; return { title: "Water quality", when: "", parts: [$("sheetBody").innerHTML], disc: null }; } };
+  water: async () => { await loadWq(); openWater(); $("sheet").hidden = true; return { title: "Water quality", when: "", parts: [$("sheetBody").innerHTML], disc: null }; },
+  // The share button: the same picture as the web's, handed to the app's own share sheet (William, 28 Dec 2026).
+  share: async () => { const blob = await shareCard(); if (!blob) return null; const T = viewAt();
+    const img = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
+    return { img, text: `The sea at ${BEACH.place}, ${F_DAY.format(new Date(T))} ${clock(T)}. Full forecast: ${APP_URL}` }; } };
 }
