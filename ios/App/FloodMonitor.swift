@@ -127,6 +127,19 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
         }
     }
 
+    /// The answer to requestState (and to each crossing): inside a place circle counts as arriving there. One rising tide
+    /// warns once within 1km (lastWarned), and a timed alert keeps its id, so a crossing reported twice warns once.
+    func locationManager(_ manager: CLLocationManager, didDetermineState state: CLRegionState, for region: CLRegion) {
+        guard enabled, state == .inside, let r = region as? CLCircularRegion, r.identifier != refreshID else { return }
+        log.info("already inside \(r.identifier)")
+        background { done in
+            Task {
+                await self.entered(r)
+                done()
+            }
+        }
+    }
+
     func locationManager(_ manager: CLLocationManager, didExitRegion region: CLRegion) {
         if region.identifier == refreshID {
             manager.requestLocation()   // re-pick the nearest places
@@ -149,6 +162,9 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
             region.notifyOnEntry = true
             region.notifyOnExit = true
             manager.startMonitoring(for: region)
+            // iOS reports only crossing INTO a circle: someone already inside when it starts being watched (in the car
+            // park, say) would never get one. So ask once, and treat "inside" like arriving (simulator test 28 Dec).
+            manager.requestState(for: region)
         }
         // The re-pick circle reaches about halfway to the farthest watched spot (at least 2km, at most 20km).
         let reach = min(20_000, max(2_000, (near.last?.metres ?? 20_000) / 2))
