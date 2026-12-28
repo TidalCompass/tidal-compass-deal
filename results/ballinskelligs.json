@@ -1,0 +1,49 @@
+{
+ "key": "ballinskelligs",
+ "name": "Ballinskelligs",
+ "area": "Kerry",
+ "version": 1,
+ "place": {
+  "lat": 51.8215,
+  "lon": -10.272,
+  "beach": "Ballinskelligs Beach",
+  "faces": 87,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1356&TILECOL=1931&I=118&J=54",
+  "lat": 51.82432,
+  "lon": -10.24242,
+  "faces": 87,
+  "left": "NNE",
+  "right": "SSW",
+  "vmax": 0.04,
+  "axis": 16,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.1,
+  "right": 0.1
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks E (87°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 2.1km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.07kn (0.08kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "nostreams",
+ "at": "2026-12-28T04:00:03Z",
+ "stamp": "9e0b412f4d53"
+}

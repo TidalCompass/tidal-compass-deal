@@ -1,0 +1,49 @@
+{
+ "key": "owenahincha",
+ "name": "Owenahincha",
+ "area": "Cork",
+ "version": 1,
+ "place": {
+  "lat": 51.5665,
+  "lon": -9.0003,
+  "beach": "Ownahincha Strand (West)",
+  "faces": 184,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1361&TILECOL=1945&I=153&J=43",
+  "lat": 51.55405,
+  "lon": -9,
+  "faces": 184,
+  "left": "E",
+  "right": "W",
+  "vmax": 0.1,
+  "axis": 87,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.2,
+  "right": 0.2
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks S (184°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.4km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "look",
+   "text": "Strongest tidal stream is only 0.18kn (0.62kn in a second model), but the second model is stronger."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-28T03:44:29Z",
+ "stamp": "02c1ff9b38a7"
+}
