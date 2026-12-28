@@ -1,0 +1,49 @@
+{
+ "key": "dublin",
+ "name": "Dublin",
+ "area": "Dublin",
+ "version": 1,
+ "place": {
+  "lat": 53.3294,
+  "lon": -6.2085,
+  "beach": "Sandymount Strand",
+  "faces": 75,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1328&TILECOL=1977&I=170&J=31",
+  "lat": 53.32432,
+  "lon": -6.18182,
+  "faces": 75,
+  "left": "WNW",
+  "right": "ESE",
+  "vmax": 0.06,
+  "axis": 300,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.1,
+  "right": 0.1
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks ENE (75°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.9km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.11kn (0.24kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "nostreams",
+ "at": "2026-12-27T23:51:22Z",
+ "stamp": "4fde25a387a5"
+}

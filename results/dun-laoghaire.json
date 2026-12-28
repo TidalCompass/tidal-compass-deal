@@ -1,0 +1,128 @@
+{
+ "key": "dun-laoghaire",
+ "name": "Dún Laoghaire",
+ "area": "Dublin",
+ "version": 1,
+ "place": {
+  "lat": 53.2971,
+  "lon": -6.159,
+  "beach": "Seapoint",
+  "faces": 33,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1328&TILECOL=1978&I=2&J=97",
+  "lat": 53.31081,
+  "lon": -6.15152,
+  "faces": 33,
+  "left": "WNW",
+  "right": "ESE",
+  "vmax": 0.17,
+  "axis": 292,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.3,
+  "right": 0.3
+ },
+ "slack": [
+  {
+   "to": "WNW",
+   "after_hw": 5.23,
+   "earliest": 4.9,
+   "latest": 5.78,
+   "text": "HW+5h14"
+  },
+  {
+   "to": "ESE",
+   "after_hw": -1.01,
+   "earliest": -1.37,
+   "latest": -0.58,
+   "text": "HW-1h01"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "WNW": 7,
+    "ESE": 9
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "disagrees",
+   "minutes": {
+    "WNW": 68,
+    "ESE": 68
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, Dalkey Sound and the south of Dublin Bay",
+   "link": "https://eoceanic.com/sailing/routes/11/dublin_to_kiliney_bay_via_dalkey_sound",
+   "verdict": "roughly",
+   "minutes": {
+    "WNW": -35,
+    "ESE": -25
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks NNE (33°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.6km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs WNW and ESE, 11° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 87% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "No open tide gauge close enough to test the model's high water."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 4 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 30 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "1 of 3 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-28T00:04:10Z",
+ "stamp": "cdb1d1dec37d"
+}
