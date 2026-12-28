@@ -1966,7 +1966,7 @@ async function risingWarn() {
     if (!(await inFloodPlace(lat, lon, acc) && await floodRising(lat, lon))) continue;
     // The high water: the forecast's own for the selected location, otherwise read from the model where the phone is.
     const hw = (name ? tidesOf().find(p => p.k > 0 && p.t > Date.now())?.t : null) ?? await floodHigh(floodCell).catch(() => null) ?? tidesOf().find(p => p.k > 0 && p.t > Date.now())?.t;
-    const t = hw ?? Date.now() + 6 * HOUR, k = floodKey(name); if (sameTide(k, t)) continue;
+    const t = hw ?? Date.now() + 6 * HOUR, k = floodKey(name); if (sameTide(k, t) || sameTide(floodKey(null), t)) continue;   // the alert where the phone is covers a selected place too
     try { localStorage.setItem(k, String(t)); } catch {}
     // William's words (28 Dec 2026): until when it rises, so people know when the danger passes; "about", as the model can run early or late.
     return { kind: "rising", text: `The tide${name ? " at " + name : ""} is rising${hw ? ` until high tide at about ${clock(hw)}` : ""}. If you are on the beach there is a risk of getting cut off by the tide.`, shut: () => {} }; }

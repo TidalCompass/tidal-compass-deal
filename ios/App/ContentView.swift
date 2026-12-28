@@ -210,6 +210,8 @@ struct ContentView: View {
         let key = "floodShownHW-" + f.beach, h = (high ?? Date().addingTimeInterval(6 * 3600)).timeIntervalSince1970
         let saved = UserDefaults.standard.double(forKey: key)
         if saved > 0, abs(saved - h) < FloodWarning.sameTide { return }
+        if await FloodMonitor.alreadyWarned(high) { return }   // the alert where the phone is covers a selected beach too
+        if UserDefaults.standard.double(forKey: key) == h { return }
         UserDefaults.standard.set(h, forKey: key)
         show(.init(kind: .rising, text: FloodWarning.text(at: f.name, highWater: high.map { Units.clock($0, in: f.zone) })))
     }
