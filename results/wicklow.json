@@ -1,0 +1,128 @@
+{
+ "key": "wicklow",
+ "name": "Wicklow",
+ "area": "Wicklow",
+ "version": 1,
+ "place": {
+  "lat": 52.9917,
+  "lon": -6.0471,
+  "beach": null,
+  "faces": 73,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1334&TILECOL=1979&I=99&J=136",
+  "lat": 52.98649,
+  "lon": -6.0303,
+  "faces": 73,
+  "left": "NW",
+  "right": "SE",
+  "vmax": 0.31,
+  "axis": 312,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.6,
+  "right": 0.6
+ },
+ "slack": [
+  {
+   "to": "NW",
+   "after_hw": 3.91,
+   "earliest": 3.38,
+   "latest": 4.3,
+   "text": "HW+3h55"
+  },
+  {
+   "to": "SE",
+   "after_hw": -2.32,
+   "earliest": -2.77,
+   "latest": -2.0,
+   "text": "HW-2h19"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "NW": -2,
+    "SE": -7
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "NW": -4,
+    "SE": 3
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, Dalkey Island to Wicklow Head",
+   "link": "https://api.eoceanic.com/sailing/harbours/50/resources",
+   "verdict": "disagrees",
+   "minutes": {
+    "NW": -60,
+    "SE": -74
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks ENE (73°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.3km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs NW and SE, 31° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 99% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "No open tide gauge close enough to test the model's high water."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 3 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 1 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "fail",
+   "text": "2 of 3 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
+  }
+ ],
+ "status": "stopped",
+ "at": "2026-12-28T00:47:20Z",
+ "stamp": "b45b889d38f2"
+}
