@@ -1,0 +1,108 @@
+{
+ "key": "belderra-strand",
+ "name": "Belderra Strand",
+ "area": "Mayo",
+ "version": 1,
+ "place": {
+  "lat": 54.2105,
+  "lon": -10.062,
+  "beach": "Belderra Strand",
+  "faces": 316,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1310&TILECOL=1933&I=48&J=244",
+  "lat": 54.21621,
+  "lon": -10.09091,
+  "faces": 316,
+  "left": "SSW",
+  "right": "NNE",
+  "vmax": 0.29,
+  "axis": 202,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.6,
+  "right": 0.5
+ },
+ "slack": [
+  {
+   "to": "SSW",
+   "after_hw": 5.57,
+   "earliest": 1.1,
+   "latest": 11.47,
+   "text": "HW+5h34"
+  },
+  {
+   "to": "NNE",
+   "after_hw": -0.86,
+   "earliest": -2.47,
+   "latest": 2.97,
+   "text": "HW-0h52"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "disagrees",
+   "minutes": {
+    "SSW": -34,
+    "NNE": -65
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks NW (316°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 2.0km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs SSW and NNE, 24° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "fail",
+   "text": "The regular tide explains 60% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "No open tide gauge close enough to test the model's high water."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "look",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 20 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "look",
+   "text": "Slack water at the 2 nearest cells is within 32 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "0 of 1 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "stopped",
+ "at": "2026-12-28T10:01:08Z",
+ "stamp": "916655bca2b3"
+}

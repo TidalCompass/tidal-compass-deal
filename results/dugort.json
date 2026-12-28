@@ -1,0 +1,49 @@
+{
+ "key": "dugort",
+ "name": "Dugort (Achill)",
+ "area": "Mayo",
+ "version": 1,
+ "place": {
+  "lat": 54.0123,
+  "lon": -10.0235,
+  "beach": "Doogort Beach",
+  "faces": 346,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1314&TILECOL=1933&I=224&J=160",
+  "lat": 54.02703,
+  "lon": -10.0303,
+  "faces": 346,
+  "left": "W",
+  "right": "E",
+  "vmax": 0.12,
+  "axis": 272,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.2,
+  "right": 0.2
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks NNW (346°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.7km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "look",
+   "text": "Strongest tidal stream is only 0.22kn (0.37kn in a second model), but the second model is stronger."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-28T09:33:47Z",
+ "stamp": "95de5833e8e8"
+}

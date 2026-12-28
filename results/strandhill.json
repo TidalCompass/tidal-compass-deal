@@ -1,0 +1,49 @@
+{
+ "key": "strandhill",
+ "name": "Strandhill",
+ "area": "Sligo",
+ "version": 1,
+ "place": {
+  "lat": 54.2704,
+  "lon": -8.6099,
+  "beach": "Strandhill beach",
+  "faces": 299,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1309&TILECOL=1950&I=21&J=163",
+  "lat": 54.28378,
+  "lon": -8.60606,
+  "faces": 299,
+  "left": "WNW",
+  "right": "ESE",
+  "vmax": 0.09,
+  "axis": 295,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.2,
+  "right": 0.2
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks WNW (299°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.5km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.18kn (0.10kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "nostreams",
+ "at": "2026-12-28T10:18:17Z",
+ "stamp": "b675cf5a77f9"
+}

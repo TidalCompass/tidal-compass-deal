@@ -1,0 +1,49 @@
+{
+ "key": "lackan-bay",
+ "name": "Lackan Bay",
+ "area": "Mayo",
+ "version": 1,
+ "place": {
+  "lat": 54.27573,
+  "lon": -9.255,
+  "beach": "Lacken Strand",
+  "faces": 38,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1309&TILECOL=1943&I=47&J=230",
+  "lat": 54.27027,
+  "lon": -9.21212,
+  "faces": 38,
+  "left": "N",
+  "right": "S",
+  "vmax": 0.11,
+  "axis": 354,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.2,
+  "right": 0.2
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks NE (38°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 2.8km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.22kn (0.28kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "nostreams",
+ "at": "2026-12-28T10:05:55Z",
+ "stamp": "29ae7c6b6dbb"
+}
