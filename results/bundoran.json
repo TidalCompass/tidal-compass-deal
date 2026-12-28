@@ -1,0 +1,49 @@
+{
+ "key": "bundoran",
+ "name": "Bundoran",
+ "area": "Donegal",
+ "version": 1,
+ "place": {
+  "lat": 54.4832,
+  "lon": -8.2791,
+  "beach": "Bundoran beach",
+  "faces": 280,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1305&TILECOL=1953&I=135&J=173",
+  "lat": 54.48649,
+  "lon": -8.30303,
+  "faces": 280,
+  "left": "W",
+  "right": "E",
+  "vmax": 0.05,
+  "axis": 261,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.1,
+  "right": 0.1
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks W (280°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.6km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.11kn (0.18kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "nostreams",
+ "at": "2026-12-28T11:27:18Z",
+ "stamp": "c039b4d2c1b4"
+}

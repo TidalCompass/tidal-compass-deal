@@ -1,0 +1,49 @@
+{
+ "key": "dooey",
+ "name": "Dooey",
+ "area": "Donegal",
+ "version": 1,
+ "place": {
+  "lat": 54.87045,
+  "lon": -8.38443,
+  "beach": "Dooey",
+  "faces": 274,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1298&TILECOL=1952&I=126&J=59",
+  "lat": 54.86486,
+  "lon": -8.39394,
+  "faces": 274,
+  "left": "W",
+  "right": "E",
+  "vmax": 0.03,
+  "axis": 269,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.1,
+  "right": 0.1
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks W (274°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.9km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.07kn (0.19kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "nostreams",
+ "at": "2026-12-28T11:39:37Z",
+ "stamp": "686a6b1f773e"
+}

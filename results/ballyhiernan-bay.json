@@ -1,0 +1,118 @@
+{
+ "key": "ballyhiernan-bay",
+ "name": "Ballyhiernan Bay",
+ "area": "Donegal",
+ "version": 1,
+ "place": {
+  "lat": 55.2484,
+  "lon": -7.7088,
+  "beach": "The White Shore",
+  "faces": 345,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1290&TILECOL=1960&I=20&J=114",
+  "lat": 55.25676,
+  "lon": -7.72727,
+  "faces": 345,
+  "left": "WSW",
+  "right": "ENE",
+  "vmax": 0.37,
+  "axis": 256,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.7,
+  "right": 0.7
+ },
+ "slack": [
+  {
+   "to": "WSW",
+   "after_hw": 2.73,
+   "earliest": 2.38,
+   "latest": 3.33,
+   "text": "HW+2h44"
+  },
+  {
+   "to": "ENE",
+   "after_hw": -3.52,
+   "earliest": -3.82,
+   "latest": -2.88,
+   "text": "HW-3h31"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "WSW": 5,
+    "ENE": 9
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "WSW": 32,
+    "ENE": 28
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks NNW (345°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.5km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs WSW and ENE, 1° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 96% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "No open tide gauge close enough to test the model's high water."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 11 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 0 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-28T12:13:12Z",
+ "stamp": "9939ea4f0ad8"
+}
