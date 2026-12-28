@@ -71,6 +71,16 @@ final class WaterQualityTests: XCTestCase {
     }
 }
 
+/// Swell reads "official forecast height-largest" in feet, as on the web app's badge (William, 28 Dec 2026).
+final class SwellSizeTests: XCTestCase {
+    func testSwellRange() {
+        XCTAssertEqual(Units.swellRange(maxM: 0.9, sigM: 0.5), "2-3ft")
+        XCTAssertEqual(Units.swellRange(maxM: 4.5, sigM: 2.5), "8-15ft")
+        XCTAssertEqual(Units.swellRange(maxM: 0.9, sigM: nil), "2-3ft")
+        XCTAssertEqual(Units.swellRange(maxM: 0.2, sigM: 0.11), "<1ft")
+    }
+}
+
 /// US beaches show feet, °F, miles and mph in the wind's brackets; wind itself stays in knots (24 Dec 2026).
 final class ImperialUnitsTests: XCTestCase {
     func testImperial() {
