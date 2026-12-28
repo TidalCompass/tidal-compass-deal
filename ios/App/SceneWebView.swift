@@ -105,7 +105,10 @@ struct SceneWebView: UIViewRepresentable {
             }
             if d["share"] != nil {
                 guard let r = d["share"] as? [String: Any], let s = r["img"] as? String, let comma = s.firstIndex(of: ","),
-                      let data = Data(base64Encoded: String(s[s.index(after: comma)...])), let image = UIImage(data: data) else { return }
+                      let data = Data(base64Encoded: String(s[s.index(after: comma)...])), let image = UIImage(data: data) else {
+                    Self.present(alert: "Sorry, the picture couldn't be made. Please try again.")
+                    return
+                }
                 Self.present(items: [image, (r["text"] as? String) ?? ""])
                 return
             }
@@ -118,12 +121,24 @@ struct SceneWebView: UIViewRepresentable {
 
         /// The iPhone's share sheet, from whatever screen is on top.
         static func present(items: [Any]) {
-            guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first(where: { $0.activationState == .foregroundActive }),
-                  var top = scene.keyWindow?.rootViewController else { return }
-            while let next = top.presentedViewController { top = next }
+            guard let top = topController() else { return }
             let sheet = UIActivityViewController(activityItems: items, applicationActivities: nil)
             sheet.popoverPresentationController?.sourceView = top.view
             top.present(sheet, animated: true)
+        }
+
+        static func present(alert text: String) {
+            guard let top = topController() else { return }
+            let a = UIAlertController(title: nil, message: text, preferredStyle: .alert)
+            a.addAction(UIAlertAction(title: "OK", style: .default))
+            top.present(a, animated: true)
+        }
+
+        private static func topController() -> UIViewController? {
+            guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first(where: { $0.activationState == .foregroundActive }),
+                  var top = scene.keyWindow?.rootViewController else { return nil }
+            while let next = top.presentedViewController { top = next }
+            return top
         }
 
         /// Waits for the page: one that arrives while it loads is handed over when it has finished.
