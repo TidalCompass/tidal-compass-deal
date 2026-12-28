@@ -1,0 +1,49 @@
+{
+ "key": "lahinch",
+ "name": "Lahinch",
+ "area": "Clare",
+ "version": 1,
+ "place": {
+  "lat": 52.938,
+  "lon": -9.3567,
+  "beach": "Lahinch Beach",
+  "faces": 234,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1335&TILECOL=1941&I=30&J=207",
+  "lat": 52.91892,
+  "lon": -9.39394,
+  "faces": 234,
+  "left": "ENE",
+  "right": "WSW",
+  "vmax": 0.07,
+  "axis": 66,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.1,
+  "right": 0.1
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks SW (234°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "look",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 3.3km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.13kn (0.09kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-28T06:36:37Z",
+ "stamp": "b58e0bcfb006"
+}

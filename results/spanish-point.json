@@ -1,0 +1,49 @@
+{
+ "key": "spanish-point",
+ "name": "Spanish Point",
+ "area": "Clare",
+ "version": 1,
+ "place": {
+  "lat": 52.8389,
+  "lon": -9.4335,
+  "beach": "Spanish Point Beach",
+  "faces": 270,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1337&TILECOL=1940&I=109&J=86",
+  "lat": 52.83784,
+  "lon": -9.45455,
+  "faces": 270,
+  "left": "SW",
+  "right": "NE",
+  "vmax": 0.05,
+  "axis": 231,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.1,
+  "right": 0.1
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks W (270°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.4km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.09kn (0.15kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "nostreams",
+ "at": "2026-12-28T06:31:58Z",
+ "stamp": "05017c2b8977"
+}
