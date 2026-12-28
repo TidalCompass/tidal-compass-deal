@@ -18,33 +18,33 @@
   "faces": 338,
   "left": "WSW",
   "right": "ENE",
-  "vmax": 0.77,
+  "vmax": 0.81,
   "axis": 258,
   "streams": true
  },
  "speed": {
   "left": 1.2,
-  "right": 1.5
+  "right": 1.6
  },
  "gauge": {
   "name": "Llandudno",
   "km": 28,
-  "model_minus_measured": 0
+  "model_minus_measured": 1
  },
  "slack": [
   {
    "to": "WSW",
-   "after_hw": 0.12,
-   "earliest": 0.0,
-   "latest": 0.25,
-   "text": "HW+0h07"
+   "after_hw": 0.09,
+   "earliest": -0.03,
+   "latest": 0.23,
+   "text": "HW+0h05"
   },
   {
    "to": "ENE",
    "after_hw": -5.59,
    "earliest": -5.92,
    "latest": -5.42,
-   "text": "HW-5h36"
+   "text": "HW-5h35"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "WSW": 15,
-    "ENE": -4
+    "WSW": 14,
+    "ENE": -5
    }
   },
   {
@@ -65,8 +65,18 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "WSW": 28,
-    "ENE": 33
+    "WSW": 27,
+    "ENE": 34
+   }
+  },
+  {
+   "kind": "local",
+   "name": "Prestatyn Sailing Club, by email 28 December 2026 (directions from the models)",
+   "link": null,
+   "verdict": "disagrees",
+   "minutes": {
+    "WSW": 65,
+    "ENE": 79
    }
   }
  ],
@@ -94,7 +104,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Llandudno tide gauge (28km away) the model's high water is 0 min later than measured, over 53 tides."
+   "text": "At the Llandudno tide gauge (28km away) the model's high water is 1 min later than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -113,11 +123,11 @@
   },
   {
    "name": "Slack water double-checked",
-   "state": "look",
-   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "state": "fail",
+   "text": "1 of 3 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
   }
  ],
- "status": "waiting",
- "at": "2026-12-27T04:44:18Z",
- "stamp": "9bfb38666354"
+ "status": "stopped",
+ "at": "2026-12-28T20:13:44Z",
+ "stamp": "00c14bd37aac"
 }

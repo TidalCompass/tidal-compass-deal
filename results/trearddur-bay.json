@@ -24,27 +24,27 @@
  },
  "speed": {
   "left": 0.6,
-  "right": 0.4
+  "right": 0.5
  },
  "gauge": {
   "name": "Holyhead",
   "km": 4,
-  "model_minus_measured": -3
+  "model_minus_measured": -5
  },
  "slack": [
   {
    "to": "SE",
-   "after_hw": 0.23,
-   "earliest": -0.2,
-   "latest": 0.5,
-   "text": "HW+0h14"
+   "after_hw": 0.24,
+   "earliest": -0.18,
+   "latest": 0.48,
+   "text": "HW+0h15"
   },
   {
    "to": "NW",
-   "after_hw": 5.91,
-   "earliest": 5.58,
-   "latest": 6.22,
-   "text": "HW+5h54"
+   "after_hw": 5.97,
+   "earliest": 5.65,
+   "latest": 6.35,
+   "text": "HW+5h58"
   }
  ],
  "basis": "the model's high water here",
@@ -53,10 +53,10 @@
    "kind": "model",
    "name": "Iberia-Biscay-Ireland 2.5km",
    "link": null,
-   "verdict": "disagrees",
+   "verdict": "roughly",
    "minutes": {
     "SE": -26,
-    "NW": -61
+    "NW": -60
    }
   },
   {
@@ -65,8 +65,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "SE": 7,
-    "NW": 2
+    "SE": 8,
+    "NW": 5
    }
   },
   {
@@ -75,8 +75,18 @@
    "link": "https://issuu.com/pesdapress/docs/08stacks",
    "verdict": "roughly",
    "minutes": {
-    "NW": 55,
-    "SE": 4
+    "NW": 57,
+    "SE": 2
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Pesda Press, off Rhoscolyn",
+   "link": "http://www.pesdapress.com/pdfs/7_Rhoscolyn.pdf",
+   "verdict": "agrees",
+   "minutes": {
+    "SE": 17,
+    "NW": -3
    }
   }
  ],
@@ -104,7 +114,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Holyhead tide gauge (4km away) the model's high water is 3 min earlier than measured, over 54 tides."
+   "text": "At the Holyhead tide gauge (4km away) the model's high water is 5 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -119,15 +129,15 @@
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 25 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 24 min of this one."
   },
   {
    "name": "Slack water double-checked",
-   "state": "look",
-   "text": "1 of 3 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "state": "pass",
+   "text": "2 of 4 other sources agree with the model within 30 minutes on both turns."
   }
  ],
  "status": "waiting",
- "at": "2026-12-27T02:15:14Z",
- "stamp": "80386565cbf8"
+ "at": "2026-12-28T19:59:11Z",
+ "stamp": "8ad4ed07cf6a"
 }
