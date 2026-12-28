@@ -18,33 +18,33 @@
   "faces": 139,
   "left": "ENE",
   "right": "WSW",
-  "vmax": 0.56,
+  "vmax": 0.58,
   "axis": 66,
   "streams": true
  },
  "speed": {
-  "left": 1.0,
+  "left": 1.1,
   "right": 1.1
  },
  "gauge": {
   "name": "Portsmouth",
   "km": 17,
-  "model_minus_measured": 5
+  "model_minus_measured": 7
  },
  "slack": [
   {
    "to": "ENE",
-   "after_hw": 4.24,
-   "earliest": 3.95,
-   "latest": 4.67,
-   "text": "HW+4h15"
+   "after_hw": 4.26,
+   "earliest": 3.97,
+   "latest": 4.58,
+   "text": "HW+4h16"
   },
   {
    "to": "WSW",
-   "after_hw": -1.92,
-   "earliest": -2.2,
-   "latest": -1.6,
-   "text": "HW-1h55"
+   "after_hw": -1.89,
+   "earliest": -2.25,
+   "latest": -1.55,
+   "text": "HW-1h53"
   }
  ],
  "basis": "the model's high water here",
@@ -55,7 +55,7 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "ENE": -14,
+    "ENE": -15,
     "WSW": -8
    }
   },
@@ -65,8 +65,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "ENE": -18,
-    "WSW": 0
+    "ENE": -16,
+    "WSW": 2
    }
   },
   {
@@ -75,8 +75,18 @@
    "link": "https://www.shanklinsailingclub.com/content/sailing_hints/2012-12-31/Tidal_stream_in_Sandown_Bay.php",
    "verdict": "disagrees",
    "minutes": {
-    "WSW": -78,
-    "ENE": -38
+    "WSW": -76,
+    "ENE": -35
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Channel Pilot, Part I (1878/1882, out of copyright), NW Princessa buoy",
+   "link": "https://archive.org/details/channelpilotptn03changoog",
+   "verdict": "agrees",
+   "minutes": {
+    "WSW": -13,
+    "ENE": -4
    }
   }
  ],
@@ -99,12 +109,12 @@
   {
    "name": "Regular tide",
    "state": "pass",
-   "text": "The regular tide explains 99% of the stream; the rest is weather."
+   "text": "The regular tide explains 98% of the stream; the rest is weather."
   },
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Portsmouth tide gauge (17km away) the model's high water is 5 min later than measured, over 54 tides."
+   "text": "At the Portsmouth tide gauge (17km away) the model's high water is 7 min later than measured, over 53 tides."
   },
   {
    "name": "High water v tide table",
@@ -114,7 +124,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 1 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -124,10 +134,10 @@
   {
    "name": "Slack water double-checked",
    "state": "fail",
-   "text": "2 of 3 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
+   "text": "3 of 4 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
   }
  ],
  "status": "stopped",
- "at": "2026-12-25T00:07:20Z",
- "stamp": "998639070925"
+ "at": "2026-12-28T18:42:47Z",
+ "stamp": "55da04a4450a"
 }

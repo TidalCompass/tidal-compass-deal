@@ -29,22 +29,22 @@
  "gauge": {
   "name": "Plymouth",
   "km": 61,
-  "model_minus_measured": -18
+  "model_minus_measured": -16
  },
  "slack": [
   {
    "to": "E",
-   "after_hw": -1.3,
-   "earliest": -1.8,
-   "latest": -0.68,
-   "text": "HW-1h18"
+   "after_hw": -1.35,
+   "earliest": -1.87,
+   "latest": -0.78,
+   "text": "HW-1h21"
   },
   {
    "to": "W",
-   "after_hw": 5.28,
-   "earliest": 4.9,
-   "latest": 5.88,
-   "text": "HW+5h17"
+   "after_hw": 5.22,
+   "earliest": 4.75,
+   "latest": 5.75,
+   "text": "HW+5h13"
   }
  ],
  "basis": "the model's high water here",
@@ -56,7 +56,7 @@
    "verdict": "roughly",
    "minutes": {
     "E": 46,
-    "W": 46
+    "W": 45
    }
   },
   {
@@ -65,8 +65,18 @@
    "link": null,
    "verdict": "disagrees",
    "minutes": {
-    "E": 62,
+    "E": 64,
     "W": 59
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Channel Pilot, Part I (1878/1882, out of copyright), off Straight Point",
+   "link": "https://archive.org/details/channelpilotptn03changoog",
+   "verdict": "disagrees",
+   "minutes": {
+    "E": 79,
+    "W": 34
    }
   }
  ],
@@ -89,12 +99,12 @@
   {
    "name": "Regular tide",
    "state": "pass",
-   "text": "The regular tide explains 83% of the stream; the rest is weather."
+   "text": "The regular tide explains 84% of the stream; the rest is weather."
   },
   {
    "name": "High water v measured",
    "state": "look",
-   "text": "At the Plymouth tide gauge (61km away) the model's high water is 18 min earlier than measured, over 54 tides."
+   "text": "At the Plymouth tide gauge (61km away) the model's high water is 16 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,20 +114,20 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 5 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 7 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 20 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 19 min of this one."
   },
   {
    "name": "Slack water double-checked",
-   "state": "look",
-   "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "state": "fail",
+   "text": "0 of 3 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
   }
  ],
- "status": "waiting",
- "at": "2026-12-25T04:49:27Z",
- "stamp": "c36b95ce3e75"
+ "status": "stopped",
+ "at": "2026-12-28T19:02:22Z",
+ "stamp": "ae9fd69f18e0"
 }

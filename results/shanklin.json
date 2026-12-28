@@ -18,7 +18,7 @@
   "faces": 98,
   "left": "NNE",
   "right": "SSW",
-  "vmax": 0.42,
+  "vmax": 0.43,
   "axis": 22,
   "streams": true
  },
@@ -29,21 +29,21 @@
  "gauge": {
   "name": "Portsmouth",
   "km": 19,
-  "model_minus_measured": 6
+  "model_minus_measured": 7
  },
  "slack": [
   {
    "to": "NNE",
-   "after_hw": 4.29,
-   "earliest": 3.98,
-   "latest": 4.62,
-   "text": "HW+4h17"
+   "after_hw": 4.3,
+   "earliest": 4.0,
+   "latest": 4.6,
+   "text": "HW+4h18"
   },
   {
    "to": "SSW",
    "after_hw": -1.85,
-   "earliest": -2.18,
-   "latest": -1.52,
+   "earliest": -2.2,
+   "latest": -1.5,
    "text": "HW-1h51"
   }
  ],
@@ -65,8 +65,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "NNE": -15,
-    "SSW": 3
+    "NNE": -14,
+    "SSW": 4
    }
   },
   {
@@ -75,8 +75,18 @@
    "link": "https://www.shanklinsailingclub.com/content/sailing_hints/2012-12-31/Tidal_stream_in_Sandown_Bay.php",
    "verdict": "disagrees",
    "minutes": {
-    "SSW": -76,
-    "NNE": -35
+    "SSW": -73,
+    "NNE": -33
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Channel Pilot, Part I (1878/1882, out of copyright), NW Princessa buoy",
+   "link": "https://archive.org/details/channelpilotptn03changoog",
+   "verdict": "agrees",
+   "minutes": {
+    "SSW": -9,
+    "NNE": -2
    }
   }
  ],
@@ -104,7 +114,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Portsmouth tide gauge (19km away) the model's high water is 6 min later than measured, over 54 tides."
+   "text": "At the Portsmouth tide gauge (19km away) the model's high water is 7 min later than measured, over 53 tides."
   },
   {
    "name": "High water v tide table",
@@ -124,10 +134,10 @@
   {
    "name": "Slack water double-checked",
    "state": "fail",
-   "text": "2 of 3 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
+   "text": "3 of 4 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
   }
  ],
  "status": "stopped",
- "at": "2026-12-25T00:18:55Z",
- "stamp": "9d50adb16cf0"
+ "at": "2026-12-28T18:48:33Z",
+ "stamp": "9c3e710e1001"
 }
