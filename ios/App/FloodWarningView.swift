@@ -31,7 +31,7 @@ struct FloodWarningView: View {
                     }
                     .padding(.top, 84).accessibilityHidden(true)
                     VStack(spacing: 2) {
-                        Text(FloodWarning.title).font(.system(size: 44, weight: .black))
+                        Text(one ? "\(FloodWarning.title):" : FloodWarning.title).font(.system(size: 44, weight: .black))   // "Warning: Flood Tide" (William, 28 Dec)
                         if one, let w = list.first { Text(w.name).font(.system(size: 44, weight: .semibold)) }
                     }
                     ForEach(list) { w in

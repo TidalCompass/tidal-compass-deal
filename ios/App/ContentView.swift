@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import ForecastKit
 
 /// Foundation screen: the 3D Forecast tab with real data in the house style, but no 3D scene yet.
@@ -18,6 +19,7 @@ struct ContentView: View {
     @State private var surgeShut: () -> Void = {}
     @State private var surgeBeach: String?   // the beach Flood Tide covers, so its data credit shows
     @State private var floodAlerts = UserDefaults.standard.bool(forKey: FloodMonitor.enabledKey)
+    @State private var floodProblem: String?   // why alerts can't work (location Never, While Using, notifications off)
     @State private var floodShownFor: String?   // the beach whose rising tide already warned this session
     @State private var picker = false
     @State private var timePicker = false
@@ -159,7 +161,7 @@ struct ContentView: View {
         .fullScreenCover(isPresented: Binding(get: { !warnings.isEmpty }, set: { if !$0 { warnings = [] } })) {
             FloodWarningView(items: warnings) { surgeShut(); surgeShut = {}; waterShut?(); waterShut = nil }
         }
-        .onAppear { FloodMonitor.shared.onWarning = { show(.init(kind: .rising, text: FloodWarning.text(at: nil))) } }
+        .onAppear { FloodMonitor.shared.onWarning = { show(.init(kind: .rising, text: $0)) } }
         .onChange(of: store.forecast?.generatedAt) { _, _ in Task { await checkSelectedBeach() } }
         .fullScreenCover(item: Binding(get: { webPage.map { WebPage(id: $0) } }, set: { webPage = $0?.id })) { p in
             if let f = store.forecast { WebPanel(beach: f.beach, forecast: f, page: p.id) { webPage = nil }.ignoresSafeArea() }
@@ -200,7 +202,18 @@ struct ContentView: View {
             if let (d, r) = try? await URLSession.shared.data(from: FloodMonitor.tilesURL.appendingPathComponent(k + ".json")),
                (r as? HTTPURLResponse)?.statusCode == 200, let t = try? FloodTile(json: d) { tiles.append(t) }
         }
-        if FloodPlaces.contains(lat: lat, lon: lon, in: tiles) { floodShownFor = f.beach; show(.init(kind: .rising, text: FloodWarning.text(at: f.name))) }
+        guard FloodPlaces.contains(lat: lat, lon: lon, in: tiles) else { return }
+        // Once per rising tide (William, 28 Dec 2026), with the high water so people know when the danger passes.
+        let high = f.tides.first { $0.type == .high && $0.t > Date() }?.t
+        floodShownFor = f.beach
+        // Kept per beach, apart from the alert where the phone is: looking at a beach at home mustn't silence the real alert later.
+        let key = "floodShownHW-" + f.beach, h = (high ?? Date().addingTimeInterval(6 * 3600)).timeIntervalSince1970
+        let saved = UserDefaults.standard.double(forKey: key)
+        if saved > 0, abs(saved - h) < FloodWarning.sameTide { return }
+        if await FloodMonitor.alreadyWarned(high) { return }   // the alert where the phone is covers a selected beach too
+        if UserDefaults.standard.double(forKey: key) == h { return }
+        UserDefaults.standard.set(h, forKey: key)
+        show(.init(kind: .rising, text: FloodWarning.text(at: f.name, highWater: high.map { Units.clock($0, in: f.zone) })))
     }
 
     /// Water Quality (web waterWarn, rulebook Q8): the Risk Awareness line for the selected beach, now. So it doesn't nag: once
@@ -253,16 +266,31 @@ struct ContentView: View {
     }
 
     private var floodToggle: some View {
-        Toggle(isOn: $floodAlerts) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Flood Tide alerts").bold()
-                Text("Warns you in bays and by cliffs while the tide is rising, even with the app closed. Needs your location set to Always. To get the tide, an approximate position (about 1.5 by 2km) is sent to the Copernicus Marine Service.")
-                    .font(.footnote)
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle(isOn: $floodAlerts) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Flood Tide alerts").bold()
+                    Text("Warns you in bays and by cliffs while the tide is rising, even with the app closed. Needs your location set to Always. To get the tide, an approximate position (about 1.5 by 2km) is sent to the Copernicus Marine Service.")
+                        .font(.footnote)
+                }
+            }
+            .tint(Theme.navy)
+            .onChange(of: floodAlerts) { _, on in on ? FloodMonitor.shared.turnOn() : FloodMonitor.shared.turnOff(); checkFloodPermission() }
+            // Below the switch, not in its label, so VoiceOver reaches the button on its own.
+            if floodAlerts, let floodProblem {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(floodProblem).font(.footnote.bold()).foregroundStyle(Color(red: 0.725, green: 0.325, blue: 0.29))
+                    Button("Open Settings") { if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) } }
+                        .font(.footnote.bold()).buttonStyle(.bordered).tint(Theme.navy)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .tint(Theme.navy)
-        .onChange(of: floodAlerts) { _, on in on ? FloodMonitor.shared.turnOn() : FloodMonitor.shared.turnOff() }
+        .onAppear { FloodMonitor.shared.onPermissionChange = { checkFloodPermission() }; checkFloodPermission() }
+        .onChange(of: phase) { _, p in if p == .active { checkFloodPermission() } }   // back from Settings
     }
+
+    private func checkFloodPermission() { Task { floodProblem = await FloodMonitor.shared.problem() } }
 
     // ☰ menu, top left as on the web: Data & safety, Sea Sense for schools, units, counts, terms.
     private var menuButton: some View {

@@ -29,8 +29,10 @@ final class FloodTideTests: XCTestCase {
 
     func testWording() {
         XCTAssertEqual(FloodWarning.subtitle, "Flood Tide")   // Rising Tide 24-26 Dec 2026
-        XCTAssertEqual(FloodWarning.text, "The tide is rising. There is a risk that you can get cut off on this beach, with no way out. Stay safe: don't get cut off by the tide.")
-        XCTAssertTrue(FloodWarning.text(at: "Portland Bill").contains("cut off at Portland Bill, with no way out"))
+        XCTAssertEqual(FloodWarning.heading, "Warning: Flood Tide")
+        XCTAssertEqual(FloodWarning.text, "The tide is rising. If you are on the beach there is a risk of getting cut off by the tide.")
+        XCTAssertEqual(FloodWarning.text(at: "Portland Bill", highWater: "15:40"),
+                       "The tide at Portland Bill is rising until high tide at about 15:40. If you are on the beach there is a risk of getting cut off by the tide.")
     }
 
     func testRisingMath() {

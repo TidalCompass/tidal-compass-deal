@@ -1910,7 +1910,7 @@ const FACT_READ = {
       `<p>From a boat, a head in the water or a low kayak is hard to spot even on a clear day. Bright colours, a bright hat or a tow float make you much easier to see, and tell someone on the shore where you're going.</p>`]; },
 };
 // ---------- Warning screens: Flood Tide, Water Quality and Storm Surge (William, 23 and 24 Dec 2026; rulebook T5, Q8, T6) ----------
-// Flood Tide (William: called Rising Tide 24 to 26 Dec 2026): when the phone is in a bay or by cliffs, or a location like that is selected, and the tide there is rising, a gentle red screen says "Warning Flood Tide"; X or OK closes it.
+// Flood Tide (William: called Rising Tide 24 to 26 Dec 2026): when the phone is in a bay or by cliffs, or a location like that is selected, and the tide there is rising, a gentle red screen says "Warning: Flood Tide" and when high tide is, once per rising tide (William, 28 Dec 2026); X or OK closes it.
 // LIVE for all since v=174 (William, 23 Dec); ?flood=0 turns Flood Tide off (remembered per phone), ?flood=1 back on; ?at=51.165,1.4015 pretends the phone is there.
 // Places: flood/ (see its README). The location is compared with them on the phone; only in one of them is a spot rounded to about
 // 1.5km used to ask the Met Office model for the tide there. A web app can only do any of this while it's open on the screen.
@@ -1933,27 +1933,43 @@ const floodLevel = async (lat, lon, t) => { const n = 4096 * 256, X = (lon + 180
   const r = await fetch("https://wmts.marine.copernicus.eu/teroWmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetFeatureInfo&LAYER=NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy-ssh_anfc_1.5km-2D_PT15M-i_202511/zos&STYLE=&TILEMATRIXSET=EPSG:3857&TILEMATRIX=12"
     + `&TILEROW=${Math.floor(Y / 256)}&TILECOL=${Math.floor(X / 256)}&I=${Math.floor(X % 256)}&J=${Math.floor(Y % 256)}&INFOFORMAT=application/json&TIME=${new Date(t).toISOString().slice(0, 19)}Z`);
   if (!r.ok) throw Error("tide " + r.status); const v = (await r.json()).features?.[0]?.properties?.value; return typeof v === "number" && isFinite(v) ? v : null; };
+// The cell floodRising last read, so the high water can be found there too.
+let floodCell = null;
 async function floodRising(lat, lon) {
   const DY = 0.0135, DX = 0.0303, la = Math.round(lat / DY) * DY, lo = Math.round(lon / DX) * DX, Q = HOUR / 4, now = Math.round(Date.now() / Q) * Q;
   for (let ring = 0; ring <= 3; ring++) { const c = [];
     for (let i = -ring; i <= ring; i++) for (let j = -ring; j <= ring; j++) if (Math.max(Math.abs(i), Math.abs(j)) === ring) c.push([la + i * DY, lo + j * DX, i * i + j * j]);
     const got = await Promise.all(c.map(p => floodLevel(p[0], p[1], now))), k = c.map((p, i) => i).filter(i => got[i] != null).sort((a, b) => c[a][2] - c[b][2])[0];
     if (k == null) continue;
-    const [a, d] = await Promise.all([now - Q, now + Q].map(t => floodLevel(c[k][0], c[k][1], t))), b = got[k];
+    const [a, d] = await Promise.all([now - Q, now + Q].map(t => floodLevel(c[k][0], c[k][1], t))), b = got[k]; floodCell = c[k];
     // Which way the sea level is going this minute, from a curve through the three readings around it (so low water isn't rounded to 15 minutes).
     return a != null && d != null && (d - a) / 2 + (Date.now() - now) / Q * (a - 2 * b + d) > 0; }
   return false; }
-let floodPos = null, floodBusy = false, floodAt = 0; const floodShut = [];   // floodShut: where and when it was closed, so the same tide doesn't warn twice in one place
+// The next high water at that cell within 8 hours (when the danger passes), from readings every 15 minutes; null if not found.
+async function floodHigh(cell) {
+  if (!cell) return null; const Q = HOUR / 4, t0 = Math.floor(Date.now() / Q) * Q;
+  const v = await Promise.all(Array.from({ length: 33 }, (_, i) => floodLevel(cell[0], cell[1], t0 + i * Q).catch(() => null)));
+  for (let i = 1; i < v.length - 1; i++) { const [a, b, c] = [v[i - 1], v[i], v[i + 1]];
+    if (a != null && b != null && c != null && b >= a && b > c) { const bend = a - 2 * b + c; return t0 + (i + (bend ? (a - c) / (2 * bend) : 0)) * Q; } }
+  return null; }
+// One warning per rising tide (William, 28 Dec 2026: "only pop up once, at the beginning of the Flood Tide"), kept on the phone so
+// reopening the app doesn't warn again: the high water already warned about.
+// A location only selected in the app is kept apart, per location, so looking at a beach at home doesn't silence the alert where the phone is.
+const floodKey = name => name ? "tc-flood-hw-" + BEACH.key : "tc-flood-hw", sameTide = (k, hw) => { try { const was = +localStorage.getItem(k); return was > 0 && Math.abs(was - hw) < 2 * HOUR; } catch { return false; } };
+let floodPos = null, floodBusy = false, floodAt = 0;
 // Is the phone, or the location selected in the app, in a place that gets cut off while the tide there is rising?
 async function risingWarn() {
   if (!FLOOD) return null;
   // Where the phone is, then the location selected in the app (William, 23 Dec: selecting a cut-off location warns too).
   const spots = [...(floodPos ? [[...floodPos, null]] : []), [SPOT.lat, SPOT.lon, 0, BEACH.name]];
   for (const [lat, lon, acc, name] of spots) {
-    if (floodShut.some(f => Date.now() - f.t < 6.5 * HOUR && Math.hypot((lat - f.lat) * 111, (lon - f.lon) * 111 * Math.cos(lat * Math.PI / 180)) < 1)) continue;
     if (!(await inFloodPlace(lat, lon, acc) && await floodRising(lat, lon))) continue;
-    return { kind: "rising", text: `The tide is rising. There is a risk that you can get cut off ${name ? "at " + name : "on this beach"}, with no way out. Stay safe: don't get cut off by the tide.`,
-      shut: () => floodShut.push({ lat, lon, t: Date.now() }) }; }
+    // The high water: the forecast's own for the selected location, otherwise read from the model where the phone is.
+    const hw = (name ? tidesOf().find(p => p.k > 0 && p.t > Date.now())?.t : null) ?? await floodHigh(floodCell).catch(() => null) ?? tidesOf().find(p => p.k > 0 && p.t > Date.now())?.t;
+    const t = hw ?? Date.now() + 6 * HOUR, k = floodKey(name); if (sameTide(k, t) || sameTide(floodKey(null), t)) continue;   // the alert where the phone is covers a selected place too
+    try { localStorage.setItem(k, String(t)); } catch {}
+    // William's words (28 Dec 2026): until when it rises, so people know when the danger passes; "about", as the model can run early or late.
+    return { kind: "rising", text: `The tide${name ? " at " + name : ""} is rising${hw ? ` until high tide at about ${clock(hw)}` : ""}. If you are on the beach there is a risk of getting cut off by the tide.`, shut: () => {} }; }
   return null; }
 // Water Quality (William, 24 Dec): the Risk Awareness line (wqRisk, rulebook Q5) for the selected beach, now. So it doesn't nag: once closed
 // it stays away for a day unless another release starts, or a week when the only reason is the yearly Poor rating.
@@ -2013,7 +2029,7 @@ function warnShow(list) {
   warnOn = [...warnOn, ...list].sort((a, b) => Object.keys(WARN).indexOf(a.kind) - Object.keys(WARN).indexOf(b.kind));
   const one = warnOn.length === 1, name = w => WARN[w.kind][0];
   $("floodIcons").innerHTML = warnOn.map(w => `<svg viewBox="0 0 64 64" aria-hidden="true">${WARN[w.kind][1]}</svg>`).join("");
-  $("floodTitle").innerHTML = `<b>Warning</b>${one ? ` <span>${name(warnOn[0])}</span>` : ""}`;
+  $("floodTitle").innerHTML = `<b>Warning${one ? ":" : ""}</b>${one ? ` <span>${name(warnOn[0])}</span>` : ""}`;   // "Warning: Flood Tide" (William, 28 Dec)
   $("floodText").innerHTML = warnOn.map(w => (one ? "" : `<h3>${name(w)}</h3>`) + `<p>${esc(w.text)}</p>`).join("");
   $("flood").classList.toggle("many", !one);
   if ($("flood").hidden) { $("flood").hidden = false; $("flood").focus(); } }
@@ -3622,5 +3638,9 @@ if (window.webkit?.messageHandlers?.tc) window.tcApp = { time: t => { sel = t; r
   // The water quality pop-up as the web shows it once the live reports are in: its title and the sheet's HTML.
   // The ☰ menu's pages (About, Data & safety, Feedback), opened in the app's own panel with the web's words and forms.
   menu: k => { if (k === "datasafety") showDataSafety(); else $("menu").querySelector(`[data-menu="${k}"]`)?.click(); },
-  water: async () => { await loadWq(); openWater(); $("sheet").hidden = true; return { title: "Water quality", when: "", parts: [$("sheetBody").innerHTML], disc: null }; } };
+  water: async () => { await loadWq(); openWater(); $("sheet").hidden = true; return { title: "Water quality", when: "", parts: [$("sheetBody").innerHTML], disc: null }; },
+  // The share button: the same picture as the web's, handed to the app's own share sheet (William, 28 Dec 2026).
+  share: async () => { const blob = await shareCard(); if (!blob) return null; const T = viewAt();
+    const img = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
+    return { img, text: `The sea at ${BEACH.place}, ${F_DAY.format(new Date(T))} ${clock(T)}. Full forecast: ${APP_URL}` }; } };
 }

@@ -27,7 +27,8 @@ struct SceneWebView: UIViewRepresentable {
 
     static let webRoot = Bundle.main.resourceURL!.appendingPathComponent("Web", isDirectory: true)
 
-    /// Everything but the scene is hidden; the web app's own date row, share button, warnings and notices are the app's job.
+    /// Everything but the scene is hidden; the web app's own date row, warnings and notices are the app's job. The share button
+    /// stays (William, 28 Dec 2026): the page draws the picture and the app's own share sheet sends it.
     /// The map strip under the scene: 12pt gap + 140pt strip (style.css .map-strip).
     static let mapHeight: CGFloat = 152
     static let hideCSS = """
@@ -36,7 +37,7 @@ struct SceneWebView: UIViewRepresentable {
     #launch { display: none !important; }
     .map-strip { margin: 12px 0 0 !important; }
     #app { padding: 0 !important; margin: 0 !important; max-width: none !important; }
-    #shareBtn, #soundBtn { display: none !important; }
+    #soundBtn { display: none !important; }
     html, body { background: transparent !important; margin: 0 !important; overflow: hidden !important; }
     """
 
@@ -54,6 +55,7 @@ struct SceneWebView: UIViewRepresentable {
         // Lesson taps: caught before the page's own handlers and sent to the app.
         let taps = """
         document.addEventListener('click', e => {
+          if (e.target.closest('#shareBtn')) { e.stopImmediatePropagation(); e.preventDefault(); Promise.resolve(window.tcApp && window.tcApp.share ? window.tcApp.share() : null).catch(() => null).then(r => window.webkit.messageHandlers.tc.postMessage({ share: r || false })); return; }
           if (e.target.closest('#tubeBtn')) { e.stopImmediatePropagation(); e.preventDefault(); Promise.resolve(window.tcApp && window.tcApp.water ? window.tcApp.water() : null).catch(() => null).then(r => window.webkit.messageHandlers.tc.postMessage({ water: true, read: r })); return; }
           const b = e.target.closest('[data-lesson]'); if (!b) return;
           e.stopImmediatePropagation(); e.preventDefault(); let r = null; try { r = window.tcApp && window.tcApp.read(b.dataset.lesson); } catch (x) { console.error(x); }
@@ -101,12 +103,43 @@ struct SceneWebView: UIViewRepresentable {
             if let k = d["lesson"] as? String {
                 if let r = d["read"] as? [String: Any], let onRead = parent.onRead, let read = Reading(web: r) { onRead(read) } else { parent.onLesson(k) }
             }
+            if d["share"] != nil {
+                guard let r = d["share"] as? [String: Any], let s = r["img"] as? String, let comma = s.firstIndex(of: ","),
+                      let data = Data(base64Encoded: String(s[s.index(after: comma)...])), let image = UIImage(data: data) else {
+                    Self.present(alert: "Sorry, the picture couldn't be made. Please try again.")
+                    return
+                }
+                Self.present(items: [image, (r["text"] as? String) ?? ""])
+                return
+            }
             if d["water"] != nil {
                 if let r = d["read"] as? [String: Any], let onRead = parent.onRead, let read = Reading(web: r) { onRead(read) } else { parent.onWater() }
             }
         }
 
         func webView(_ web: WKWebView, didFinish navigation: WKNavigation!) { ready = true; setForecast(web); setTime(web) }
+
+        /// The iPhone's share sheet, from whatever screen is on top.
+        static func present(items: [Any]) {
+            guard let top = topController() else { return }
+            let sheet = UIActivityViewController(activityItems: items, applicationActivities: nil)
+            sheet.popoverPresentationController?.sourceView = top.view
+            top.present(sheet, animated: true)
+        }
+
+        static func present(alert text: String) {
+            guard let top = topController() else { return }
+            let a = UIAlertController(title: nil, message: text, preferredStyle: .alert)
+            a.addAction(UIAlertAction(title: "OK", style: .default))
+            top.present(a, animated: true)
+        }
+
+        private static func topController() -> UIViewController? {
+            guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first(where: { $0.activationState == .foregroundActive }),
+                  var top = scene.keyWindow?.rootViewController else { return nil }
+            while let next = top.presentedViewController { top = next }
+            return top
+        }
 
         /// Waits for the page: one that arrives while it loads is handed over when it has finished.
         func setForecast(_ web: WKWebView) {

@@ -10,11 +10,18 @@ import FoundationNetworking
 public enum FloodWarning {
     public static let title = "Warning"
     public static let subtitle = "Flood Tide"   // Flood Tide, then Rising Tide (24 Dec), Flood Tide again from 26 Dec 2026 (William: emphasise the risk; storm surge is "Storm Surge")
-    public static let text = text(at: nil)
-    /// Where the phone is: "on this beach". For a place picked in the app: "at Portland Bill".
-    public static func text(at place: String?) -> String {
-        "The tide is rising. There is a risk that you can get cut off \(place.map { "at \($0)" } ?? "on this beach"), with no way out. Stay safe: don't get cut off by the tide."
+    /// The notification's title and the screen's heading (William, 28 Dec 2026: "Warning: Flood Tide").
+    public static let heading = "\(title): \(subtitle)"
+    public static let text = text(at: nil, highWater: nil)
+    /// William's wording (28 Dec 2026): when the tide is rising until (so people know when the danger passes), then the risk.
+    /// `place` is a location picked in the app ("The tide at Portland Bill..."); nil where the phone is. `highWater` is the local
+    /// high water as "15:40", said as "about" because the model can run a little early or late.
+    public static func text(at place: String?, highWater: String?) -> String {
+        "The tide\(place.map { " at \($0)" } ?? "") is rising\(highWater.map { " until high tide at about \($0)" } ?? ""). If you are on the beach there is a risk of getting cut off by the tide."
     }
+    /// One warning per rising tide (William, 28 Dec 2026: "only pop up once, at the beginning of the Flood Tide"): a high water
+    /// within this of one already warned about is the same tide.
+    public static let sameTide: TimeInterval = 2 * 3600
     /// ...and not within this distance of where it was closed.
     public static let quietMetres: Double = 1000
     /// After X or OK, it doesn't warn again for this long (one rising tide) within `quietMetres`, as in the web app.
@@ -145,6 +152,19 @@ public struct FloodTideClient: Sendable {
         async let d = level(lat: cell.lat, lon: cell.lon, at: t0.addingTimeInterval(q))
         guard let a = await a, let b = await b, let d = await d else { return nil }
         return FloodTideMath.rising(before: a, now: b, after: d, fraction: now.timeIntervalSince(t0) / q)
+    }
+
+    /// The next high water there within `hours` of `now` (when the danger passes). nil if not found or no signal.
+    public func nextHighWater(lat: Double, lon: Double, now: Date = Date(), hours: Int = 8) async -> Date? {
+        let q: TimeInterval = 900, t0 = Date(timeIntervalSince1970: floor(now.timeIntervalSince1970 / q) * q)
+        guard let cell = await seaCell(lat: lat, lon: lon, at: t0) else { return nil }
+        let levels = await withTaskGroup(of: (Int, Double?).self) { g -> [Double?] in
+            for k in 0...(hours * 4) { g.addTask { (k, await self.level(lat: cell.lat, lon: cell.lon, at: t0.addingTimeInterval(Double(k) * q))) } }
+            var out = [Double?](repeating: nil, count: hours * 4 + 1)
+            for await (k, v) in g { out[k] = v }
+            return out
+        }
+        return FloodTideMath.firstLow(levels.map { $0.map { -$0 } }, start: t0, step: q)   // a high is a low upside down
     }
 
     /// When the tide there next turns to rise (the next low water), within `hours`, to time an alert. nil if not found.
