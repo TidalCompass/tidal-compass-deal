@@ -206,7 +206,7 @@ struct ContentView: View {
         // Once per rising tide (William, 28 Dec 2026), with the high water so people know when the danger passes.
         let high = f.tides.first { $0.type == .high && $0.t > Date() }?.t
         floodShownFor = f.beach
-        if await FloodMonitor.alreadyWarned(high) { return }
+        if await FloodMonitor.alreadyWarned(high) || FloodMonitor.savedSameTide(high) { return }
         FloodMonitor.markWarned(high)
         show(.init(kind: .rising, text: FloodWarning.text(at: f.name, highWater: high.map { Units.clock($0, in: f.zone) })))
     }

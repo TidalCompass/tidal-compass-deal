@@ -215,18 +215,24 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
     @MainActor private func warn(id: String, lat: Double, lon: Double) async {
         let high = await tide.nextHighWater(lat: lat, lon: lon)
         if await Self.alreadyWarned(high) { log.info("already warned for this tide"); return }
-        UserDefaults.standard.set((high ?? Date().addingTimeInterval(6 * 3600)).timeIntervalSince1970, forKey: Self.warnedKey)
+        // Checked again with no wait before saving: two circles reported at once can both get past the check above.
+        if Self.savedSameTide(high) { return }
+        Self.markWarned(high)
         if UIApplication.shared.applicationState == .active { onWarning?(FloodWarning.text(at: nil, highWater: high.map(Self.clock))) }
         else { schedule(id: id, at: nil, highWater: high) }
     }
 
     /// Also used for a place picked in the app, so the tide that warned where the phone is doesn't warn again there.
     static func alreadyWarned(_ high: Date?) async -> Bool {
+        if savedSameTide(high) { return true }
         let h = (high ?? Date().addingTimeInterval(6 * 3600)).timeIntervalSince1970
-        let saved = UserDefaults.standard.double(forKey: warnedKey)
-        if saved > 0, abs(saved - h) < FloodWarning.sameTide { return true }
         let shown = await UNUserNotificationCenter.current().deliveredNotifications()
         return shown.contains { n in (n.request.content.userInfo["hw"] as? Double).map { abs($0 - h) < FloodWarning.sameTide } ?? false }
+    }
+
+    static func savedSameTide(_ high: Date?) -> Bool {
+        let h = (high ?? Date().addingTimeInterval(6 * 3600)).timeIntervalSince1970, saved = UserDefaults.standard.double(forKey: warnedKey)
+        return saved > 0 && abs(saved - h) < FloodWarning.sameTide
     }
 
     static func markWarned(_ high: Date?) {
