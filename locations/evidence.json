@@ -494,6 +494,9 @@
   ],
   "pwllheli": [
    {"kind": "guide", "port": "here", "source": "Sailing Directions for the West Coast of England, 1891 (out of copyright), a mile off Pwllheli", "turns": [{"to": "SW", "after_hw": -1}]}
+  ],
+  "prestatyn": [
+   {"kind": "local", "port": "here", "source": "Prestatyn Sailing Club, by email 28 December 2026 (directions from the models)", "turns": [{"to": "W", "after_hw": -1}, {"to": "E", "after_hw": 5.5}]}
   ]
  },
  "signed_off": {}
