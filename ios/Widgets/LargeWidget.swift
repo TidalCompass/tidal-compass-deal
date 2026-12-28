@@ -164,7 +164,7 @@ struct PlaceColumn: View {
             }
             HStack(spacing: 8) {
                 Image(systemName: seaOnly ? "water.waves" : icon).font(.system(size: 26)).symbolRenderingMode(.monochrome)
-                Text(seaOnly ? (h?.waveMaxM.map { "<" + Units.waves($0) } ?? "–") : (h?.airC.map(Units.celsius) ?? "–"))
+                Text(seaOnly ? (h?.swellSize ?? "–") : (h?.airC.map(Units.celsius) ?? "–"))
                     .font(.system(size: 30, weight: .bold)).lineLimit(1).minimumScaleFactor(0.6)
             }
             if tidal { TideCurve(f: f, now: at).frame(height: 24) } else { WaveLine().frame(height: 24) }
@@ -172,7 +172,7 @@ struct PlaceColumn: View {
                 if tidal {
                     turns("High", .high); turns("Low", .low)
                 } else {
-                    line("Swell", h?.waveMaxM.map { "up to " + Units.waves($0) + (h?.wavePeriodS.map { " @" + Units.seconds($0) } ?? "") } ?? "–")
+                    line("Swell", h?.swellSize.map { $0 + (h?.wavePeriodS.map { " @" + Units.seconds($0) } ?? "") } ?? "–")
                     line("Wind", h?.windKmh.map { k in windRange(k, h?.gustKmh) + (h?.windFromDeg.map { " " + Units.compass($0) } ?? "") } ?? "–")
                 }
             }
@@ -330,8 +330,8 @@ struct LargeScene: View {
     }
 
     private func swellLines(_ h: HourlyConditions?) -> [String] {
-        guard let x = h?.waveMaxM else { return ["–"] }
-        return ["<" + Units.waves(x)] + (h?.wavePeriodS.map { ["@" + Units.seconds($0)] } ?? [])
+        guard let size = h?.swellSize else { return ["–"] }
+        return [size] + (h?.wavePeriodS.map { ["@" + Units.seconds($0)] } ?? [])
     }
 }
 

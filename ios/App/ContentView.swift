@@ -346,10 +346,10 @@ struct ContentView: View {
         return [g.map { $0 > a ? "\(a)-\($0)" : "\(a)" } ?? "\(a)", "kn"]
     }
 
-    // Just the numbers, "<1.5m" then "@6s": "<" = up to (William, 24 Dec 2026; was "1.5m"); the explanation says what they mean.
+    // Just the numbers, "2-3ft" then "@6s": the official forecast height, then the largest (William, 28 Dec 2026); the explanation says what they mean.
     private func swellLines(_ h: HourlyConditions?) -> [String] {
-        guard let x = h?.waveMaxM else { return ["–"] }
-        return ["<" + Units.waves(x)] + (h?.wavePeriodS.map { ["@" + Units.seconds($0)] } ?? [])
+        guard let size = h?.swellSize else { return ["–"] }
+        return [size] + (h?.wavePeriodS.map { ["@" + Units.seconds($0)] } ?? [])
     }
 
     private func windText(_ f: Forecast) -> String {
@@ -362,11 +362,12 @@ struct ContentView: View {
     }
 
     private func swellText(_ f: Forecast) -> String {
-        guard let h = f.conditions(at: shown), let x = h.waveMaxM else { return "No wave forecast for this time." }
-        var t = "The Swell badge reads \(swellLines(h).joined(separator: " ")), where < means \"up to\": the largest waves you're likely to meet are up to \(Units.waves(x)) high"
-        if let p = h.wavePeriodS { t += ", and a wave arrives every \(Int(p.rounded())) seconds (the period)" }
-        t += "."
-        if let typ = h.waveSigM { t += " Most waves are around \(Units.typicalWaves(typ)), but every so often a bigger one comes through. Plan for the biggest, not the average." }
+        guard let h = f.conditions(at: shown), let x = h.waveMaxM, let size = h.swellSize else { return "No wave forecast for this time." }
+        var t = size.hasPrefix("<") ? "Even the largest waves you're likely to meet are only up to \(Units.waves(x))"
+            : "The waves are around \(Units.typicalWaves(Units.usualWaveM(maxM: x, sigM: h.waveSigM))), and the largest you're likely to meet are up to \(Units.waves(x))"
+        if let p = h.wavePeriodS { t += ". A wave arrives about every \(Int(p.rounded())) seconds (the period)" }
+        t += ". The Swell badge shows this as \(swellLines(h).joined(separator: " "))" + (size.hasPrefix("<") ? "." : ": the height official forecasts give (the average of the biggest third of the waves), then the largest.")
+        t += " Every so often a bigger wave than most comes through. Plan for the biggest, not the average."
         if let pd = h.wavePeriodS {
             // Same as the web app (v=166): deep-water spacing 1.56 T²; swell (group) speed 0.78 T m/s.
             let p = pd.rounded()
