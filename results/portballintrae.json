@@ -1,0 +1,138 @@
+{
+ "key": "portballintrae",
+ "name": "Portballintrae (Bushfoot Strand)",
+ "area": "Causeway Coast and Glens",
+ "version": 1,
+ "place": {
+  "lat": 55.2232,
+  "lon": -6.5307,
+  "beach": "Runkerry Stand (Bushfoot)",
+  "faces": 307,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1290&TILECOL=1973&I=134&J=252",
+  "lat": 55.22973,
+  "lon": -6.54545,
+  "faces": 307,
+  "left": "WSW",
+  "right": "ENE",
+  "vmax": 0.51,
+  "axis": 238,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.0,
+  "right": 0.9
+ },
+ "slack": [
+  {
+   "to": "WSW",
+   "after_hw": 4.37,
+   "earliest": 3.68,
+   "latest": 5.13,
+   "text": "HW+4h22"
+  },
+  {
+   "to": "ENE",
+   "after_hw": -2.02,
+   "earliest": -3.03,
+   "latest": -1.05,
+   "text": "HW-2h01"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "WSW": 46,
+    "ENE": 49
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "disagrees",
+   "minutes": {
+    "WSW": 68,
+    "ENE": 66
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, the Skerries off Portrush",
+   "link": "https://eoceanic.com/sailing/harbours/153/resources/",
+   "verdict": "disagrees",
+   "minutes": {
+    "ENE": -124,
+    "WSW": 34
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Oileáin island guide, Skerries Sound",
+   "link": "https://oileain.online/viewdownload-oileain/",
+   "verdict": "agrees",
+   "minutes": {
+    "ENE": 9,
+    "WSW": -30
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks NW (307°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.2km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs WSW and ENE, 21° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 92% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "No open tide gauge close enough to test the model's high water."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 1 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 15 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "fail",
+   "text": "1 of 4 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
+  }
+ ],
+ "status": "stopped",
+ "at": "2026-12-28T14:15:46Z",
+ "stamp": "527631780ae5"
+}

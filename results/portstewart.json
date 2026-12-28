@@ -1,0 +1,128 @@
+{
+ "key": "portstewart",
+ "name": "Portstewart",
+ "area": "Causeway Coast and Glens",
+ "version": 1,
+ "place": {
+  "lat": 55.17,
+  "lon": -6.745,
+  "beach": "Portstewart Strand",
+  "faces": 347,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1292&TILECOL=1971&I=29&J=16",
+  "lat": 55.17567,
+  "lon": -6.75758,
+  "faces": 347,
+  "left": "WSW",
+  "right": "ENE",
+  "vmax": 0.46,
+  "axis": 249,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.9,
+  "right": 0.8
+ },
+ "slack": [
+  {
+   "to": "WSW",
+   "after_hw": 4.68,
+   "earliest": 4.12,
+   "latest": 5.22,
+   "text": "HW+4h41"
+  },
+  {
+   "to": "ENE",
+   "after_hw": -1.63,
+   "earliest": -2.4,
+   "latest": -1.02,
+   "text": "HW-1h38"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "WSW": 49,
+    "ENE": 47
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "disagrees",
+   "minutes": {
+    "WSW": 67,
+    "ENE": 63
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, off Portstewart Point",
+   "link": "https://eoceanic.com/sailing/harbours/153/resources/",
+   "verdict": "disagrees",
+   "minutes": {
+    "ENE": -95,
+    "WSW": -15
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks NNW (347°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.0km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs WSW and ENE, 8° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 91% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "No open tide gauge close enough to test the model's high water."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 12 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 0 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "fail",
+   "text": "0 of 3 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
+  }
+ ],
+ "status": "stopped",
+ "at": "2026-12-28T13:49:47Z",
+ "stamp": "2008d14dec52"
+}
