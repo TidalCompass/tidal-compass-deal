@@ -24,6 +24,14 @@ public enum Units {
     /// round up (a 1.04m wave reads "4ft"), never below 1ft; `typicalWaves` rounds to the nearest foot.
     public static func waves(_ m: Double) -> String { "\(max(1, Int((m * 3.28084 - 0.16).rounded(.up))))ft" }
     public static func typicalWaves(_ m: Double) -> String { "\(max(1, Int((m * 3.28084).rounded())))ft" }
+    /// Swell size as "usual-largest", like the wind's "average-gusts" (William, 28 Dec 2026: "1-3ft"; was "<3ft"). Usual = the most
+    /// common wave, half the significant height (the average of the biggest third); without one, largest / 1.8 stands in for it.
+    /// "<1ft" when both come to the same whole foot. Same as the web app's swellSize.
+    public static func usualWaveM(maxM: Double, sigM: Double?) -> Double { (sigM ?? maxM / 1.8) / 2 }
+    public static func swellRange(maxM: Double, sigM: Double?) -> String {
+        let lo = max(1, Int((usualWaveM(maxM: maxM, sigM: sigM) * 3.28084).rounded())), hi = waves(maxM)
+        return lo < (Int(hi.dropLast(2)) ?? 0) ? "\(lo)-\(hi)" : "<" + hi
+    }
     public static func seconds(_ s: Double) -> String { "\(Int(s.rounded()))s" }
     public static func kmh(_ v: Double) -> String { imperial ? "\(Int((v / 1.609344).rounded()))mph" : "\(Int(v.rounded()))km/h" }
 

@@ -322,6 +322,11 @@ const IMP = BEACH.units === "imperial", feet = m => m * 3.28084;
 const WFT = true;
 const metres = m => (IMP || WFT ? Math.max(1, Math.ceil(feet(m) - 0.16)) + "ft" : m.toFixed(1) + "m");
 const typical = m => (IMP || WFT ? Math.max(1, Math.round(feet(m))) + "ft" : m.toFixed(1) + "m");
+// Swell size as "usual-largest" feet, like the wind's "average-gusts" (William, 28 Dec 2026: "1-3ft@10s"; was "<3ft"). Usual = the most
+// common wave, half the forecast's significant height (hs is the average of the biggest third, so it's well above the common wave).
+// "<1ft" when both come to the same whole foot.
+const usualM = hr => (hr.hs ?? hr.x / 1.8) / 2;
+const swellSize = hr => { const lo = typical(usualM(hr)), hi = metres(hr.x); return parseFloat(lo) < parseFloat(hi) ? lo.replace(/[a-z]+$/, "") + "-" + hi : "<" + hi; };
 const tideM = m => (IMP ? feet(m) : m).toFixed(1).replace(/^-(?=0\.0$)/, "") + (IMP ? "ft" : "m");   // tide heights
 const deg = c => (IMP ? Math.round(c * 1.8 + 32) + "°F" : Math.round(c) + "°C");
 const speed = kph => (IMP ? Math.round(kph / 1.609344) + "mph" : kph + "km/h");
@@ -903,9 +908,8 @@ function drawScene(T) {
   out.push(`<circle cx="${cx}" cy="${midY}" r="${R}" fill="${C.wind}" stroke="${C.ink}" stroke-width="2.5"/>`);
   out.push(`<text x="${cx}" y="${midY - fs * 0.85}" text-anchor="middle" font-size="${fs}" fill="${C.ink}"><tspan font-weight="700" class="tapword">Wind</tspan><tspan x="${cx}" dy="${fs * 1.25}" font-size="${fs}">${esc(windLabel)}</tspan><tspan x="${cx}" dy="${fs * 1.25}">kn</tspan></text>`);
   // Swell (round navy badge, or the old navy box with ?swell2=0, the same size as the wind badge): Swell, the largest waves, the period.
-  // William (21 Dec): same text as Wind, just the numbers: "<1.5m" (William, 24 Dec: < = up to) then "@6s"; the pop-up explains them (largest waves, period).
-  // Badge height reads "<1m" = up to 1m, the largest waves (William, 24 Dec 2026).
-  const swLines = hr?.x != null ? (SW2 ? ["<" + metres(hr.x), ...(hr.p != null ? ["@" + Math.round(hr.p) + "s"] : [])] : ["up to " + metres(hr.x), ...(hr.p != null ? [Math.round(hr.p) + "s period"] : [])]) : ["–"], bx = sx0 + sw / 2;
+  // William (21 Dec): same text as Wind, just the numbers: "1-3ft" (most common wave, then the largest, like the wind's gusts; William, 28 Dec 2026) then "@6s"; the pop-up explains them.
+  const swLines = hr?.x != null ? (SW2 ? [swellSize(hr), ...(hr.p != null ? ["@" + Math.round(hr.p) + "s"] : [])] : ["up to " + metres(hr.x), ...(hr.p != null ? [Math.round(hr.p) + "s period"] : [])]) : ["–"], bx = sx0 + sw / 2;
   if (SW2) {   // round Swell badge with an arrowhead the way the swell travels, like Wind (William, 21 Dec; preview): navy, white rim = text colour
     const scy = sy + R, sa = hr?.d != null && hr?.x != null ? Math.atan2(Math.sin(rad(hr.d - ROT)) * 0.75, Math.cos(rad(hr.d - ROT))) : null;
     if (sa != null) { const a0 = Math.acos(R / L), p = t => [bx + R * Math.cos(t), scy + R * Math.sin(t)], A = p(sa + a0), B = p(sa - a0), tip = [bx + L * Math.cos(sa), scy + L * Math.sin(sa)];
@@ -1690,7 +1694,7 @@ const LESSONS = {
     ["How it combines", "Wind against the tidal stream makes short, steep, choppy seas. Wind with the stream smooths them."]]],
   swell: ["Swell", [
     ["What it is", "Swell is waves made by wind far away, arriving as long, regular lines."],
-    ["How it shows here", `The round navy badge gives the largest waves you're likely to meet (the ${BEACH.streams || BEACH.uk ? "Met Office" : "Copernicus"} wave model's maximum wave height) and the period in seconds. Its arrowhead points the way the swell is travelling. Navy shadows on the sea show the swell lines: closer together for short periods, darker as they grow.`],
+    ["How it shows here", `The round navy badge gives two wave sizes, then the period in seconds. The first is the most common wave. The second is the largest you're likely to meet (the ${BEACH.streams || BEACH.uk ? "Met Office" : "Copernicus"} wave model's maximum wave height). Its arrowhead points the way the swell is travelling. Navy shadows on the sea show the swell lines: closer together for short periods, darker as they grow.`],
     ["What to look out for", "Waves arrive in sets, so the biggest are well above the average. A longer period carries more power and surge at the shore."],
     ["How it combines", "Swell running against the tidal stream stands up into steep, dangerous waves."]]],
   tide: ["Tide", [
@@ -1830,9 +1834,9 @@ const READ = {
     const wt = windOverTide(T); if (wt) out.push(wt);
     return out; },
   swell(T) { const hr = hourAt(T); if (hr?.x == null) return ["<p>There's no wave forecast for this time.</p>"];
-    const typ = hr.hs ?? hr.x / 1.8, p = hr.p != null ? Math.round(hr.p) : null;
-    const out = [`<p>The largest waves you're likely to meet are up to <b>${metres(hr.x)}</b> high${p != null ? `, and a wave arrives every <b>${p} seconds</b>` : ""}. Most waves are around <b>${typical(typ)}</b>.</p>`,
-      `<p>The Swell badge reads <b>&lt;${metres(hr.x)}${p != null ? " @" + p + "s" : ""}</b>, where &lt; means "up to"${p != null ? ` and ${p}s is the time between waves (the period)` : ""}. ${SW2 ? "The arrowhead points the way the swell is travelling." : ""}</p>`, `<p>Every so often a bigger wave than most comes through. Plan for the biggest, not the average.</p>`];
+    const size = swellSize(hr), range = !size.startsWith("<"), p = hr.p != null ? Math.round(hr.p) : null;
+    const out = [`<p>${range ? `The most common waves are around <b>${typical(usualM(hr))}</b>, and the largest you're likely to meet are up to <b>${metres(hr.x)}</b>` : `Even the largest waves you're likely to meet are only up to <b>${metres(hr.x)}</b>`}.${p != null ? ` A wave arrives about every <b>${p} seconds</b>.` : ""}</p>`,
+      `<p>The Swell badge reads <b>${esc(size)}${p != null ? " @" + p + "s" : ""}</b>: ${range ? "the most common wave, then the largest" : '&lt; means "up to"'}${p != null ? `, and ${p}s is the time between waves (the period)` : ""}. ${SW2 ? "The arrowhead points the way the swell is travelling." : ""}</p>`, `<p>Every so often a bigger wave than most comes through. Plan for the biggest, not the average.</p>`];
     if (p != null) { const L = Math.round(1.56 * p * p), x6 = Math.round(p / 6 * 10) / 10;
       out.push(`<h3>The period: ${p}s</h3><p>The period is the time between one wave and the next passing the same spot. It's easy to forget, but it matters as much as the height.</p>`,
         `<p>${p < 7 ? "That's <b>short</b>. These waves were made by wind nearby: close together, steep and choppy, with less power in each one but little time to recover between them."
@@ -2728,7 +2732,7 @@ function seaNow(T) {
   out.push(`Beach: ${BEACH.name} (${BEACH.place})${BEACH.shore ? ", " + BEACH.shore : ""}, facing ${compassName(BEACH.faces)} (${BEACH.faces}°). Time: ${F_DAY.format(new Date(T))} ${clock(T)}.`);
   if (hr?.k != null) { const off = Math.abs(((hr.from - BEACH.faces + 540) % 360) - 180);
     out.push(`Wind: from the ${compassName(hr.from)}, average ${KN(hr.k)}kn${hr.g != null ? `, gusts ${KN(hr.g)}kn` : ""}, ${off <= 50 ? "onshore" : off >= 112 ? "offshore" : "cross-shore"}.`); }
-  if (hr?.x != null) out.push(`Waves: most around ${typical(hr.hs ?? hr.x / 1.8)}, largest up to ${metres(hr.x)}${hr.p != null ? `, period ${Math.round(hr.p)}s` : ""}${hr.d != null ? `, coming from the ${compassName(hr.d)}` : ""}.`);
+  if (hr?.x != null) out.push(`Waves: most common around ${typical(usualM(hr))}, largest up to ${metres(hr.x)}${hr.p != null ? `, period ${Math.round(hr.p)}s` : ""}${hr.d != null ? `, coming from the ${compassName(hr.d)}` : ""}.`);
   if (st) out.push(`Tidal stream: ${streamStage(st, T) === 0 ? "slack water" : `flowing ${sDir(st.north)} (to the ${st.north ? "left" : "right"} looking out to sea), ${stageWord(st, T)}`}, turns in ${until(st.turn - T)}.`);
   else out.push(BEACH.streams ? "Tidal stream: no forecast." : UNSURE ? "Tidal stream: there is one, but its times aren't confirmed at this beach." : "Tidal stream: almost none at this beach.");
   if (td) out.push(`Tide: ${td.rising ? "rising" : "falling"}, ${td.rising ? "high" : "low"} at ${clock(td.next.t)}${lv != null && td.next.h != null ? `, ${tideM(Math.abs(td.next.h - lv))} still to ${td.rising ? "rise" : "fall"}` : ""}.${tideWord(T)}`);
