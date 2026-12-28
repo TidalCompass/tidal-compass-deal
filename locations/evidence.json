@@ -95,16 +95,19 @@
    {"kind": "guide", "port": "Dover", "source": "South West Sea Kayaking, inshore from Sennen to Cape Cornwall", "link": "https://issuu.com/pesdapress/docs/south_west_sea_kayaking_sample", "turns": [{"to": "N", "after_hw": -3}, {"to": "S", "after_hw": 2}]}
   ],
   "east-runton": [
-   {"kind": "guide", "port": "here", "source": "Finstrokes shore dive, Sheringham", "link": "https://finstrokes.com/shore-dive/sheringham-gullies", "turns": [{"to": "W", "after_hw": 2}, {"to": "E", "after_hw": -5.2}]}
+   {"kind": "guide", "port": "here", "source": "Finstrokes shore dive, Sheringham", "link": "https://finstrokes.com/shore-dive/sheringham-gullies", "turns": [{"to": "W", "after_hw": 2}, {"to": "E", "after_hw": -5.2}]},
+   {"kind": "guide", "port": "here", "source": "Overstrand to Walcott coastal strategy: turns about half way between high and low water", "link": "https://www.north-norfolk.gov.uk/media/3136/coastal_environment_013_2.pdf", "turns": [{"to": "ESE", "after_hw": -3.1}, {"to": "WNW", "after_hw": 3.1}]}
   ],
   "sandsend": [
    {"kind": "guide", "port": "here", "source": "Whitby Harbour passage plan, Rock Buoy", "link": "https://www.northyorks.gov.uk/sites/default/files/2026-03/Whitby%20Port%20Passage%20Plan_0.pdf", "turns": [{"to": "NW", "after_hw": 2}, {"to": "SE", "after_hw": -4.2}]}
   ],
   "bamburgh": [
-   {"kind": "guide", "port": "Dover", "source": "Visit My Harbour, Farne Islands", "link": "https://www.visitmyharbour.com/harbours/north-east-england/farne-islands-lindisfarne/expanded.asp", "turns": [{"to": "SE", "after_hw": 1}, {"to": "NW", "after_hw": -5}]}
+   {"kind": "guide", "port": "Dover", "source": "Visit My Harbour, Farne Islands", "link": "https://www.visitmyharbour.com/harbours/north-east-england/farne-islands-lindisfarne/expanded.asp", "turns": [{"to": "SE", "after_hw": 1}, {"to": "NW", "after_hw": -5}]},
+   {"kind": "guide", "port": "here", "source": "Divernet, wreck of the Acclivity: slack about 2 hours after high and low water (directions from the models)", "link": "https://divernet.com/scuba-diving/wreck-tours/wreck-tour-97-the-acclivity/", "turns": [{"to": "N", "after_hw": 2}, {"to": "S", "after_hw": -4.2}]}
   ],
   "beadnell-bay": [
-   {"kind": "guide", "port": "Dover", "source": "Visit My Harbour, Farne Islands", "link": "https://www.visitmyharbour.com/harbours/north-east-england/farne-islands-lindisfarne/expanded.asp", "turns": [{"to": "SE", "after_hw": 1}, {"to": "NW", "after_hw": -5}]}
+   {"kind": "guide", "port": "Dover", "source": "Visit My Harbour, Farne Islands", "link": "https://www.visitmyharbour.com/harbours/north-east-england/farne-islands-lindisfarne/expanded.asp", "turns": [{"to": "SE", "after_hw": 1}, {"to": "NW", "after_hw": -5}]},
+   {"kind": "guide", "port": "here", "source": "Divernet, wreck of the Acclivity: slack about 2 hours after high and low water (directions from the models)", "link": "https://divernet.com/scuba-diving/wreck-tours/wreck-tour-97-the-acclivity/", "turns": [{"to": "N", "after_hw": 2}, {"to": "S", "after_hw": -4.2}]}
   ],
   "east-wittering-and-bracklesham-bay": [
    {"kind": "guide", "port": "Dover", "source": "eOceanic, Looe Channel off Selsey Bill", "link": "https://www.eoceanic.com/sailing/routes/52/selsey_bill_to_dover_with_a_favourable_tide_all_the_way", "turns": [{"to": "E", "after_hw": 4.75}, {"to": "W", "after_hw": -1.25}]}
@@ -141,7 +144,8 @@
    {"kind": "guide", "port": "Dover", "source": "eOceanic, off Portstewart Point", "link": "https://eoceanic.com/sailing/harbours/153/resources/", "turns": [{"to": "E", "after_hw": -4}, {"to": "W", "after_hw": 1}]}
   ],
   "castlerock": [
-   {"kind": "guide", "port": "Dover", "source": "eOceanic, off Portstewart Point", "link": "https://eoceanic.com/sailing/harbours/153/resources/", "turns": [{"to": "E", "after_hw": -4}, {"to": "W", "after_hw": 1}]}
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, off Portstewart Point", "link": "https://eoceanic.com/sailing/harbours/153/resources/", "turns": [{"to": "E", "after_hw": -4}, {"to": "W", "after_hw": 1}]},
+   {"kind": "guide", "port": "Belfast", "source": "Irish Cruising Club guide sample, coast from Fair Head to Portrush", "link": "https://www.eaubleue.com/wp-content/uploads/Extrait-East-and-North-Coasts-of-ireland.pdf", "turns": [{"to": "W", "after_hw": 0}, {"to": "E", "after_hw": -6.2}]}
   ],
   "portballintrae": [
    {"kind": "guide", "port": "Dover", "source": "eOceanic, the Skerries off Portrush", "link": "https://eoceanic.com/sailing/harbours/153/resources/", "turns": [{"to": "E", "after_hw": -3.75}, {"to": "W", "after_hw": 0}]},
@@ -228,11 +232,13 @@
    {"kind": "guide", "port": "Dover", "source": "eOceanic, Looe Channel off Selsey Bill", "link": "https://www.eoceanic.com/sailing/routes/52/selsey_bill_to_dover_with_a_favourable_tide_all_the_way", "turns": [{"to": "E", "after_hw": 4.75}, {"to": "W", "after_hw": -1.25}]}
   ],
   "ryde": [
-   {"kind": "guide", "port": "Portsmouth", "source": "eOceanic, Ryde Middle", "link": "https://api.eoceanic.com/sailing/harbours/450/resources", "turns": [{"to": "ESE", "after_hw": 4.333}, {"to": "WNW", "after_hw": -1.5}]}
+   {"kind": "guide", "port": "Portsmouth", "source": "eOceanic, Ryde Middle", "link": "https://api.eoceanic.com/sailing/harbours/450/resources", "turns": [{"to": "ESE", "after_hw": 4.333}, {"to": "WNW", "after_hw": -1.5}]},
+   {"kind": "guide", "port": "Portsmouth", "source": "Channel Pilot, Part I (1878/1882, out of copyright), Spithead", "link": "https://archive.org/details/channelpilotptn03changoog", "turns": [{"to": "W", "after_hw": -2.5}, {"to": "E", "after_hw": 2.5}]}
   ],
   "gosport": [
    {"kind": "guide", "port": "Dover", "source": "eOceanic, Stokes Bay", "link": "https://eoceanic.com/sailing/routes/53", "turns": [{"to": "WNW", "after_hw": -1.667}]},
-   {"kind": "guide", "port": "here", "source": "Rooster Sailing, Stokes Bay", "link": "https://www.roostersailing.com/blogs/technique-tips/stokes-bay-qualifier-tidal-information", "turns": [{"to": "WNW", "after_hw": -2}, {"to": "ESE", "after_hw": 4.2}]}
+   {"kind": "guide", "port": "here", "source": "Rooster Sailing, Stokes Bay", "link": "https://www.roostersailing.com/blogs/technique-tips/stokes-bay-qualifier-tidal-information", "turns": [{"to": "WNW", "after_hw": -2}, {"to": "ESE", "after_hw": 4.2}]},
+   {"kind": "guide", "port": "Portsmouth", "source": "Channel Pilot, Part I (1878/1882, out of copyright), Spithead", "link": "https://archive.org/details/channelpilotptn03changoog", "turns": [{"to": "W", "after_hw": -2.5}, {"to": "E", "after_hw": 2.5}]}
   ],
   "lee-on-the-solent": [
    {"kind": "guide", "port": "Dover", "source": "eOceanic, Stokes Bay", "link": "https://eoceanic.com/sailing/routes/53", "turns": [{"to": "WNW", "after_hw": -1.667}]},
@@ -312,10 +318,12 @@
    {"kind": "guide", "port": "Immingham", "source": "Visit My Harbour, Flamborough Head (from HW Hull, taken as Immingham + 24 min)", "link": "https://visitmyharbour.com/harbours/north-east-england/flamborough-head/expanded.asp", "turns": [{"to": "S", "after_hw": -5.6}, {"to": "N", "after_hw": 1.4}]}
   ],
   "sheringham": [
-   {"kind": "guide", "port": "here", "source": "Finstrokes shore dive, Sheringham", "link": "https://finstrokes.com/shore-dive/sheringham-gullies", "turns": [{"to": "W", "after_hw": 2}, {"to": "E", "after_hw": -5.2}]}
+   {"kind": "guide", "port": "here", "source": "Finstrokes shore dive, Sheringham", "link": "https://finstrokes.com/shore-dive/sheringham-gullies", "turns": [{"to": "W", "after_hw": 2}, {"to": "E", "after_hw": -5.2}]},
+   {"kind": "guide", "port": "here", "source": "Overstrand to Walcott coastal strategy: turns about half way between high and low water", "link": "https://www.north-norfolk.gov.uk/media/3136/coastal_environment_013_2.pdf", "turns": [{"to": "ESE", "after_hw": -3.1}, {"to": "WNW", "after_hw": 3.1}]}
   ],
   "cromer": [
-   {"kind": "guide", "port": "here", "source": "Finstrokes shore dive, Sheringham", "link": "https://finstrokes.com/shore-dive/sheringham-gullies", "turns": [{"to": "W", "after_hw": 2}, {"to": "E", "after_hw": -5.2}]}
+   {"kind": "guide", "port": "here", "source": "Finstrokes shore dive, Sheringham", "link": "https://finstrokes.com/shore-dive/sheringham-gullies", "turns": [{"to": "W", "after_hw": 2}, {"to": "E", "after_hw": -5.2}]},
+   {"kind": "guide", "port": "here", "source": "Overstrand to Walcott coastal strategy: turns about half way between high and low water", "link": "https://www.north-norfolk.gov.uk/media/3136/coastal_environment_013_2.pdf", "turns": [{"to": "ESE", "after_hw": -3.1}, {"to": "WNW", "after_hw": 3.1}]}
   ],
   "great-yarmouth": [
    {"kind": "guide", "port": "Dover", "source": "Peel Ports Great Yarmouth, 1 mile north-east of the entrance", "link": "https://www.peelports.com/media/kk1n0hkj/gy-passage-planning-guidelines-ver-2.pdf", "turns": [{"to": "S", "after_hw": 6}, {"to": "N", "after_hw": -0.333}]}
@@ -366,10 +374,12 @@
    {"kind": "guide", "port": "Leith", "source": "US Sailing Directions Pub. 192, outer Firth of Forth, south side", "link": "https://www.scribd.com/document/714547563/Pub192bk", "turns": [{"to": "W", "after_hw": -6.75}, {"to": "E", "after_hw": -0.5}]}
   ],
   "sandown": [
-   {"kind": "guide", "port": "Portsmouth", "source": "Shanklin Sailing Club, 2 miles off Shanklin", "link": "https://www.shanklinsailingclub.com/content/sailing_hints/2012-12-31/Tidal_stream_in_Sandown_Bay.php", "turns": [{"to": "WSW", "after_hw": -0.5}, {"to": "ENE", "after_hw": 5}]}
+   {"kind": "guide", "port": "Portsmouth", "source": "Shanklin Sailing Club, 2 miles off Shanklin", "link": "https://www.shanklinsailingclub.com/content/sailing_hints/2012-12-31/Tidal_stream_in_Sandown_Bay.php", "turns": [{"to": "WSW", "after_hw": -0.5}, {"to": "ENE", "after_hw": 5}]},
+   {"kind": "guide", "port": "here", "source": "Channel Pilot, Part I (1878/1882, out of copyright), NW Princessa buoy", "link": "https://archive.org/details/channelpilotptn03changoog", "turns": [{"to": "WSW", "after_hw": -1.7}, {"to": "ENE", "after_hw": 4.3}]}
   ],
   "shanklin": [
-   {"kind": "guide", "port": "Portsmouth", "source": "Shanklin Sailing Club, 2 miles off Shanklin", "link": "https://www.shanklinsailingclub.com/content/sailing_hints/2012-12-31/Tidal_stream_in_Sandown_Bay.php", "turns": [{"to": "WSW", "after_hw": -0.5}, {"to": "ENE", "after_hw": 5}]}
+   {"kind": "guide", "port": "Portsmouth", "source": "Shanklin Sailing Club, 2 miles off Shanklin", "link": "https://www.shanklinsailingclub.com/content/sailing_hints/2012-12-31/Tidal_stream_in_Sandown_Bay.php", "turns": [{"to": "WSW", "after_hw": -0.5}, {"to": "ENE", "after_hw": 5}]},
+   {"kind": "guide", "port": "here", "source": "Channel Pilot, Part I (1878/1882, out of copyright), NW Princessa buoy", "link": "https://archive.org/details/channelpilotptn03changoog", "turns": [{"to": "WSW", "after_hw": -1.7}, {"to": "ENE", "after_hw": 4.3}]}
   ],
   "ventnor": [
    {"kind": "guide", "port": "Portsmouth", "source": "eOceanic, south of St Catherine's Point", "link": "https://eoceanic.com/sailing/routes/68/south_around_the_isle_of_wight_-_the_needles_to_forland_point", "turns": [{"to": "E", "after_hw": 5.333}, {"to": "W", "after_hw": -0.917}]}
@@ -379,7 +389,8 @@
    {"kind": "guide", "port": "Dover", "source": "University of Strathclyde, south of Hoy", "link": "https://www.esru.strath.ac.uk/EandE/Web_sites/03-04/marine/Resource_Map_2.htm", "turns": [{"to": "E", "after_hw": -3}, {"to": "W", "after_hw": 3}]}
   ],
   "cowes": [
-   {"kind": "guide", "port": "Portsmouth", "source": "eOceanic, mid-Solent off Cowes", "link": "https://eoceanic.com/sailing/harbours/421/resources/", "turns": [{"to": "W", "after_hw": -1}]}
+   {"kind": "guide", "port": "Portsmouth", "source": "eOceanic, mid-Solent off Cowes", "link": "https://eoceanic.com/sailing/harbours/421/resources/", "turns": [{"to": "W", "after_hw": -1}]},
+   {"kind": "guide", "port": "Portsmouth", "source": "Channel Pilot, Part I (1878/1882, out of copyright), Cowes road", "link": "https://archive.org/details/channelpilotptn03changoog", "turns": [{"to": "W", "after_hw": -1.85}, {"to": "E", "after_hw": 4.2}]}
   ],
   "cleethorpes": [
    {"kind": "guide", "port": "Immingham", "source": "Visit My Harbour, off Spurn Head (from HW Hull, taken as Immingham + 24 min)", "link": "https://visitmyharbour.com/harbours/north-east-england/spurn-head-anchorage/expanded.asp", "turns": [{"to": "SE", "after_hw": 0.4}, {"to": "NW", "after_hw": -5.6}]}
@@ -445,7 +456,8 @@
    {"kind": "guide", "port": "Dover", "source": "Visit My Harbour, Calf Sound", "link": "https://visitmyharbour.com/harbours/wales-nw-england/port-erin/expanded.asp", "turns": [{"to": "N", "after_hw": -1.5}, {"to": "S", "after_hw": 4}]}
   ],
   "trearddur-bay": [
-   {"kind": "guide", "port": "Liverpool", "source": "Pesda Press, Penrhyn Mawr", "link": "https://issuu.com/pesdapress/docs/08stacks", "turns": [{"to": "NW", "after_hw": 3.5}, {"to": "SE", "after_hw": -1.25}]}
+   {"kind": "guide", "port": "Liverpool", "source": "Pesda Press, Penrhyn Mawr", "link": "https://issuu.com/pesdapress/docs/08stacks", "turns": [{"to": "NW", "after_hw": 3.5}, {"to": "SE", "after_hw": -1.25}]},
+   {"kind": "guide", "port": "Liverpool", "source": "Pesda Press, off Rhoscolyn", "link": "http://www.pesdapress.com/pdfs/7_Rhoscolyn.pdf", "turns": [{"to": "SE", "after_hw": -1.5}, {"to": "NW", "after_hw": 4.5}]}
   ],
   "the-ayre-iom": [
    {"kind": "guide", "port": "Dover", "source": "Visit My Harbour, Point of Ayre", "link": "https://visitmyharbour.com/harbours/wales-nw-england/iom-ramsey-laxey/expanded.asp", "turns": [{"to": "E", "after_hw": 6}, {"to": "W", "after_hw": -0.25}]}
@@ -458,6 +470,30 @@
   ],
   "inverbervie": [
    {"kind": "local", "port": "here", "source": "Catterline Coastal Rowing Club, by email 26 December 2026: 1 to 1.5 hours after high and low water (middle used; directions from the models)", "turns": [{"to": "SW", "after_hw": -5}, {"to": "NE", "after_hw": 1.25}]}
+  ],
+  "rhosneigr": [
+   {"kind": "guide", "port": "Liverpool", "source": "Pesda Press, off Rhoscolyn", "link": "http://www.pesdapress.com/pdfs/7_Rhoscolyn.pdf", "turns": [{"to": "SE", "after_hw": -1.5}, {"to": "NW", "after_hw": 4.5}]}
+  ],
+  "clacton-on-sea": [
+   {"kind": "guide", "port": "here", "source": "Gunfleet Sands coastal process study, the Wallet: slack around high and low water", "link": "https://www.marinedataexchange.co.uk/resources/key-documents/TCE/raw-data/49/462/1949_R983.pdf", "turns": [{"to": "NE", "after_hw": 0}, {"to": "SW", "after_hw": 6.2}]}
+  ],
+  "frinton-on-sea": [
+   {"kind": "guide", "port": "here", "source": "Gunfleet Sands coastal process study, the Wallet: slack around high and low water", "link": "https://www.marinedataexchange.co.uk/resources/key-documents/TCE/raw-data/49/462/1949_R983.pdf", "turns": [{"to": "NE", "after_hw": 0}, {"to": "SW", "after_hw": 6.2}]}
+  ],
+  "portsmouth": [
+   {"kind": "guide", "port": "Portsmouth", "source": "Channel Pilot, Part I (1878/1882, out of copyright), Spithead", "link": "https://archive.org/details/channelpilotptn03changoog", "turns": [{"to": "W", "after_hw": -2.5}, {"to": "E", "after_hw": 2.5}]}
+  ],
+  "exmouth": [
+   {"kind": "guide", "port": "here", "source": "Channel Pilot, Part I (1878/1882, out of copyright), off Straight Point", "link": "https://archive.org/details/channelpilotptn03changoog", "turns": [{"to": "E", "after_hw": -2.7}, {"to": "W", "after_hw": 4.65}]}
+  ],
+  "lancing": [
+   {"kind": "guide", "port": "here", "source": "Channel Pilot, Part I (1878/1882, out of copyright), close in from Newhaven to Shoreham: nearly 2 hours before", "link": "https://archive.org/details/channelpilotptn03changoog", "turns": [{"to": "WSW", "after_hw": -1.9}]}
+  ],
+  "dunbar": [
+   {"kind": "guide", "port": "here", "source": "North Sea Pilot, Part II (out of copyright), Fast Castle to the Bass", "link": "https://archive.org/details/northseapilotpt02deptgoog", "turns": [{"to": "SE", "after_hw": -3.1}, {"to": "NW", "after_hw": 3.1}]}
+  ],
+  "pwllheli": [
+   {"kind": "guide", "port": "here", "source": "Sailing Directions for the West Coast of England, 1891 (out of copyright), a mile off Pwllheli", "turns": [{"to": "SW", "after_hw": -1}]}
   ]
  },
  "signed_off": {}
