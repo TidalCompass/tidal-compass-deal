@@ -1,0 +1,49 @@
+{
+ "key": "garrettstown",
+ "name": "Garrettstown",
+ "area": "Cork",
+ "version": 1,
+ "place": {
+  "lat": 51.6436,
+  "lon": -8.5805,
+  "beach": "Garretstown Strand",
+  "faces": 196,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1359&TILECOL=1950&I=21&J=175",
+  "lat": 51.63513,
+  "lon": -8.60606,
+  "faces": 196,
+  "left": "ENE",
+  "right": "WSW",
+  "vmax": 0.11,
+  "axis": 76,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.2,
+  "right": 0.2
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks SSW (196°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 2.0km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "look",
+   "text": "Strongest tidal stream is only 0.22kn (0.48kn in a second model), but the second model is stronger."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-28T02:26:25Z",
+ "stamp": "99ba830622f9"
+}

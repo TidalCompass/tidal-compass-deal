@@ -1,0 +1,49 @@
+{
+ "key": "tramore",
+ "name": "Tramore",
+ "area": "Waterford",
+ "version": 1,
+ "place": {
+  "lat": 52.158,
+  "lon": -7.1491,
+  "beach": "Tramore Strand",
+  "faces": 171,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1350&TILECOL=1966&I=161&J=56",
+  "lat": 52.14865,
+  "lon": -7.15152,
+  "faces": 171,
+  "left": "ESE",
+  "right": "WNW",
+  "vmax": 0.1,
+  "axis": 106,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.2,
+  "right": 0.2
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks S (171°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.1km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.20kn (0.10kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "nostreams",
+ "at": "2026-12-28T02:02:35Z",
+ "stamp": "36f1b4d132db"
+}

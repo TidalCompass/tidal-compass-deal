@@ -1,0 +1,49 @@
+{
+ "key": "youghal",
+ "name": "Youghal",
+ "area": "Cork",
+ "version": 1,
+ "place": {
+  "lat": 51.9366,
+  "lon": -7.8534,
+  "beach": null,
+  "faces": 146,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1354&TILECOL=1958&I=179&J=55",
+  "lat": 51.93243,
+  "lon": -7.84848,
+  "faces": 146,
+  "left": "SE",
+  "right": "NW",
+  "vmax": 0.06,
+  "axis": 141,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.1,
+  "right": 0.1
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks SE (146°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.6km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.13kn (0.22kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "nostreams",
+ "at": "2026-12-28T02:21:43Z",
+ "stamp": "b16d7ed7b632"
+}

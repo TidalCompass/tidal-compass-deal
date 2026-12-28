@@ -1,0 +1,118 @@
+{
+ "key": "curracloe",
+ "name": "Curracloe",
+ "area": "Wexford",
+ "version": 1,
+ "place": {
+  "lat": 52.3849,
+  "lon": -6.3627,
+  "beach": "Curracloe Beach",
+  "faces": 96,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1345&TILECOL=1975&I=240&J=242",
+  "lat": 52.37838,
+  "lon": -6.33333,
+  "faces": 96,
+  "left": "N",
+  "right": "S",
+  "vmax": 0.61,
+  "axis": 5,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.2,
+  "right": 1.1
+ },
+ "slack": [
+  {
+   "to": "N",
+   "after_hw": -2.46,
+   "earliest": -3.18,
+   "latest": -0.22,
+   "text": "HW-2h28"
+  },
+  {
+   "to": "S",
+   "after_hw": 3.77,
+   "earliest": 2.93,
+   "latest": 6.15,
+   "text": "HW+3h46"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "N": 12,
+    "S": 15
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "N": 14,
+    "S": 12
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks E (96°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 2.1km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs N and S, 1° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 99% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "No open tide gauge close enough to test the model's high water."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 13 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 2 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-28T01:57:42Z",
+ "stamp": "2ba73e90386e"
+}

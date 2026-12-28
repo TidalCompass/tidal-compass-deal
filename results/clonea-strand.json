@@ -1,0 +1,49 @@
+{
+ "key": "clonea-strand",
+ "name": "Clonea Strand",
+ "area": "Waterford",
+ "version": 1,
+ "place": {
+  "lat": 52.09402,
+  "lon": -7.54505,
+  "beach": "Clonea Strand",
+  "faces": 116,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1351&TILECOL=1962&I=38&J=120",
+  "lat": 52.08108,
+  "lon": -7.54545,
+  "faces": 116,
+  "left": "E",
+  "right": "W",
+  "vmax": 0.08,
+  "axis": 91,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.1,
+  "right": 0.2
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks ESE (116°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.4km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.16kn (0.12kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "nostreams",
+ "at": "2026-12-28T02:17:00Z",
+ "stamp": "c9f29b637a48"
+}

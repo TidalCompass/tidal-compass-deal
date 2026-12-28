@@ -1,0 +1,49 @@
+{
+ "key": "inchydoney",
+ "name": "Inchydoney",
+ "area": "Cork",
+ "version": 1,
+ "place": {
+  "lat": 51.5979,
+  "lon": -8.8548,
+  "beach": "Inchydoney Beach",
+  "faces": 153,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1360&TILECOL=1947&I=82&J=173",
+  "lat": 51.58108,
+  "lon": -8.84848,
+  "faces": 153,
+  "left": "E",
+  "right": "W",
+  "vmax": 0.09,
+  "axis": 87,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.2,
+  "right": 0.2
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks SSE (153°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.9km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "look",
+   "text": "Strongest tidal stream is only 0.18kn (0.42kn in a second model), but the second model is stronger."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-28T02:31:08Z",
+ "stamp": "dcf5076e7487"
+}

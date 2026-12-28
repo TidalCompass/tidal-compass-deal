@@ -1,0 +1,49 @@
+{
+ "key": "bunmahon",
+ "name": "Bunmahon",
+ "area": "Waterford",
+ "version": 1,
+ "place": {
+  "lat": 52.1384,
+  "lon": -7.3668,
+  "beach": "Bunmahon Strand",
+  "faces": 173,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1350&TILECOL=1964&I=55&J=184",
+  "lat": 52.12162,
+  "lon": -7.36364,
+  "faces": 173,
+  "left": "E",
+  "right": "W",
+  "vmax": 0.09,
+  "axis": 92,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.2,
+  "right": 0.2
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks S (173°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.9km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.17kn (0.16kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "nostreams",
+ "at": "2026-12-28T02:12:04Z",
+ "stamp": "254aa1d940b4"
+}
