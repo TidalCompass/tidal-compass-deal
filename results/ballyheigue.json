@@ -1,0 +1,49 @@
+{
+ "key": "ballyheigue",
+ "name": "Ballyheigue",
+ "area": "Kerry",
+ "version": 1,
+ "place": {
+  "lat": 52.3876,
+  "lon": -9.8366,
+  "beach": null,
+  "faces": 245,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1345&TILECOL=1935&I=242&J=242",
+  "lat": 52.37838,
+  "lon": -9.84848,
+  "faces": 245,
+  "left": "ESE",
+  "right": "WNW",
+  "vmax": 0.07,
+  "axis": 101,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.1,
+  "right": 0.1
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks WSW (245°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.3km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.13kn (0.14kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "nostreams",
+ "at": "2026-12-28T05:10:39Z",
+ "stamp": "563d8efc4afe"
+}

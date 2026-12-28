@@ -1,0 +1,49 @@
+{
+ "key": "brandon-bay",
+ "name": "Brandon Bay",
+ "area": "Kerry",
+ "version": 1,
+ "place": {
+  "lat": 52.2547,
+  "lon": -10.0731,
+  "beach": "Fermoyle Beach",
+  "faces": 316,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1348&TILECOL=1933&I=48&J=54",
+  "lat": 52.25676,
+  "lon": -10.09091,
+  "faces": 316,
+  "left": "NW",
+  "right": "SE",
+  "vmax": 0.04,
+  "axis": 307,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.1,
+  "right": 0.1
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks NW (316°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.2km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.07kn (0.12kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "nostreams",
+ "at": "2026-12-28T05:01:16Z",
+ "stamp": "f5ad3ef5f84c"
+}

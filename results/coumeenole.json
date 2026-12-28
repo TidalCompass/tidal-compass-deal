@@ -1,0 +1,125 @@
+{
+ "key": "coumeenole",
+ "name": "Coumeenole",
+ "area": "Kerry",
+ "version": 1,
+ "place": {
+  "lat": 52.1094,
+  "lon": -10.464,
+  "beach": "Coumeenoole Beach",
+  "faces": 192,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1350&TILECOL=1928&I=180&J=248",
+  "lat": 52.10811,
+  "lon": -10.48485,
+  "faces": 192,
+  "left": "S",
+  "right": "N",
+  "vmax": 0.62,
+  "axis": 171,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.2,
+  "right": 1.2
+ },
+ "slack": [
+  {
+   "to": "S",
+   "after_hw": 0.4,
+   "earliest": 0.23,
+   "latest": 0.67,
+   "text": "HW+0h24"
+  },
+  {
+   "to": "N",
+   "after_hw": -5.93,
+   "earliest": -6.62,
+   "latest": -5.38,
+   "text": "HW-5h56"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "no match",
+   "minutes": null
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "S": 33,
+    "N": 52
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, Blasket Sound",
+   "link": "https://eoceanic.com/sailing/routes/12/navigating_blasket_sound",
+   "verdict": "disagrees",
+   "minutes": {
+    "N": 83,
+    "S": 98
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks SSW (192°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.4km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "fail",
+   "text": "The stream runs S and N, 69° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 87% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "No open tide gauge close enough to test the model's high water."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 13 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 12 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "fail",
+   "text": "0 of 3 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
+  }
+ ],
+ "status": "stopped",
+ "at": "2026-12-28T04:56:32Z",
+ "stamp": "f3c696ce5c48"
+}
