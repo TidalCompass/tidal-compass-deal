@@ -161,7 +161,7 @@ struct ContentView: View {
         .fullScreenCover(isPresented: Binding(get: { !warnings.isEmpty }, set: { if !$0 { warnings = [] } })) {
             FloodWarningView(items: warnings) { surgeShut(); surgeShut = {}; waterShut?(); waterShut = nil }
         }
-        .onAppear { FloodMonitor.shared.onWarning = { show(.init(kind: .rising, text: FloodWarning.text(at: nil))) } }
+        .onAppear { FloodMonitor.shared.onWarning = { show(.init(kind: .rising, text: $0)) } }
         .onChange(of: store.forecast?.generatedAt) { _, _ in Task { await checkSelectedBeach() } }
         .fullScreenCover(item: Binding(get: { webPage.map { WebPage(id: $0) } }, set: { webPage = $0?.id })) { p in
             if let f = store.forecast { WebPanel(beach: f.beach, forecast: f, page: p.id) { webPage = nil }.ignoresSafeArea() }
@@ -202,7 +202,13 @@ struct ContentView: View {
             if let (d, r) = try? await URLSession.shared.data(from: FloodMonitor.tilesURL.appendingPathComponent(k + ".json")),
                (r as? HTTPURLResponse)?.statusCode == 200, let t = try? FloodTile(json: d) { tiles.append(t) }
         }
-        if FloodPlaces.contains(lat: lat, lon: lon, in: tiles) { floodShownFor = f.beach; show(.init(kind: .rising, text: FloodWarning.text(at: f.name))) }
+        guard FloodPlaces.contains(lat: lat, lon: lon, in: tiles) else { return }
+        // Once per rising tide (William, 28 Dec 2026), with the high water so people know when the danger passes.
+        let high = f.tides.first { $0.type == .high && $0.t > Date() }?.t
+        floodShownFor = f.beach
+        if await FloodMonitor.alreadyWarned(high) { return }
+        FloodMonitor.markWarned(high)
+        show(.init(kind: .rising, text: FloodWarning.text(at: f.name, highWater: high.map { Units.clock($0, in: f.zone) })))
     }
 
     /// Water Quality (web waterWarn, rulebook Q8): the Risk Awareness line for the selected beach, now. So it doesn't nag: once

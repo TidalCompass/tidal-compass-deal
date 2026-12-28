@@ -22,14 +22,16 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
     static let tilesURL = URL(string: "https://tidalcompass.github.io/tidal-compass-deal/flood/")!
 
     /// Called on the main thread when the full-screen warning should show (app open, or a notification tapped).
-    var onWarning: (() -> Void)?
+    var onWarning: ((String) -> Void)?
     /// Called on the main thread when location or notification permission changes, so the switch's note can update.
     var onPermissionChange: (() -> Void)?
 
     private let manager = CLLocationManager()
     private let tide = FloodTideClient()
     private var tiles: [String: FloodTile] = [:]   // only touched on the main actor (a crash on 27 Dec came from two location updates at once)
-    private var lastWarned: [(lat: Double, lon: Double, at: Date)] = []   // one rising tide warns once within 1km
+    /// The high water of the last rising tide warned about (kept on the phone, so a restart doesn't warn twice): one alert
+    /// per rising tide (William, 28 Dec 2026).
+    private static let warnedKey = "floodWarnedHW"
     private let placeRadius: CLLocationDistance = 700
     private let refreshID = "flood-refresh"
 
@@ -186,7 +188,7 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
         let id = String(format: "here-%.2f,%.2f", c.latitude, c.longitude)
         let rising = await tide.rising(lat: c.latitude, lon: c.longitude)
         log.info("in a flood place, rising: \(String(describing: rising), privacy: .public)")
-        if rising == true { warn(id: id, lat: c.latitude, lon: c.longitude) }
+        if rising == true { await warn(id: id, lat: c.latitude, lon: c.longitude) }
     }
 
     @MainActor private func entered(_ r: CLCircularRegion) async {
@@ -195,34 +197,53 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
         log.info("\(r.identifier) rising: \(String(describing: rising), privacy: .public)")
         switch rising {
         case true?:
-            warn(id: r.identifier, lat: c.latitude, lon: c.longitude)
+            await warn(id: r.identifier, lat: c.latitude, lon: c.longitude)
         case false?:
             // Falling: time the alert for low water, when the flood tide starts (cancelled if the phone leaves first).
+            // Only one timed alert waits at a time, so a walk past three bays doesn't bring three at low water.
             if let low = await tide.nextLowWater(lat: c.latitude, lon: c.longitude), low > Date() {
-                schedule(id: "timed-" + r.identifier, at: low)
+                let high = await tide.nextHighWater(lat: c.latitude, lon: c.longitude, now: low.addingTimeInterval(1800))
+                UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: pendingIDs())
+                schedule(id: "timed-" + r.identifier, at: low, highWater: high)
             }
         case nil:
             break   // no signal: nothing reliable to say
         }
     }
 
-    @MainActor private func warn(id: String, lat: Double, lon: Double) {
-        let now = Date(), k = 111_320 * cos(lat * .pi / 180)
-        lastWarned.removeAll { now.timeIntervalSince($0.at) >= FloodWarning.quiet }
-        if lastWarned.contains(where: { hypot(($0.lon - lon) * k, ($0.lat - lat) * 111_320) < FloodWarning.quietMetres }) { return }
-        lastWarned.append((lat, lon, now))
-        DispatchQueue.main.async {
-            if UIApplication.shared.applicationState == .active { self.onWarning?() } else { self.schedule(id: id, at: nil) }
-        }
+    /// Once per rising tide: not if this tide's high water was already warned about here, or by a timed alert already shown.
+    @MainActor private func warn(id: String, lat: Double, lon: Double) async {
+        let high = await tide.nextHighWater(lat: lat, lon: lon)
+        if await Self.alreadyWarned(high) { log.info("already warned for this tide"); return }
+        UserDefaults.standard.set((high ?? Date().addingTimeInterval(6 * 3600)).timeIntervalSince1970, forKey: Self.warnedKey)
+        if UIApplication.shared.applicationState == .active { onWarning?(FloodWarning.text(at: nil, highWater: high.map(Self.clock))) }
+        else { schedule(id: id, at: nil, highWater: high) }
     }
 
-    private func schedule(id: String, at date: Date?) {
+    /// Also used for a place picked in the app, so the tide that warned where the phone is doesn't warn again there.
+    static func alreadyWarned(_ high: Date?) async -> Bool {
+        let h = (high ?? Date().addingTimeInterval(6 * 3600)).timeIntervalSince1970
+        let saved = UserDefaults.standard.double(forKey: warnedKey)
+        if saved > 0, abs(saved - h) < FloodWarning.sameTide { return true }
+        let shown = await UNUserNotificationCenter.current().deliveredNotifications()
+        return shown.contains { n in (n.request.content.userInfo["hw"] as? Double).map { abs($0 - h) < FloodWarning.sameTide } ?? false }
+    }
+
+    static func markWarned(_ high: Date?) {
+        UserDefaults.standard.set((high ?? Date().addingTimeInterval(6 * 3600)).timeIntervalSince1970, forKey: warnedKey)
+    }
+
+    static func clock(_ d: Date) -> String {
+        let f = DateFormatter(); f.dateFormat = "HH:mm"; return f.string(from: d)
+    }
+
+    private func schedule(id: String, at date: Date?, highWater: Date?) {
         let content = UNMutableNotificationContent()
-        content.title = "\(FloodWarning.title) \(FloodWarning.subtitle)"
-        content.body = FloodWarning.text
+        content.title = FloodWarning.heading
+        content.body = FloodWarning.text(at: nil, highWater: highWater.map(Self.clock))
         content.sound = .default
         content.interruptionLevel = .timeSensitive
-        content.userInfo = ["flood": true]
+        content.userInfo = ["flood": true, "hw": (highWater ?? (date ?? Date()).addingTimeInterval(6 * 3600)).timeIntervalSince1970]
         let trigger = date.map { UNTimeIntervalNotificationTrigger(timeInterval: max(1, $0.timeIntervalSinceNow), repeats: false) }
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger)) { error in
             if let error { log.error("notification \(id) failed: \(error.localizedDescription, privacy: .public)") } else { log.info("notification \(id) scheduled, at \(String(describing: date), privacy: .public)") }
@@ -265,13 +286,22 @@ final class FloodNotificationDelegate: NSObject, UNUserNotificationCenterDelegat
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
-        if response.notification.request.content.userInfo["flood"] != nil { DispatchQueue.main.async { FloodMonitor.shared.onWarning?() } }
+        let c = response.notification.request.content
+        if c.userInfo["flood"] != nil {
+            if let hw = c.userInfo["hw"] as? Double { UserDefaults.standard.set(hw, forKey: "floodWarnedHW") }
+            DispatchQueue.main.async { FloodMonitor.shared.onWarning?(c.body) }
+        }
         completionHandler()
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-        if notification.request.content.userInfo["flood"] != nil { DispatchQueue.main.async { FloodMonitor.shared.onWarning?() }; completionHandler([]) }
+        let c = notification.request.content
+        if c.userInfo["flood"] != nil {
+            if let hw = c.userInfo["hw"] as? Double { UserDefaults.standard.set(hw, forKey: "floodWarnedHW") }
+            DispatchQueue.main.async { FloodMonitor.shared.onWarning?(c.body) }
+            completionHandler([])
+        }
         else { completionHandler([.banner, .sound]) }
     }
 }
