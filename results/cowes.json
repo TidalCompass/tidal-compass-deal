@@ -18,7 +18,7 @@
   "faces": 3,
   "left": "WSW",
   "right": "ENE",
-  "vmax": 0.67,
+  "vmax": 0.68,
   "axis": 243,
   "streams": true
  },
@@ -27,23 +27,23 @@
   "right": 1.2
  },
  "gauge": {
-  "name": "Portsmouth",
-  "km": 14,
-  "model_minus_measured": 5
+  "name": "Bournemouth",
+  "km": 40,
+  "model_minus_measured": -13
  },
  "slack": [
   {
    "to": "WSW",
    "after_hw": -2.41,
-   "earliest": -2.92,
-   "latest": -1.58,
+   "earliest": -2.95,
+   "latest": -1.57,
    "text": "HW-2h25"
   },
   {
    "to": "ENE",
    "after_hw": 3.71,
-   "earliest": 3.1,
-   "latest": 4.4,
+   "earliest": 3.07,
+   "latest": 4.45,
    "text": "HW+3h43"
   }
  ],
@@ -56,7 +56,7 @@
    "verdict": "agrees",
    "minutes": {
     "WSW": -27,
-    "ENE": -29
+    "ENE": -28
    }
   },
   {
@@ -65,17 +65,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "WSW": 18,
-    "ENE": 9
-   }
-  },
-  {
-   "kind": "guide",
-   "name": "eOceanic, mid-Solent off Cowes",
-   "link": "https://eoceanic.com/sailing/harbours/421/resources/",
-   "verdict": "roughly",
-   "minutes": {
-    "WSW": -60
+    "WSW": 19,
+    "ENE": 12
    }
   }
  ],
@@ -103,7 +94,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Portsmouth tide gauge (14km away) the model's high water is 5 min later than measured, over 54 tides."
+   "text": "At the Bournemouth tide gauge (40km away) the model's high water is 13 min earlier than measured, over 43 tides."
   },
   {
    "name": "High water v tide table",
@@ -113,20 +104,20 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 7 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 6 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 4 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 5 min of this one."
   },
   {
    "name": "Slack water double-checked",
    "state": "look",
-   "text": "2 of 3 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T23:43:17Z",
- "stamp": "be035edaef5a"
+ "at": "2026-12-28T18:11:42Z",
+ "stamp": "46be8895e67e"
 }

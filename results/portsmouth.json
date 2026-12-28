@@ -18,7 +18,7 @@
   "faces": 200,
   "left": "E",
   "right": "W",
-  "vmax": 0.61,
+  "vmax": 0.62,
   "axis": 92,
   "streams": true
  },
@@ -27,23 +27,23 @@
   "right": 1.2
  },
  "gauge": {
-  "name": "Portsmouth",
-  "km": 3,
-  "model_minus_measured": 3
+  "name": "Bournemouth",
+  "km": 56,
+  "model_minus_measured": -13
  },
  "slack": [
   {
    "to": "E",
-   "after_hw": 2.04,
-   "earliest": 1.53,
-   "latest": 2.52,
+   "after_hw": 2.05,
+   "earliest": 1.57,
+   "latest": 2.47,
    "text": "HW+2h03"
   },
   {
    "to": "W",
    "after_hw": -3.48,
-   "earliest": -4.12,
-   "latest": -2.87,
+   "earliest": -4.17,
+   "latest": -2.88,
    "text": "HW-3h29"
   }
  ],
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "disagrees",
    "minutes": {
-    "E": -50,
-    "W": -74
+    "E": -52,
+    "W": -78
    }
   },
   {
@@ -65,8 +65,8 @@
    "link": null,
    "verdict": "disagrees",
    "minutes": {
-    "E": -69,
-    "W": -41
+    "E": -74,
+    "W": -38
    }
   }
  ],
@@ -93,8 +93,8 @@
   },
   {
    "name": "High water v measured",
-   "state": "pass",
-   "text": "At the Portsmouth tide gauge (3km away) the model's high water is 3 min later than measured, over 54 tides."
+   "state": "look",
+   "text": "At the Bournemouth tide gauge (56km away) the model's high water is 13 min earlier than measured, over 43 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,12 +104,12 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 1 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 5 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 6 min of this one."
   },
   {
    "name": "Slack water double-checked",
@@ -118,6 +118,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-24T23:04:38Z",
- "stamp": "e6b3459fc304"
+ "at": "2026-12-28T17:46:08Z",
+ "stamp": "184aac14b266"
 }
