@@ -29,22 +29,22 @@
  "gauge": {
   "name": "Cromer",
   "km": 2,
-  "model_minus_measured": -6
+  "model_minus_measured": -8
  },
  "slack": [
   {
    "to": "WNW",
-   "after_hw": 3.04,
-   "earliest": 2.83,
-   "latest": 3.32,
-   "text": "HW+3h02"
+   "after_hw": 3.08,
+   "earliest": 2.85,
+   "latest": 3.37,
+   "text": "HW+3h05"
   },
   {
    "to": "ESE",
-   "after_hw": -3.03,
-   "earliest": -3.48,
-   "latest": -2.67,
-   "text": "HW-3h02"
+   "after_hw": -3.01,
+   "earliest": -3.5,
+   "latest": -2.65,
+   "text": "HW-3h00"
   }
  ],
  "basis": "the model's high water here",
@@ -56,7 +56,7 @@
    "verdict": "agrees",
    "minutes": {
     "WNW": -17,
-    "ESE": -14
+    "ESE": -15
    }
   },
   {
@@ -65,8 +65,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "WNW": 10,
-    "ESE": 22
+    "WNW": 12,
+    "ESE": 21
    }
   },
   {
@@ -75,8 +75,18 @@
    "link": "https://finstrokes.com/shore-dive/sheringham-gullies",
    "verdict": "disagrees",
    "minutes": {
-    "WNW": 64,
-    "ESE": 130
+    "WNW": 66,
+    "ESE": 133
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Overstrand to Walcott coastal strategy: turns about half way between high and low water",
+   "link": "https://www.north-norfolk.gov.uk/media/3136/coastal_environment_013_2.pdf",
+   "verdict": "agrees",
+   "minutes": {
+    "ESE": 7,
+    "WNW": 0
    }
   }
  ],
@@ -104,7 +114,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Cromer tide gauge (2km away) the model's high water is 6 min earlier than measured, over 54 tides."
+   "text": "At the Cromer tide gauge (2km away) the model's high water is 8 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -119,15 +129,15 @@
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 15 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 16 min of this one."
   },
   {
    "name": "Slack water double-checked",
    "state": "fail",
-   "text": "2 of 3 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
+   "text": "3 of 4 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
   }
  ],
  "status": "stopped",
- "at": "2026-12-27T23:03:02Z",
- "stamp": "515d0631ebd9"
+ "at": "2026-12-28T21:27:41Z",
+ "stamp": "815eea279a95"
 }

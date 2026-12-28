@@ -18,33 +18,33 @@
   "faces": 126,
   "left": "NE",
   "right": "SW",
-  "vmax": 0.87,
+  "vmax": 0.89,
   "axis": 42,
   "streams": true
  },
  "speed": {
-  "left": 1.6,
+  "left": 1.7,
   "right": 1.7
  },
  "gauge": {
   "name": "Harwich",
   "km": 12,
-  "model_minus_measured": -11
+  "model_minus_measured": -9
  },
  "slack": [
   {
    "to": "NE",
-   "after_hw": -0.17,
-   "earliest": -0.25,
+   "after_hw": -0.19,
+   "earliest": -0.3,
    "latest": -0.1,
-   "text": "HW-0h10"
+   "text": "HW-0h11"
   },
   {
    "to": "SW",
-   "after_hw": 6.14,
-   "earliest": 5.8,
+   "after_hw": 6.11,
+   "earliest": 5.83,
    "latest": 6.42,
-   "text": "HW+6h08"
+   "text": "HW+6h07"
   }
  ],
  "basis": "the model's high water here",
@@ -55,7 +55,7 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "NE": -42,
+    "NE": -41,
     "SW": -36
    }
   },
@@ -65,8 +65,18 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "NE": 30,
-    "SW": 35
+    "NE": 33,
+    "SW": 38
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Gunfleet Sands coastal process study, the Wallet: slack around high and low water",
+   "link": "https://www.marinedataexchange.co.uk/resources/key-documents/TCE/raw-data/49/462/1949_R983.pdf",
+   "verdict": "agrees",
+   "minutes": {
+    "NE": -11,
+    "SW": -2
    }
   }
  ],
@@ -94,7 +104,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Harwich tide gauge (12km away) the model's high water is 11 min earlier than measured, over 54 tides."
+   "text": "At the Harwich tide gauge (12km away) the model's high water is 9 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,7 +114,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 1 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 3 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -114,10 +124,10 @@
   {
    "name": "Slack water double-checked",
    "state": "look",
-   "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "text": "1 of 3 other sources agree with the model within 30 minutes on both turns. Needs one more source that agrees."
   }
  ],
  "status": "waiting",
- "at": "2026-12-25T21:42:48Z",
- "stamp": "4e9026d76a76"
+ "at": "2026-12-28T21:50:52Z",
+ "stamp": "78a67c7604cc"
 }

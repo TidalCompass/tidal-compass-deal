@@ -18,7 +18,7 @@
   "faces": 26,
   "left": "WNW",
   "right": "ESE",
-  "vmax": 0.81,
+  "vmax": 0.83,
   "axis": 293,
   "streams": true
  },
@@ -29,22 +29,22 @@
  "gauge": {
   "name": "Cromer",
   "km": 0,
-  "model_minus_measured": -3
+  "model_minus_measured": -8
  },
  "slack": [
   {
    "to": "WNW",
-   "after_hw": 3.01,
+   "after_hw": 3.06,
    "earliest": 2.82,
-   "latest": 3.25,
-   "text": "HW+3h01"
+   "latest": 3.33,
+   "text": "HW+3h04"
   },
   {
    "to": "ESE",
-   "after_hw": -3.08,
-   "earliest": -3.52,
-   "latest": -2.73,
-   "text": "HW-3h05"
+   "after_hw": -3.02,
+   "earliest": -3.53,
+   "latest": -2.67,
+   "text": "HW-3h01"
   }
  ],
  "basis": "the model's high water here",
@@ -65,8 +65,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "WNW": 8,
-    "ESE": 20
+    "WNW": 12,
+    "ESE": 21
    }
   },
   {
@@ -75,8 +75,18 @@
    "link": "https://finstrokes.com/shore-dive/sheringham-gullies",
    "verdict": "disagrees",
    "minutes": {
-    "WNW": 63,
-    "ESE": 129
+    "WNW": 65,
+    "ESE": 132
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Overstrand to Walcott coastal strategy: turns about half way between high and low water",
+   "link": "https://www.north-norfolk.gov.uk/media/3136/coastal_environment_013_2.pdf",
+   "verdict": "agrees",
+   "minutes": {
+    "ESE": 6,
+    "WNW": -1
    }
   }
  ],
@@ -104,7 +114,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Cromer tide gauge (0km away) the model's high water is 3 min earlier than measured, over 54 tides."
+   "text": "At the Cromer tide gauge (0km away) the model's high water is 8 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -114,7 +124,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 3 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -124,10 +134,10 @@
   {
    "name": "Slack water double-checked",
    "state": "fail",
-   "text": "2 of 3 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
+   "text": "3 of 4 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
   }
  ],
  "status": "stopped",
- "at": "2026-12-25T19:26:56Z",
- "stamp": "162c04a20ef4"
+ "at": "2026-12-28T21:36:39Z",
+ "stamp": "4d0131f64298"
 }

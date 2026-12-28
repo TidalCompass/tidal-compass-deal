@@ -18,33 +18,33 @@
   "faces": 145,
   "left": "ENE",
   "right": "WSW",
-  "vmax": 1.07,
+  "vmax": 1.09,
   "axis": 61,
   "streams": true
  },
  "speed": {
-  "left": 1.9,
+  "left": 2.0,
   "right": 2.1
  },
  "gauge": {
   "name": "Harwich",
   "km": 22,
-  "model_minus_measured": -11
+  "model_minus_measured": -9
  },
  "slack": [
   {
    "to": "ENE",
-   "after_hw": -0.08,
-   "earliest": -0.13,
-   "latest": -0.02,
-   "text": "HW-0h05"
+   "after_hw": -0.1,
+   "earliest": -0.25,
+   "latest": 0.02,
+   "text": "HW-0h06"
   },
   {
    "to": "WSW",
-   "after_hw": -6.15,
-   "earliest": -6.42,
+   "after_hw": -6.14,
+   "earliest": -6.45,
    "latest": -5.97,
-   "text": "HW-6h09"
+   "text": "HW-6h08"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +55,8 @@
    "link": null,
    "verdict": "disagrees",
    "minutes": {
-    "ENE": -66,
-    "WSW": -70
+    "ENE": -63,
+    "WSW": -66
    }
   },
   {
@@ -65,8 +65,18 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "ENE": 23,
-    "WSW": 33
+    "ENE": 26,
+    "WSW": 38
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Gunfleet Sands coastal process study, the Wallet: slack around high and low water",
+   "link": "https://www.marinedataexchange.co.uk/resources/key-documents/TCE/raw-data/49/462/1949_R983.pdf",
+   "verdict": "agrees",
+   "minutes": {
+    "ENE": -6,
+    "WSW": 7
    }
   }
  ],
@@ -94,7 +104,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Harwich tide gauge (22km away) the model's high water is 11 min earlier than measured, over 54 tides."
+   "text": "At the Harwich tide gauge (22km away) the model's high water is 9 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,20 +114,20 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 1 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 4 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 10 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 11 min of this one."
   },
   {
    "name": "Slack water double-checked",
    "state": "look",
-   "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "text": "1 of 3 other sources agree with the model within 30 minutes on both turns. Needs one more source that agrees."
   }
  ],
  "status": "waiting",
- "at": "2026-12-25T21:55:19Z",
- "stamp": "d97914e691f5"
+ "at": "2026-12-28T22:03:22Z",
+ "stamp": "50eda2b47309"
 }
