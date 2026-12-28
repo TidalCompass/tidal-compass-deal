@@ -1,0 +1,118 @@
+{
+ "key": "howth",
+ "name": "Howth",
+ "area": "Dublin",
+ "version": 1,
+ "place": {
+  "lat": 53.3869,
+  "lon": -6.0628,
+  "beach": "Balscadden Beach",
+  "faces": 33,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1326&TILECOL=1979&I=11&J=214",
+  "lat": 53.39189,
+  "lon": -6.06061,
+  "faces": 33,
+  "left": "NNW",
+  "right": "SSE",
+  "vmax": 0.72,
+  "axis": 343,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.4,
+  "right": 1.4
+ },
+ "slack": [
+  {
+   "to": "NNW",
+   "after_hw": 4.79,
+   "earliest": 4.39,
+   "latest": 5.05,
+   "text": "HW+4h47"
+  },
+  {
+   "to": "SSE",
+   "after_hw": -1.44,
+   "earliest": -1.77,
+   "latest": -1.2,
+   "text": "HW-1h26"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "NNW": -4,
+    "SSE": 0
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "NNW": 53,
+    "SSE": 47
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks NNE (33°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.6km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "look",
+   "text": "The stream runs NNW and SSE, 40° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 99% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "No open tide gauge close enough to test the model's high water."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 13 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-28T22:56:24Z",
+ "stamp": "cfb53a4c9150"
+}

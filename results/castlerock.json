@@ -19,7 +19,7 @@
   "left": "W",
   "right": "E",
   "vmax": 0.53,
-  "axis": 270,
+  "axis": 269,
   "streams": true
  },
  "speed": {
@@ -29,17 +29,17 @@
  "slack": [
   {
    "to": "W",
-   "after_hw": 4.85,
-   "earliest": 4.27,
-   "latest": 5.32,
-   "text": "HW+4h51"
+   "after_hw": 4.96,
+   "earliest": 4.4,
+   "latest": 5.4,
+   "text": "HW+4h57"
   },
   {
    "to": "E",
-   "after_hw": -1.51,
-   "earliest": -2.07,
-   "latest": -1.08,
-   "text": "HW-1h30"
+   "after_hw": -1.45,
+   "earliest": -2.08,
+   "latest": -0.9,
+   "text": "HW-1h27"
   }
  ],
  "basis": "the model's high water here",
@@ -48,10 +48,10 @@
    "kind": "model",
    "name": "Iberia-Biscay-Ireland 2.5km",
    "link": null,
-   "verdict": "roughly",
+   "verdict": "disagrees",
    "minutes": {
-    "W": 60,
-    "E": 54
+    "W": 61,
+    "E": 53
    }
   },
   {
@@ -60,7 +60,7 @@
    "link": null,
    "verdict": "disagrees",
    "minutes": {
-    "W": 79,
+    "W": 78,
     "E": 71
    }
   },
@@ -70,8 +70,8 @@
    "link": "https://eoceanic.com/sailing/harbours/153/resources/",
    "verdict": "disagrees",
    "minutes": {
-    "E": -87,
-    "W": -6
+    "E": -89,
+    "W": -5
    }
   }
  ],
@@ -89,7 +89,7 @@
   {
    "name": "Stream runs along the beach",
    "state": "pass",
-   "text": "The stream runs W and E, 6° off the line of the beach."
+   "text": "The stream runs W and E, 5° off the line of the beach."
   },
   {
    "name": "Regular tide",
@@ -109,12 +109,12 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 8 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 1 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 13 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 12 min of this one."
   },
   {
    "name": "Slack water double-checked",
@@ -123,6 +123,6 @@
   }
  ],
  "status": "stopped",
- "at": "2026-12-28T13:11:39Z",
- "stamp": "b679d1197695"
+ "at": "2026-12-28T22:20:09Z",
+ "stamp": "251c50867313"
 }
