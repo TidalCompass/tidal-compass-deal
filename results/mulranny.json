@@ -1,0 +1,49 @@
+{
+ "key": "mulranny",
+ "name": "Mulranny",
+ "area": "Mayo",
+ "version": 1,
+ "place": {
+  "lat": 53.9005,
+  "lon": -9.7668,
+  "beach": null,
+  "faces": 210,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1317&TILECOL=1936&I=250&J=61",
+  "lat": 53.89189,
+  "lon": -9.75758,
+  "faces": 210,
+  "left": "ENE",
+  "right": "WSW",
+  "vmax": 0.06,
+  "axis": 57,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.1,
+  "right": 0.1
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks SSW (210°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.1km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.12kn (0.27kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "nostreams",
+ "at": "2026-12-28T08:35:09Z",
+ "stamp": "e0d2a790d30d"
+}

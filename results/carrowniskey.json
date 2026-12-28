@@ -1,0 +1,49 @@
+{
+ "key": "carrowniskey",
+ "name": "Carrowniskey",
+ "area": "Mayo",
+ "version": 1,
+ "place": {
+  "lat": 53.7231,
+  "lon": -9.9022,
+  "beach": "Cross Strand",
+  "faces": 293,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1320&TILECOL=1935&I=65&J=93",
+  "lat": 53.72973,
+  "lon": -9.90909,
+  "faces": 293,
+  "left": "SSW",
+  "right": "NNE",
+  "vmax": 0.13,
+  "axis": 208,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.3,
+  "right": 0.2
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks WNW (293°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.9km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.26kn (0.25kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "nostreams",
+ "at": "2026-12-28T08:30:24Z",
+ "stamp": "dde72698861d"
+}

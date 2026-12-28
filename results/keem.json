@@ -1,0 +1,115 @@
+{
+ "key": "keem",
+ "name": "Keem (Achill)",
+ "area": "Mayo",
+ "version": 1,
+ "place": {
+  "lat": 53.96744,
+  "lon": -10.19371,
+  "beach": "Keem Beach",
+  "faces": 150,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1315&TILECOL=1932&I=39&J=239",
+  "lat": 53.95946,
+  "lon": -10.18182,
+  "faces": 150,
+  "left": "E",
+  "right": "W",
+  "vmax": 0.25,
+  "axis": 95,
+  "streams": true
+ },
+ "speed": {
+  "left": 0.5,
+  "right": 0.5
+ },
+ "slack": [
+  {
+   "to": "E",
+   "after_hw": 4.61,
+   "earliest": 3.48,
+   "latest": 5.47,
+   "text": "HW+4h37"
+  },
+  {
+   "to": "W",
+   "after_hw": -1.53,
+   "earliest": -2.07,
+   "latest": -0.67,
+   "text": "HW-1h32"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "E": -26,
+    "W": -33
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "no match",
+   "minutes": null
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks SSE (150°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.2km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs E and W, 35° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 82% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "No open tide gauge close enough to test the model's high water."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 12 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 25 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-28T08:52:33Z",
+ "stamp": "2425812e2007"
+}

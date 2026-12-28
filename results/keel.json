@@ -1,0 +1,49 @@
+{
+ "key": "keel",
+ "name": "Keel (Achill)",
+ "area": "Mayo",
+ "version": 1,
+ "place": {
+  "lat": 53.9694,
+  "lon": -10.0649,
+  "beach": "Keel Beach",
+  "faces": 214,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1316&TILECOL=1933&I=48&J=50",
+  "lat": 53.94594,
+  "lon": -10.09091,
+  "faces": 214,
+  "left": "ESE",
+  "right": "WNW",
+  "vmax": 0.11,
+  "axis": 105,
+  "streams": false
+ },
+ "speed": {
+  "left": 0.2,
+  "right": 0.2
+ },
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks SW (214°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "look",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 3.1km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.22kn (0.18kn in a second model), too weak to show. Leave streams off here."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-28T08:39:52Z",
+ "stamp": "09c997ba2d95"
+}
