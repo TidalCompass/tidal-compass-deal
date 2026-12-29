@@ -281,7 +281,8 @@
    {"kind": "local", "port": "here", "source": "Lyme Regis Sailing Club, by email 23 December 2026", "turns": [{"to": "E", "after_hw": -2}, {"to": "W", "after_hw": 4}]}
   ],
   "seaton": [
-   {"kind": "guide", "port": "Dover", "source": "eOceanic, inshore from Straight Point to Chesil Beach", "link": "https://api.eoceanic.com/sailing/harbours/498/resources", "turns": [{"to": "E", "after_hw": 6}, {"to": "W", "after_hw": 0}]}
+   {"kind": "guide", "port": "Dover", "source": "eOceanic, inshore from Straight Point to Chesil Beach", "link": "https://api.eoceanic.com/sailing/harbours/498/resources", "turns": [{"to": "E", "after_hw": 6}, {"to": "W", "after_hw": 0}]},
+   {"kind": "local", "port": "here", "source": "Beer Sailing Club, tidal stream chart of Seaton Bay, by email 29 December 2026", "turns": [{"to": "E", "after_hw": -2}, {"to": "W", "after_hw": 4}]}
   ],
   "sidmouth": [
    {"kind": "guide", "port": "Dover", "source": "eOceanic, inshore from Straight Point to Chesil Beach", "link": "https://api.eoceanic.com/sailing/harbours/498/resources", "turns": [{"to": "E", "after_hw": 6}, {"to": "W", "after_hw": 0}]}
