@@ -18,7 +18,7 @@
   "faces": 181,
   "left": "E",
   "right": "W",
-  "vmax": 0.45,
+  "vmax": 0.48,
   "axis": 79,
   "streams": true
  },
@@ -29,22 +29,22 @@
  "gauge": {
   "name": "Weymouth",
   "km": 45,
-  "model_minus_measured": -2
+  "model_minus_measured": -1
  },
  "slack": [
   {
    "to": "E",
-   "after_hw": -1.74,
-   "earliest": -2.12,
+   "after_hw": -1.81,
+   "earliest": -2.27,
    "latest": -1.18,
-   "text": "HW-1h45"
+   "text": "HW-1h49"
   },
   {
    "to": "W",
-   "after_hw": 4.94,
-   "earliest": 4.67,
-   "latest": 5.42,
-   "text": "HW+4h56"
+   "after_hw": 4.86,
+   "earliest": 4.52,
+   "latest": 5.43,
+   "text": "HW+4h52"
   }
  ],
  "basis": "the model's high water here",
@@ -56,7 +56,7 @@
    "verdict": "agrees",
    "minutes": {
     "E": -1,
-    "W": 0
+    "W": 1
    }
   },
   {
@@ -65,8 +65,8 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "E": 21,
-    "W": 32
+    "E": 24,
+    "W": 33
    }
   },
   {
@@ -75,8 +75,18 @@
    "link": "https://api.eoceanic.com/sailing/harbours/498/resources",
    "verdict": "agrees",
    "minutes": {
-    "E": -21,
-    "W": -1
+    "E": -20,
+    "W": -2
+   }
+  },
+  {
+   "kind": "local",
+   "name": "Beer Sailing Club, tidal stream chart of Seaton Bay, by email 29 December 2026",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "E": 10,
+    "W": 50
    }
   }
  ],
@@ -99,12 +109,12 @@
   {
    "name": "Regular tide",
    "state": "pass",
-   "text": "The regular tide explains 96% of the stream; the rest is weather."
+   "text": "The regular tide explains 97% of the stream; the rest is weather."
   },
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Weymouth tide gauge (45km away) the model's high water is 2 min earlier than measured, over 54 tides."
+   "text": "At the Weymouth tide gauge (45km away) the model's high water is 1 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -114,20 +124,20 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 6 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 11 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 3 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 2 min of this one."
   },
   {
    "name": "Slack water double-checked",
-   "state": "pass",
-   "text": "2 of 3 other sources agree with the model within 30 minutes on both turns."
+   "state": "look",
+   "text": "2 of 4 other sources agree with the model within 30 minutes on both turns. Local knowledge differs by more than that. Local knowledge wins, so this needs settling with the person who gave it."
   }
  ],
  "status": "waiting",
- "at": "2026-12-25T03:56:51Z",
- "stamp": "5fe13cd031e9"
+ "at": "2026-12-29T16:18:43Z",
+ "stamp": "76ef020b831a"
 }
