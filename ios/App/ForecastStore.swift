@@ -49,7 +49,9 @@ final class ForecastStore {
             // No signal: keep the saved copy if there is one, and say so (beta check, 27 Dec 2026).
             if forecast == nil { forecast = client.cached(beach) }
             if let f = forecast {
-                let at = f.generatedAt.formatted(.dateTime.weekday(.abbreviated).hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
+                var style = Date.FormatStyle.dateTime.weekday(.abbreviated).hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)
+                style.timeZone = f.zone   // the beach's clock, not the phone's (a Kent phone can be on French time)
+                let at = f.generatedAt.formatted(style)
                 self.error = "No signal: showing the forecast saved \(at)."
             } else {
                 self.error = "Couldn't reach the forecast for this beach. Check your signal, then pull down to try again, or choose another beach."

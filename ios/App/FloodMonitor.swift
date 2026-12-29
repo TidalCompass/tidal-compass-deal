@@ -22,7 +22,15 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
     static let tilesURL = URL(string: "https://tidalcompass.github.io/tidal-compass-deal/flood/")!
 
     /// Called on the main thread when the full-screen warning should show (app open, or a notification tapped).
-    var onWarning: ((String) -> Void)?
+    var onWarning: ((String) -> Void)? { didSet { if let t = pendingWarning, let onWarning { pendingWarning = nil; onWarning(t) } } }
+    /// A tapped notification's words, kept until the screen is ready: when iOS started the app in the background to check the
+    /// tide, the 3D Forecast screen hasn't appeared yet, so nothing was there to show the red warning (iPhone test, 29 Dec 2026).
+    var pendingWarning: String?
+
+    /// Shows the red warning now if the screen is ready, or as soon as it is.
+    func showWarning(_ text: String) {
+        if let onWarning { onWarning(text) } else { pendingWarning = text }
+    }
     /// Called on the main thread when location or notification permission changes, so the switch's note can update.
     var onPermissionChange: (() -> Void)?
 
@@ -240,7 +248,9 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
     }
 
     static func clock(_ d: Date) -> String {
-        let f = DateFormatter(); f.dateFormat = "HH:mm"; return f.string(from: d)
+        // Flood places are all in Britain (and Ireland, same clock): UK time, never the phone's own zone. On the Kent coast a
+        // phone can pick up a French mast and switch to French time (William, 29 Dec 2026).
+        Units.clock(d, in: TimeZone(identifier: "Europe/London")!)
     }
 
     private func schedule(id: String, at date: Date?, highWater: Date?) {
@@ -295,7 +305,7 @@ final class FloodNotificationDelegate: NSObject, UNUserNotificationCenterDelegat
         let c = response.notification.request.content
         if c.userInfo["flood"] != nil {
             if let hw = c.userInfo["hw"] as? Double { UserDefaults.standard.set(hw, forKey: "floodWarnedHW") }
-            DispatchQueue.main.async { FloodMonitor.shared.onWarning?(c.body) }
+            DispatchQueue.main.async { FloodMonitor.shared.showWarning(c.body) }
         }
         completionHandler()
     }
@@ -305,7 +315,7 @@ final class FloodNotificationDelegate: NSObject, UNUserNotificationCenterDelegat
         let c = notification.request.content
         if c.userInfo["flood"] != nil {
             if let hw = c.userInfo["hw"] as? Double { UserDefaults.standard.set(hw, forKey: "floodWarnedHW") }
-            DispatchQueue.main.async { FloodMonitor.shared.onWarning?(c.body) }
+            DispatchQueue.main.async { FloodMonitor.shared.showWarning(c.body) }
             completionHandler([])
         }
         else { completionHandler([.banner, .sound]) }
