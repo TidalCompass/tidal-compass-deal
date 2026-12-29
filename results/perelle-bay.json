@@ -1,0 +1,118 @@
+{
+ "key": "perelle-bay",
+ "name": "Perelle Bay",
+ "area": "Guernsey",
+ "version": 1,
+ "place": {
+  "lat": 49.46001,
+  "lon": -2.63389,
+  "beach": "Perelle",
+  "faces": 319,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1398&TILECOL=2018&I=1&J=106",
+  "lat": 49.47297,
+  "lon": -2.63636,
+  "faces": 319,
+  "left": "WSW",
+  "right": "ENE",
+  "vmax": 0.95,
+  "axis": 244,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.3,
+  "right": 1.8
+ },
+ "slack": [
+  {
+   "to": "WSW",
+   "after_hw": 2.49,
+   "earliest": 2.27,
+   "latest": 2.95,
+   "text": "HW+2h29"
+  },
+  {
+   "to": "ENE",
+   "after_hw": -3.17,
+   "earliest": -3.42,
+   "latest": -2.92,
+   "text": "HW-3h10"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "WSW": -27,
+    "ENE": -11
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "WSW": -17,
+    "ENE": 18
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks NW (319°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.5km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs WSW and ENE, 15° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 99% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "No open tide gauge close enough to test the model's high water."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 1 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "look",
+   "text": "Slack water at the 2 nearest cells is within 31 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-29T05:09:51Z",
+ "stamp": "fe58382c902b"
+}

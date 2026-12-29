@@ -1,0 +1,112 @@
+{
+ "key": "petit-port",
+ "name": "Petit Port",
+ "area": "Guernsey",
+ "version": 1,
+ "place": {
+  "lat": 49.425,
+  "lon": -2.5396,
+  "beach": "Petit Port",
+  "faces": 236,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1399&TILECOL=2019&I=9&J=92",
+  "lat": 49.41892,
+  "lon": -2.54545,
+  "faces": 236,
+  "left": "ENE",
+  "right": "WSW",
+  "vmax": 0.96,
+  "axis": 77,
+  "streams": true
+ },
+ "speed": {
+  "left": 1.9,
+  "right": 1.9
+ },
+ "slack": [
+  {
+   "to": "ENE",
+   "after_hw": -4.12,
+   "earliest": -4.4,
+   "latest": -3.57,
+   "text": "HW-4h07"
+  },
+  {
+   "to": "WSW",
+   "after_hw": 2.28,
+   "earliest": 1.8,
+   "latest": 3.0,
+   "text": "HW+2h17"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "no match",
+   "minutes": null
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "no match",
+   "minutes": null
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks SW (236°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.8km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "fail",
+   "text": "The stream runs ENE and WSW, 69° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 99% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "No open tide gauge close enough to test the model's high water."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "look",
+   "text": "Slack water at the 2 nearest cells is a different pattern altogether."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "0 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "stopped",
+ "at": "2026-12-29T04:57:20Z",
+ "stamp": "e3b6a1d7a967"
+}
