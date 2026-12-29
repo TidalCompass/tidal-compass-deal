@@ -1,0 +1,128 @@
+{
+ "key": "braye",
+ "name": "Braye",
+ "area": "Alderney",
+ "version": 1,
+ "place": {
+  "lat": 49.721,
+  "lon": -2.1942,
+  "beach": "Braye Beach",
+  "faces": 5,
+  "stream_at": null
+ },
+ "app": {
+  "model": "metoffice",
+  "cell": "TILEROW=1393&TILECOL=2022&I=212&J=232",
+  "lat": 49.72973,
+  "lon": -2.21212,
+  "faces": 5,
+  "left": "WSW",
+  "right": "ENE",
+  "vmax": 1.72,
+  "axis": 244,
+  "streams": true
+ },
+ "speed": {
+  "left": 3.3,
+  "right": 3.3
+ },
+ "slack": [
+  {
+   "to": "WSW",
+   "after_hw": 3.54,
+   "earliest": 3.35,
+   "latest": 3.93,
+   "text": "HW+3h32"
+  },
+  {
+   "to": "ENE",
+   "after_hw": -2.69,
+   "earliest": -2.93,
+   "latest": -2.38,
+   "text": "HW-2h41"
+  }
+ ],
+ "basis": "the model's high water here",
+ "cross": [
+  {
+   "kind": "model",
+   "name": "Iberia-Biscay-Ireland 2.5km",
+   "link": null,
+   "verdict": "roughly",
+   "minutes": {
+    "WSW": 43,
+    "ENE": 27
+   }
+  },
+  {
+   "kind": "model",
+   "name": "Global tide currents 8km",
+   "link": null,
+   "verdict": "agrees",
+   "minutes": {
+    "WSW": 22,
+    "ENE": 15
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "Alderney harbour chart notes, the Swinge",
+   "link": "https://ha2.hisse-et-oh.com/store/medias/sailing/66b/499/f64/original/66b499f6426dd84384a88dc6.pdf",
+   "verdict": "roughly",
+   "minutes": {
+    "WSW": 60,
+    "ENE": 60
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "Beach and facing",
+   "state": "pass",
+   "text": "Looks N (5°). Position and facing looked at on the map, 24 Dec 2026."
+  },
+  {
+   "name": "Model reach",
+   "state": "pass",
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.6km from the beach. Close to the beach the stream can turn earlier than this."
+  },
+  {
+   "name": "Stream runs along the beach",
+   "state": "pass",
+   "text": "The stream runs WSW and ENE, 31° off the line of the beach."
+  },
+  {
+   "name": "Regular tide",
+   "state": "pass",
+   "text": "The regular tide explains 99% of the stream; the rest is weather."
+  },
+  {
+   "name": "High water v measured",
+   "state": "look",
+   "text": "No open tide gauge close enough to test the model's high water."
+  },
+  {
+   "name": "High water v tide table",
+   "state": "look",
+   "text": "No published high water for this beach added yet."
+  },
+  {
+   "name": "Same answer in another season",
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+  },
+  {
+   "name": "Steady along the coast",
+   "state": "pass",
+   "text": "Slack water at the 2 nearest cells is within 15 min of this one."
+  },
+  {
+   "name": "Slack water double-checked",
+   "state": "look",
+   "text": "1 of 3 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+  }
+ ],
+ "status": "waiting",
+ "at": "2026-12-29T07:26:23Z",
+ "stamp": "eda70cbe1a81"
+}
