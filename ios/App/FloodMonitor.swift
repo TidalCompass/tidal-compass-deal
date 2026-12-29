@@ -240,7 +240,9 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
     }
 
     static func clock(_ d: Date) -> String {
-        let f = DateFormatter(); f.dateFormat = "HH:mm"; return f.string(from: d)
+        // Flood places are all in Britain (and Ireland, same clock): UK time, never the phone's own zone. On the Kent coast a
+        // phone can pick up a French mast and switch to French time (William, 29 Dec 2026).
+        Units.clock(d, in: TimeZone(identifier: "Europe/London")!)
     }
 
     private func schedule(id: String, at date: Date?, highWater: Date?) {
