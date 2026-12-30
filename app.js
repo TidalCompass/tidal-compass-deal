@@ -1608,38 +1608,40 @@ const miniMap = (deg, fill, rim) => `<svg viewBox="0 0 84 52" aria-hidden="true"
 // Three blocks: small label, big answer, small detail. A block's fourth value is a picture above its answer.
 const factRow = (list, tight = false) => `<div class="facts">${list.map(([label, big, small, pic, tint]) => `<div class="fact-box${pic ? " pic" : ""}"${tint ? ` style="background:${tint}"` : ""}><small>${label}</small>${pic ?? ""}<b${tight || big.length > 7 ? ' class="long"' : ""}>${big}</b><span>${small}</span></div>`).join("")}</div>`;
 
-// ---------- The Weather pop-up's two pictures (William, 30 Dec 2026) ----------
-// Night, twilight and day as a soft background from left to right, by the sun's height at this beach.
-const skyShade = (id, t0, t1) => { const mix = (p, q, t) => "#" + [1, 3, 5].map(i => Math.round(parseInt(p.slice(i, i + 2), 16) * (1 - t) + parseInt(q.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
-  const at = t => { const a = SC.sunAlt(t, SPOT.lat, SPOT.lon) * 180 / Math.PI; return a <= -8 ? "#AAB6DC" : a < -1 ? mix("#AAB6DC", "#FFD6A6", (a + 8) / 7) : a < 6 ? mix("#FFD6A6", "#DDF3FD", (a + 1) / 7) : "#DDF3FD"; };
-  return `<linearGradient id="${id}" x1="0" x2="1" y1="0" y2="0">${Array.from({ length: 49 }, (_, i) => `<stop offset="${(i / 48).toFixed(4)}" stop-color="${at(t0 + (t1 - t0) * i / 48)}"/>`).join("")}</linearGradient>`; };
-const chHours = y => [6, 12, 18].map(k => chText(k / 24 * CH.w, y, String(k).padStart(2, "0") + ":00", 'font-size="12" opacity="0.75"')).join("");
-// The day's weather, midnight to midnight: the sky every 3 hours, the temperature as a line and any rain as blue bars.
+// ---------- The Weather pop-up's graph (William, 30 Dec 2026): one picture of the day, midnight to midnight ----------
+// From the top: the sky every 3 hours; the temperature; the sun and moon crossing the sky, dark at night with stars; rain as bars; and
+// the times they rise and set, written on the sea.
 function skyChart(T) {
-  const { t0, t1, X } = chX(T), hs = dayHours(T).filter(h => h.c != null), top = 32, base = 188, hi = 74, lo = 128; if (hs.length < 8) return "";
-  const cs = hs.map(h => h.c), max = Math.max(...cs), min = Math.min(...cs), span = Math.max(4, max - min), mid = (max + min) / 2, Y = c => (hi + lo) / 2 - (c - mid) / span * (lo - hi), P = hs.map(h => [X(h.t), Y(h.c)]), line = chLine(P);
-  const icons = [1.5, 4.5, 7.5, 10.5, 13.5, 16.5, 19.5, 22.5].map(k => { const h = hs.find(x => Math.abs(x.t - (t0 + (k + 0.5) / 24 * (t1 - t0))) <= HOUR / 2); return h?.code == null ? "" : `<svg x="${(X(h.t) - 13).toFixed(1)}" y="1" width="26" height="26" viewBox="0 0 24 24">${ICON[weather(h)[0]]}</svg>`; }).join("");
-  const wettest = Math.max(2, ...hs.map(h => h.rain ?? 0)), bw = CH.w / 24 - 3, bars = hs.filter(h => h.rain > 0 && h.t < t1).map(h => { const b = Math.max(3, 40 * h.rain / wettest); return `<rect x="${(X(h.t) + 1.5).toFixed(1)}" y="${(base - b).toFixed(1)}" width="${bw.toFixed(1)}" height="${(b + 4).toFixed(1)}" rx="3" fill="#2F7FD6"/>`; }).join("");
-  const at = v => hs.find(h => h.c === v), lab = (h, up) => chText(Math.max(24, Math.min(CH.w - 24, X(h.t))), Y(h.c) + (up ? -13 : 23), deg(h.c), 'font-size="15" font-weight="700"'), y = chAt(P, X(T)), warm = at(max), cold = at(min), rainy = hs.filter(h => wet(h));
-  return `<svg class="tide-chart" viewBox="0 0 ${CH.w} 208" role="img" aria-label="Weather through the day: warmest ${deg(max)} around ${clock(warm.t)}, coldest ${deg(min)} around ${clock(cold.t)}, ${rainy.length ? "rain forecast around " + clock(rainy[0].t) : "no rain forecast"}"><defs>${skyShade("skyA", t0, t1)}<clipPath id="skyB"><rect y="${top}" width="${CH.w}" height="${base - top}" rx="12"/></clipPath></defs>${icons}` +
-    `<g clip-path="url(#skyB)"><rect y="${top}" width="${CH.w}" height="${base - top}" fill="url(#skyA)"/>${bars}<path d="${line}" fill="none" stroke="#D9402A" stroke-width="3" stroke-linecap="round"/></g>` +
-    lab(warm, true) + (deg(max) === deg(min) ? "" : lab(cold, false)) + (y == null ? "" : chDot(X(T), y)) + chHours(204) + "</svg>" +
-    `<p class="chart-note"><span><i style="background:#D9402A"></i>Temperature</span><span><i style="background:#2F7FD6"></i>${snowy(rainy[0]) ? "Snow" : "Rain"}</span></p>`;
+  const { t0, t1, X } = chX(T), hs = dayHours(T).filter(h => h.c != null), W = CH.w, top = 32, hor = 224, base = 264, f = v => v.toFixed(1); if (hs.length < 8) return "";
+  const { lat, lon } = SPOT, S = t => SC.sunAlt(t, lat, lon), M = t => SC.moonAlt(t, lat, lon), sunDeg = t => S(t) * 180 / Math.PI, xT = X(T), timeAt = x => t0 + x / W * (t1 - t0);
+  const mix = (p, q, u) => "#" + [1, 3, 5].map(n => Math.round(parseInt(p.slice(n, n + 2), 16) * (1 - u) + parseInt(q.slice(n, n + 2), 16) * u).toString(16).padStart(2, "0")).join("");
+  const NIGHT = "#27335F", DUSK = "#F7A76C", DAY1 = "#BFE8FA", sky = t => { const a = sunDeg(t); return a <= -9 ? NIGHT : a < -1 ? mix(NIGHT, DUSK, (a + 9) / 8) : a < 5 ? mix(DUSK, DAY1, (a + 1) / 6) : DAY1; };
+  const shade = `<linearGradient id="skyA" x1="0" x2="1" y1="0" y2="0">${Array.from({ length: 97 }, (_, n) => `<stop offset="${(n / 96).toFixed(4)}" stop-color="${sky(t0 + (t1 - t0) * n / 96)}"/>`).join("")}</linearGradient>`;
+  // Words on the sky: white at night, navy by day, with a soft edge in the other colour.
+  const on = (x, y, t, more, at) => { const dark = sunDeg(timeAt(x)) < -4; return `<text x="${f(x)}" y="${f(y)}" text-anchor="${at ?? "middle"}" fill="${dark ? "#FFFFFF" : C.ink}" stroke="${dark ? "#27335F" : "#FFFFFF"}" stroke-opacity="0.55" stroke-width="3" paint-order="stroke" ${more}>${t}</text>`; };
+  const icons = [1.5, 4.5, 7.5, 10.5, 13.5, 16.5, 19.5, 22.5].map(k => { const h = hs.find(x => Math.abs(x.t - (t0 + (k + 0.5) / 24 * (t1 - t0))) <= HOUR / 2); return h?.code == null ? "" : `<svg x="${f(k / 24 * W - 13)}" y="1" width="26" height="26" viewBox="0 0 24 24">${ICON[weather(h)[0]]}</svg>`; }).join("");
+  const stars = Array.from({ length: 46 }, (_, n) => [(n * 83.7 + 11) % W, top + 6 + (n * 47.3) % (hor - top - 16), 0.7 + (n % 3) * 0.35]).filter(([x]) => sunDeg(timeAt(x)) < -9).map(([x, y, r]) => `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="#FFFFFF" opacity="0.6"/>`).join("");
+  // "Night" and "Day" over each stretch that has room for the word.
+  const spans = []; for (let n = 0; n < 96; n++) { const a = sunDeg(t0 + (t1 - t0) * (n + 0.5) / 96), k = a > 0 ? "Day" : a < -6 ? "Night" : "", last = spans[spans.length - 1]; if (last && last.k === k) last.b = n + 1; else spans.push({ k, a: n, b: n + 1 }); }
+  const names = spans.filter(p => p.k && (p.b - p.a) / 96 * W > 40).map(p => on((p.a + p.b) / 192 * W, top + 16, p.k, 'font-size="13" font-weight="700"')).join("");
+  // Temperature.
+  const cs = hs.map(h => h.c), max = Math.max(...cs), min = Math.min(...cs), hi = top + 48, lo = top + 82, span = Math.max(4, max - min), Y = c => (hi + lo) / 2 - (c - (max + min) / 2) / span * (lo - hi), P = hs.map(h => [X(h.t), Y(h.c)]), line = chLine(P), y = chAt(P, xT);
+  const warm = hs.find(h => h.c === max), cold = hs.find(h => h.c === min), lab = (h, up) => on(Math.max(24, Math.min(W - 24, X(h.t))), Y(h.c) + (up ? -11 : 21), deg(h.c), 'font-size="15" font-weight="700"');
+  // Rain: height for how much falls in the hour, full height from 2mm.
+  const most = Math.max(2, ...hs.map(h => h.rain ?? 0)), bars = hs.filter(h => h.rain > 0 && h.t < t1).map(h => { const b = Math.max(4, 40 * h.rain / most); return `<rect x="${f(X(h.t) + 1.5)}" y="${f(hor - b)}" width="${f(W / 24 - 3)}" height="${f(b + 4)}" rx="3" fill="#3D8FEA" stroke="#FFFFFF" stroke-width="0.8"/>`; }).join("");
+  // Sun and moon.
+  const ts = Array.from({ length: 97 }, (_, n) => t0 + n * (t1 - t0) / 96), k = 62 / Math.max(0.35, ...ts.map(t => Math.max(S(t), M(t)))), yA = a => hor - Math.max(-20, a * k), arc = g => ts.map((t, n) => (n ? "L" : "M") + f(X(t)) + " " + f(yA(g(t)))).join("");
+  const s = SC.sunTimes(t0 + 12 * HOUR, lat, lon), m = SC.moonTimes(t0, lat, lon), sun = isFinite(s.rise), sunUp = S(T) > 0, moonUp = M(T) > 0;
+  const mark = (t, name, yy) => t == null || !isFinite(t) || t < t0 || t > t1 ? "" : `<path d="M${f(X(t))} ${hor - 4}V${hor + 4}" stroke="${C.ink}" stroke-width="2"/>` + chText(Math.max(50, Math.min(W - 50, X(t))), yy, `${name} <tspan font-weight="700">${clock(t)}</tspan>`, 'font-size="12"');
+  const rainy = hs.filter(h => wet(h)), what = snowy(rainy[0]) ? "Snow" : "Rain", key = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`;
+  return `<svg class="tide-chart" viewBox="0 0 ${W} ${base + 20}" role="img" aria-label="Weather through the day: warmest ${deg(max)} around ${clock(warm.t)}, coldest ${deg(min)} around ${clock(cold.t)}, ${rainy.length ? what.toLowerCase() + " forecast around " + clock(rainy[0].t) : "no rain forecast"}. ${sun ? `Sunrise ${clock(s.rise)}, sunset ${clock(s.set)}` : "No sunrise or sunset"}${m.rise != null ? `, moonrise ${clock(m.rise)}` : ""}${m.set != null ? `, moonset ${clock(m.set)}` : ""}."><defs>${shade}<clipPath id="skyB"><rect y="${top}" width="${W}" height="${base - top}" rx="12"/></clipPath><clipPath id="skyC"><rect y="${top}" width="${W}" height="${hor - top}"/></clipPath></defs>${icons}` +
+    `<g clip-path="url(#skyB)"><rect y="${top}" width="${W}" height="${base - top}" fill="url(#skyA)"/>${stars}${bars}<g fill="none" clip-path="url(#skyC)"><path d="${arc(M)}" stroke="${C.ink}" stroke-width="4.5" opacity="0.25"/><path d="${arc(M)}" stroke="#FFFFFF" stroke-width="2.5"/><path d="${arc(S)}" stroke="#FFB000" stroke-width="3"/></g>` +
+    `<path d="M${f(xT)} ${top + 22}V${hor}" stroke="${sunDeg(T) < -4 ? "#FFFFFF" : C.ink}" stroke-width="1.5" stroke-dasharray="2 3"/><g clip-path="url(#skyC)">${sunUp ? `<circle cx="${f(xT)}" cy="${f(yA(S(T)))}" r="11" fill="#FFC400" stroke="#F08C00" stroke-width="2.5"/>` : ""}${moonUp ? `<g transform="translate(${f(xT)} ${f(yA(M(T)))}) scale(0.68)">${moonSVG(moonTrue(T))}</g>` : ""}</g>` +
+    `<path d="${line}" fill="none" stroke="#FFFFFF" stroke-width="5.5" opacity="0.75"/><path d="${line}" fill="none" stroke="#D9402A" stroke-width="3" stroke-linecap="round"/><rect y="${hor}" width="${W}" height="${base - hor}" fill="#A9E3EE"/><path d="M0 ${hor}H${W}" stroke="${C.ink}" stroke-width="1.5"/></g>` +
+    names + lab(warm, true) + (deg(max) === deg(min) ? "" : lab(cold, false)) + (y == null ? "" : chDot(xT, y)) + mark(s.rise, "Sunrise", hor + 17) + mark(s.set, "Sunset", hor + 17) + mark(m.rise, "Moonrise", hor + 33) + mark(m.set, "Moonset", hor + 33) + chHours(base + 15) + "</svg>" +
+    `<p class="chart-note">${key("#D9402A", "Temperature")}${key("#3D8FEA", what)}${key("#FFB000", "Sun")}${key("#FFFFFF", "Moon")}</p>`;
 }
-// The sun and moon crossing the sky, with the horizon as a line: both where they are at the chosen time, and pale when they're down.
-function lightChart(T) {
-  const { t0, t1, X } = chX(T), { lat, lon } = SPOT, hor = 92, base = 128, step = (t1 - t0) / 96, ts = Array.from({ length: 97 }, (_, i) => t0 + i * step), S = t => SC.sunAlt(t, lat, lon), M = t => SC.moonAlt(t, lat, lon);
-  const k = 72 / Math.max(0.35, ...ts.map(t => Math.max(S(t), M(t)))), Y = a => hor - Math.max(-0.9, a * k / 72) * (a > 0 ? 72 : 60), path = f => ts.map((t, i) => (i ? "L" : "M") + X(t).toFixed(1) + " " + Y(f(t)).toFixed(1)).join("");
-  const s = SC.sunTimes(t0 + 12 * HOUR, lat, lon), m = SC.moonTimes(t0, lat, lon), x = X(T), a = moonTrue(T), sunUp = S(T) > 0, moonUp = M(T) > 0, both = !sunUp && !moonUp ? 15 : 0, down = hor + 18, sy = sunUp ? Y(S(T)) : down, my = moonUp ? Y(M(T)) : down;   // under the sea when they're down, side by side
-  const mark = (t, name, y) => t == null || !isFinite(t) ? "" : `<path d="M${X(t).toFixed(1)} ${hor - 4}V${hor + 4}" stroke="${C.ink}" stroke-width="2"/>` + chText(Math.max(29, Math.min(CH.w - 29, X(t))), y, name, 'font-size="12"') + chText(Math.max(29, Math.min(CH.w - 29, X(t))), y + 16, clock(t), 'font-size="15" font-weight="700"');
-  const day = isFinite(s.rise), moonPic = `<g transform="translate(${(both ? Math.max(30, Math.min(CH.w - 30, x)) - both : x).toFixed(1)} ${my.toFixed(1)}) scale(0.72)"${moonUp ? "" : ' opacity="0.55"'}>${moonSVG(a)}</g>`;
-  const row1 = base + 17, row2 = row1 + 40;
-  return `<svg class="tide-chart" viewBox="0 0 ${CH.w} ${row2 + 22}" role="img" aria-label="${day ? `Sunrise ${clock(s.rise)}, sunset ${clock(s.set)}` : "No sunrise or sunset today"}${m.rise != null ? `, moonrise ${clock(m.rise)}` : ""}${m.set != null ? `, moonset ${clock(m.set)}` : ""}. ${moonName(a)}."><defs>${skyShade("skyC", t0, t1)}<clipPath id="skyD"><rect width="${CH.w}" height="${base}" rx="12"/></clipPath><clipPath id="skyE"><rect width="${CH.w}" height="${hor}"/></clipPath></defs>` +
-    `<g clip-path="url(#skyD)"><rect width="${CH.w}" height="${base}" fill="url(#skyC)"/><path d="${path(S)}" fill="none" stroke="#F59E00" stroke-width="3" clip-path="url(#skyE)"/><path d="${path(M)}" fill="none" stroke="#FFFFFF" stroke-width="3" clip-path="url(#skyE)"/>` +
-    `<rect y="${hor}" width="${CH.w}" height="${base - hor}" fill="#3FA3BF"/><path d="M0 ${hor}H${CH.w}" stroke="${C.ink}" stroke-width="1.5"/>` +
-    `<path d="M${x.toFixed(1)} 0V${base}" stroke="${C.ink}" stroke-width="1.5" stroke-dasharray="2 3"/><circle cx="${(both ? Math.max(30, Math.min(CH.w - 30, x)) + both : x).toFixed(1)}" cy="${sy.toFixed(1)}" r="11" fill="#FFC400" stroke="#F08C00" stroke-width="2.5"${sunUp ? "" : ' opacity="0.55"'}/>${moonPic}</g>` +
-    mark(s.rise, "Sunrise", row1) + mark(s.set, "Sunset", row1) + mark(m.rise, "Moonrise", row2) + mark(m.set, "Moonset", row2) + "</svg>";
-}
+const chHours = y => [6, 12, 18].map(k => chText(k / 24 * CH.w, y, String(k).padStart(2, "0") + ":00", 'font-size="12" opacity="0.75"')).join("");
 
 // The runs between slack waters around the shown day, each a smooth rise and fall. How strong each one is comes from the Met Office
 // current where there is one; a run without it takes the usual strength of the runs going the same way, so the day can be compared.
@@ -1980,18 +1982,17 @@ const FACT_READ = {
     // Three blocks, the dotted ones opening their own reading.
     const box = ([label, big, small, more]) => { const b = `<small>${more ? `<u>${label}</u>` : label}</small><b${String(big).length > 7 ? ' class="long"' : ""}>${big}</b><span>${small}</span>`; return more ? `<button type="button" class="fact-box" data-more="${more}">${b}</button>` : `<div class="fact-box">${b}</div>`; }, boxes = l => l.length ? `<div class="facts">${l.map(box).join("")}</div>` : "";
     const seas = todayHours().map(x => x.sea).filter(x => x != null), uvs = todayHours().map(x => x.uv).filter(x => x != null), uv = uvs.length ? Math.max(...uvs) : null;
-    // Chance of rain only when this hour is forecast dry: it's another model's figure and could contradict the rain itself.
-    const a = [["Air", deg(h.c), h.feels != null ? `feels like ${deg(h.feels)}` : ""]], b = [], what = snowy(h) ? "snow" : "rain", turn = next.find(x => wet(x) !== wet(h));
-    if (h.rain != null) a.push([snowy(h) ? "Snow" : "Rain", wet(h) || h.rain > 0 ? rainAmt(h.rain) : "None", wet(h) || h.rain > 0 ? (snowy(h) ? "melted, this hour" : "in the hour") : h.pop != null ? `${Math.round(h.pop)}% chance` : "forecast"]);
+    const a = [["Air", deg(h.c), h.feels != null ? `feels like ${deg(h.feels)}` : ""]], b = [], falls = wet(h) || h.rain > 0, what = snowy(h) ? "snow" : "rain", turn = next.find(x => wet(x) !== wet(h));
     if (seas.length) a.push(["Sea", deg(Math.min(...seas)), "at its coldest", "water"]);   // the day's coldest, as its own reading says
     if (h.vis != null) { const km = h.vis / 1000; b.push(["Visibility", seeing(h.vis), km < 1 ? "fog" : km < 4 ? "poor" : km < 10 ? "moderate" : "good", "vis"]); }
     if (uv != null) b.push(["UV peak", uv > 0 && uv < 0.95 ? uv.toFixed(1) : Math.round(uv), uv < 3 ? "low" : uv < 6 ? "moderate" : uv < 8 ? "high" : "very high", "uv"]);
     if (h.hpa != null) b.push(["Pressure", `${Math.round(h.hpa)}mb`, h.hpa < 990 ? "very low" : h.hpa < 1005 ? "low" : h.hpa < 1022 ? "average" : "high", "pressure"]);
-    const ahead = next.length < 3 ? "" : wet(h) ? (turn ? ` The ${what} is forecast to stop around <b>${clock(turn.t)}</b>.` : ` The ${what} carries on until at least <b>${clock(last.t)}</b>.`)
-      : turn ? `, with ${low(skyWord(turn))} forecast from around <b>${clock(turn.t)}</b>.` : `, with no rain forecast before <b>${clock(last.t)}</b>.`;
-    return [skyChart(T), boxes(a), `<p><b>${word}</b> ${atP()}${ahead ? (wet(h) ? "." : "") + ahead : "."}</p>`,
+    // The summary: the sky, temperature and light at the chosen time, then when the rain starts or stops.
+    const ahead = next.length < 3 ? "" : wet(h) ? (turn ? `The ${what} is forecast to stop around <b>${clock(turn.t)}</b>.` : `The ${what} carries on until at least <b>${clock(last.t)}</b>.`)
+      : turn ? `${skyWord(turn)} ${/s$/.test(skyWord(turn)) ? "are" : "is"} forecast from around <b>${clock(turn.t)}</b>.` : `No rain is forecast before <b>${clock(last.t)}</b>.`;
+    return [`<p><b>${word}</b> and <b>${deg(h.c)}</b> ${atP()}${falls && h.rain > 0 ? `, with ${rainAmt(h.rain)} of ${what} in the hour` : ""}. ${ahead} ${lightRead(T, h).short}</p>`,
       storm ? `<p class="warn"><b>Thunderstorms</b> are forecast ${storm === h ? atP() : "around " + clock(storm.t)}. Lightning tends to strike the highest point around, and on open water or an open beach that can be you.</p>` : "",
-      lightChart(T), `<p>${lightRead(T, h).text}</p>`, boxes(b),
+      skyChart(T), boxes(a), boxes(b),
       '<p class="when disc-note">Showers are hard to time exactly, and the coast can differ from a mile inland. "Feels like" is for dry skin: when you\'re wet, it can feel colder still.</p>'].filter(Boolean); },
   water() { const v = todayHours().map(h => h.sea).filter(x => x != null); if (!v.length) return [`<p>There's no water temperature forecast ${forDay()}.</p>`];
     const c = Math.min(...v);
@@ -2682,12 +2683,12 @@ function lightRead(T, h) {
   const t0 = ldnMidnight(T), noon = t0 + 12 * HOUR, { lat, lon } = SPOT, s = SC.sunTimes(noon, lat, lon), tw = SC.sunTimes(noon, lat, lon, -6), m = SC.moonTimes(t0, lat, lon), ok = isFinite(s.rise);
   const sun = ok ? `rises ${clock(s.rise)}, sets ${clock(s.set)}` : h.day === 1 ? "up all day" : "doesn't rise";
   const moon = [["rises", m.rise], ["sets", m.set]].filter(x => x[1] != null).sort((a, b) => a[1] - b[1]).map(x => `${x[0]} ${clock(x[1])}`).join(", ") + (m.rise == null ? (m.set == null ? "no rise or set" : ", no moonrise") : m.set == null ? ", no moonset" : "");
-  if (ok ? T >= s.rise && T < s.set : h.day === 1) return { sun, moon, text: `It's <b>daylight</b> ${atP()}${ok ? `, and the sun sets at <b>${clock(s.set)}</b>` : ""}.` };
-  if (ok && T < s.rise && T >= tw.rise) return { sun, moon, text: `It's <b>getting light</b> ${atP()}: the sun rises at <b>${clock(s.rise)}</b>.` };
-  if (ok && T >= s.set && T < tw.set) return { sun, moon, text: `The <b>light is fading</b> ${atP()}: the sun set at <b>${clock(s.set)}</b>.` };
+  if (ok ? T >= s.rise && T < s.set : h.day === 1) return { sun, moon, short: ok ? `It's daylight until <b>${clock(s.set)}</b>.` : "It's daylight.", text: `It's <b>daylight</b> ${atP()}${ok ? `, and the sun sets at <b>${clock(s.set)}</b>` : ""}.` };
+  if (ok && T < s.rise && T >= tw.rise) return { sun, moon, short: `It's getting light, and the sun rises at <b>${clock(s.rise)}</b>.`, text: `It's <b>getting light</b> ${atP()}: the sun rises at <b>${clock(s.rise)}</b>.` };
+  if (ok && T >= s.set && T < tw.set) return { sun, moon, short: "The light is fading.", text: `The <b>light is fading</b> ${atP()}: the sun set at <b>${clock(s.set)}</b>.` };
   const up = SC.moonAlt(T, lat, lon) * 180 / Math.PI, lit = (1 - Math.cos(2 * Math.PI * moonAge(T) / SYN)) / 2, c = h.code ?? 3;
   const glow = up <= 0 ? "The moon isn't up, so there's no moonlight." : up < 5 || lit < 0.4 ? "The moon is up but gives very little light." : c <= 1 ? (lit >= 0.9 ? "There's bright moonlight." : "There's some moonlight.") : c === 2 ? "The moon is up, with some cloud that may cover it." : "The moon is up, but cloud is likely to hide it.";   // same limits as rulebook G5
-  return { sun, moon, text: `It's <b>dark</b> ${atP()}${ok ? `: the sun ${T < s.rise ? "rises" : "set"} at <b>${clock(T < s.rise ? s.rise : s.set)}</b>` : ""}. ${glow}` };
+  return { sun, moon, short: up <= 0 ? "It's dark, and the moon isn't up." : "It's dark. " + glow, text: `It's <b>dark</b> ${atP()}${ok ? `: the sun ${T < s.rise ? "rises" : "set"} at <b>${clock(T < s.rise ? s.rise : s.set)}</b>` : ""}. ${glow}` };
 }
 // ---------- Share card: an image of the scene for the time shown, to send to friends (e.g. on WhatsApp) ----------
 const APP_URL = "https://tidalcompass.github.io/tidal-compass-deal/";
