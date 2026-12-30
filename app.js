@@ -2506,19 +2506,22 @@ function nextPeak(T, springs) {
     const t = best?.t ?? noon + Math.round((mid - noon) / DAY) * DAY; if (t > noon) return t; }
   return null;
 }
-// The moon's month as a ring, one red circle a day: the bigger the circle, the bigger the tides. In the middle, this day's moon in
-// a red circle of the same kind, with a hand pointing to its place on the ring (William, 30 Dec 2026).
+// The moon's month as one ring, shaded from deep red where strong springs peak (a day or two after the new and full moon) to pale where
+// weak neaps do (after the half moons). In the middle, this day's moon in a circle of its shade, with a hand to its place on the ring
+// (William, 30 Dec 2026). The peaks sit where nextPeak finds them, so the ring agrees with the dates below it.
 function moonWheel(T) {
-  const W = 350, H = 356, cx = W / 2, cy = 178, R = 105, a = moonAge(T), cf = coefOf(T), pos = (age, r) => { const q = 2 * Math.PI * age / SYN; return [cx + r * Math.sin(q), cy - r * Math.cos(q)]; }, f = v => v.toFixed(1);
-  const size = c => 2.5 + 9.5 * Math.max(0, Math.min(1, (c - 20) / 100)), dots = [];
-  for (let k = -14; k <= 14; k++) { const v = k ? coefDay(T + k * DAY) : cf == null ? null : { c: cf, sure: true }; if (!v) continue; const [x, y] = pos(a + k, R); dots.push(`<circle cx="${f(x)}" cy="${f(y)}" r="${f(size(v.c))}" fill="${v.sure ? "#D9483B" : "#F2A590"}"/>`); }
-  const [tx, ty] = pos(a, R), halo = cf == null ? 0 : 24 + 30 * (cf - 20) / 100, [hx, hy] = pos(a, Math.max(halo, 24) + 4), [ex, ey] = pos(a, R - 16);
+  const W = 350, H = 356, cx = W / 2, cy = 178, R = 102, TH = 25, half = SYN / 2, a = moonAge(T), f = v => v.toFixed(2), pos = (age, r) => { const q = 2 * Math.PI * age / SYN; return [cx + r * Math.sin(q), cy - r * Math.cos(q)]; };
+  const peak = (springs, usual) => { const t = nextPeak(T, springs); return t == null ? usual : moonAge(t) % half; }, sp = peak(true, 1.5), np = (peak(false, half / 2 + 1.5) - sp + half) % half;
+  const strong = age => { const d = ((age - sp) % half + half) % half; return (1 + Math.cos(Math.PI * (d < np ? d / np : (half - d) / (half - np)))) / 2; };   // 1 at strong springs, 0 at weak neaps
+  const mix = (p, q, t) => "#" + [1, 3, 5].map(i => Math.round(parseInt(p.slice(i, i + 2), 16) * (1 - t) + parseInt(q.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join(""), shade = v => v < 0.5 ? mix("#FFF1DC", "#EE8A72", v * 2) : mix("#EE8A72", "#C4201A", v * 2 - 1);
+  const N = 180, ring = Array.from({ length: N }, (_, i) => { const [x0, y0] = pos(i / N * SYN, R), [x1, y1] = pos((i + 1.35) / N * SYN, R); return `<path d="M${f(x0)} ${f(y0)}A${R} ${R} 0 0 1 ${f(x1)} ${f(y1)}" stroke="${shade(strong((i + 0.5) / N * SYN))}"/>`; }).join("");
+  const [tx, ty] = pos(a, R), [hx, hy] = pos(a, 50), [ex, ey] = pos(a, R - TH / 2 - 4);
   const moon = (x, y, k, age) => `<g transform="translate(${f(x)} ${f(y)}) scale(${k})">${moonSVG(age)}</g>`, name = (x, y, t) => chText(x, y, t, 'font-size="13" font-weight="600"');
-  const four = moon(cx, 42, 0.95, 0) + name(cx, 18, "New moon") + moon(cx, H - 42, 0.95, SYN / 2) + name(cx, H - 10, "Full moon") +
+  const four = moon(cx, 38, 0.95, 0) + name(cx, 14, "New moon") + moon(cx, H - 38, 0.95, half) + name(cx, H - 6, "Full moon") +
     moon(W - 28, cy - 10, 0.95, SYN / 4) + name(W - 28, cy + 22, "First") + name(W - 28, cy + 37, "quarter") + moon(28, cy - 10, 0.95, SYN * 0.75) + name(28, cy + 22, "Last") + name(28, cy + 37, "quarter");
-  return `<svg class="moon-wheel" viewBox="0 0 ${W} ${H}" role="img" aria-label="The moon's month with the size of the tides each day. ${moonName(a)} now."><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${C.ink}" stroke-width="1" opacity="0.2"/>${four}` +
-    `<path d="M${f(hx)} ${f(hy)}L${f(ex)} ${f(ey)}" stroke="${C.ink}" stroke-width="2.5" stroke-linecap="round"/>${dots.join("")}<circle cx="${f(tx)}" cy="${f(ty)}" r="14.5" fill="none" stroke="${C.ink}" stroke-width="2.5"/>` +
-    `<circle cx="${cx}" cy="${cy}" r="${f(halo)}" fill="#D9483B"/>${moon(cx, cy, 1.25, a)}</svg>`;
+  return `<svg class="moon-wheel" viewBox="0 0 ${W} ${H}" role="img" aria-label="The moon's month: the tides are biggest just after the new and full moon and smallest just after the half moons. ${moonName(a)} now.">${four}<g fill="none" stroke-width="${TH}">${ring}</g>` +
+    `<path d="M${f(hx)} ${f(hy)}L${f(ex)} ${f(ey)}" stroke="${C.ink}" stroke-width="2.5" stroke-linecap="round"/><circle cx="${f(tx)}" cy="${f(ty)}" r="${TH / 2 + 3}" fill="none" stroke="${C.ink}" stroke-width="2.5"/>` +
+    `<circle cx="${cx}" cy="${cy}" r="44" fill="${shade(strong(a))}"/>${moon(cx, cy, 1.5, a)}</svg>`;
 }
 function intensityRead(T) {
   const a = moonAge(T), half = SYN / 2, d = a % half, cf = coefOf(T), dw = dayWord(T);
@@ -2534,7 +2537,7 @@ function intensityRead(T) {
   const inDays = t => { const n = Math.round((ldnMidnight(t) - ldnMidnight(T)) / DAY); return dw === "Today's" ? (n === 1 ? "tomorrow" : `in ${n} days`) : n === 1 ? "the next day" : `${n} days later`; }, day = t => fmt({ weekday: "short", day: "numeric", month: "short" }).format(new Date(t)).replace(",", "");
   const ahead = [["Strong springs", nextPeak(T, true)], ["Weak neaps", nextPeak(T, false)]].filter(x => x[1]).sort((x, y) => x[1] - y[1]);
   const big = cf == null ? null : cf < 45 ? ["Weak neaps", "small tides"] : cf > 85 ? ["Strong springs", "big tides"] : ahead[0]?.[0] === "Weak neaps" ? ["Easing", "tides getting smaller"] : ["Building", "tides getting bigger"];
-  const out = [moonWheel(T) + `<p class="chart-note">Bigger red circle, bigger tides. The hand points to ${dw === "Today's" ? "today" : "this day"}.<br>Pale circles are further ahead, so less certain.</p>`,
+  const out = [moonWheel(T) + `<p class="chart-note">Deeper red, bigger tides. The hand points to ${dw === "Today's" ? "today" : "this day"}.</p>`,
     factRow([...(big ? [[dw.slice(0, -2), ...big]] : []), ...ahead.map(([k, t]) => [k, day(t), inDays(t)])], true),
     `<p>${dw} moon is <b>${m}</b>${rng != null && isFinite(rng) ? `, and the sea rises and falls up to <b>${tideM(rng)}</b> between high and low water` : ""}.</p>`,
     `<p><b>Strong springs</b> come a day or two after the new and full moon, when the sun and moon pull in line. The sea comes further up the beach and goes further out${BEACH.streams ? `, and the streams ${BEACH.key === "deal" ? "run hardest, especially going north" : "run hardest"}` : ""}.</p>`,
