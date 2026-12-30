@@ -15,22 +15,18 @@ body {
   padding: calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 88px) calc(env(safe-area-inset-left) + 16px);
 }
 button { font: inherit; color: inherit; }
-.top { position: relative; display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
-.brand { flex: 1; }
-.menu-btn { width: 44px; height: 44px; margin-left: -10px; border: 0; background: none; padding: 10px; cursor: pointer; border-radius: 22px; }
+/* The location box starts top left, the menu is top right, no logo (William, 30 Dec 2026) */
+.top { position: relative; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.menu-btn { flex: none; width: 44px; height: 44px; margin-right: -10px; border: 0; background: none; padding: 10px; cursor: pointer; border-radius: 22px; }
 .menu-btn svg { width: 24px; height: 24px; display: block; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
 .menu-btn:focus-visible { outline: 3px solid var(--accent); }
-.logo { width: 44px; height: 44px; border-radius: 50%; display: block; }
-.menu { position: absolute; top: 48px; left: -4px; z-index: 5; min-width: 240px; background: #fff; border-radius: 14px; box-shadow: 0 8px 28px #20243F40; padding: 6px; display: flex; flex-direction: column; }
+.menu { position: absolute; top: 48px; right: -4px; z-index: 5; min-width: 240px; background: #fff; border-radius: 14px; box-shadow: 0 8px 28px #20243F40; padding: 6px; display: flex; flex-direction: column; }
 .menu[hidden] { display: none; }
 .menu button { text-align: left; min-height: 46px; padding: 0 14px; border: 0; background: none; border-radius: 10px; font-size: 16px; cursor: pointer; }
 .menu button:hover, .menu button:focus-visible { background: #FFD70055; outline: none; }
-.brand { font-size: 17px; }
 .beta { font-size: 12px; font-weight: 600; border: 1.5px solid var(--ink); border-radius: 8px; padding: 0 6px; margin-left: 4px; vertical-align: 2px; }
 .link { background: none; border: 0; padding: 10px 0; text-decoration: underline; font-size: 15px; cursor: pointer; }
 
-/* Location and weather on one row, so the 3D Forecast comes sooner (William, 30 Dec 2026) */
-.place-row { display: flex; gap: 16px; align-items: center; }
 .fact { display: inline; align-self: flex-end; background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; text-align: right;
  }
 .fact b, .gauge-btn { text-decoration: underline dotted #20243F99; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }   /* only the name is dotted, not the number (William) */
@@ -75,8 +71,8 @@ button { font: inherit; color: inherit; }
 button.wx { flex: none; margin-left: auto; border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer; position: relative; }
 button.wx::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; border-bottom: 2px dotted #20243F99; }   /* one dotted line under the icon and the temperature (William, 30 Dec 2026) */
 button.wx:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
-.wx-icon svg { width: 32px; height: 32px; display: block; }
-.air { font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wx-icon svg { width: 28px; height: 28px; display: block; }
+.air { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .tide-chart { display: block; width: 100%; height: auto; margin: 2px 0 14px; }   /* top of the Tide, Streams, Wind and Swell pop-ups (William, 30 Dec 2026) */
 .sheet-card .chart-note { font-size: 13px; color: var(--ink2); text-align: center; text-wrap: balance; margin: -8px 0 12px; }
 .moon-wheel { display: block; width: 100%; max-width: 380px; height: auto; margin: 0 auto 20px; }   /* Tidal Intensity pop-up */
@@ -90,7 +86,7 @@ button.wx:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px;
 .fact-box span { font-size: 13px; }
 .fact-box svg { width: 100%; max-width: 84px; margin: 4px 0; }
 
-.daterow { display: flex; align-items: center; gap: 2px; margin: 14px 0 0; }
+.daterow { display: flex; align-items: center; gap: 2px; margin: 0; }
 
 .water { display: flex; align-items: center; gap: 4px; font-size: 15px; margin-right: 6px; white-space: nowrap; }
 .icon { width: 44px; height: 44px; border: 0; background: none; padding: 10px; cursor: pointer; border-radius: 22px; }
@@ -208,10 +204,13 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 /* Planning Assistant */
 .plan { margin: 18px 0 24px; }
 /* Sea State Overview, spaced out from the date and time, directly above the 3D Forecast (William, 30 Dec 2026) */
-.sea-overview { margin: 24px 0 14px; }
-.sea-overview h2 { margin: 0 0 4px; font-size: 18px; font-weight: 700; line-height: 1.3; }
-.sea-text { min-height: 45px; }
-.sea-text p { margin: 0; font-size: 15px; line-height: 1.5; text-wrap: pretty; }
+.sea-overview { margin: 14px 0 16px; }
+.sea-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.sea-overview h2 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--ink2); }
+.sea-text { min-height: 45px; margin-top: 4px; }
+.sea-text p { margin: 0; font-size: 17px; line-height: 1.45; text-wrap: pretty; }
+.sea-text .big { font-size: 25px; line-height: 1.15; font-weight: 800; letter-spacing: -.4px; margin: 0 0 6px; text-wrap: balance; }
+@media (max-width: 400px) { .sea-text p { font-size: 16px; } }
 .plan-title { font-size: 22px; font-weight: 700; margin: 0 0 10px; }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin: 0 -4px 8px; padding-left: 4px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
@@ -469,28 +468,3 @@ img.coach-pic { aspect-ratio: 4 / 3; object-fit: cover; }
 #launchTitle { font-size: 20px; text-wrap: balance; } #launch .primary { margin: 0 0 12px; } #launchWhy { outline: none; }
 .plan-card .launch-use { font-size: 13px; color: var(--ink2); line-height: 1.4; } .launch-use a { color: var(--ink); }
 
-/* PREVIEW top */
-.top-new .top { gap: 10px; margin-bottom: 12px; }
-.top-new .menu-btn { flex: none; width: 40px; padding: 10px 8px; margin-left: -8px; }
-.top-new .nowbtn:disabled { display: none; }
-.top-new .daterow { gap: 10px; margin: 0; }
-.top-new .logo { flex: none; }
-.top-new .sea-head { display: flex; align-items: center; justify-content: space-between; min-height: 36px; }
-.top-new .wx-icon svg { width: 28px; height: 28px; } .top-new .air { font-size: 26px; }
-.top-new #favBtn svg { stroke: #20243F80; }
-.top-a .search, .top-a .stepper { background: #fff; border: 0; border-radius: 14px; box-shadow: 0 1px 2px #20243F1F, 0 4px 14px #20243F1A; }
-.top-a .nowbtn { border-radius: 14px; }
-.top-a .sea-overview { margin: 20px 0 16px; }
-.top-a .sea-overview h2 { font-size: 15px; font-weight: 600; margin: 0; color: var(--ink2); }
-.top-a .sea-text { margin-top: 4px; } .top-a .sea-text p { font-size: 20px; line-height: 1.4; } .top-a .sea-text b { font-weight: 700; }
-.top-b .search, .top-b .when-box { background: #FFFFFF66; border: 2px solid var(--ink); border-radius: 22px; }
-.top-b .when-box { flex: 1; display: flex; } .top-b .stepper { background: none; border: 0; border-radius: 0; min-height: 42px; }
-.top-b .time-box { border-left: 2px solid var(--ink); }
-.top-b button.wx { min-height: 44px; }
-.top-b .sea-overview { margin: 18px 0 16px; }
-.top-b .sea-overview h2 { font-size: 15px; font-weight: 600; margin: 0; color: var(--ink2); }
-.top-b .nowbtn { min-height: 36px; font-size: 14px; }
-.top-b .sea-head { min-height: 28px; }
-.top-b .sea-text .big, .top-c .sea-text .big { font-size: 27px; line-height: 1.15; font-weight: 800; letter-spacing: -.4px; margin: 0 0 6px; text-wrap: balance; }
-.top-b .sea-text p, .top-c .sea-text p { font-size: 17px; line-height: 1.45; }
-@media (max-width: 400px) { .top-a .sea-text p { font-size: 18px; } .top-b .sea-text p { font-size: 16px; } .top-b .stepper .arrow { width: 22px; padding: 0 2px; } .top-b .air { font-size: 21px; } .top-b .wx-icon svg { width: 24px; height: 24px; } .top-b button.wx { gap: 5px; } .top-b .daterow { gap: 8px; } .top-b .sea-text .big, .top-c .sea-text .big { font-size: 25px; } .top-c .sea-text p { font-size: 16px; } }
