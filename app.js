@@ -1586,7 +1586,7 @@ function tideChart(T) {
 const CH = { w: 350, h: 196, floor: 172 }, chX = (T, t0 = ldnMidnight(T), t1 = ldnMidnight(t0 + 30 * HOUR)) => ({ t0, t1, X: t => (t - t0) / (t1 - t0) * CH.w });
 const chText = (x, y, t, more = "", at = "middle") => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${at}" fill="${C.ink}" ${more}>${t}</text>`;
 const chDot = (x, y) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${C.ink}" stroke="#FFFFFF" stroke-width="2"/>`;
-const chFrame = (id, aria, inner, over) => `<svg class="tide-chart" viewBox="0 0 ${CH.w} ${CH.h}" role="img" aria-label="${aria}"><defs><clipPath id="${id}"><rect width="${CH.w}" height="${CH.floor}" rx="12"/></clipPath></defs><g clip-path="url(#${id})"><rect width="${CH.w}" height="${CH.floor}" fill="#FFFFFF80"/>${inner}</g>${over}${[6, 12, 18].map(k => chText(k / 24 * CH.w, CH.h - 6, String(k).padStart(2, "0") + ":00", 'font-size="12" opacity="0.75"')).join("")}</svg>`;
+const chFrame = (id, aria, inner, over, side = 0) => `<svg class="tide-chart" viewBox="${-side} 0 ${CH.w + side} ${CH.h}" role="img" aria-label="${aria}"><defs><clipPath id="${id}"><rect width="${CH.w}" height="${CH.floor}" rx="12"/></clipPath></defs><g clip-path="url(#${id})"><rect width="${CH.w}" height="${CH.floor}" fill="#FFFFFF80"/>${inner}</g>${over}${[6, 12, 18].map(k => chText(k / 24 * CH.w, CH.h - 6, String(k).padStart(2, "0") + ":00", 'font-size="12" opacity="0.75"')).join("")}</svg>`;
 // A smooth line through hourly points [x, y] that never overshoots them.
 const chLine = P => { const m = P.map((p, i) => { const a = P[i - 1], b = P[i + 1]; if (!a || !b) return 0; const l = (p[1] - a[1]) / (p[0] - a[0]), r = (b[1] - p[1]) / (b[0] - p[0]); return l * r <= 0 ? 0 : 2 * l * r / (l + r); });
   return `M${P[0].map(v => v.toFixed(1)).join(" ")}` + P.slice(1).map((p, i) => { const a = P[i], d = (p[0] - a[0]) / 3; return `C${[a[0] + d, a[1] + m[i] * d, p[0] - d, p[1] - m[i + 1] * d, p[0], p[1]].map(v => v.toFixed(1)).join(" ")}`; }).join(""); };
@@ -1599,7 +1599,7 @@ const badgeIcon = (x, y, r, deg, fill, rim, sw) => { const L = r * BADGE_L, a = 
   return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${Math.round(deg - BEACH.faces)})" fill="${fill}" stroke="${rim}" stroke-width="${sw}" stroke-linejoin="round"><path d="M0 ${(-L).toFixed(2)}L${ax} ${ay}A${r} ${r} 0 1 1 -${ax} ${ay}Z"/><circle r="${r}"/></g>`; };
 const miniMap = (deg, fill, rim) => `<svg viewBox="0 0 84 52" aria-hidden="true"><clipPath id="mm${fill.slice(1)}"><rect width="84" height="52" rx="8"/></clipPath><g clip-path="url(#mm${fill.slice(1)})"><rect width="84" height="52" fill="#3FA3BF"/><path d="M0 38Q21 34 42 38T84 38V52H0Z" fill="${C.sand}" stroke="#FFFFFF" stroke-width="2.5"/></g>${badgeIcon(42, 26, 9.5, deg, fill, rim, 2)}</svg>`;
 // Three blocks: small label, big answer, small detail. A block's fourth value is a picture above its answer.
-const factRow = list => `<div class="facts">${list.map(([label, big, small, pic]) => `<div class="fact-box${pic ? " pic" : ""}"><small>${label}</small>${pic ?? ""}<b${big.length > 7 ? ' class="long"' : ""}>${big}</b><span>${small}</span></div>`).join("")}</div>`;
+const factRow = list => `<div class="facts">${list.map(([label, big, small, pic, tint]) => `<div class="fact-box${pic ? " pic" : ""}"${tint ? ` style="background:${tint}"` : ""}><small>${label}</small>${pic ?? ""}<b${big.length > 7 ? ' class="long"' : ""}>${big}</b><span>${small}</span></div>`).join("")}</div>`;
 
 // The runs between slack waters around the shown day, each a smooth rise and fall. How strong each one is comes from the Met Office
 // current where there is one; a run without it takes the usual strength of the runs going the same way, so the day can be compared.
@@ -1619,6 +1619,8 @@ function streamRuns(t0, t1) {
 }
 // The stream through the day, read like the other graphs (William, 30 Dec 2026): the hours along the bottom, an arrow over each hour
 // pointing the way it flows as you stand on the beach, and height for how strong it is against this beach's strongest. No speeds, ever (P15).
+// Two blues, so you can see at a glance which way the stream runs: light = to your left, strong = to your right, looking out to sea (William, 30 Dec).
+const sideFill = left => left ? C.stream : "#4DAEEA";
 function streamChart(T) {
   const { t0, t1, X } = chX(T), base = CH.floor, low = base - 28, top = 52, cap = s => s[0].toUpperCase() + s.slice(1), runs = streamRuns(t0, t1); if (!runs.length) return "";
   const at = t => { const x = runs.find(x => t >= x.a && t <= x.b); return x && { north: x.north, v: x.k * Math.sin(Math.PI * (t - x.a) / (x.b - x.a)) }; };
@@ -1628,14 +1630,16 @@ function streamChart(T) {
   const line = "M" + P.map(p => p.map(v => v.toFixed(1)).join(" ")).join("L"), x = X(T), y = chAt(P, x), end = P[P.length - 1][0].toFixed(1);
   const arrows = []; for (let k = 1; k < 24; k++) { const t = t0 + k * HOUR, st = at(t); if (!st) continue; const d = st.north ? -1 : 1, L = 3 + st.v * 3.6, h = 3 + st.v * 2.6, a = X(t), b = base - 12;   // longer and bolder when stronger
     arrows.push(`<path d="M${(a - d * L).toFixed(1)} ${b}H${(a + d * (L - 2)).toFixed(1)}" stroke="${C.ink}" stroke-width="${(1.6 + st.v * 1.6).toFixed(1)}"/><path d="M${(a + d * L).toFixed(1)} ${b}l${(-d * h * 1.25).toFixed(1)} ${(-h).toFixed(1)}v${(2 * h).toFixed(1)}Z" fill="${C.ink}"/>`); }
+  // "Speed" reads up a narrow margin beside the graph, with an arrow, so the height is clearly how fast it runs (William, 30 Dec).
+  const speed = `<path d="M-11 ${top + 28}V${top - 6}M-15.5 ${top}L-11 ${top - 7}L-6.5 ${top}" fill="none" stroke="${C.ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-6.5 ${low - 32}) rotate(-90)">${chText(0, 0, "Speed", 'font-size="14" font-weight="700"')}</g>`;
   // Each run's name sits inside its hump; slack times stand along the top, over the dips.
   const names = runs.map(r => { const a = Math.max(t0, r.a), b = Math.min(t1, r.b), w = cap(sDir(r.north)); return b - a < (a === t0 || b === t1 ? 4.5 : 3.5) * HOUR || r.k < 0.45 ? null : { x: Math.max(w.length * 4 + 6, Math.min(CH.w - w.length * 4 - 6, X((a + b) / 2))), w }; }).filter(Boolean);
   const slack = turns.map(s => { const sx = X(s.t), lx = Math.max(24, Math.min(CH.w - 24, sx)); return `<path d="M${sx.toFixed(1)} 42V${low}" stroke="${C.ink}" stroke-width="1" stroke-dasharray="1.5 3" opacity="0.6"/><circle cx="${sx.toFixed(1)}" cy="${low}" r="3.5" fill="#FFFFFF" stroke="${C.accent}" stroke-width="2"/>` + chText(lx, 20, "Slack", 'font-size="13" font-weight="700"') + chText(lx, 35, clock(s.t), 'font-size="13"'); }).join("");
   const clear = !names.some(n => Math.abs(n.x - x) < n.w.length * 4 + 6);   // no dotted line through a name
   return chFrame("chS", `Tidal stream through the day: ${turns.map(s => `slack water ${clock(s.t)}, then ${sDir(s.to)}`).join("; ")}`,
-    `<rect y="${low}" width="${CH.w}" height="${base - low}" fill="${C.stream}"/><path d="${line}L${end} ${low}L${P[0][0].toFixed(1)} ${low}Z" fill="${C.stream}"/><path d="${line}" fill="none" stroke="${C.accent}" stroke-width="2.5" stroke-linejoin="round"/>${arrows.join("")}`,
-    slack + names.map(n => chText(n.x, low - 14, n.w, `font-size="${n.w.length > 6 ? 12 : 14}" font-weight="700"`)).join("") + (y == null ? "" : (clear ? `<path d="M${x.toFixed(1)} ${y.toFixed(1)}V${base - 22}" stroke="${C.ink}" stroke-width="1.5" stroke-dasharray="2 3"/>` : "") + chDot(x, y))) +
-    `<p class="chart-note">Higher is stronger. Arrows point as you look out to sea.</p>`;
+    `<clipPath id="chSc"><path d="${line}L${end} ${base}L${P[0][0].toFixed(1)} ${base}Z"/></clipPath><g clip-path="url(#chSc)">${runs.map(r => { const a = X(Math.max(t0, r.a)), b = X(Math.min(t1, r.b)); return `<rect x="${a.toFixed(1)}" width="${(b - a + 0.3).toFixed(1)}" height="${base}" fill="${sideFill(r.north)}"/>`; }).join("")}</g><path d="${line}" fill="none" stroke="${C.accent}" stroke-width="2.5" stroke-linejoin="round"/>${arrows.join("")}`,
+    speed + slack + names.map(n => chText(n.x, low - 14, n.w, `font-size="${n.w.length > 6 ? 12 : 14}" font-weight="700"`)).join("") + (y == null ? "" : (clear ? `<path d="M${x.toFixed(1)} ${y.toFixed(1)}V${base - 22}" stroke="${C.ink}" stroke-width="1.5" stroke-dasharray="2 3"/>` : "") + chDot(x, y)), 20) +
+    `<p class="chart-note"><span><i style="background:${sideFill(true)}"></i>to your left</span> <span><i style="background:${sideFill(false)}"></i>to your right</span><br>as you look out to sea. Higher is faster.</p>`;
 }
 // Two lines through the day with the space between them shaded: usual and strongest wind, or usual and largest waves.
 function bandChart(T, { id, lo, hi, unit, least, step, fill, band, line, word, aria, way, icon }) {
@@ -1878,7 +1882,7 @@ const READ = {
     const dir = sDir(st.north), other = sDir(!st.north), side = st.north ? "left" : "right", soon = st.turn - T, stg = streamStage(st, T);
     const cap = w => w[0].toUpperCase() + w.slice(1), way = n => (n ? "←" : "→"), h = hourAt(T), push = h?.k != null && h.from != null && kmh(h.k) >= 15 ? Math.cos((h.from - ROT) * Math.PI / 180) : 0, coef = coefOf(T);   // push > 0: the wind blows to your right
     return [streamChart(T),
-      factRow([[sel == null ? "Now" : "At " + clock(T), cap(dir), `${way(st.north)} ${STAGE[stg]}`], ["Slack water", clock(st.turn), `in ${until(soon)}`], ["Then", cap(other), `${way(!st.north)} until ${clock(streamAt(st.turn + HOUR)?.turn ?? st.turn + 6.2 * HOUR)}`]]),
+      factRow([[sel == null ? "Now" : "At " + clock(T), cap(dir), `${way(st.north)} ${STAGE[stg]}`, null, sideFill(st.north)], ["Slack water", clock(st.turn), `in ${until(soon)}`], ["Then", cap(other), `${way(!st.north)} until ${clock(streamAt(st.turn + HOUR)?.turn ?? st.turn + 6.2 * HOUR)}`, null, sideFill(!st.north)]]),
       stg === 0 ? `<p>It's <b>slack water</b>: the stream is turning, and at its slowest.</p>` : `<p>Anything floating drifts to your <b>${side}</b> as you look out to sea${st.v >= 0.5 ? ", and it's <b>hard to make headway</b> against it" : ""}.</p>`,
       windOverTide(T),
       gaugeRow(T, "streams"),   // big tides drive strong streams (William, 30 Dec 2026)
