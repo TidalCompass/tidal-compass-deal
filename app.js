@@ -1810,7 +1810,8 @@ const READ = {
       `It's <b>at max speed</b>, in the middle of its run between two slack waters. It turns to run ${other} in about ${until(soon)}.`,
       `It's <b>slowing down</b> towards slack water. It turns to run ${other} in about ${until(soon)}.`][stg];
     return [`<p>The tidal stream is flowing <b>${dir}</b>, to your ${side} as you look out to sea. ${phase}</p>`,
-      tideWord(T) ? `<p>${tideWord(T).trim()}</p>` : "",
+      gaugeRow(T, "streams"),   // big tides drive strong streams (William, 30 Dec 2026)
+      `<p>${tideWord(T).trim() || dayWord(T) + " tides are about average size, so the streams are about as strong as usual."}</p>`,
       windOverTide(T),
       slackNote(st, T),
       `<p>Every tide the stream goes through the same cycle: <b>slack water</b> (slowest), <b>speeding up</b>, <b>max speed</b>, <b>slowing down</b>, then slack water again as it turns and runs the other way. Slack water is short on strong springs, sometimes just 5 minutes, and lasts longer on weak neaps, sometimes around 45 minutes.</p>`,
@@ -2449,18 +2450,18 @@ function intensityRead(T) {
     `<h3>What it means for you</h3><p>On strong springs ${!BEACH.streams ? "" : `the streams ${BEACH.key === "deal" ? "at Deal run hardest, especially going north" : `at ${BEACH.name} run hardest`}, `}the sea comes further up the beach at high water and goes further out at low water, so the beach changes fast in the middle of the tide. On weak neaps ${BEACH.streams ? "the streams are gentler and " : ""}the sea moves less, which makes them a better time for beginners, families and longer trips.</p>`];
   return out;
 }
-// The row under the graph in the Tide pop-up: a calm red gauge from the tidal coefficient; no number shown. Not at Llançà: a tide
+// The row under the graph in the Tide pop-up, and near the top of Tidal streams: a calm red gauge from the tidal coefficient; no number shown. Not at Llançà: a tide
 // of a few centimetres has no strong springs or weak neaps to speak of.
-function gaugeRow(T) {
+function gaugeRow(T, from) {
   if (!BEACH.bigTide) return "";
   const cf = coefOf(T), f = cf == null ? 0 : (cf - 20) / 100, mix = (a, b, t) => "#" + [0, 2, 4].map(i => Math.round(parseInt(a.slice(1 + i, 3 + i), 16) * (1 - t) + parseInt(b.slice(1 + i, 3 + i), 16) * t).toString(16).padStart(2, "0")).join(""), a = moonAge(T);
-  return `<div class="gauge"><div class="gauge-label"><svg class="moon-icon" viewBox="-18 -18 36 36" role="img" aria-label="${moonName(a)}">${moonSVG(a)}</svg><button type="button" class="fact gauge-btn" data-more="intensity">${dayWord(T)} Tidal Intensity</button></div>
-    <div class="gauge-track" data-more="intensity" role="img" aria-label="${cf == null ? "Tidal intensity: not known yet" : `Tidal intensity: coefficient ${cf} of 120`}"><div class="gauge-fill" style="width:${cf == null ? "0" : Math.max(4, f * 100) + "%"};background:linear-gradient(90deg, #E8A397, ${mix("#E8A397", "#A9443B", f)})"></div></div></div>`;
+  return `<div class="gauge"><div class="gauge-label"><svg class="moon-icon" viewBox="-18 -18 36 36" role="img" aria-label="${moonName(a)}">${moonSVG(a)}</svg><button type="button" class="fact gauge-btn" data-more="intensity" data-from="${from}">${dayWord(T)} Tidal Intensity</button></div>
+    <div class="gauge-track" data-more="intensity" data-from="${from}" role="img" aria-label="${cf == null ? "Tidal intensity: not known yet" : `Tidal intensity: coefficient ${cf} of 120`}"><div class="gauge-fill" style="width:${cf == null ? "0" : Math.max(4, f * 100) + "%"};background:linear-gradient(90deg, #E8A397, ${mix("#E8A397", "#A9443B", f)})"></div></div></div>`;
 }
-function openIntensity() {
+function openIntensity(from) {
   const T = viewAt();
   $("sheetTitle").textContent = dayWord(T) + " Tidal Intensity";
-  $("sheetBody").innerHTML = `<p class="when">${F_DAY.format(new Date(T))} at ${BEACH.place}</p>` + withLead(intensityRead(T)) + '<button type="button" class="learn-more" data-more="tide">Back to the tide</button>';
+  $("sheetBody").innerHTML = `<p class="when">${F_DAY.format(new Date(T))} at ${BEACH.place}</p>` + withLead(intensityRead(T)) + '<button type="button" class="learn-more" data-more="' + from + '">Back to ' + (from === "streams" ? "tidal streams" : "the tide") + "</button>";
   showSheet();
 }
 function openFact(key) {
@@ -2472,7 +2473,7 @@ function openFact(key) {
 $("wxBtn").addEventListener("click", () => openFact("weather"));
 // Dotted names in the Weather and Tide pop-ups open their own reading, with a way back.
 $("sheetBody").addEventListener("click", e => { const b = e.target.closest("[data-more]"); if (!b) return;
-  if (b.dataset.more === "intensity") return openIntensity(); if (b.dataset.more === "tide") return openReading("tide");
+  if (b.dataset.more === "intensity") return openIntensity(b.dataset.from); if (b.dataset.more === "tide" || b.dataset.more === "streams") return openReading(b.dataset.more);
   openFact(b.dataset.more);
   if (b.dataset.more !== "weather") $("sheetBody").insertAdjacentHTML("beforeend", '<button type="button" class="learn-more" data-more="weather">Back to the weather</button>'); });
 // Why the sea may not match the forecast: one short note at the bottom of each element's pop-up (William, 23 Dec; rulebook P14).
@@ -2481,7 +2482,7 @@ const DISC = { streams: T => { const st = streamAt(T), b = streamAt(T - HOUR); r
 function openReading(key) {
   const T = viewAt();
   $("sheetTitle").textContent = NAMES[key];
-  $("sheetBody").innerHTML = `<p class="when">${F_DAY.format(new Date(T))}, ${clock(T)} at ${BEACH.place}</p>` + (key === "tide" ? tideChart(T) + gaugeRow(T) : "") + withLead(READ[key](T)) +
+  $("sheetBody").innerHTML = `<p class="when">${F_DAY.format(new Date(T))}, ${clock(T)} at ${BEACH.place}</p>` + (key === "tide" ? tideChart(T) + gaugeRow(T, "tide") : "") + withLead(READ[key](T)) +
     (DISC[key]?.(T) ? `<p class="when disc-note">${DISC[key](T)}</p>` : "") +
     (LESSONS[key] ? `<button type="button" class="learn-more" id="learnMore">Learn more about ${NAMES[key].toLowerCase()}</button>` : "");
   $("learnMore")?.addEventListener("click", () => openLesson(key));
@@ -3677,7 +3678,8 @@ if (!D || Date.now() - D.at > 30 * 60000) refresh();
 // Inside the iPhone app: the app sets the time and the forecast, and shows the scene's pop-ups natively with these same words.
 if (window.webkit?.messageHandlers?.tc) window.tcApp = { time: t => { sel = t; render(); }, forecast: f => { window.TC_FORECAST = f; refresh(); },
   read: key => { if (!READ[key] || !D) return null; const T = viewAt();
-    return { title: NAMES[key], when: `${F_DAY.format(new Date(T))}, ${clock(T)} at ${BEACH.place}`, parts: READ[key](T).filter(Boolean), chart: key === "tide" ? T : null, disc: DISC[key]?.(T) || null,
+    return { title: NAMES[key], when: `${F_DAY.format(new Date(T))}, ${clock(T)} at ${BEACH.place}`, parts: READ[key](T).filter(Boolean).map(h => h.startsWith('<div class="gauge">') ? '<p class="intensity">.</p>' : h), at: T, chart: key === "tide",   // the app draws its own Tidal Intensity row and graph
+      disc: DISC[key]?.(T) || null,
       learn: LESSONS[key] ? `Learn more about ${NAMES[key].toLowerCase()}` : null,
       lesson: LESSONS[key] ? { title: LESSONS[key][0], when: "", parts: [LESSONS[key][1].map(([h, p]) => `<h3>${h}</h3><p>${p}</p>`).join("") + '<p class="draft">Draft lesson for the beta. Full animated lessons are coming.</p>'], disc: null, noLead: true } : null }; },
   // The water quality pop-up as the web shows it once the live reports are in: its title and the sheet's HTML.

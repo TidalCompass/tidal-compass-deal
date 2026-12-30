@@ -212,7 +212,7 @@ struct MoonIcon: View {
 private extension Path { func insetBy(_ d: CGFloat) -> Path { Path(ellipseIn: boundingRect.insetBy(dx: d, dy: d)) } }
 
 /// Moon icon, "Today's Tidal Intensity" (dotted, tappable) and a calm red bar from the tidal coefficient, no number, under the graph
-/// in the Tide pop-up (web gaugeRow; William, 30 Dec 2026).
+/// in the Tide pop-up and in Tidal streams (web gaugeRow; William, 30 Dec 2026).
 struct IntensityRow: View {
     let f: Forecast
     let shown: Date
@@ -364,10 +364,11 @@ struct Reading: Identifiable {
     var more: ((String) -> Reading)? = nil
     var back: (() -> Reading)? = nil
     var backLabel = "Back to the weather"
-    /// The Tide pop-up: opens Tidal Intensity from the row under its graph.
+    /// Tide and Tidal streams: opens Tidal Intensity from its row.
     var intensity: ((Date) -> Reading)? = nil
-    /// The Tide pop-up: the time its graph shows, and the forecast it draws (web tideChart).
-    var chart: Date? = nil
+    /// The time shown, and the forecast behind the Tidal Intensity row and the Tide pop-up's graph (web tideChart).
+    var at: Date? = nil
+    var chart = false
     var forecast: Forecast? = nil
 }
 
@@ -383,7 +384,8 @@ extension Reading {
         self.init(title: title, when: d["when"] as? String ?? "", paragraphs: ps,
                   caveat: (d["disc"] as? String).map { Self.plain(Self.inline($0)) },
                   learn: d["learn"] as? String, lesson: d["lesson"] as? [String: Any])
-        chart = (d["chart"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue / 1000) }
+        at = (d["at"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue / 1000) }
+        chart = d["chart"] as? Bool ?? false
     }
     static func paragraphs(_ html: String) -> [String] {
         let re = try! NSRegularExpression(pattern: "<(h3|p|li)([^>]*)>(.*?)</\\1>", options: [.dotMatchesLineSeparators, .caseInsensitive])
@@ -395,6 +397,7 @@ extension Reading {
             guard !text.isEmpty else { return nil }
             if tag == "h3" { return "### " + text }
             if tag == "li" { return "• " + text }
+            if attrs.contains("intensity") { return "@intensity" }
             for c in ["lead", "when", "warn"] where attrs.contains(c) { return "@\(c) " + text }
             if attrs.contains("draft") { return "@when " + text }
             return text
@@ -412,18 +415,28 @@ extension Reading {
 struct ReadingView: View {
     @Environment(\.dismiss) private var dismiss
     @State var r: Reading
+    /// Under the graph in Tide and near the top of Tidal streams (web gaugeRow). Not where the tide is only a few centimetres.
+    @ViewBuilder private var intensityRow: some View {
+        if let t = r.at, let f = r.forecast, f.bigTide ?? true, let intensity = r.intensity {
+            IntensityRow(f: f, shown: t) {
+                let from = r
+                r = intensity(t); r.back = { from }; r.backLabel = from.chart ? "Back to the tide" : "Back to tidal streams"
+            }
+            .padding(.bottom, 6)
+        }
+    }
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 Text(r.title).font(.system(size: 22, weight: .bold)).padding(.trailing, 50)
                 if !r.when.isEmpty { Text(r.when).font(.system(size: 13)).foregroundStyle(Theme.ink2).padding(.bottom, 4) }
-                if let t = r.chart, let f = r.forecast, !f.dayTurns(on: t).isEmpty { TideChart(f: f, at: t).padding(.bottom, 4) }
-                if let t = r.chart, let f = r.forecast, f.bigTide ?? true, let intensity = r.intensity {   // a tide of a few centimetres has no strong springs or weak neaps to speak of
-                    IntensityRow(f: f, shown: t) { let from = r; r = intensity(t); r.back = { from }; r.backLabel = "Back to the tide" }.padding(.bottom, 6)
-                }
+                if r.chart, let t = r.at, let f = r.forecast, !f.dayTurns(on: t).isEmpty { TideChart(f: f, at: t).padding(.bottom, 4) }
+                if r.chart { intensityRow }
                 ForEach(Array(r.paragraphs.enumerated()), id: \.offset) { _, p in
                     if p.hasPrefix("### ") {
                         Text(p.dropFirst(4)).font(.system(size: 16, weight: .bold)).padding(.top, 4)
+                    } else if p == "@intensity" {
+                        intensityRow
                     } else if p.hasPrefix("@lead ") {
                         Text(.init(String(p.dropFirst(6)))).font(.system(size: 19)).padding(.bottom, 4)
                     } else if p.hasPrefix("@row ") {   // a line of the Weather list (web .wx-row): "Name\tvalue"
