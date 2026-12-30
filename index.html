@@ -38,6 +38,11 @@
     </nav>
   </header>
 
+  <section class="gauge">
+    <div class="gauge-label"><svg class="moon-icon" id="moonIcon" viewBox="-18 -18 36 36" role="img"></svg><button type="button" class="fact gauge-btn" id="gaugeBtn"><span id="gaugeDay">Today's</span> Tidal Intensity</button></div>
+    <div class="gauge-track" id="gaugeTrack"><div class="gauge-fill" id="gaugeFill"></div></div>
+  </section>
+
   <section class="place" id="place" aria-live="polite">
     <div class="place-row">
       <div class="search-row">
@@ -68,11 +73,6 @@
   <section class="sea-overview" aria-labelledby="seaTitle">
     <h2 id="seaTitle">Sea State Overview</h2>
     <div class="sea-text" id="seaCard"></div>
-  </section>
-
-  <section class="gauge">
-    <div class="gauge-label"><svg class="moon-icon" id="moonIcon" viewBox="-18 -18 36 36" role="img"></svg><button type="button" class="fact gauge-btn" id="gaugeBtn"><span id="gaugeDay">Today's</span> Tidal Intensity</button></div>
-    <div class="gauge-track" id="gaugeTrack"><div class="gauge-fill" id="gaugeFill"></div></div>
   </section>
 
   <section class="scene" id="scene" aria-label="Sea at Deal">
