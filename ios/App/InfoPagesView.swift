@@ -29,7 +29,7 @@ struct InfoPagesView: View {
     var body: some View {
         InfoPagesWeb(pages: pages, page: $page)
             .background(Theme.tideSchoolYellow.ignoresSafeArea())
-            .closeBox { if page == pages.first { close() } else { page = pages.first } }
+            .closeBox(fill: Theme.tideSchoolYellow) { if page == pages.first { close() } else { page = pages.first } }
     }
 }
 
@@ -39,7 +39,7 @@ struct InfoPagesWeb: UIViewRepresentable {
     @Binding var page: String
 
     static let css = """
-    body { padding: 0; } #card { padding: 20px; } #card h2 { margin: 0 0 6px; padding-right: 50px; font-size: 22px; }
+    body { padding: 0; } #card { padding: 20px; max-height: none; overflow: visible; border-radius: 0; } #card h2 { margin: 0 0 6px; padding-right: 50px; font-size: 22px; }
     """
 
     /// Escapes every "/", so no page can end the script early.

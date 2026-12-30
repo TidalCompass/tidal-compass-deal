@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Kit Store (web renderKit): pick an activity, then one card per brand A to Z under two or three category headings, then
-/// a profile with the facts and a Shop button that goes straight to the brand's own website (no affiliate links, nothing
-/// sold in the app: Apple guideline 3.1.3). Profile opens and Shop taps are counted as totals only (web PR 40).
+/// a profile with the facts and a Shop button that goes to the brand's own website (its affiliate link when it has one,
+/// then marked "Ad"; nothing sold in the app: Apple guideline 3.1.3(e)). Profile opens and Shop taps are counted as totals only (web PR 40).
 struct KitStoreView: View {
     @AppStorage("tc-kit-act") private var act = "swim"
     @State private var open: (Brand, Int)?
@@ -66,6 +66,14 @@ struct KitStoreView: View {
     }
 }
 
+/// The "Ad" mark beside an affiliate link (we earn a little if someone buys).
+struct AdLabel: View {
+    var body: some View {
+        Text("Ad").font(.caption.bold()).padding(.horizontal, 6).padding(.vertical, 2)
+            .overlay(RoundedRectangle(cornerRadius: 4).stroke(.white, lineWidth: 1))
+    }
+}
+
 /// Each brand's name is written in one of our own colours, in turn (William, 24 Dec 2026).
 enum KitColour {
     static func ink(_ i: Int) -> Color { [Theme.navy, Theme.swell, Theme.info, Theme.intensity][i % 4] }
@@ -103,10 +111,15 @@ private struct BrandProfile: View {
                     (Text(String(repeating: "£", count: p)).bold() + Text(String(repeating: "£", count: 4 - p)).foregroundColor(Theme.navy.opacity(0.3)) + Text(" \(Self.priceWords[p - 1])"))
                         .accessibilityLabel("Price: \(Self.priceWords[p - 1]), \(p) out of 4")
                 }
-                Button { shop(brand.url) } label: {
-                    Label("Shop at \(host(brand.url))", systemImage: "arrow.up.right").bold().frame(maxWidth: .infinity).padding(.vertical, 12)
-                        .background(Theme.navy, in: RoundedRectangle(cornerRadius: 12)).foregroundStyle(.white)
+                Button { shop(brand.aff ?? brand.url) } label: {
+                    HStack(spacing: 8) {
+                        Label("Shop at \(host(brand.url))", systemImage: "arrow.up.right").bold()
+                        if brand.aff != nil { AdLabel() }
+                    }
+                    .frame(maxWidth: .infinity).padding(.vertical, 12)
+                    .background(Theme.navy, in: RoundedRectangle(cornerRadius: 12)).foregroundStyle(.white)
                 }
+                .accessibilityLabel(brand.aff != nil ? "Ad. Shop at \(host(brand.url))" : "Shop at \(host(brand.url))")
                 if let a = brand.about { Text("About \(brand.name)").font(.headline); Text(a) }
                 if let p = brand.pics, !p.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {

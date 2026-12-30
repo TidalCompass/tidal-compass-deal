@@ -1,32 +1,86 @@
 import SwiftUI
 
 /// Footer tabs (William, 23 Dec 2026): Kit Store bottom left, 3D Forecast in the centre, Coach Finder bottom right.
-/// Navy footer with light blue icons. The TestFlight beta is 3D Forecast only, so the other tabs stay hidden until launch
-/// (20 March 2027), when Coach Finder and Kit Store ship. SeaScan, when it's ready, goes right of centre.
+/// Drawn by hand as the web app's .tabbar (William, 30 Dec 2026: "we want the footer to be the navy blue, like in the web
+/// app"): navy (--swell) bar, light blue line icons and labels, the others at 60%. The system tab bar on iOS 26 is see-through
+/// glass and can't be made solid navy. SeaScan, when it's ready, goes right of centre.
 struct RootView: View {
-    /// On since 24 Dec 2026: the first build (on William's iPhone by 20 Jan) is the full app for the 1 March 2027 launch,
-    /// with Coach Finder and Kit Store, as the web app has had them live since 24 Dec.
-    // Off for the first App Store version (William, 26 Dec 2026: 3D Forecast only, UK, Ireland, Channel Islands).
-    // Coach Finder and Kit Store stay built; turn this on in the update that adds them.
-    static let showLaunchTabs = false
+    /// On for the first public version, mid-January 2027 (William, 30 Dec 2026: "it's essential that the kit store and coach
+    /// finder are both in the mobile app"). Coach Finder lists only coaches who said yes; see ios/tools/export_listings.js.
+    static let showLaunchTabs = true
 
     @State private var tab = Tab.forecast
-    enum Tab { case kit, forecast, coach }
+    enum Tab: CaseIterable { case kit, forecast, coach }
 
     var body: some View {
-        if Self.showLaunchTabs {
-            TabView(selection: $tab) {
-                KitStoreView().tabItem { Label("Kit Store", systemImage: "bag") }.tag(Tab.kit)
-                ContentView().tabItem { Label("3D Forecast", systemImage: "water.waves") }.tag(Tab.forecast)
-                CoachFinderView().tabItem { Label("Coach Finder", systemImage: "graduationcap") }.tag(Tab.coach)
+        VStack(spacing: 0) {
+            TopBanner()   // Premium or sponsor line, for every user
+            if Self.showLaunchTabs {
+                ZStack {   // all three stay alive, so each keeps its place when you come back to it
+                    KitStoreView().opacity(tab == .kit ? 1 : 0).allowsHitTesting(tab == .kit)
+                        .accessibilityHidden(tab != .kit)
+                    ContentView().opacity(tab == .forecast ? 1 : 0).allowsHitTesting(tab == .forecast)
+                        .accessibilityHidden(tab != .forecast)
+                    CoachFinderView().opacity(tab == .coach ? 1 : 0).allowsHitTesting(tab == .coach)
+                        .accessibilityHidden(tab != .coach)
+                }
+                Footer(tab: $tab)
+            } else {
+                ContentView()
             }
-            .tint(Theme.stream)
-            .toolbarBackground(Theme.navy, for: .tabBar)
-            .toolbarBackground(.visible, for: .tabBar)
-            .toolbarColorScheme(.dark, for: .tabBar)
-        } else {
-            ContentView()
         }
     }
 }
 
+private struct Footer: View {
+    @Binding var tab: RootView.Tab
+    var body: some View {
+        HStack(spacing: 0) {
+            item(.kit, "Kit Store", TabIcon.kit)
+            item(.forecast, "3D Forecast", TabIcon.cube)
+            item(.coach, "Coach Finder", TabIcon.coach)
+        }
+        .padding(.horizontal, 12).padding(.top, 5).padding(.bottom, 2)
+        .background(Theme.swell.ignoresSafeArea(edges: .bottom).shadow(color: Theme.swell.opacity(0.25), radius: 5, y: -2))
+    }
+
+    private func item(_ t: RootView.Tab, _ name: String, _ icon: Path) -> some View {
+        Button { tab = t } label: {
+            VStack(spacing: 3) {
+                icon.stroke(style: StrokeStyle(lineWidth: 1.9, lineCap: .round, lineJoin: .round))
+                    .frame(width: 24, height: 24).scaleEffect(26 / 24)
+                Text(name).font(.system(size: 12, weight: .semibold))
+            }
+            .frame(maxWidth: 160, minHeight: 48).frame(maxWidth: .infinity)
+            .foregroundStyle(Theme.stream).opacity(tab == t ? 1 : 0.6)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(tab == t ? .isSelected : [])
+    }
+}
+
+/// The web app's footer icons (index.html .tabbar), on a 24-point grid.
+enum TabIcon {
+    static let kit = Path { p in
+        p.move(to: .init(x: 5, y: 8)); p.addLine(to: .init(x: 19, y: 8)); p.addLine(to: .init(x: 17.8, y: 20.5))
+        p.addLine(to: .init(x: 6.2, y: 20.5)); p.closeSubpath()
+        p.move(to: .init(x: 9, y: 10)); p.addLine(to: .init(x: 9, y: 6.5))
+        p.addArc(center: .init(x: 12, y: 6.5), radius: 3, startAngle: .degrees(180), endAngle: .degrees(0), clockwise: false)
+        p.addLine(to: .init(x: 15, y: 10))
+    }
+    static let cube = Path { p in
+        p.move(to: .init(x: 12, y: 2.8)); p.addLine(to: .init(x: 20, y: 7.4)); p.addLine(to: .init(x: 20, y: 16.6))
+        p.addLine(to: .init(x: 12, y: 21.2)); p.addLine(to: .init(x: 4, y: 16.6)); p.addLine(to: .init(x: 4, y: 7.4)); p.closeSubpath()
+        p.move(to: .init(x: 4, y: 7.4)); p.addLine(to: .init(x: 12, y: 12)); p.addLine(to: .init(x: 20, y: 7.4))
+        p.move(to: .init(x: 12, y: 12)); p.addLine(to: .init(x: 12, y: 21.2))
+    }
+    static let coach = Path { p in
+        p.addEllipse(in: CGRect(x: 10 - 3.4, y: 7 - 3.4, width: 6.8, height: 6.8))
+        p.move(to: .init(x: 3.5, y: 20))
+        p.addCurve(to: .init(x: 10, y: 13.7), control1: .init(x: 4.1, y: 16), control2: .init(x: 6.7, y: 13.7))
+        p.addCurve(to: .init(x: 13.6, y: 14.8), control1: .init(x: 11.4, y: 13.7), control2: .init(x: 12.6, y: 14.1))
+        p.addEllipse(in: CGRect(x: 14, y: 13.5, width: 6, height: 6))
+        p.move(to: .init(x: 19.2, y: 18.7)); p.addLine(to: .init(x: 21.5, y: 21))
+    }
+}
