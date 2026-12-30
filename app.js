@@ -1560,6 +1560,7 @@ function render() {
   if (!D.src.wav && !wavesPending) parts.push(BEACH.model + " waves not reached: waves from Open-Meteo");
   if (D.src.om) parts.push("Open-Meteo " + clock(D.src.om)); else parts.push("Open-Meteo not reached");
   $("updated").textContent = "Updated: " + parts.join(" · ") + ".";
+  againSheet();
 }
 
 // The highs and lows of the day shown, in clock order (at most two of each).
@@ -1893,6 +1894,17 @@ const plainSheet = () => { sheetBack = null; $("sheetClose").textContent = "Clos
 const closeSheet = (all = false) => { const back = sheetBack; plainSheet(); if (back && !all) back(); else $("sheet").hidden = true; };
 const innerSheet = (open, name, before) => { const card = $("sheet").firstElementChild, at = card.scrollTop; open(); sheetBack = () => { before(); card.scrollTop = at; }; $("sheetClose").textContent = "Back to " + name; };
 const BACK_TO = { tide: "the tide", streams: "tidal streams", wind: "the wind", swell: "the swell" };
+// Pop-ups about the day and time shown open just under the date and time row, which stays in use: changing it updates the open box
+// (William, 30 Dec 2026). sheetAgain draws the open box again; the page goes to its top so the row is in view, and back afterwards.
+let sheetAgain = null, sheetFrom = null;
+const placeSheet = () => { if (sheetAgain) $("sheet").style.top = Math.round(document.querySelector(".daterow").getBoundingClientRect().bottom + 12) + "px"; };
+const showTimed = again => { showSheet(); sheetAgain = again; if (window.tcApp) return;   // the iPhone app has its own row and box
+  sheetFrom ??= scrollY; document.documentElement.classList.add("timed"); scrollTo(0, 0); $("sheet").classList.add("under"); placeSheet(); };
+const againSheet = () => { if (!sheetAgain || $("sheet").hidden) return; const card = $("sheet").firstElementChild, at = card.scrollTop, back = sheetBack, name = $("sheetClose").textContent, was = document.activeElement;
+  sheetAgain(); sheetBack = back; $("sheetClose").textContent = name; card.scrollTop = at; if (was?.isConnected && was !== document.body) was.focus({ preventScroll: true }); };
+const untimed = () => { sheetAgain = null; if (sheetFrom == null) return; const y = sheetFrom; sheetFrom = null; document.documentElement.classList.remove("timed"); $("sheet").classList.remove("under"); $("sheet").style.top = ""; scrollTo(0, y); };
+new MutationObserver(() => { if ($("sheet").hidden) untimed(); }).observe($("sheet"), { attributes: true, attributeFilter: ["hidden"] });
+addEventListener("resize", placeSheet);
 const showSheet = () => { plainSheet(); $("sheet").hidden = false; $("sheetClose").focus({ preventScroll: true }); $("sheet").firstElementChild.scrollTop = 0; };
 // The first paragraph of every reading is the key information, in slightly larger text (William, 26 Dec 2026); the detail follows.
 const withLead = parts => parts.join("").replace("<p>", '<p class="lead">');
@@ -2602,13 +2614,13 @@ function openIntensity() {
   const T = viewAt();
   $("sheetTitle").textContent = dayWord(T) + " Tidal Intensity";
   $("sheetBody").innerHTML = `<p class="when">${F_DAY.format(new Date(T))} at ${BEACH.place}</p>` + withLead(intensityRead(T));
-  showSheet();
+  showTimed(openIntensity);
 }
 function openFact(key) {
   const T = viewAt();   // the chosen day and time, as the header shows them (27 Dec 2026)
   $("sheetTitle").textContent = FACT_NAMES[key];
   $("sheetBody").innerHTML = `<p class="when">${key === "water" || key === "uv" ? dayWord(T).slice(0, -2) + ", " + F_DAY.format(new Date(T)) : F_DAY.format(new Date(T)) + ", " + clock(T)} at ${BEACH.place}</p>` + withLead(FACT_READ[key]());
-  showSheet();
+  showTimed(() => openFact(key));
 }
 $("wxBtn").addEventListener("click", () => openFact("weather"));
 // Dotted names in the Weather and Tide pop-ups open their own reading, with a way back.
@@ -2624,7 +2636,7 @@ function openReading(key) {
     (DISC[key]?.(T) ? `<p class="when disc-note">${DISC[key](T)}</p>` : "") +
     (LESSONS[key] ? `<button type="button" class="learn-more" id="learnMore">Learn more about ${NAMES[key].toLowerCase()}</button>` : "");
   $("learnMore")?.addEventListener("click", () => innerSheet(() => openLesson(key), BACK_TO[key], () => openReading(key)));
-  showSheet();
+  showTimed(() => openReading(key));
 }
 // The stretches pop-up (wording approved by William, 20 Dec). Each stretch is drawn with the same figure as the scene, at one moment of its loop.
 const STRETCHES = [
@@ -2646,7 +2658,7 @@ function openLesson(key) {
   const [title, parts] = LESSONS[key];
   $("sheetTitle").textContent = title;
   $("sheetBody").innerHTML = parts.map(([h, p]) => `<h3>${h}</h3><p>${p}</p>`).join("") + '<p class="draft">Draft lesson for the beta. Full animated lessons are coming.</p>';
-  showSheet();
+  if (sheetAgain) showTimed(() => openLesson(key)); else showSheet();   // from a pop-up about the time shown, or on its own from the menu
 }
 
 
@@ -3772,7 +3784,7 @@ function showFbHub() {
   $("hubNote").addEventListener("click", showFeedback); $("hubSurvey").addEventListener("click", showSurvey);
   showSheet();
 }
-const menuOpen = open => { $("menu").hidden = !open; $("menuBtn").setAttribute("aria-expanded", open); if (open) $("menu").querySelector("button").focus(); };
+const menuOpen = open => { if (open && sheetAgain) closeSheet(true); $("menu").hidden = !open; $("menuBtn").setAttribute("aria-expanded", open); if (open) $("menu").querySelector("button").focus(); };
 $("menuBtn").addEventListener("click", e => { e.stopPropagation(); menuOpen($("menu").hidden); });
 document.addEventListener("click", e => { if (!$("menu").hidden && !e.target.closest("#menu")) menuOpen(false); });
 $("menu").querySelectorAll("[data-menu]").forEach(b => b.addEventListener("click", () => { menuOpen(false); const k = b.dataset.menu;
