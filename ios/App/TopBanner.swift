@@ -6,7 +6,8 @@ import ForecastKit
 /// the banner for all app users, so only the text needs to change"). Design approved 30 Dec (project file sponsor-mockup/).
 /// What it says and what a tap opens depend on the person:
 ///   - joined through a sponsor's offer code: "Proudly sponsored by X", tap opens the sponsor's page
-///   - on the free plan (only once the paywall is on): a line inviting them to upgrade, tap opens the subscribe screen
+///   - on the free plan: "Planning ahead? Upgrade to Premium", tap opens the Premium screen. Shown in the beta too (William,
+///     30 Dec 2026); while everything is free, that screen says so and has no buy buttons.
 ///   - paying, no sponsor: "Share with a friend", tap opens the iPhone's share sheet with the app's link (William, 30 Dec 2026).
 ///     A reward for friends who subscribe comes later; don't mention it here until it's built.
 /// Never promise safety in any of these lines.
@@ -45,8 +46,7 @@ struct TopBanner: View {
     private var content: (String, String, () -> Void)? {
         if let s = Sponsor.forOffer(subscription.offerID) { return ("Proudly sponsored by", s.name, { sponsorPage = s }) }
         if subscription.isSubscribed { return (BannerText.paid.0, BannerText.paid.1, share) }
-        if Access.paywallOn { return (BannerText.free.0, BannerText.free.1, { paywall = true }) }
-        return nil
+        return (BannerText.free.0, BannerText.free.1, { paywall = true })
     }
 
     private func share() {
@@ -68,7 +68,7 @@ struct TopBanner: View {
                 }
                 .font(.subheadline).foregroundStyle(Theme.stream)
                 .padding(.horizontal, 16).padding(.vertical, 6).frame(minHeight: 44)
-                .frame(maxWidth: .infinity).background(Theme.swell.ignoresSafeArea(edges: .top))
+                .frame(maxWidth: .infinity).background(Theme.swell.ignoresSafeArea(edges: .top))   // red warning screens cover it (full screen)
             }
             .accessibilityLabel(plain + " " + bold)
             .sheet(isPresented: $paywall) { PaywallView() }
