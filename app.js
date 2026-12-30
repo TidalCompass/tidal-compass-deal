@@ -1620,8 +1620,8 @@ function skyChart(T) {
   const shade = `<linearGradient id="skyA" x1="0" x2="1" y1="0" y2="0">${Array.from({ length: 97 }, (_, n) => `<stop offset="${(n / 96).toFixed(4)}" stop-color="${sky(t0 + (t1 - t0) * n / 96)}"/>`).join("")}</linearGradient>`;
   // Words on the sky: white at night, navy by day, with a soft edge in the other colour.
   const on = (x, y, t, more, at) => { const dark = sunDeg(timeAt(x)) < -4; return `<text x="${f(x)}" y="${f(y)}" text-anchor="${at ?? "middle"}" fill="${dark ? "#FFFFFF" : C.ink}" stroke="${dark ? "#27335F" : "#FFFFFF"}" stroke-opacity="0.55" stroke-width="3" paint-order="stroke" ${more}>${t}</text>`; };
-  // An icon every 3 hours, with the same times above them as under the graph (William, 30 Dec 2026).
-  const icons = [3, 6, 9, 12, 15, 18, 21].map(k => { const x = k / 24 * W, h = hs.find(q => Math.abs(X(q.t) - x) < 4); return h?.code == null ? "" : `<svg x="${f(x - 14)}" y="${top - 31}" width="28" height="28" viewBox="0 0 24 24">${ICON[weather(h)[0]]}</svg>`; }).join("") + chHours(12);
+  // An icon every 3 hours, with the times under them, as under the graph (William, 30 Dec 2026).
+  const icons = [3, 6, 9, 12, 15, 18, 21].map(k => { const x = k / 24 * W, h = hs.find(q => Math.abs(X(q.t) - x) < 4); return h?.code == null ? "" : `<svg x="${f(x - 14)}" y="0" width="28" height="28" viewBox="0 0 24 24">${ICON[weather(h)[0]]}</svg>`; }).join("") + chHours(top - 9);
   const stars = Array.from({ length: 46 }, (_, n) => [(n * 83.7 + 11) % W, top + 6 + (n * 47.3) % (hor - top - 16), 0.7 + (n % 3) * 0.35]).filter(([x]) => sunDeg(timeAt(x)) < -9).map(([x, y, r]) => `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="#FFFFFF" opacity="0.6"/>`).join("");
   // "Night" and "Day" over each stretch that has room for the word.
   const spans = []; for (let n = 0; n < 96; n++) { const a = sunDeg(t0 + (t1 - t0) * (n + 0.5) / 96), k = a > 0 ? "Day" : a < -6 ? "Night" : "", last = spans[spans.length - 1]; if (last && last.k === k) last.b = n + 1; else spans.push({ k, a: n, b: n + 1 }); }
