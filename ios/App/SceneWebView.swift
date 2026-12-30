@@ -19,8 +19,10 @@ struct SceneWebView: UIViewRepresentable {
     /// The forecast the rest of the app shows; a newer one is passed in without reloading the page.
     var forecast: Forecast? = nil
     var onLesson: (String) -> Void = { _ in }
-    /// The web app's own pop-up for that tap (READ in app.js), so the words match the web exactly.
+    /// The web app's own water quality pop-up, as words.
     var onRead: ((Reading) -> Void)? = nil
+    /// The web app's own pop-up for that tap (tcApp.read), graphs and all, so it matches the web exactly.
+    var onPages: ((InfoPages) -> Void)? = nil
     var onWater: () -> Void = {}
     /// The page's height whenever it changes (Risk Awareness grows and shrinks with the activity and the time shown).
     var onHeight: (CGFloat) -> Void = { _ in }
@@ -101,7 +103,7 @@ struct SceneWebView: UIViewRepresentable {
             guard let d = m.body as? [String: Any] else { return }
             if let h = d["height"] as? Double, h > 0 { parent.onHeight(CGFloat(h)); return }
             if let k = d["lesson"] as? String {
-                if let r = d["read"] as? [String: Any], let onRead = parent.onRead, let read = Reading(web: r) { onRead(read) } else { parent.onLesson(k) }
+                if let r = d["read"] as? [String: Any], let onPages = parent.onPages, let p = InfoPages(web: r) { onPages(p) } else { parent.onLesson(k) }
             }
             if d["share"] != nil {
                 guard let r = d["share"] as? [String: Any], let s = r["img"] as? String, let comma = s.firstIndex(of: ","),
