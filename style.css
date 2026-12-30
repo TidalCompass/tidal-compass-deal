@@ -79,6 +79,7 @@ button.wx:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px;
 .air { font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .tide-chart { display: block; width: 100%; height: auto; margin: 2px 0 14px; }   /* top of the Tide, Streams, Wind and Swell pop-ups (William, 30 Dec 2026) */
 .sheet-card .chart-note { font-size: 13px; color: var(--ink2); text-align: center; text-wrap: balance; margin: -8px 0 12px; }
+.moon-wheel { display: block; width: 100%; max-width: 380px; height: auto; margin: 0 auto 20px; }   /* Tidal Intensity pop-up */
 .chart-note span { white-space: nowrap; margin: 0 6px; }
 .chart-note i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 5px; vertical-align: -1px; }
 .facts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin: 0 0 14px; }
