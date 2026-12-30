@@ -61,13 +61,15 @@ struct TopBanner: View {
     var body: some View {
         if let (plain, bold, tap) = content {
             Button(action: tap) {
-                HStack(spacing: 8) {
+                HStack(spacing: 10) {
+                    // Tide School lifering, top left (William, 30 Dec 2026): the app icon's ring with the middle words taken out.
+                    Image("Lifering").resizable().scaledToFit().frame(width: 30, height: 30).accessibilityHidden(true)
                     (Text(plain + " ") + Text(bold).bold()).lineLimit(1).minimumScaleFactor(0.85)
                     Spacer(minLength: 4)
                     Image(systemName: "chevron.right").font(.footnote.weight(.bold))
                 }
                 .font(.subheadline).foregroundStyle(Theme.stream)
-                .padding(.horizontal, 16).padding(.vertical, 6).frame(minHeight: 44)
+                .padding(.leading, 10).padding(.trailing, 16).padding(.vertical, 6).frame(minHeight: 44)
                 .frame(maxWidth: .infinity).background(Theme.swell.ignoresSafeArea(edges: .top))   // red warning screens cover it (full screen)
             }
             .accessibilityLabel(plain + " " + bold)

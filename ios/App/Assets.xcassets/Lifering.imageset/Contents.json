@@ -1,0 +1,8 @@
+{
+  "images" : [
+    { "filename" : "lifering.png", "idiom" : "universal", "scale" : "1x" },
+    { "filename" : "lifering@2x.png", "idiom" : "universal", "scale" : "2x" },
+    { "filename" : "lifering@3x.png", "idiom" : "universal", "scale" : "3x" }
+  ],
+  "info" : { "author" : "xcode", "version" : 1 }
+}
