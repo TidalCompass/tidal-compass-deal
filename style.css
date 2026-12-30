@@ -29,7 +29,7 @@ button { font: inherit; color: inherit; }
 .beta { font-size: 12px; font-weight: 600; border: 1.5px solid var(--ink); border-radius: 8px; padding: 0 6px; margin-left: 4px; vertical-align: 2px; }
 .link { background: none; border: 0; padding: 10px 0; text-decoration: underline; font-size: 15px; cursor: pointer; }
 
-/* Location and weather, the day's tide full width, then its high and low times (William, 30 Dec 2026) */
+/* Location and weather on one row, so the 3D Forecast comes sooner (William, 30 Dec 2026) */
 .place-row { display: flex; gap: 16px; align-items: center; }
 .fact { display: inline; align-self: flex-end; background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; text-align: right;
  }
@@ -77,10 +77,7 @@ button.wx::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0
 button.wx:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 .wx-icon svg { width: 32px; height: 32px; display: block; }
 .air { font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.tide-curve { width: 100%; height: 44px; display: block; margin: 16px 0 6px; overflow: visible; }
-.turns { position: relative; height: 22px; line-height: 22px; font-size: 15px; color: var(--ink2); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.turns b { color: var(--ink); }
-.turns .turn { position: absolute; top: 0; left: 0; }
+.tide-chart { display: block; width: 100%; height: auto; margin: 2px 0 14px; }   /* top of the Tide pop-up (William, 30 Dec 2026) */
 
 .daterow { display: flex; align-items: center; gap: 2px; margin: 14px 0 8px; }
 
@@ -119,7 +116,7 @@ button.wx:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px;
 @media (prefers-reduced-motion: reduce) { .load-icon { animation-duration: 3s; } }
 .tap-hint { font-size: 13px; color: var(--ink2); margin: 6px 0 0; }
 
-.gauge { display: flex; align-items: center; gap: 10px; margin: 16px 0; }
+.gauge { display: flex; align-items: center; gap: 10px; margin: 14px 0; }   /* under the date and time (William, 30 Dec 2026) */
 .gauge-label { font-weight: 600; font-size: 16px; white-space: nowrap; }
 .gauge-btn { font-weight: 600; }
 .gauge-track { cursor: pointer; flex: 1; height: 12px; border-radius: 6px; background: #20243F24; overflow: hidden; }
@@ -159,12 +156,11 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .sheet-card .lead { font-size: 19px; line-height: 1.4; margin: 0 0 14px; }   /* the key information first, slightly larger (William) */
 .sheet-card .wx-row { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 8px 0; border-bottom: 1px solid #20243F26; font-variant-numeric: tabular-nums; }
 .wx-row span { text-align: right; }
-.sheet-card .wx-row + .draft { margin-top: 8px; }
 .draft { font-size: 13px; color: var(--ink2); font-style: italic; }
 .primary { width: 100%; min-height: 48px; border: 0; border-radius: 12px; background: var(--ink); color: var(--ground) !important; font-weight: 600; font-size: 17px; margin-top: 10px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 @media (max-width: 380px) { .when { font-size: 16px; } .water { font-size: 14px; margin-right: 2px; } .icon { width: 40px; padding: 8px; } }
-@media (max-width: 380px) { .turns { font-size: 14px; } .air { font-size: 28px; } }
+@media (max-width: 380px) { .air { font-size: 28px; } }
 .daterow { gap: 8px; }
 .nowbtn { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 0; background: var(--ink); color: var(--ground); font-weight: 600; font-size: 16px; cursor: pointer; white-space: nowrap; }
 .nowbtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
@@ -220,7 +216,6 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .plan-card .nosurf { font-size: 16px; padding: 2px 0 8px; }
 .tline { display: block; background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; white-space: nowrap; }
 .dot, .strip > b:first-child, .strip > span:first-child > b:first-child { text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
-.turns .dot { text-decoration-color: #20243F99; text-underline-offset: 4px; }
 .share-btn { position: absolute; right: 10px; bottom: 10px; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 0; background: #FFFFFFCC; color: var(--ink); box-shadow: 0 1px 4px #20243F40; cursor: pointer; padding: 0; z-index: 2; }
 .scene .share-btn svg { position: static; inset: auto; width: 20px; height: 20px; margin-top: -2px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .share-img { display: block; width: 100%; border-radius: 12px; box-shadow: 0 2px 10px #20243F33; margin-bottom: 6px; }

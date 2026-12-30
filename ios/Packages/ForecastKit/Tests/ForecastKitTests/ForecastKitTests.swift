@@ -82,8 +82,8 @@ final class ForecastKitTests: XCTestCase {
         XCTAssertFalse(was.contains { $0.contains("feels") || $0.hasPrefix("@row Rain") })
     }
 
-    /// Visibility is read together with the light, and the tide heights are in Tidal Intensity (William, 30 Dec 2026).
-    func testLightAndHeights() throws {
+    /// Visibility is read together with the light, and the day's highs and lows are in the Tide pop-up (William, 30 Dec 2026).
+    func testLightAndTurns() throws {
         let iso = ISO8601DateFormatter(), f = try deal()
         func read(_ t: String, code: Int = 0) throws -> [String] {
             var j = try JSONSerialization.jsonObject(with: deal().encoded()) as! [String: Any]
@@ -102,9 +102,11 @@ final class ForecastKitTests: XCTestCase {
         XCTAssertEqual(night[i + 2], "@row Visibility\t23km\tvis")
         XCTAssertTrue(night[i + 3].hasPrefix("@row Sun\trises 07:"))
         XCTAssertTrue(night[i + 4].hasPrefix("@row Moon\t"))
-        let day = f.hours[30].t, rows = Readings.intensity(day, f, now: day).filter { $0.hasPrefix("@row ") }
-        XCTAssertEqual(rows.count, f.dayTurns(on: day).count)
-        XCTAssertFalse(rows.isEmpty)
+        // The Tide pop-up's graph: the day's turns in clock order, at most two highs and two lows.
+        let turns = f.dayTurns(on: f.hours[30].t)
+        XCTAssertFalse(turns.isEmpty)
+        XCTAssertEqual(turns.map(\.t), turns.map(\.t).sorted())
+        XCTAssertLessThanOrEqual(turns.filter { $0.type == .high }.count, 2)
     }
 
     func testHouseStyleUnits() {

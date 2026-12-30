@@ -265,11 +265,8 @@ public enum Readings {
                       (syz, "The next \(nextBig) is around **\(df.string(from: syz))**, so expect strong springs a day or two after.")]
             .sorted { $0.0 < $1.0 }.map(\.1).joined(separator: " ")
         let runs = !streams ? "" : "the streams " + (f.beach == "deal" ? "at Deal run hardest, especially going north" : "at \(f.name) run hardest") + ", "
-        // The day's heights, off the main page since 30 Dec 2026 (William).
-        let rows = f.dayTurns(on: t).map { "@row \($0.type == .high ? "High" : "Low") water \(Units.clock($0.t, in: f.zone))\t\(Units.metres($0.heightM))" }
-        let us = [", USA", ", US"].contains { (f.label ?? "").hasSuffix($0) }
-        let heights = rows.isEmpty ? [] : rows + ["@when Heights are above chart datum (\(us ? "the average level of the lowest tide each day" : "the level of the lowest tides"))."]
-        return lead + ["\(dw) moon is **\(m)**, \(Int(a.rounded())) days after the last new moon."] + heights + ["The bar fills from weak neaps on the left to strong springs on the right. It compares this day's tidal range with the last two weeks and the next few days.",
+        return lead + ["\(dw) moon is **\(m)**, \(Int(a.rounded())) days after the last new moon.",
+                "The bar fills from weak neaps on the left to strong springs on the right. It compares this day's tidal range with the last two weeks and the next few days.",
                 "### Strong springs", "At **new moon** and **full moon**, the sun and the moon are in a line. The sun's pull adds to the moon's, so the tide waves that travel along our coasts are bigger: higher highs, lower lows, and the fastest tidal streams. The name has nothing to do with the season: the tide \"springs up\".",
                 "### Weak neaps", "At the **first quarter** and **last quarter** (the half moons), the sun pulls at right angles to the moon and partly cancels it out. The tide waves are smaller: lower highs, higher lows, and gentler streams.",
                 "### The fortnightly rhythm", "So the tides swing from strong springs to weak neaps and back about every two weeks, taking about a week each way. \(os ? "Usually" : "Around the UK") the biggest tides come a day or two after the new or full moon, because the sea takes time to respond. The very biggest strong springs of the year come around the equinoxes in March and September.",

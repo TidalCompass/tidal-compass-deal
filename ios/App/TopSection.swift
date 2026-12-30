@@ -4,7 +4,7 @@ import ForecastKit
 
 // The top of the forecast screen, laid out like the web app (William, 27 Dec 2026: "the layout at the top of the app is
 // completely different to the web app, which is the one I want"). Sizes and colours follow style.css:
-// .top, .place, .search-row, .wx, .tide-curve, .turns, .gauge and .daterow.
+// .top, .place, .search-row, .wx, .daterow and .gauge.
 
 /// Dotted underline under an element's name only, never the number (William, 20 Dec 2026).
 struct DottedName: View {
@@ -52,9 +52,8 @@ enum Favourites {
     }
 }
 
-/// The location box with its star and the weather, then the day's tide the full width of the screen with its high and low
-/// times on one line (web .place; William, 30 Dec 2026). Water temperature, visibility, sun and moon are in the Weather pop-up,
-/// tide heights in Tidal Intensity.
+/// The location box with its star, and the weather (web .place-row). Water temperature, visibility, sun and moon are in the
+/// Weather pop-up, the day's tide in the Tide pop-up, so the 3D Forecast comes sooner (William, 30 Dec 2026).
 struct PlaceHeader: View {
     let f: Forecast
     let now: Date
@@ -64,91 +63,122 @@ struct PlaceHeader: View {
 
     var body: some View {
         let hn = f.conditions(at: now)
-        VStack(spacing: 0) {
-            HStack(spacing: 16) {
-                ZStack(alignment: .trailing) {
-                    Button(action: search) {
-                        HStack(spacing: 6) {
-                            Image(systemName: "magnifyingglass").font(.system(size: 18, weight: .semibold)).foregroundStyle(Theme.ink2)
-                            Text(f.name).font(.system(size: 17, weight: .semibold)).lineLimit(1).truncationMode(.tail)
-                            Spacer(minLength: 0)
-                        }
-                        .padding(.leading, 12).padding(.trailing, 42)
-                        .frame(minHeight: 44)
-                        .background(Theme.boxFill, in: Capsule())
-                        .overlay(Capsule().stroke(Theme.boxLine, lineWidth: 1.5))
+        HStack(spacing: 16) {
+            ZStack(alignment: .trailing) {
+                Button(action: search) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "magnifyingglass").font(.system(size: 18, weight: .semibold)).foregroundStyle(Theme.ink2)
+                        Text(f.name).font(.system(size: 17, weight: .semibold)).lineLimit(1).truncationMode(.tail)
+                        Spacer(minLength: 0)
                     }
-                    .accessibilityLabel("Location: \(f.name). Search for a beach")
-                    Button { fav = Favourites.toggle(f.beach) } label: {
-                        Image(systemName: fav ? "star.fill" : "star").font(.system(size: 20))
-                            .foregroundStyle(fav ? Theme.fav : Theme.boxLine).frame(width: 44, height: 44)
-                    }
-                    .accessibilityLabel("\(f.name): favourite").accessibilityAddTraits(fav ? .isSelected : [])
-                }
-                Button { fact("weather") } label: {   // one dotted line under both: tap for the hour's weather (William, 30 Dec 2026)
-                    HStack(spacing: 8) {
-                        WeatherIcon(h: hn)
-                        Text(hn?.airC.map(Units.celsius) ?? "–").font(.system(size: 32, weight: .bold)).monospacedDigit()
-                    }
+                    .padding(.leading, 12).padding(.trailing, 42)
                     .frame(minHeight: 44)
-                    .overlay(alignment: .bottom) {
-                        DottedName.Line().stroke(Theme.navy.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [1.5, 2.5])).frame(height: 1.5)
-                    }
-                    .contentShape(Rectangle())
+                    .background(Theme.boxFill, in: Capsule())
+                    .overlay(Capsule().stroke(Theme.boxLine, lineWidth: 1.5))
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Weather: \(Readings.skyWord(hn) ?? "no forecast")\(hn?.airC.map { ", " + Units.celsius($0) } ?? "")")
-                .accessibilityHint("Opens the detailed weather")
-                .fixedSize(horizontal: true, vertical: false)
+                .accessibilityLabel("Location: \(f.name). Search for a beach")
+                Button { fav = Favourites.toggle(f.beach) } label: {
+                    Image(systemName: fav ? "star.fill" : "star").font(.system(size: 20))
+                        .foregroundStyle(fav ? Theme.fav : Theme.boxLine).frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("\(f.name): favourite").accessibilityAddTraits(fav ? .isSelected : [])
             }
-            TideCurve(f: f, now: now, day: true).frame(height: 44).padding(.top, 16).padding(.bottom, 6)
-            TideTimes(f: f, now: now)
+            Button { fact("weather") } label: {   // one dotted line under both: tap for the hour's weather (William, 30 Dec 2026)
+                HStack(spacing: 8) {
+                    WeatherIcon(h: hn)
+                    Text(hn?.airC.map(Units.celsius) ?? "–").font(.system(size: 32, weight: .bold)).monospacedDigit()
+                }
+                .frame(minHeight: 44)
+                .overlay(alignment: .bottom) {
+                    DottedName.Line().stroke(Theme.navy.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [1.5, 2.5])).frame(height: 1.5)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Weather: \(Readings.skyWord(hn) ?? "no forecast")\(hn?.airC.map { ", " + Units.celsius($0) } ?? "")")
+            .accessibilityHint("Opens the detailed weather")
+            .fixedSize(horizontal: true, vertical: false)
         }
         .onAppear { fav = Favourites.has(f.beach) }
         .onChange(of: f.beach) { _, k in fav = Favourites.has(k) }
     }
 }
 
-/// "High 03:41   Low 10:50 …": each time under its turn on the tide line above, kept on the screen and clear of its
-/// neighbours, shrinking a little only if they can't all fit (web .turns).
-struct TideTimes: View {
+/// The shown day's tide, midnight to midnight, at the top of the Tide pop-up: the sea filled in blue, each high and low with its
+/// time and height, and a dot at the chosen time (web tideChart; William, 30 Dec 2026).
+struct TideChart: View {
     let f: Forecast
-    let now: Date
+    let at: Date
+    private struct P { var x, y, m: Double }
+
     var body: some View {
-        let turns = f.dayTurns(on: now), t0 = f.midnight(now), t1 = f.midnight(t0.addingTimeInterval(30 * 3600))
-        if turns.isEmpty {
-            (Text("Tides").bold().foregroundStyle(Theme.navy) + Text(" –").foregroundStyle(Theme.ink2)).font(.system(size: 15)).frame(maxWidth: .infinity, alignment: .leading)
-        } else {
-            ViewThatFits(in: .horizontal) {
-                ForEach([15.0, 14, 13, 12, 11], id: \.self) { size in
-                    UnderTurns(at: turns.map { $0.t.timeIntervalSince(t0) / t1.timeIntervalSince(t0) }) {
-                        ForEach(turns.indices, id: \.self) { i in
-                            (Text(turns[i].type == .high ? "High" : "Low").bold().foregroundStyle(Theme.navy)
-                                + Text(" " + Units.clock(turns[i].t, in: f.zone)).foregroundStyle(Theme.ink2)).lineLimit(1).fixedSize()
-                        }
-                    }
-                    .font(.system(size: size)).monospacedDigit()
+        let turns = f.dayTurns(on: at)
+        Canvas { ctx, size in
+            let w = size.width, k = w / 350, top = 52 * k, low = 122 * k, floor = 172 * k
+            let t0 = f.midnight(at), len = f.midnight(t0.addingTimeInterval(30 * 3600)).timeIntervalSince(t0)
+            let X = { (t: Date) in t.timeIntervalSince(t0) / len * w }
+            // Hourly levels, with the exact highs and lows in place of the hours next to them.
+            let near = f.tides.filter { $0.t >= t0 && $0.t <= t0.addingTimeInterval(len) }
+            var ps: [(t: Date, h: Double, flat: Bool)] = near.map { ($0.t, $0.heightM, true) }
+            for i in 0...Int(len / 3600) {
+                let t = t0.addingTimeInterval(Double(i) * 3600)
+                if let v = f.level(at: t), !near.contains(where: { abs($0.t.timeIntervalSince(t)) < (i == 0 || Double(i) * 3600 == len ? 0.05 : 0.7) * 3600 }) { ps.append((t, v, false)) }
+            }
+            ps.sort { $0.t < $1.t }
+            guard ps.count >= 5, let lo = ps.map(\.h).min(), let hi = ps.map(\.h).max() else { return }
+            let span = max((f.bigTide ?? true) ? 0.3 : 0.05, hi - lo), Y = { (h: Double) in low - (low - top) * (h - lo) / span }
+            let pts: [P] = ps.indices.map { i in
+                let a = ps[max(0, i - 1)], b = ps[min(ps.count - 1, i + 1)]
+                return P(x: X(ps[i].t), y: Y(ps[i].h), m: ps[i].flat || a.t == b.t ? 0 : (Y(b.h) - Y(a.h)) / (X(b.t) - X(a.t)))
+            }
+            var line = Path(); line.move(to: CGPoint(x: pts[0].x, y: pts[0].y))
+            for (a, b) in zip(pts, pts.dropFirst()) {
+                let d = (b.x - a.x) / 3
+                line.addCurve(to: CGPoint(x: b.x, y: b.y), control1: CGPoint(x: a.x + d, y: a.y + a.m * d), control2: CGPoint(x: b.x - d, y: b.y - b.m * d))
+            }
+            var sea = line
+            sea.addLine(to: CGPoint(x: pts[pts.count - 1].x, y: floor)); sea.addLine(to: CGPoint(x: pts[0].x, y: floor)); sea.closeSubpath()
+            // The dot sits on the drawn line.
+            let x = X(at); var dot: CGPoint?
+            if let i = pts.indices.dropFirst().first(where: { x <= pts[$0].x }), x >= pts[i - 1].x {
+                let a = pts[i - 1], b = pts[i], d = b.x - a.x, u = (x - a.x) / d, u2 = u * u, u3 = u2 * u
+                let start = (2 * u3 - 3 * u2 + 1) * a.y + (u3 - 2 * u2 + u) * d * a.m
+                let end = (3 * u2 - 2 * u3) * b.y + (u3 - u2) * d * b.m
+                dot = CGPoint(x: x, y: start + end)
+            }
+            let lx = { (t: TideTurn) in min(w - 46 * k, max(46 * k, X(t.t))) }
+            let clear = !turns.contains { $0.type == .low && abs(lx($0) - X(at)) < 44 * k }   // no dotted line through a low's label
+            let box = Path(roundedRect: CGRect(x: 0, y: 0, width: w, height: floor), cornerRadius: 12)
+            ctx.drawLayer { c in
+                c.clip(to: box)
+                c.fill(box, with: .color(.white.opacity(0.5)))
+                c.fill(sea, with: .linearGradient(Gradient(colors: [Color(red: 0x8F / 255, green: 0xDC / 255, blue: 0xF5 / 255), Color(red: 0xC9 / 255, green: 0xF1 / 255, blue: 0xFC / 255)]),
+                                                  startPoint: CGPoint(x: 0, y: top), endPoint: CGPoint(x: 0, y: floor)))
+                c.stroke(line, with: .color(Theme.accent), lineWidth: 2.5)
+                if let p = dot, clear {
+                    c.stroke(Path { $0.move(to: p); $0.addLine(to: CGPoint(x: p.x, y: floor)) }, with: .color(Theme.navy), style: StrokeStyle(lineWidth: 1.5, dash: [2, 3]))
                 }
             }
+            for t in turns {
+                let c = lx(t), y = Y(t.heightM) + (t.type == .high ? -33 : 15) * k
+                ctx.draw(Text("\(t.type == .high ? "High" : "Low") \(Units.clock(t.t, in: f.zone))").font(.system(size: 14 * k, weight: .bold)).foregroundColor(Theme.navy), at: CGPoint(x: c, y: y))
+                ctx.draw(Text(height(t)).font(.system(size: 14 * k)).foregroundColor(Theme.navy), at: CGPoint(x: c, y: y + 16 * k))
+            }
+            if let p = dot {
+                let r = Path(ellipseIn: CGRect(x: p.x - 6, y: p.y - 6, width: 12, height: 12))
+                ctx.fill(r, with: .color(Theme.navy)); ctx.stroke(r, with: .color(.white), lineWidth: 2)
+            }
+            for h in [6, 12, 18] {
+                ctx.draw(Text(String(format: "%02d:00", h)).font(.system(size: 12 * k)).foregroundColor(Theme.navy.opacity(0.75)), at: CGPoint(x: Double(h) / 24 * w, y: 186 * k))
+            }
         }
+        .aspectRatio(350 / 196, contentMode: .fit)
+        .accessibilityLabel("Tide through the day: " + turns.map { "\($0.type == .high ? "high" : "low") \(Units.clock($0.t, in: f.zone)), \(height($0))" }.joined(separator: "; "))
     }
-}
-
-/// Places each view's middle at its fraction of the width, pushed apart where they would touch.
-struct UnderTurns: Layout {
-    let at: [Double]
-    let gap: CGFloat = 8
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let s = subviews.map { $0.sizeThatFits(.unspecified) }
-        let least = s.map(\.width).reduce(0, +) + gap * CGFloat(max(0, s.count - 1))
-        return CGSize(width: max(least, proposal.width ?? least), height: s.map(\.height).max() ?? 0)
-    }
-    func placeSubviews(in b: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let w = subviews.map { $0.sizeThatFits(.unspecified).width }
-        var x = w.indices.map { b.width * CGFloat(at[$0]) - w[$0] / 2 }
-        for i in x.indices { x[i] = max(x[i], i > 0 ? x[i - 1] + w[i - 1] + gap : 0) }
-        for i in x.indices.reversed() { x[i] = min(x[i], i < x.count - 1 ? x[i + 1] - gap - w[i] : b.width - w[i]) }
-        for i in x.indices { subviews[i].place(at: CGPoint(x: b.minX + x[i], y: b.minY), proposal: .unspecified) }
+    private func height(_ t: TideTurn) -> String {
+        guard !(f.bigTide ?? true) else { return Units.metres(t.heightM) }
+        let l = f.hours.compactMap(\.levelM), c = Int(((t.heightM - l.reduce(0, +) / Double(max(1, l.count))) * 100).rounded())   // a tiny tide: from the average level (web cmMean)
+        return (c > 0 ? "+" : c < 0 ? "−" : "") + "\(abs(c))cm"
     }
 }
 
@@ -332,6 +362,9 @@ struct Reading: Identifiable {
     /// The Weather pop-up: opens the reading behind a dotted row name, and the way back from it.
     var more: ((String) -> Reading)? = nil
     var back: (() -> Reading)? = nil
+    /// The Tide pop-up: the time its graph shows, and the forecast it draws (web tideChart).
+    var chart: Date? = nil
+    var forecast: Forecast? = nil
 }
 
 extension Reading {
@@ -346,6 +379,7 @@ extension Reading {
         self.init(title: title, when: d["when"] as? String ?? "", paragraphs: ps,
                   caveat: (d["disc"] as? String).map { Self.plain(Self.inline($0)) },
                   learn: d["learn"] as? String, lesson: d["lesson"] as? [String: Any])
+        chart = (d["chart"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue / 1000) }
     }
     static func paragraphs(_ html: String) -> [String] {
         let re = try! NSRegularExpression(pattern: "<(h3|p|li)([^>]*)>(.*?)</\\1>", options: [.dotMatchesLineSeparators, .caseInsensitive])
@@ -379,6 +413,7 @@ struct ReadingView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text(r.title).font(.system(size: 22, weight: .bold)).padding(.trailing, 50)
                 if !r.when.isEmpty { Text(r.when).font(.system(size: 13)).foregroundStyle(Theme.ink2).padding(.bottom, 4) }
+                if let t = r.chart, let f = r.forecast, !f.dayTurns(on: t).isEmpty { TideChart(f: f, at: t).padding(.bottom, 4) }
                 ForEach(Array(r.paragraphs.enumerated()), id: \.offset) { _, p in
                     if p.hasPrefix("### ") {
                         Text(p.dropFirst(4)).font(.system(size: 16, weight: .bold)).padding(.top, 4)

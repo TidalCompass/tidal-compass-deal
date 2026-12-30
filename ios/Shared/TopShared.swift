@@ -25,40 +25,28 @@ struct WeatherIcon: View {
     }
 }
 
-/// The sea level with a dot for the time shown: midnight to midnight in the app (web drawCurve; William, 30 Dec 2026), or from
-/// 6 hours ago to 18 hours ahead in the large widget.
+/// The sea level from 6 hours ago to 18 hours ahead, with a dot for now a quarter of the way along (web drawCurve).
 struct TideCurve: View {
     let f: Forecast
     let now: Date
-    var day = false
     var body: some View {
-        let from = day ? f.midnight(now) : now.addingTimeInterval(-6 * 3600)
-        let length = day ? f.midnight(from.addingTimeInterval(30 * 3600)).timeIntervalSince(from) : 24 * 3600
         Canvas { ctx, size in
-            let w = size.width, h = size.height, n = day ? 24 : 48
+            let w = size.width, h = size.height, n = 48
             let pts: [(Double, Double)] = (0...n).compactMap { i in
-                level(from.addingTimeInterval(Double(i) / Double(n) * length)).map { (Double(i) / Double(n) * w, $0) }
+                level(now.addingTimeInterval((Double(i) / Double(n) * 24 - 6) * 3600)).map { (Double(i) / Double(n) * w, $0) }
             }
-            guard pts.count >= (day ? 5 : 8) else {
+            guard pts.count >= 8, let here = level(now) else {
                 ctx.stroke(Path { p in p.move(to: CGPoint(x: 0, y: h / 2)); p.addLine(to: CGPoint(x: w, y: h / 2)) }, with: .color(Theme.accent), lineWidth: 2.5); return
             }
             let vs = pts.map(\.1), lo = vs.min()!, span = max(0.3, vs.max()! - lo)
             let y = { (v: Double) in 5 + (1 - (v - lo) / span) * (h - 10) }   // 5pt clear top and bottom so the dot is never cut
             var p = Path()
-            let c = pts.map { CGPoint(x: $0.0, y: y($0.1)) }
-            p.move(to: c[0])
-            for i in 1..<c.count {
-                guard day else { p.addLine(to: c[i]); continue }
-                let a = c[max(0, i - 2)], b = c[i - 1], d = c[min(c.count - 1, i + 1)]   // a smooth line through the hourly levels
-                p.addCurve(to: c[i], control1: CGPoint(x: b.x + (c[i].x - a.x) / 6, y: b.y + (c[i].y - a.y) / 6),
-                           control2: CGPoint(x: c[i].x - (d.x - b.x) / 6, y: c[i].y - (d.y - b.y) / 6))
-            }
+            for (i, q) in pts.enumerated() { let pt = CGPoint(x: q.0, y: y(q.1)); i == 0 ? p.move(to: pt) : p.addLine(to: pt) }
             ctx.stroke(p, with: .color(Theme.accent), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-            guard let here = level(now) else { return }
-            let dot = CGPoint(x: now.timeIntervalSince(from) / length * w, y: y(here))
-            ctx.fill(Path(ellipseIn: CGRect(x: dot.x - 4.5, y: dot.y - 4.5, width: 9, height: 9)), with: .color(Theme.navy))
+            let c = CGPoint(x: w / 4, y: y(here))
+            ctx.fill(Path(ellipseIn: CGRect(x: c.x - 4.5, y: c.y - 4.5, width: 9, height: 9)), with: .color(Theme.navy))
         }
-        .accessibilityLabel(day ? "Tide through the day" : "Tide from 6 hours ago to 18 hours ahead")
+        .accessibilityLabel("Tide from 6 hours ago to 18 hours ahead")
     }
     /// Straight between the hourly levels (web levelAt).
     private func level(_ t: Date) -> Double? {
