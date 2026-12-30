@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=163">
+<link rel="stylesheet" href="style.css?v=164">
 </head>
 <body>
 <main id="app">
@@ -51,7 +51,7 @@
       <div class="turns" id="turns"><span>Tides loading…</span></div>
     </div>
     <div class="half right">
-      <div class="wx"><span id="wxIcon" class="wx-icon"></span><span id="airT" class="air">–</span></div>
+      <button type="button" class="wx" id="wxBtn" aria-label="Weather"><span id="wxIcon" class="wx-icon"></span><span id="airT" class="air">–</span></button>
       <div class="facts" id="facts"></div>
     </div>
   </section>
@@ -230,6 +230,6 @@
 <script src="schools.js?v=20"></script>
 <!-- Tests only: on the live site each beach's own page loads its file (beaches/<key>.js) before the app. -->
 <script>if (location.hostname !== "tidalcompass.github.io" && !window.TC_ENTRY) { let k = window.TC_BEACH || new URLSearchParams(location.search).get("beach"); try { k = k || localStorage.getItem("tc-beach"); } catch {} if (/^[a-z0-9-]+$/.test(k || "")) document.write('<script src="beaches/' + k + '.js?v=308"><\/script>'); }</script>
-<script src="app.js?v=308"></script>
+<script src="app.js?v=309"></script>
 </body>
 </html>

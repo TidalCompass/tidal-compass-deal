@@ -92,11 +92,20 @@ struct PlaceHeader: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .trailing, spacing: 2) {
-                HStack(spacing: 8) {
-                    WeatherIcon(h: hn)
-                    Text(hn?.airC.map(Units.celsius) ?? "–").font(.system(size: 32, weight: .bold)).monospacedDigit()
+                Button { fact("weather") } label: {   // one dotted line under both: tap for the hour's weather (William, 30 Dec 2026)
+                    HStack(spacing: 8) {
+                        WeatherIcon(h: hn)
+                        Text(hn?.airC.map(Units.celsius) ?? "–").font(.system(size: 32, weight: .bold)).monospacedDigit()
+                    }
+                    .frame(minHeight: 44)
+                    .overlay(alignment: .bottom) {
+                        DottedName.Line().stroke(Theme.navy.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [1.5, 2.5])).frame(height: 1.5)
+                    }
+                    .contentShape(Rectangle())
                 }
-                .frame(minHeight: 44)
+                .buttonStyle(.plain)
+                .accessibilityLabel("Weather: \(Readings.skyWord(hn) ?? "no forecast")\(hn?.airC.map { ", " + Units.celsius($0) } ?? "")")
+                .accessibilityHint("Opens the detailed weather")
                 .padding(.bottom, 4)
                 let today = f.hours.filter { f.dayKey($0.t) == f.dayKey(now) }
                 factRow("Water Temp", "water", f.coldestWater(on: now).map(Units.celsius))
@@ -403,6 +412,16 @@ struct ReadingView: View {
                         Text(p.dropFirst(4)).font(.system(size: 16, weight: .bold)).padding(.top, 4)
                     } else if p.hasPrefix("@lead ") {
                         Text(.init(String(p.dropFirst(6)))).font(.system(size: 19)).padding(.bottom, 4)
+                    } else if p.hasPrefix("@row ") {   // a line of the Weather list (web .wx-row): "Name\tvalue"
+                        let kv = p.dropFirst(5).split(separator: "\t", maxSplits: 1)
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            Text(kv.first ?? "").bold()
+                            Spacer(minLength: 0)
+                            Text(kv.count > 1 ? kv[1] : "").monospacedDigit().multilineTextAlignment(.trailing)
+                        }
+                        .font(.system(size: 16)).padding(.bottom, 6)
+                        .overlay(alignment: .bottom) { Rectangle().fill(Theme.navy.opacity(0.15)).frame(height: 1) }
+                        .accessibilityElement(children: .combine)
                     } else if p.hasPrefix("@when ") {
                         Text(.init(String(p.dropFirst(6)))).font(.system(size: 13)).foregroundStyle(Theme.ink2)
                     } else if p.hasPrefix("@warn ") {

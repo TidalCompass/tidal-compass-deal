@@ -33,7 +33,7 @@ Free while the repo is public. Good enough for TestFlight; not for the paid laun
 | `tides[]` | `t` (UTC), `heightM` (above chart datum where `levelDatum` = "chart datum"), `type` high/low |
 | `seaLevelHighs[]` | Open-Meteo high waters, `t` (UTC) and `heightM` above mean sea level, for the Flood Tide (storm surge) check |
 | `tidalCoefficient[]` | `date` (local), `value` 20 (weakest neaps) to 120 (strongest springs) |
-| `hours[]` | hourly: `levelM`, `streamMs` (along-shore, + = towards `streams.left`), `waveMaxM` (largest wave, Met Office VCMX), `waveSigM`, `wavePeriodS`, `waveFromDeg`, `swellM`, `waveSource`, `airC`, `weatherCode`, `isDay`, `windKmh`, `gustKmh`, `windFromDeg`, `uv`, `pressureMb`, `visibilityKm`, `waterC` |
+| `hours[]` | hourly: `levelM`, `streamMs` (along-shore, + = towards `streams.left`), `waveMaxM` (largest wave, Met Office VCMX), `waveSigM`, `wavePeriodS`, `waveFromDeg`, `swellM`, `waveSource`, `airC`, `weatherCode`, `isDay`, `windKmh`, `gustKmh`, `windFromDeg`, `uv`, `pressureMb`, `visibilityKm`, `feelsC`, `rainMm` (in the hour before), `rainChance` (%), `cloudPct`, `humidityPct`, `waterC` |
 | `credits[]` | attribution lines the licences require; show them in the app |
 | `streams.note` | how well this beach's slack water times have been checked (web `slackNote`), or null |
 | `noStreams` | why no tidal streams are shown at a beach without them (Dunnet Bay, Lerwick), else null |
