@@ -25,14 +25,17 @@ final class SubscriptionStore {
         let productID: String
         let yearly: Bool
         let transactionID: UInt64
-        /// This payment (first subscription or the latest renewal) and the first ever.
+        /// The latest payment: a new subscription (`firstPayment`, Transaction.reason .purchase, which also covers someone
+        /// coming back after a gap) or a renewal.
         let purchased: Date
-        let firstPurchased: Date
+        let firstPayment: Bool
         let ends: Date?
         let willRenew: Bool
         /// The 14 days to change your mind count from the day after the payment (premium-screen-wording.md section 3).
+        /// Full refund after subscribing; after a YEARLY renewal a refund less the days used; none after a monthly renewal.
+        var hasChangeMind: Bool { firstPayment || yearly }
         var changeMindUntil: Date { Calendar.current.date(byAdding: .day, value: 14, to: purchased) ?? purchased }
-        var inChangeMind: Bool { Date() <= Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: changeMindUntil))! }
+        var inChangeMind: Bool { hasChangeMind && Date() <= Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: changeMindUntil))! }
     }
 
     func start() async {
@@ -62,7 +65,7 @@ final class SubscriptionStore {
                 var renews = true
                 if let st = await t.subscriptionStatus, case .verified(let r) = st.renewalInfo { renews = r.willAutoRenew }
                 found = Plan(productID: t.productID, yearly: t.productID.hasSuffix(".yearly"), transactionID: t.id,
-                             purchased: t.purchaseDate, firstPurchased: t.originalPurchaseDate, ends: t.expirationDate, willRenew: renews)
+                             purchased: t.purchaseDate, firstPayment: t.reason == .purchase, ends: t.expirationDate, willRenew: renews)
             }
         }
         var wasRefunded = false

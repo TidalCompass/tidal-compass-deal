@@ -116,9 +116,14 @@ enum PremiumDetails {
 
     static func summary(_ plan: SubscriptionStore.Plan, price: String) -> [String] {
         let d = { (x: Date) in x.formatted(date: .long, time: .omitted) }
-        var out = ["You've subscribed to Premium \(plan.yearly ? "Yearly" : "Monthly") for \(price) \(plan.yearly ? "a year" : "a month"), starting \(d(plan.purchased))."]
+        let what = "Premium \(plan.yearly ? "Yearly" : "Monthly") for \(price) \(plan.yearly ? "a year" : "a month")"
+        var out = [plan.firstPayment ? "You've subscribed to \(what), starting \(d(plan.purchased))."
+                                     : "You're subscribed to \(what), last paid on \(d(plan.purchased))."]
         if let e = plan.ends { out.append(plan.willRenew ? "It renews on \(d(e)) unless you cancel." : "It's cancelled. It stays on until \(d(e)) and won't renew.") }
-        if plan.inChangeMind { out.append("You can cancel by \(d(plan.changeMindUntil)) for a full refund.") }
+        if plan.inChangeMind {
+            out.append(plan.firstPayment ? "You can cancel by \(d(plan.changeMindUntil)) for a full refund."
+                                         : "You can cancel by \(d(plan.changeMindUntil)) for a refund, less the cost of the days you've had.")
+        }
         return out
     }
 
@@ -145,10 +150,10 @@ struct PremiumOnView: View {
                 if let plan = store.plan {
                     let price = store.products.first { $0.id == plan.productID }?.displayPrice ?? ""
                     ForEach(PremiumDetails.summary(plan, price: price), id: \.self) { Text($0) }
-                    ShareLink(item: PremiumDetails.text(plan, products: store.products)) {
+                    if !price.isEmpty { ShareLink(item: PremiumDetails.text(plan, products: store.products)) {
                         Text("Save or share these details").bold().frame(maxWidth: .infinity).padding(.vertical, 14)
                             .background(Theme.navy, in: RoundedRectangle(cornerRadius: 12)).foregroundStyle(.white)
-                    }
+                    } }
                 }
                 Button { dismiss() } label: {
                     Text("Done").bold().frame(maxWidth: .infinity).padding(.vertical, 14)
@@ -179,7 +184,7 @@ struct YourPremiumView: View {
                         Text("**Premium is cancelled.** It stays on until \(e.formatted(date: .long, time: .omitted)) and won't renew. You won't be charged again.")
                     }
                     ForEach(PremiumDetails.summary(plan, price: price), id: \.self) { Text($0) }
-                    ShareLink("Save or share these details", item: PremiumDetails.text(plan, products: store.products)).bold()
+                    if !price.isEmpty { ShareLink("Save or share these details", item: PremiumDetails.text(plan, products: store.products)).bold() }
                 } else if store.refunded {
                     Text("Premium has ended and Apple is refunding you.")
                 } else {
