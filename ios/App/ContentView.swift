@@ -29,6 +29,7 @@ struct ContentView: View {
     @State private var seaSense = false
     @State private var sceneWidth: CGFloat = 0
     @State private var reading: Reading?
+    @State private var pages: InfoPages?
     @State private var water = false
     @State private var waterShut: (() -> Void)?
     @State private var showSettings = false
@@ -43,12 +44,6 @@ struct ContentView: View {
                         paragraphs: Readings.lead(Readings.fact(key, f, now: t, atNow: followNow)))
         if key == "weather" { r.more = { factReading($0, f) } }
         return r
-    }
-
-    /// Opened from the Tide pop-up (web openIntensity).
-    private func intensityReading(_ t: Date, _ f: Forecast) -> Reading {
-        Reading(title: Readings.dayWord(t, f) + " Tidal Intensity", when: DateTimeRow.day(t, f.zone) + " at " + f.name,
-                paragraphs: Readings.lead(Readings.intensity(t, f)))
     }
 
     var body: some View {
@@ -101,7 +96,7 @@ struct ContentView: View {
                         .overlay(alignment: .top) {
                             SceneWebView(beach: f.beach, shown: followNow ? nil : shown, forecast: f) { key in
                                 explain = Explain(rawValue: key)
-                            } onRead: { var r = $0; r.forecast = f; r.intensity = { intensityReading($0, f) }; reading = r } onWater: { water = true } onHeight: { pageHeight = $0 }
+                            } onRead: { reading = $0 } onPages: { pages = $0 } onWater: { water = true } onHeight: { pageHeight = $0 }
                             .id(f.beach)
                             // While the ☰ menu is open, a clear layer over the scene catches the tap (the web view
                             // would take it otherwise) and closes the menu.
@@ -172,6 +167,7 @@ struct ContentView: View {
             if let f = store.forecast { WebPanel(beach: f.beach, forecast: f, page: p.id) { webPage = nil }.ignoresSafeArea() }
         }
         .fullScreenCover(isPresented: $seaSense) { SeaSenseView() }
+        .sheet(item: $pages) { p in InfoPagesView(pages: p).closeBox { pages = nil }.presentationDetents([.large]) }
         .sheet(item: $reading) { r in ReadingView(r: r).presentationDetents([.large]) }
         .sheet(isPresented: $timePicker) {
             if let f = store.forecast {

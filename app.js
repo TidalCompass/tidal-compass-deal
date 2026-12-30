@@ -3697,11 +3697,12 @@ if (!D || Date.now() - D.at > 30 * 60000) refresh();
 // The iPhone app's way in (SceneWebView.swift): everything here is inside a block, so the app can't reach `sel` or refresh() itself.
 // Inside the iPhone app: the app sets the time and the forecast, and shows the scene's pop-ups natively with these same words.
 if (window.webkit?.messageHandlers?.tc) window.tcApp = { time: t => { sel = t; render(); }, forecast: f => { window.TC_FORECAST = f; refresh(); },
-  read: key => { if (!READ[key] || !D) return null; const T = viewAt();
-    return { title: NAMES[key], when: `${F_DAY.format(new Date(T))}, ${clock(T)} at ${BEACH.place}`, parts: READ[key](T).filter(Boolean).map(h => h.startsWith('<div class="gauge">') ? '<p class="intensity">.</p>' : h), at: T, chart: key === "tide",   // the app draws its own Tidal Intensity row and graph
-      disc: DISC[key]?.(T) || null,
-      learn: LESSONS[key] ? `Learn more about ${NAMES[key].toLowerCase()}` : null,
-      lesson: LESSONS[key] ? { title: LESSONS[key][0], when: "", parts: [LESSONS[key][1].map(([h, p]) => `<h3>${h}</h3><p>${p}</p>`).join("") + '<p class="draft">Draft lesson for the beta. Full animated lessons are coming.</p>'], disc: null, noLead: true } : null }; },
+  // A pop-up exactly as the web draws it (graphs, blocks and all), with the ones its buttons open: the app shows them in its own sheet.
+  read: key => { if (!READ[key] || !D) return null; const page = open => { open(); return `<h2>${$("sheetTitle").textContent}</h2>${$("sheetBody").innerHTML}`; };
+    const pages = { [key]: page(() => openReading(key)) };
+    if (pages[key].includes('data-more="intensity"')) pages.intensity = page(() => openIntensity(key));
+    if (LESSONS[key]) pages.lesson = page(() => openLesson(key));
+    $("sheet").hidden = true; return { first: key, pages }; },
   // The water quality pop-up as the web shows it once the live reports are in: its title and the sheet's HTML.
   // The ☰ menu's pages (About, Data & safety, Feedback), opened in the app's own panel with the web's words and forms.
   menu: k => { if (k === "datasafety") showDataSafety(); else $("menu").querySelector(`[data-menu="${k}"]`)?.click(); },
