@@ -29,13 +29,13 @@ struct SceneWebView: UIViewRepresentable {
 
     /// Everything but the scene is hidden; the web app's own date row, warnings and notices are the app's job. The share button
     /// stays (William, 28 Dec 2026): the page draws the picture and the app's own share sheet sends it.
-    /// The map strip under the scene: 12pt gap + 140pt strip (style.css .map-strip).
-    static let mapHeight: CGFloat = 152
+    /// The map strip under the scene: 14pt gap + 140pt strip (style.css .map-strip).
+    static let mapHeight: CGFloat = 154
     static let hideCSS = """
     body > *:not(#app) { display: none !important; }
     #app > *:not(#scene):not(.map-strip):not(.plan) { display: none !important; }
     #launch { display: none !important; }
-    .map-strip { margin: 12px 0 0 !important; }
+    .map-strip { margin: 14px 0 0 !important; }
     #app { padding: 0 !important; margin: 0 !important; max-width: none !important; }
     #soundBtn { display: none !important; }
     html, body { background: transparent !important; margin: 0 !important; overflow: hidden !important; }

@@ -79,7 +79,7 @@ button.wx:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px;
 .air { font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .tide-chart { display: block; width: 100%; height: auto; margin: 2px 0 14px; }   /* top of the Tide pop-up (William, 30 Dec 2026) */
 
-.daterow { display: flex; align-items: center; gap: 2px; margin: 14px 0 8px; }
+.daterow { display: flex; align-items: center; gap: 2px; margin: 14px 0 0; }
 
 .water { display: flex; align-items: center; gap: 4px; font-size: 15px; margin-right: 6px; white-space: nowrap; }
 .icon { width: 44px; height: 44px; border: 0; background: none; padding: 10px; cursor: pointer; border-radius: 22px; }
@@ -98,7 +98,7 @@ button.wx:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px;
 .strip b { font-weight: 700; } .strip span { font-weight: 400; }
 .stream-strip { background: var(--stream); display: flex; align-items: center; justify-content: center; gap: 5px; max-width: none; border-radius: 12px; }
 .rip-strip { background: #C0392B; color: #fff; display: flex; align-items: center; justify-content: center; gap: 5px; max-width: none; border-radius: 12px; }
-.rip-strip[hidden], .stream-strip[hidden], .gauge[hidden] { display: none; }
+.rip-strip[hidden], .stream-strip[hidden] { display: none; }
 .race-strip { border: 2px solid #20243F; }
 .race-strip b { flex: none; }
 .race-strip span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -116,10 +116,10 @@ button.wx:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px;
 @media (prefers-reduced-motion: reduce) { .load-icon { animation-duration: 3s; } }
 .tap-hint { font-size: 13px; color: var(--ink2); margin: 6px 0 0; }
 
-.gauge { display: flex; align-items: center; gap: 10px; margin: 14px 0; }   /* under the date and time (William, 30 Dec 2026) */
+.gauge { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; }   /* in the Tide pop-up, under the graph (William, 30 Dec 2026) */
 .gauge-label { font-weight: 600; font-size: 16px; white-space: nowrap; }
 .gauge-btn { font-weight: 600; }
-.gauge-track { cursor: pointer; flex: 1; height: 12px; border-radius: 6px; background: #20243F24; overflow: hidden; }
+.gauge-track { cursor: pointer; flex: 1; height: 7px; border-radius: 4px; background: #20243F1F; overflow: hidden; }
 .gauge-fill { height: 100%; width: 0; border-radius: 6px; transition: width 0.6s; }
 
 h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
@@ -186,6 +186,7 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .stepper .val { flex: 1; height: 42px; border: 0; background: none; padding: 0; font-weight: 600; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; font-variant-numeric: tabular-nums; }
 .stepper .arrow:focus-visible, .stepper .val:focus-visible { outline: 3px solid var(--accent); outline-offset: -2px; }
 .nowbtn { padding: 0 14px; }
+@media (max-width: 410px) { .stepper .val { font-size: 15px; } .stepper .arrow { width: 28px; padding: 0 4px; } }   /* the whole date fits */
 @media (max-width: 380px) { .stepper .val { font-size: 14px; } .stepper .arrow { width: 28px; padding: 0 4px; } .nowbtn { padding: 0 11px; font-size: 15px; } .daterow { gap: 6px; } }
 
 .moon-icon { width: 13px; height: 13px; margin-right: 6px; vertical-align: 0; }
@@ -195,8 +196,11 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 
 /* Planning Assistant */
 .plan { margin: 18px 0 24px; }
-.sea-overview { margin-bottom: 0; }
-.sea-text p { margin: 0; font-size: 15px; line-height: 1.5; }
+/* Sea State Overview, spaced out from the date and time, directly above the 3D Forecast (William, 30 Dec 2026) */
+.sea-overview { margin: 24px 0 14px; }
+.sea-overview h2 { margin: 0 0 4px; font-size: 18px; font-weight: 700; line-height: 1.3; }
+.sea-text { min-height: 45px; }
+.sea-text p { margin: 0; font-size: 15px; line-height: 1.5; text-wrap: pretty; }
 .plan-title { font-size: 22px; font-weight: 700; margin: 0 0 10px; }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin: 0 -4px 8px; padding-left: 4px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
@@ -227,7 +231,7 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 @keyframes boatRock { 0%, 100% { transform: rotate(-2.5deg) translateY(0); } 50% { transform: rotate(2.5deg) translateY(1.5px); } }
 @media (prefers-reduced-motion: reduce) { .boat-rock { animation: none; } }
 /* Map strip under the 3D Forecast: the beach from above, sea at the top. */
-.map-strip { margin: 12px 0 4px; border-radius: 16px; overflow: hidden; height: 140px; box-shadow: 0 1px 0 #20243F22; }
+.map-strip { margin: 14px 0 4px; border-radius: 16px; overflow: hidden; height: 140px; box-shadow: 0 1px 0 #20243F22; }
 .map-strip svg { display: block; width: 100%; height: 100%; }
 /* Whitewater practice (?ww=F): each breaking cap in a tide race flashes white, holds, then its foam fades. */
 .wwc { animation: wwc 3s ease-out infinite; opacity: 0; }
