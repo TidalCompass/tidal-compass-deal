@@ -1582,6 +1582,52 @@ function tideChart(T) {
     [6, 12, 18].map(k => text(k / 24 * w, h - 6, String(k).padStart(2, "0") + ":00", 'font-size="12" opacity="0.75"')).join("") + "</svg>";
 }
 
+// ---------- Graphs and key facts for the Streams, Wind and Swell pop-ups, in the style of the tide graph (William, 30 Dec 2026) ----------
+const CH = { w: 350, h: 196, floor: 172 }, chX = (T, t0 = ldnMidnight(T), t1 = ldnMidnight(t0 + 30 * HOUR)) => ({ t0, t1, X: t => (t - t0) / (t1 - t0) * CH.w });
+const chText = (x, y, t, more = "", at = "middle") => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${at}" fill="${C.ink}" ${more}>${t}</text>`;
+const chDot = (x, y) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${C.ink}" stroke="#FFFFFF" stroke-width="2"/>`;
+const chFrame = (id, aria, inner, over) => `<svg class="tide-chart" viewBox="0 0 ${CH.w} ${CH.h}" role="img" aria-label="${aria}"><defs><clipPath id="${id}"><rect width="${CH.w}" height="${CH.floor}" rx="12"/></clipPath></defs><g clip-path="url(#${id})"><rect width="${CH.w}" height="${CH.floor}" fill="#FFFFFF80"/>${inner}</g>${over}${[6, 12, 18].map(k => chText(k / 24 * CH.w, CH.h - 6, String(k).padStart(2, "0") + ":00", 'font-size="12" opacity="0.75"')).join("")}</svg>`;
+// A smooth line through hourly points [x, y] that never overshoots them.
+const chLine = P => { const m = P.map((p, i) => { const a = P[i - 1], b = P[i + 1]; if (!a || !b) return 0; const l = (p[1] - a[1]) / (p[0] - a[0]), r = (b[1] - p[1]) / (b[0] - p[0]); return l * r <= 0 ? 0 : 2 * l * r / (l + r); });
+  return `M${P[0].map(v => v.toFixed(1)).join(" ")}` + P.slice(1).map((p, i) => { const a = P[i], d = (p[0] - a[0]) / 3; return `C${[a[0] + d, a[1] + m[i] * d, p[0] - d, p[1] - m[i + 1] * d, p[0], p[1]].map(v => v.toFixed(1)).join(" ")}`; }).join(""); };
+const chAt = (P, x) => { const i = P.findIndex(p => p[0] >= x); if (i < 1) return i ? null : P[0][1]; const a = P[i - 1], b = P[i]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); };
+const dayHours = T => { const { t0, t1 } = chX(T); return (D?.hours ?? []).filter(h => h.t >= t0 && h.t <= t1); };
+// Which way it's going, seen from above with the sea at the top, as in the 3D Forecast. deg: the way it travels.
+const miniMap = (deg, fill, rim) => `<svg viewBox="0 0 84 52" aria-hidden="true"><clipPath id="mm${fill.slice(1)}"><rect width="84" height="52" rx="8"/></clipPath><g clip-path="url(#mm${fill.slice(1)})"><rect width="84" height="52" fill="#3FA3BF"/><path d="M0 38Q21 34 42 38T84 38V52H0Z" fill="${C.sand}" stroke="#FFFFFF" stroke-width="2.5"/></g><g transform="translate(42 26) rotate(${Math.round(deg - BEACH.faces)})"><path d="M0 -21L11 -4H4.5V19H-4.5V-4H-11Z" fill="${fill}" stroke="${rim}" stroke-width="2" stroke-linejoin="round"/></g></svg>`;
+// Three blocks: small label, big answer, small detail. A block's fourth value is a picture above its answer.
+const factRow = list => `<div class="facts">${list.map(([label, big, small, pic]) => `<div class="fact-box${pic ? " pic" : ""}"><small>${label}</small>${pic ?? ""}<b${big.length > 7 ? ' class="long"' : ""}>${big}</b><span>${small}</span></div>`).join("")}</div>`;
+
+// The stream through the day: one way above the line, the other way below, nothing at slack water. No speeds, ever (P15).
+function streamChart(T) {
+  const { t0, t1, X } = chX(T), mid = 86, amp = 62, P = [], turns = [];
+  for (let t = t0; t <= t1; t += Q) { const st = streamAt(t); if (!st) continue; const last = P[P.length - 1]; if (last && last.north !== st.north) { const x = streamAt(t - Q)?.turn ?? t; turns.push({ t: x, to: st.north }); P.push({ t: x, y: mid, north: st.north }); }
+    P.push({ t, y: mid - (st.north ? 1 : -1) * st.v * amp, north: st.north }); }
+  P.sort((a, b) => a.t - b.t); if (P.length < 48) return "";
+  const xy = P.map(p => [X(p.t), p.y]), line = "M" + xy.map(p => p.map(v => v.toFixed(1)).join(" ")).join("L"), y = chAt(xy, X(T)), cap = s => s[0].toUpperCase() + s.slice(1);
+  // Each run's name sits inside it, where there's room; slack times sit in the free corner beside each turn.
+  const ends = [t0, ...turns.map(x => x.t), t1], runs = ends.slice(1).map((b, i) => ({ a: ends[i], b, north: i ? turns[i - 1].to : !turns[0]?.to })).filter(r => r.b - r.a > 4 * HOUR);
+  if (!turns.length) return "";
+  const names = runs.map(r => { const x = X((r.a + r.b) / 2); return Math.abs(x - X(T)) < 30 && Math.abs((r.north ? mid - 14 : mid + 24) - y) < 18 ? "" : chText(x, r.north ? mid - 12 : mid + 24, cap(sDir(r.north)), `font-size="${sDir(r.north).length > 6 ? 12 : 14}" font-weight="700"`); }).join("");
+  const slack = turns.map(s => { const x = X(s.t), edge = s.to ? x < 48 : x > CH.w - 48, right = s.to === edge, tx = x + (right ? 6 : -6), ty = edge ? mid + 18 : mid - 24;   // by the edge of the graph: the free corner below the line
+    return chText(tx, ty, "Slack", 'font-size="12" font-weight="700"', right ? "start" : "end") + chText(tx, ty + 14, clock(s.t), 'font-size="12"', right ? "start" : "end"); }).join("");
+  return chFrame("chS", `Tidal stream through the day: ${turns.map(s => `slack water ${clock(s.t)}, then ${sDir(s.to)}`).join("; ")}`,
+    `<path d="${line}L${xy[xy.length - 1][0].toFixed(1)} ${mid}L${xy[0][0].toFixed(1)} ${mid}Z" fill="${C.stream}"/><path d="M0 ${mid}H${CH.w}" stroke="${C.ink}" stroke-width="1" opacity="0.35"/><path d="${line}" fill="none" stroke="${C.accent}" stroke-width="2.5" stroke-linejoin="round"/>`,
+    turns.map(s => `<circle cx="${X(s.t).toFixed(1)}" cy="${mid}" r="3.5" fill="#FFFFFF" stroke="${C.accent}" stroke-width="2"/>`).join("") + names + slack + (y == null ? "" : chDot(X(T), y)));
+}
+// Two lines through the day with the space between them shaded: usual and strongest wind, or usual and largest waves.
+function bandChart(T, { id, lo, hi, unit, least, step, fill, band, line, word, aria }) {
+  const { X } = chX(T), hs = dayHours(T).filter(h => lo(h) != null && hi(h) != null); if (hs.length < 8) return "";
+  const top = 46, base = CH.floor, max = Math.max(least, ...hs.map(hi)), Y = v => base - 14 - (base - 14 - top) * v / max, A = hs.map(h => [X(h.t), Y(lo(h))]), B = hs.map(h => [X(h.t), Y(hi(h))]);
+  const a = chLine(A), b = chLine(B), x0 = A[0][0].toFixed(1), x1 = A[A.length - 1][0].toFixed(1), peak = hs.reduce((m, h) => hi(h) > hi(m) ? h : m), px = Math.max(62, Math.min(CH.w - 62, X(peak.t)));
+  const marks = []; for (let v = step; v < max; v += step) marks.push(v);
+  const grid = marks.map(v => `<path d="M0 ${Y(v).toFixed(1)}H${CH.w}" stroke="${C.ink}" stroke-width="1" opacity="0.15"/>` ).join(""), nums = marks.map(v => Y(v) < Y(hi(peak)) + 6 && px < 90 ? "" : chText(5, Y(v) - 3, v + unit, 'font-size="11" stroke="#FFFFFFB3" stroke-width="3" paint-order="stroke"', "start")).join("");
+  const yT = chAt(B, X(T));
+  return chFrame(id, aria(peak), `<path d="${b}V${base}H${x0}Z" fill="${band}"/><path d="${a}V${base}H${x0}Z" fill="${fill}"/>${grid}<path d="${b}" fill="none" stroke="${line}" stroke-width="2" stroke-dasharray="5 3"/><path d="${a}" fill="none" stroke="${line}" stroke-width="2.5"/>`,
+    nums + chText(px, Y(hi(peak)) - 24, word(peak), 'font-size="14" font-weight="700"') + chText(px, Y(hi(peak)) - 9, clock(peak.t), 'font-size="13"') + (yT == null || chAt(A, X(T)) == null ? "" : `<path d="M${X(T).toFixed(1)} ${yT.toFixed(1)}V${base}" stroke="${C.ink}" stroke-width="1.5" stroke-dasharray="2 3"/>` + chDot(X(T), chAt(A, X(T)))));
+}
+const windChart = T => bandChart(T, { id: "chW", lo: h => h.k, hi: h => (h.k == null ? null : Math.max(h.g ?? h.k, h.k)), unit: "kn", least: 12, step: Math.max(...dayHours(T).map(h => h.g ?? h.k ?? 0)) > 32 ? 20 : 10, fill: "#FFB91F", band: "#FFE08A", line: C.ink, word: h => `Gusts ${KN(h.g ?? h.k)}kn`, aria: h => `Wind through the day: strongest gusts ${KN(h.g ?? h.k)} knots at ${clock(h.t)}` });
+const swellChart = T => bandChart(T, { id: "chV", lo: h => (h.x == null ? null : feet(usualM(h))), hi: h => (h.x == null ? null : Math.max(feet(h.x), feet(usualM(h)))), unit: "ft", least: 3, step: Math.max(...dayHours(T).map(h => feet(h.x ?? 0))) > 9 ? 5 : Math.max(...dayHours(T).map(h => feet(h.x ?? 0))) > 4.5 ? 2 : 1, fill: "#8BA6D6", band: "#D2DEF2", line: C.swell, word: h => `Largest ${metres(h.x)}`, aria: h => `Waves through the day: largest ${metres(h.x)} at ${clock(h.t)}` });
+
 // ---------- Map strip: the beach from above, sea at the top, with where you stand and the sea you're looking at ----------
 function drawMap(T = viewAt()) {
   const m = BEACH.map, svg = $("mapSvg"); if (svg) svg.closest(".map-strip").hidden = !m; if (!m || !svg) return;   // no map yet for this beach: hide the strip
@@ -1686,6 +1732,7 @@ const LESSONS = {
       : `The tide doesn't only rise and fall: it also moves water along the coast. ${UNSURE || NOSTREAM ? "The stream usually runs one way along the coast, then the other, turning about every six hours." : `At ${BEACH.name} the stream runs ${LEFT}, then ${RIGHT}, turning about every six hours.`}${BEACH.race ? ` Off the end of the Bill it speeds up and forms ${BEACH.race}.` : ""}`],
     ["How it shows here", NOSTREAM ? `There's almost no stream at ${BEACH.name}, so no arrows are shown. At beaches with one, light blue arrows on the sea point the way the stream flows.` : UNSURE ? `Stream times aren't confirmed at ${BEACH.name} yet, so no arrows are shown. Where they are, light blue arrows on the sea point the way the stream flows.` : `Light blue arrows lie flat on the sea: left for ${LEFT}, right for ${RIGHT}. The longer and bolder they are, the faster the stream. The strip at the top says which way it flows and when it next turns."`],
     ["What to look out for", `It's strongest in the middle of each run and around strong spring tides${BEACH.rule ? ", especially going north at Deal" : ""}. That's faster than most people can swim or paddle for long. Head out against the stream first, so it brings you home. Slack water times are for calm weather: wind can move them by up to an hour, later when it blows with the stream and sooner when it blows against it.`],
+    ["The cycle", "Every tide the stream goes through the same cycle: slack water (slowest), speeding up, max speed, slowing down, then slack water again as it turns and runs the other way. Slack water is short on strong springs, sometimes just 5 minutes, and lasts longer on weak neaps, sometimes around 45 minutes. The stream is usually weaker in the shallow water close to the shore, and stronger further out in deeper water."],
     ["How it combines", "Stream against the wind, or against the swell, makes the sea short, steep and choppy."]]],
   wind: ["Wind", [
     ["What it is", "Wind pushes the surface of the sea and builds small, short waves on top of any swell."],
@@ -1695,6 +1742,7 @@ const LESSONS = {
   swell: ["Swell", [
     ["What it is", "Swell is waves made by wind far away, arriving as long, regular lines."],
     ["How it shows here", `The round navy badge gives two wave sizes, then the period in seconds. The first is the height official forecasts give: the average of the biggest third of the waves. The second is the largest you're likely to meet (the ${BEACH.streams || BEACH.uk ? "Met Office" : "Copernicus"} wave model's maximum wave height). Its arrowhead points the way the swell is travelling. Navy shadows on the sea show the swell lines: closer together for short periods, darker as they grow.`],
+    ["What the period means", `The period is the time between one wave and the next. It matters as much as the height. Under about 7 seconds the waves come from wind nearby: close together, steep and choppy. Over about 10 seconds it's groundswell from storms far away: tidy sets, long lulls, and waves that break harder and surge further up the beach. A 12s wave carries about twice the power of a 6s wave of the same height.`],
     ["What to look out for", "Waves arrive in sets, so the biggest are well above the average. A longer period carries more power and surge at the shore."],
     ["How it combines", "Swell running against the tidal stream stands up into steep, dangerous waves."]]],
   tide: ["Tide", [
@@ -1717,14 +1765,6 @@ const RIP_BEACH = new URLSearchParams(location.search).has("rip") || !!BEACH.rip
 // Draft thresholds for William to check: rips run when waves push water onto a surf beach and it flows back out.
 const ripRisk = hr => !RIP_BEACH || hr?.x == null ? null : hr.x >= 1 ? "likely" : hr.x >= 0.6 && (hr.p ?? 0) >= 8 ? "possible" : null;
 const tideWord = T => { if (!BEACH.bigTide) return ""; const c = coefOf(T); if (ONCE) return c == null ? "" : c < 45 ? " The tide is rising and falling less than usual." : c > 85 ? " The tide is rising and falling more than usual." : ""; return c == null ? "" : c < 45 ? (BEACH.streams ? " These are weak neap tides, so the streams are gentler than usual." : " These are weak neap tides, so the tide rises and falls less than usual.") : c > 85 ? (BEACH.streams ? " These are strong spring tides, so the streams run harder than usual." : " These are strong spring tides, so the tide rises and falls more than usual.") : ""; };
-// Slack water times are for calm weather. Wind blowing the same way as the stream keeps the surface water moving and
-// delays the turn; wind blowing against it brings the turn sooner. Up to about an hour either side (William).
-const slackNote = (st, T) => { const hr = hourAt(T), k = hr?.k != null ? kmh(hr.k) : 0, c = hr?.from != null ? Math.cos((hr.from - ROT) * Math.PI / 180) : 0;
-  const toN = c < -0.3, toS = c > 0.3, next = sDir(!st.north);   // toN: blowing to your left; toS: to your right
-  let x = "";
-  if (k >= 15 && (toN || toS)) { const along = (toN && st.north) || (toS && !st.north);
-    x = ` Right now the wind is blowing ${toN ? `from the ${RIGHT}, towards the ${LEFT}` : `from the ${LEFT}, towards the ${RIGHT}`} at ${kn(k)}kn. That's ${along ? "<b>the same way as the stream</b>, so it keeps the surface water moving and slack water is likely to come <b>later</b> than shown" : `<b>against the stream</b>, so it pushes the surface water ${next} early and slack water is likely to come <b>sooner</b> than shown`}.`; }
-  return `<p><b>Slack water times are a guide.</b> They're for calm weather, and wind can shift them by up to about an hour either way. Wind blowing the same way as the stream keeps it running longer and makes slack later. Wind blowing against it brings slack sooner.${x} If the water is behaving differently from the app, this is often why.</p>`; };
 // Wind over tide (William): wind blowing against the tidal stream piles the water into short, steep, choppy waves.
 // Shown in both the Streams and Wind pop-ups whenever the wind has a real push along the coast against a running stream.
 const isWindOverTide = (hr, st) => hr?.k != null && hr.from != null && st && (() => { const wx = Math.cos((hr.from - ROT) * Math.PI / 180) * hr.k, sx = st.north ? -st.v : st.v; return wx * sx < 0 && Math.abs(wx) >= 8 && Math.abs(sx) >= 0.4; })();
@@ -1749,7 +1789,7 @@ const windOverTide = T => { const hr = hourAt(T), st = streamAt(T); if (hr?.k ==
   // Same test as the sea state: along-shore wind of 8 knots or more against a stream at 40% or more of its top speed.
   const k = kmh(hr.k), wx = Math.cos((hr.from - ROT) * Math.PI / 180) * hr.k, sx = st.north ? -st.v : st.v, toS = wx > 0;   // wx > 0: from the north, blowing south
   if (!(wx * sx < 0 && Math.abs(wx) >= 8 && Math.abs(sx) >= 0.4)) return "";
-  return `<p class="warn"><b>Wind over tide:</b> the ${kn(k)}kn wind from the ${["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"][Math.round(hr.from / 45) % 8]} is blowing against the tidal stream running ${sDir(st.north)}. This makes the sea <b>short, steep and choppy</b>, often much rougher than the wind or waves alone would suggest${k >= 25 ? ", and with this much wind it can get rough quickly" : ""}. It eases when the stream turns${st.turn ? `, in about ${until(st.turn - T)}` : ""}.</p>`; };
+  return `<p class="warn"><b>Wind over tide:</b> the wind is blowing against the stream, so the sea is <b>short, steep and choppy</b>${k >= 25 ? ", and can get rough quickly" : ""}.${st.turn ? ` It eases when the stream turns at ${clock(st.turn)}.` : ""}</p>`; };
 // ---------- Tide race (Portland Bill) ----------
 // William: where the stream hits the end of the Bill the sea gets very rough, worst when it meets the incoming swell or runs
 // against the wind; slack water is the calmest time to pass. A rule of thumb from the Met Office stream at the race itself,
@@ -1804,50 +1844,30 @@ const READ = {
       `<p>The tide, wind and swell on this page aren't affected.</p>`];
     const st = streamAt(T); if (!st) return ["<p>There's no stream forecast for this time.</p>"];
     const dir = sDir(st.north), other = sDir(!st.north), side = st.north ? "left" : "right", soon = st.turn - T, stg = streamStage(st, T);
-    const phase = [soon < slackHalf(T) ? `It's <b>slack water</b>, the slowest part of the cycle: the stream is turning, and in about ${until(soon)} it will start running ${other}.`
-        : `It's <b>slack water</b>, the slowest part of the cycle: the stream has just turned and is starting to run ${dir}. It turns again in about ${until(soon)}.`,
-      `It's <b>speeding up</b>: it turned at slack water not long ago and is getting stronger. It turns to run ${other} in about ${until(soon)}.`,
-      `It's <b>at max speed</b>, in the middle of its run between two slack waters. It turns to run ${other} in about ${until(soon)}.`,
-      `It's <b>slowing down</b> towards slack water. It turns to run ${other} in about ${until(soon)}.`][stg];
-    return [`<p>The tidal stream is flowing <b>${dir}</b>, to your ${side} as you look out to sea. ${phase}</p>`,
-      gaugeRow(T, "streams"),   // big tides drive strong streams (William, 30 Dec 2026)
-      `<p>${tideWord(T).trim() || dayWord(T) + " tides are about average size, so the streams are about as strong as usual."}</p>`,
+    const cap = w => w[0].toUpperCase() + w.slice(1), way = n => (n ? "←" : "→"), h = hourAt(T), push = h?.k != null && h.from != null && kmh(h.k) >= 15 ? Math.cos((h.from - ROT) * Math.PI / 180) : 0, coef = coefOf(T);   // push > 0: the wind blows to your right
+    return [streamChart(T),
+      factRow([["Now", cap(dir), `${way(st.north)} ${STAGE[stg]}`], ["Slack water", clock(st.turn), `in ${until(soon)}`], ["Then", cap(other), `${way(!st.north)} until ${clock(streamAt(st.turn + HOUR)?.turn ?? st.turn + 6.2 * HOUR)}`]]),
+      stg === 0 ? `<p>It's <b>slack water</b>: the stream is turning, and at its slowest.</p>` : `<p>Anything floating drifts to your <b>${side}</b> as you look out to sea${st.v >= 0.5 ? ", and it's <b>hard to make headway</b> against it" : ""}.</p>`,
       windOverTide(T),
-      slackNote(st, T),
-      `<p>Every tide the stream goes through the same cycle: <b>slack water</b> (slowest), <b>speeding up</b>, <b>max speed</b>, <b>slowing down</b>, then slack water again as it turns and runs the other way. Slack water is short on strong springs, sometimes just 5 minutes, and lasts longer on weak neaps, sometimes around 45 minutes.</p>`,
-      `<p><b>Tip:</b> the stream is usually weaker in the shallow water close to the shore, and stronger further out in deeper water.</p>`,
-      `<p>Anything floating, including you, drifts ${dir} with it. ${st.v >= 0.5 ? "When it runs this hard it's hard to make headway against, whether you're swimming or paddling, so start up-stream of where you want to finish, and stay close to the shore." : "Right now most people can make headway against it, but you'll still drift if you stop."}</p>`]; },
+      gaugeRow(T, "streams"),   // big tides drive strong streams (William, 30 Dec 2026)
+      `<p>${coef == null || (coef >= 45 && coef <= 85) || ONCE ? dayWord(T) + " tides are about average, so the streams are too." : coef < 45 ? "<b>Weak neaps</b>: the streams are gentler than usual." : "<b>Strong springs</b>: the streams are stronger than usual."}</p>`,
+      Math.abs(push) > 0.3 ? `<p>The wind is blowing <b>${(push < 0) === st.north ? "with" : "against"}</b> the stream, so slack water may come <b>${(push < 0) === st.north ? "later" : "sooner"}</b> than shown.</p>` : ""]; },
   wind(T) { const hr = hourAt(T); if (hr?.k == null) return ["<p>There's no wind forecast for this time.</p>"];
     const k = kmh(hr.k), g = hr.g != null ? kmh(hr.g) : null, F = bft(hr.k), word = BFT_NAME[F];
     const from = hr.from ?? 0, off = Math.abs(((from - BEACH_FACES + 540) % 360) - 180);   // 0 = straight onshore, 180 = straight offshore
     const pts = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"], name = pts[Math.round(from / 45) % 8];
-    const dirn = off <= 50 ? "It's <b>onshore</b>: blowing from the sea onto the beach."
-      : off >= 112 ? `It's <b>${off < 150 ? "cross-offshore" : "offshore"}</b>: blowing from the land out to sea${off < 150 ? " at an angle" : ""}.`
-      : "It's <b>cross-shore</b>: blowing along the beach.";
-    const out = [`<p>The wind is ${F === 0 ? "" : F === 12 ? "" : "a "}<b>${word}</b>${F === 12 ? " wind" : ""} from the <b>${name}</b>, averaging <b>${KN(hr.k)}kn</b>${g != null && g > k ? ` with gusts up to <b>${KN(hr.g)}kn</b>` : ""}. ${dirn}</p>`,
-      `<p>The average is ${speed(k)} (Force ${bft(hr.k)})${g != null && g > k ? `, and the gusts are ${speed(g)} (Force ${bft(hr.g)})` : ""}.${g != null && g - k >= 15 ? " Gusts that much stronger than the average can catch you out, especially on a paddleboard or in a kayak." : ""}</p>`];
-    if (off <= 50) out.push(`<p>An onshore wind builds short, choppy waves and makes the sea messier, but it pushes anything floating back towards the shore. Getting in and out through the waves can be harder.</p>`);
-    else if (off >= 112) out.push(`<p>The water near the beach is flatter, and it gets choppier and windier further out. For anything that catches the wind, such as paddleboards, kayaks, small boats and inflatables, this is the wind to be most careful of: it pushes them away from the shore. Inflatables are especially easy to lose this way. A swimmer in the water is moved far more by the tidal stream than by the wind.</p>`);
-    else { const st = streamAt(T), toSouth = Math.cos((from - ROT) * Math.PI / 180) > 0, against = st && st.v >= 0.3 && st.north === toSouth;   // toSouth: towards your right
-      const side = b => pts[Math.round((((b % 360) + 360) % 360) / 45) % 8];
-      out.push(`<p>A cross-shore wind pushes boards, kayaks, boats and inflatables sideways ${toSouth ? `to the ${side(BEACH.faces + 90)} (your right)` : `to the ${side(BEACH.faces - 90)} (your left)`}, and makes the sea choppier.${BEACH.streams ? " In the water, the tidal stream moves you far more than the wind." : " There's almost no tidal stream here, but a strong wind that keeps blowing can set up a current along the shore."}` +
-        (against ? "" : st && st.v >= 0.3 ? " Right now it's blowing the same way as the tidal stream, so anything on the surface is carried along faster." : "") + `</p>`); }
-    const wt = windOverTide(T); if (wt) out.push(wt);
-    return out; },
+    const on = off <= 50, away = off >= 112, toSouth = Math.cos((from - ROT) * Math.PI / 180) > 0;   // toSouth: towards your right
+    return [windChart(T),
+      factRow([["Average", KN(hr.k) + "kn", `${speed(k)}<br>Force ${F}`], ["Gusts", hr.g != null ? KN(hr.g) + "kn" : "–", hr.g != null ? `${speed(g)}<br>Force ${bft(hr.g)}` : ""], ["From " + compass(from), on ? "Onshore" : away ? "Offshore" : "Cross-shore", on ? "sea to beach" : away ? (off < 150 ? "out at an angle" : "beach to sea") : "along the beach", miniMap(from + 180, C.wind, C.ink)]]),
+      `<p>${F === 0 || F === 12 ? "" : "A "}<b>${F === 0 ? "Calm" : F === 12 ? "Hurricane force" : word}</b>${F === 12 ? " wind" : ""} from the ${name}. ${F === 0 ? "There's hardly any wind to feel." : on ? "It pushes anything floating <b>towards the beach</b>, and makes the sea choppier." : away ? "It pushes boards, kayaks and inflatables <b>out to sea</b>." + (F >= 2 ? " It gets windier and choppier further out." : "") : `It pushes boards, kayaks and inflatables <b>along the beach to your ${toSouth ? "right" : "left"}</b>.`}</p>`,
+      g != null && g - k >= 15 ? `<p class="warn"><b>Gusty:</b> the gusts are much stronger than the average.</p>` : "",
+      windOverTide(T)]; },
   swell(T) { const hr = hourAt(T); if (hr?.x == null) return ["<p>There's no wave forecast for this time.</p>"];
-    const size = swellSize(hr), range = !size.startsWith("<"), p = hr.p != null ? Math.round(hr.p) : null;
-    const out = [`<p>${range ? `The waves are around <b>${typical(usualM(hr))}</b>, and the largest you're likely to meet are up to <b>${metres(hr.x)}</b>` : `Even the largest waves you're likely to meet are only up to <b>${metres(hr.x)}</b>`}.${p != null ? ` A wave arrives about every <b>${p} seconds</b>.` : ""}</p>`,
-      `<p>The Swell badge reads <b>${esc(size)}${p != null ? " @" + p + "s" : ""}</b>: ${range ? "the height official forecasts give (the average of the biggest third of the waves), then the largest" : '&lt; means "up to"'}${p != null ? `, and ${p}s is the time between waves (the period)` : ""}. ${SW2 ? "The arrowhead points the way the swell is travelling." : ""}</p>`, `<p>Every so often a bigger wave than most comes through. Plan for the biggest, not the average.</p>`];
-    if (p != null) { const L = Math.round(1.56 * p * p), x6 = Math.round(p / 6 * 10) / 10;
-      out.push(`<h3>The period: ${p}s</h3><p>The period is the time between one wave and the next passing the same spot. It's easy to forget, but it matters as much as the height.</p>`,
-        `<p>${p < 7 ? "That's <b>short</b>. These waves were made by wind nearby: close together, steep and choppy, with less power in each one but little time to recover between them."
-          : p <= 10 ? "That's a <b>medium</b> period: fairly organised waves with a moderate amount of power."
-          : "That's <b>long</b>: groundswell made by storms far away. It arrives in tidy sets with long, calm-looking lulls in between, and lots of power."}</p>`,
-        `<p>Out in deep water, waves with a ${p}s period are about <b>${IMP ? Math.round(feet(L) / 10) * 10 + "ft" : L + "m"}</b> apart. The swell travels at about <b>${speed(Math.round(0.78 * p * 3.6))}</b>, and slows down as the water gets shallower closer to the shore. The longer the period, the deeper the water each wave moves and the more power it carries: ${p >= 8 ? `a ${p}s wave carries about <b>${x6}×</b> the power of a 6s wave of the same height.` : `a 12s wave carries about twice the power of a 6s wave of the same height.`}</p>`,
-        `<p>So at the shore, a longer period means waves that <b>feel bigger than their height</b>: they break harder, surge further up the beach and pull back more strongly, ${BEACH.shore ? `especially on ${BEACH.shore}` : "and the bigger they are the more this shows"}. ${p >= 10 ? "A lull between sets can make the sea look calmer than it is." : "A short period means the next wave arrives quickly, so there's little time between them to get in, get out or recover."}</p>`); }
-    const st = streamAt(T); if (hr.d != null && st && st.v >= 0.4) { const swToSouth = Math.cos((hr.d - ROT) * Math.PI / 180) > 0.25, swToNorth = Math.cos((hr.d - ROT) * Math.PI / 180) < -0.25;
-      if ((swToSouth && st.north) || (swToNorth && !st.north)) out.push(`<p>The waves are running <b>against the tidal stream</b>, which makes them steeper and quicker to break.</p>`); }
-    return out; },
+    const size = swellSize(hr), range = !size.startsWith("<"), p = hr.p != null ? Math.round(hr.p) : null, st = streamAt(T), into = hr.d != null && st && st.v >= 0.4 ? Math.cos((hr.d - ROT) * Math.PI / 180) : 0;   // into > 0: from your left
+    return [swellChart(T),
+      factRow([["Height", esc(size), range ? "usual to largest" : "at the most"], ["Period", p != null ? p + "s" : "–", p == null ? "" : p < 7 ? "short, choppy" : p <= 10 ? "medium" : "long, powerful"], ...(hr.d != null ? [["From", compass(hr.d), "", miniMap(hr.d + 180, C.swell, "#FFFFFF")]] : [])]),
+      p == null ? "" : `<p>${p < 7 ? (hr.x >= 1.8 ? "<b>Steep, powerful waves</b>" : "<b>Short waves</b>") + " made by wind nearby. They come close together, with little time to recover in between." : p <= 10 ? "<b>Fairly organised waves</b>, with a moderate amount of power." : "<b>Groundswell</b> from storms far away. The waves <b>feel bigger than their height</b>, and calm spells between sets can fool you."}</p>`,
+      (into > 0.25 && st.north) || (into < -0.25 && !st.north) ? `<p class="warn"><b>Waves against the stream:</b> they're steeper and quicker to break.</p>` : ""]; },
   tide(T) { const td = tideAt(T), now = levelAt(T); if (!td) return ["<p>There's no tide forecast for this time.</p>"];
     const dh = now != null && td.next.h != null ? Math.abs(td.next.h - now) : null, hi = td.rising;
     if (!BEACH.bigTide) return [`<p>The tide is <b>${hi ? "rising" : "falling"}</b>. ${hi ? "High" : "Low"} tide is at <b>${clock(td.next.t)}</b>, in ${until(td.next.t - T)}${dh != null ? `, and the sea will ${hi ? "rise" : "fall"} about <b>${Math.max(1, Math.round(dh * 100))}cm</b> by then` : ""}.</p>`,
