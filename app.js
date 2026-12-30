@@ -2440,22 +2440,48 @@ function renderWarn(T, card) {
 }
 // ---------- Sea State Overview (William, 24 Dec 2026; template 30 Dec 2026) ----------
 // ONE TEMPLATE for every beach and hour (William, 30 Dec 2026): a bold headline on the tide, then streams (they belong to the
-// tide), swell in body heights, wind strength in Beaufort words, wind direction. No streams at the beach: no streams sentence.
-// The stream against the wind or the swell is said inside the wind or swell sentence. Facts only, no advice; no numbers, times or
-// stream speeds (P15).
+// tide), swell in body heights, wind strength in Beaufort words, wind direction, with how they work together woven in, like a Tide
+// School guide explaining it: against the streams = choppy, with them = smoother. No streams at the beach: no streams sentence.
+// Facts only, no advice; no numbers, times or stream speeds (P15).
+// The swell and wind sentences. F: Beaufort force, kn: average wind, off: the wind's angle from straight onshore (null without a wind
+// forecast); ft: the Swell badge's largest figure (null without waves); w, s: how the wind and the swell meet the streams, "against",
+// "soon" (against, once the streams have picked up), "with" or null (across, too weak, slack water, or no streams).
+function seaWords({ F, kn, off, ft, power, w, s }) {
+  const onshore = off != null && off <= 50, offshore = off != null && off >= 112, clash = w === "against" || s === "against", later = w === "soon" || s === "soon", strong = F >= 6, rough = strong && !offshore;
+  const messy = onshore && kn >= 10, blown = rough || messy || (F >= 4 && !offshore && w !== "with"), out = [];
+  if (ft != null) { const an = ft === 1 ? "An ankle-high" : ft > 9 ? "A huge" : ft > 6 ? "An overhead" : "A " + BODY[ft], S = `${power ? "A powerful, " + an.replace(/^An? /, "") : an} swell`;
+    out.push(s === "against" ? `${S} is coming the other way, so they push against each other and the sea turns ${strong || ft > 6 ? "rough and choppy" : ft <= 2 && !(F > 3) ? "a little choppy" : "choppy"}.`
+      : s === "soon" ? `${S} is coming the other way, so they'll push against each other and the sea will ${strong || ft > 6 ? "get rougher" : "turn choppy"}.`
+      : s === "with" ? `${S} is going the same way${w === "against" || blown ? "" : ft > 6 ? ", which smooths the waves, but it's still a big sea" : `, so the sea's smoother${ft > 3 || F > 4 ? " than it would be" : ""}`}.`
+      : `The swell is ${power ? "powerful and " : ""}${ft === 1 ? "only ankle-high" : ft > 9 ? "huge, well overhead" : ft > 6 ? "overhead" : BODY[ft]}${ft > 6 ? ", so it's a big sea" : ft > 3 && !clash && !later && !blown && w !== "with" ? ", so the sea's lively" : ""}.`); }
+  if (F === 0) out.push(ft === 1 ? "There's no wind, so the sea's flat and calm." : "There's no wind.");
+  else if (F != null) { const dir = off == null ? "" : onshore ? "onto the beach" : offshore ? "off the land" : "along the beach", link = onshore || offshore ? " and" : ",";
+    let end = "";
+    if (w === "against" || w === "soon") end = `${link.replace(",", "")} against the streams${s === w ? " too" : ""}` + (s === "against" ? "" : w === "soon" ? (s === "soon" ? "" : strong ? `, so the sea's rough${offshore ? " further out" : ""}, and will get rougher as they pick up` : `, so the sea will ${F > 3 ? "get choppier" : "turn choppy"} as they pick up`) : `, so the sea turns ${strong || ft > 6 ? "rough and choppy" : "choppy"}`);
+    else if (w === "with") end = `${link} the same way as the streams` + (clash || later ? "" : strong ? `. That helps, but there's enough of it to make the sea rough${offshore ? " further out" : ""}` : messy ? `, but it makes the sea ${F > 3 ? "messy" : "a little messy"}` : s === "with" ? "" : `, so the sea's smoother${ft > 3 || F > 4 ? " than it would be" : ""}`);
+    else if (clash) end = "";
+    else if (rough) end = `, so the sea's ${later ? "already " : ""}rough`;
+    else if (messy) end = `, which ${later ? "already " : ""}makes the sea ${F > 3 ? "messy" : "a little messy"}`;
+    else if (offshore && F >= 4) end = ft > 3 ? ", which tidies up the waves" : ", which flattens the sea by the beach, but it's " + (strong ? "rougher" : "choppier") + " further out";
+    else if (F >= 4) end = `, so the sea's ${later ? "already " : ""}${F === 4 ? "a little choppy" : "choppy"}`;
+    else if (F === 1 && ft === 1) end = ", so the sea's flat and calm";
+    else if (offshore && !s && ft != null && ft <= 3) end = ", so the sea's smooth by the beach";
+    out.push(`There's ${F === 1 ? "only light air" : F === 12 ? "hurricane-force wind" : (F <= 3 ? "just a " : "a ") + BFT_NAME[F]}${dir ? ", blowing " + dir + end : ""}.`); }
+  return out;
+}
 function seaOverview(T) {
-  const hr = hourAt(T), st = BEACH.streams ? streamAt(T) : null, td = tideAt(T), out = [];
+  const hr = hourAt(T), st = BEACH.streams ? streamAt(T) : null, td = tideAt(T), g = st ? streamStage(st, T) : null, out = [];
   const tide = !td ? "" : !BEACH.bigTide ? "There's hardly any tide here" : td.next.t - T < 40 * 60000 ? `The tide's nearly ${td.rising ? "in" : "out"}` : `The tide's ${td.rising ? "coming in" : "going out"}`;
-  if (st) { const g = streamStage(st, T), d = sDir(st.north);
-    out.push(g === 0 ? "It's slack water, so the streams have almost stopped." : `The streams are flowing ${d} ${g === 1 ? "and speeding up" : g === 2 ? "at max speed" : "and slowing down"}.`); }
-  const hits = st && hr ? collisions(hr, st) : [], windV = hits.some(h => h[0] === "wind" && h[1] === "stream") || (st && isWindOverTide(hr, st)), swellV = hits.some(h => h[0] === "swell" && h[1] === "stream");
-  if (hr?.x != null) { const ft = waveFt(hr.x), long = hr.p != null && hr.p >= 12 && hr.x >= 0.5;
-    out.push(`The swell is ${long ? "powerful and " : ""}${ft === 1 ? "ankle-high at most" : bodyWord(hr.x)}${swellV ? ", and steeper because it's running against the streams" : ""}.`); }
-  if (hr?.k != null) { const F = bft(hr.k);
-    if (F === 0) out.push("The wind is calm.");
-    else { const off = hr.from != null ? Math.abs(((hr.from - BEACH_FACES + 540) % 360) - 180) : null, cross = off > 50 && off < 112;
-      out.push(`There's ${F === 1 ? "light air" : F === 12 ? "hurricane-force wind" : "a " + BFT_NAME[F]}` + (off == null ? "" : `, blowing ${off <= 50 ? "onto the beach" : cross ? "along the beach" : "off the land"}` +
-        (windV ? `${cross ? "" : " and"} against the streams, which makes the sea choppy` : "")) + "."); } }
+  if (st) out.push(g === 0 ? "It's slack water, so the streams have almost stopped." : `The streams are flowing ${sDir(st.north)} ${g === 1 ? "and picking up" : g === 2 ? "at max speed" : "and slowing down"}.`);
+  if (hr) { const along = d => Math.cos((d - ROT) * Math.PI / 180), F = hr.k != null ? bft(hr.k) : null, hits = st ? collisions(hr, st) : [];
+    // How each one meets the streams, by the rulebook: a running stream (S3) with 8kn of wind along the beach (X1) or largest waves of
+    // 0.6m (X2), or a collision (X3). "soon": the stream is picking up and will be running by the middle of this run.
+    const run = st && g !== 0 && st.v >= 0.4, soon = st && g === 1 && !run && (streamAt((streamStart(st, T) + st.turn) / 2)?.v ?? 0) >= 0.4;
+    const meet = (k, push) => { if (!st || g === 0) return null; if (hits.some(h => h[0] === k && h[1] === "stream")) return "against";
+      const p = push * (st.north ? -1 : 1); return p < 0 ? (run ? "against" : soon ? "soon" : null) : p > 0 && run ? "with" : null; };
+    const wx = hr.k != null && hr.from != null ? along(hr.from) * hr.k : 0, sx = hr.d != null && hr.x >= 0.6 ? along(hr.d) : 0;
+    out.push(...seaWords({ F, kn: hr.k, off: F != null && hr.from != null ? Math.abs(((hr.from - BEACH_FACES + 540) % 360) - 180) : null, ft: hr.x != null ? waveFt(hr.x) : null,
+      power: hr.p != null && hr.p >= 12 && hr.x >= 0.5, w: meet("wind", Math.abs(wx) >= 8 ? wx : 0), s: meet("swell", Math.abs(sx) > 0.25 ? sx : 0) })); }
   return (tide ? `<p class="big">${tide}</p>` : "") + (out.length ? `<p>${out.join(" ")}</p>` : "");
 }
 function renderPlan(T) {
