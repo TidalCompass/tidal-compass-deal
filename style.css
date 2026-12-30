@@ -46,14 +46,12 @@ button { font: inherit; color: inherit; }
 .results { list-style: none; margin: 0 0 8px; padding: 0; }
 .results button { width: 100%; display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 8px 12px; border: 0; border-radius: 12px; background: #FFFFFF99; text-align: left; cursor: pointer; margin-bottom: 6px; }
 .results small { font-size: 13px; color: var(--ink2); }
-/* The favourites star follows the name: a thin line when off, solid orange when on, the same as in the menu. */
-.search-row { flex: 1; min-width: 0; display: flex; align-items: center; }
-/* The place name as a light heading, no box (William, 30 Dec 2026: "too blocky"; "light and elegant"). */
-.search-row .search { flex: 0 1 auto; width: auto; padding: 0; gap: 8px; background: none; border: 0; border-radius: 8px; }
-.search-row .search span { font-size: 28px; font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; }
-.search-row .search span.wrap { white-space: normal; }
-#favBtn { flex: none; margin-left: 2px; width: 44px; height: 44px; padding: 10px; border: 0; background: none; cursor: pointer; }
-#favBtn svg { width: 24px; height: 24px; display: block; fill: none; stroke: #20243F66; stroke-width: 1.5; stroke-linejoin: round; }
+/* The favourites star sits inside the location box, at its right end (William, 24 Dec 2026): the box's own thin line when off, solid orange
+   when on (background yellow wasn't clear enough), the same as in the menu. The box reaches a little into the free space left of the weather, so names aren't cut shorter. */
+.search-row { position: relative; flex: 1; min-width: 0; }
+.search-row .search { padding: 0 42px 0 10px; gap: 6px; }
+#favBtn { position: absolute; top: 0; right: 0; width: 44px; height: 44px; padding: 10px; border: 0; background: none; cursor: pointer; }
+#favBtn svg { width: 24px; height: 24px; display: block; fill: none; stroke: #20243F33; stroke-width: 1.5; stroke-linejoin: round; }
 #favBtn.on svg { fill: var(--fav); stroke: var(--fav); }
 #favBtn:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; border-radius: 12px; }
 /* Find a beach: the menu rows and the star beside each beach */
@@ -81,7 +79,7 @@ button.wx:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px;
 .air { font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .tide-chart { display: block; width: 100%; height: auto; margin: 2px 0 14px; }   /* top of the Tide pop-up (William, 30 Dec 2026) */
 
-.daterow { display: flex; align-items: center; gap: 2px; margin: 0 0 6px; }
+.daterow { display: flex; align-items: center; gap: 2px; margin: 14px 0 12px; }
 
 .water { display: flex; align-items: center; gap: 4px; font-size: 15px; margin-right: 6px; white-space: nowrap; }
 .icon { width: 44px; height: 44px; border: 0; background: none; padding: 10px; cursor: pointer; border-radius: 22px; }
@@ -118,7 +116,7 @@ button.wx:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px;
 @media (prefers-reduced-motion: reduce) { .load-icon { animation-duration: 3s; } }
 .tap-hint { font-size: 13px; color: var(--ink2); margin: 6px 0 0; }
 
-.gauge { display: flex; align-items: center; gap: 12px; margin: 14px 0 6px; }
+.gauge { display: flex; align-items: center; gap: 12px; margin: 14px 0; }
 .gauge-label { font-weight: 600; font-size: 16px; white-space: nowrap; }
 .gauge-btn { font-weight: 600; }
 .gauge-track { cursor: pointer; flex: 1; height: 7px; border-radius: 4px; background: #20243F1F; overflow: hidden; }
@@ -166,7 +164,7 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .daterow { gap: 8px; }
 .nowbtn { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 0; background: var(--ink); color: var(--ground); font-weight: 600; font-size: 16px; cursor: pointer; white-space: nowrap; }
 .nowbtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
-.nowbtn:disabled { background: none; padding-right: 0; margin-right: 0; color: #20243F80; cursor: default; }
+.nowbtn:disabled { background: #20243F26; color: var(--ink2); cursor: default; }
 .nowbtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .tabs { display: grid; grid-template-columns: 1fr 1fr; background: #20243F1F; border-radius: 12px; padding: 3px; margin-bottom: 12px; }
 .tabs button { min-height: 40px; border: 0; border-radius: 10px; background: transparent; font-weight: 600; cursor: pointer; }
@@ -180,14 +178,15 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .dial div.off { opacity: 0.25; }
 .dial div.on { font-weight: 700; }
 .dial-band { position: absolute; left: 10px; right: 10px; top: 88px; height: 44px; border-radius: 10px; border: 2px solid var(--ink); pointer-events: none; }
-.stepper { display: flex; align-items: center; min-height: 44px; }
-.date-box, .time-box { flex: none; } .date-box { margin-left: -8px; } .time-box { margin: 0 auto; }
+.stepper { display: flex; align-items: center; min-height: 44px; background: #FFFFFF59; border: 1.5px solid #20243F33; border-radius: 22px; }
+.date-box { flex: 1.35; } .time-box { flex: 1; }
 .stepper .arrow { width: 32px; height: 42px; flex: none; border: 0; background: none; padding: 0 6px; cursor: pointer; border-radius: 20px; }
 .stepper .arrow svg { width: 18px; height: 18px; display: block; margin: auto; fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .stepper .arrow:disabled { opacity: 0.25; cursor: default; }
-.stepper .val { height: 42px; border: 0; background: none; padding: 0; font-weight: 600; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; font-variant-numeric: tabular-nums; }
+.stepper .val { flex: 1; height: 42px; border: 0; background: none; padding: 0; font-weight: 600; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; font-variant-numeric: tabular-nums; }
 .stepper .arrow:focus-visible, .stepper .val:focus-visible { outline: 3px solid var(--accent); outline-offset: -2px; }
-.nowbtn { padding: 0 14px; border: 5px solid transparent; background-clip: padding-box; margin-right: -5px; }   /* looks slim, still 44px to tap */
+.nowbtn { padding: 0 14px; }
+@media (max-width: 410px) { .stepper .val { font-size: 15px; } .stepper .arrow { width: 28px; padding: 0 4px; } }   /* the whole date fits */
 @media (max-width: 380px) { .stepper .val { font-size: 14px; } .stepper .arrow { width: 28px; padding: 0 4px; } .nowbtn { padding: 0 11px; font-size: 15px; } .daterow { gap: 6px; } }
 
 .moon-icon { width: 13px; height: 13px; margin-right: 6px; vertical-align: 0; }
@@ -197,8 +196,8 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 
 /* Planning Assistant */
 .plan { margin: 18px 0 24px; }
-/* What the sea is doing, straight under the place name, no title (William, 30 Dec 2026) */
-.sea-text { min-height: 45px; margin-top: 8px; }
+/* What the sea is doing, directly above the 3D Forecast, no title (William, 30 Dec 2026) */
+.sea-text { min-height: 45px; margin: 0 0 12px; }
 .sea-text p { margin: 0; font-size: 15px; line-height: 1.5; }
 .plan-title { font-size: 22px; font-weight: 700; margin: 0 0 10px; }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin: 0 -4px 8px; padding-left: 4px; scrollbar-width: none; }

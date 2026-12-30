@@ -1,7 +1,7 @@
 import SwiftUI
 import ForecastKit
 
-// The sea state text under the place name, and Risk Awareness under the map (web app v=199, same rules and words via ForecastKit).
+// The sea state text above the 3D scene, and Risk Awareness under the map (web app v=199, same rules and words via ForecastKit).
 // The app never recommends doing or not doing something (William's rule): it lists warnings, and nothing flagged
 // never reads as "safe".
 
