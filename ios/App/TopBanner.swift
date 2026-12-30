@@ -11,8 +11,8 @@ import ForecastKit
 ///     A reward for friends who subscribe comes later; don't mention it here until it's built.
 /// Never promise safety in any of these lines.
 enum BannerText {
-    /// The free-plan line: plain part, then the bold part. William picks the wording (3 options shown 30 Dec).
-    static let free = ("See the days ahead.", "Get the 5-day forecast")
+    /// The free-plan line: plain part, then the bold part. William's own words (30 Dec 2026); runs to two lines, never cut.
+    static let free = ("Planning ahead?", "Get detailed forecasts for every hour of the next 5 days")
     /// What a paying person without a sponsor sees (plain part, bold part).
     static let paid = ("Enjoying the app?", "Share with a friend")
     /// The link the share sheet sends. Switch to the App Store page (apps.apple.com/app/id<number>) once the app is out.
@@ -62,12 +62,13 @@ struct TopBanner: View {
         if let (plain, bold, tap) = content {
             Button(action: tap) {
                 HStack(spacing: 8) {
-                    (Text(plain + " ") + Text(bold).bold()).lineLimit(1).truncationMode(.tail)
+                    (Text(plain + " ") + Text(bold).bold()).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                        .multilineTextAlignment(.leading)
                     Spacer(minLength: 4)
                     Image(systemName: "chevron.right").font(.footnote.weight(.bold))
                 }
                 .font(.subheadline).foregroundStyle(Theme.stream)
-                .padding(.horizontal, 16).frame(minHeight: 44)
+                .padding(.horizontal, 16).padding(.vertical, 6).frame(minHeight: 44)
                 .frame(maxWidth: .infinity).background(Theme.swell.ignoresSafeArea(edges: .top))
             }
             .accessibilityLabel(plain + " " + bold)
