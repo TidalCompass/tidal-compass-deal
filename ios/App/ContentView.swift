@@ -49,8 +49,8 @@ struct ContentView: View {
         ScrollView {
             if let f = store.forecast, f.hours.last.map({ $0.t > Date() }) ?? false {
                 VStack(alignment: .leading, spacing: 14) {
-                    // The top laid out as the web app (William, 30 Dec 2026): ☰ and logo, place and weather, the date and time
-                    // boxes, then Tidal Intensity.
+                    // The top laid out as the web app (William, 30 Dec 2026): ☰ and logo, place and weather, the sea state
+                    // text, Tidal Intensity, then the date and time.
                     VStack(alignment: .leading, spacing: 0) {
                         TopBar {   // the page's tap-to-close fires first on the same tap, so a tap that just closed it doesn't reopen it
                             if Date().timeIntervalSince(menuClosedAt) > 0.4 { withAnimation(.easeOut(duration: 0.15)) { menuOpen.toggle() } }
@@ -80,11 +80,7 @@ struct ContentView: View {
                         PlaceHeader(f: f, now: top, search: { picker = true }) { key in
                             reading = factReading(key, f)
                         }
-                        DateTimeRow(f: f, shown: shown, atNow: followNow, lastHour: lastHour(f), step: { step($0, f) }, pick: { timePicker = true }) {
-                            shown = Date(); followNow = true
-                        }
-                        .padding(.top, 14)
-                        // Under the date and time (William, 30 Dec 2026).
+                        SeaOverviewCard(forecast: f, shown: top).padding(.top, 8)
                         if f.bigTide ?? true {   // a tide of a few centimetres has no strong springs or weak neaps to speak of
                             IntensityRow(f: f, shown: shown) {
                                 reading = Reading(title: Readings.dayWord(shown, f) + " Tidal Intensity", when: DateTimeRow.day(shown, f.zone) + " at " + f.name,
@@ -92,8 +88,12 @@ struct ContentView: View {
                             }
                             .padding(.top, 14)
                         }
+                        DateTimeRow(f: f, shown: shown, atNow: followNow, lastHour: lastHour(f), step: { step($0, f) }, pick: { timePicker = true }) {
+                            shown = Date(); followNow = true
+                        }
+                        .padding(.top, 6)
                     }
-                    // The 3D scene, its map, Sea State Overview and Risk Awareness are the bundled web app's own, so they match
+                    // The 3D scene, its map and Risk Awareness are the bundled web app's own, so they match
                     // the web exactly (William, 27 Dec 2026: "identical to the web app"); the page reports its height. The
                     // native badges stay as a fallback for VoiceOver users.
                     Color.clear.aspectRatio(1 / 1.08, contentMode: .fit)

@@ -1528,6 +1528,7 @@ function render() {
   const hn = hourAt(T), [icon, word] = weather(hn);
   $("wxIcon").innerHTML = `<svg viewBox="0 0 24 24" role="img" aria-label="${word}">${ICON[icon]}</svg>`;
   $("airT").textContent = hn?.c != null ? deg(hn.c) : "–";
+  fitName();
   $("wxBtn").setAttribute("aria-label", `Weather: ${skyWord(hn) ?? "no forecast"}${hn?.c != null ? ", " + deg(hn.c) : ""}. Open the detailed weather`);
   // Water temperature, visibility, sun and moon are in the Weather pop-up; the day's tide graph, times and heights are in the Tide pop-up (William, 30 Dec 2026).
 
@@ -1629,7 +1630,10 @@ function drawMap(T = viewAt()) {
     `<text x="${ccx + 26 * px + bar / 2}" y="${ccy - 2 * px}" font-size="${10 * px}" fill="#FFFFFF" text-anchor="middle">${IMP ? "¼ mile" : "500m"}</text>` +
     `<text x="${-Wm / 2 + 6 * px}" y="${y0 + Hm - 6 * px}" font-size="${8.5 * px}" fill="${C.ink}" opacity="0.75">© OpenStreetMap contributors</text>`;
 }
-addEventListener("resize", () => drawMap());
+addEventListener("resize", () => { drawMap(); fitName(); });
+// The place name as large as fits on one line, 28px down to 20px; longer names take two lines.
+function fitName() { const n = $("placeName"); n.classList.remove("wrap"); let z = 28; n.style.fontSize = z + "px";
+  while (n.scrollWidth > n.clientWidth && z > 20) n.style.fontSize = --z + "px"; n.classList.toggle("wrap", n.scrollWidth > n.clientWidth); }
 // Simple wind and stream icons for the map, in the 3D Forecast's style, turned to their true direction on the map
 // (the map's up is the way the beach faces). Inside the fan of sea you're looking at: wind left, stream right.
 // The tidal stream on the map: the 3D Forecast's arrows, in rows across the whole sea, all drifting the way it runs
@@ -3373,7 +3377,7 @@ $("finderList").addEventListener("click", e => { const b = e.target.closest("but
   else if ("again" in d) { find.err = null; listBeaches(); findLocate(); } });
 $("finderBack").addEventListener("click", () => findGo(find.region ? { v: "place", country: find.country } : find.country ? { v: "place" } : { v: null }));
 // The page shows the chosen beach's name.
-$("placeName").textContent = BEACH.name; $("searchBtn").setAttribute("aria-label", `Location: ${BEACH.name}. Search for a beach`);
+$("placeName").textContent = BEACH.name; fitName(); $("searchBtn").setAttribute("aria-label", `Location: ${BEACH.name}. Search for a beach`);
 $("scene").setAttribute("aria-label", "Sea at " + BEACH.place); document.title = "Tidal Compass · " + BEACH.name;
 // Loading (William, 24 Dec 2026): a small icon and his words, on every open and beach change (picking a beach reloads the page).
 // If nothing has arrived after a minute, say so instead of leaving "loading" on screen.

@@ -52,7 +52,7 @@ enum Favourites {
     }
 }
 
-/// The location box with its star, and the weather (web .place-row). Water temperature, visibility, sun and moon are in the
+/// The place name with its star, and the weather (web .place-row). Water temperature, visibility, sun and moon are in the
 /// Weather pop-up, the day's tide in the Tide pop-up, so the 3D Forecast comes sooner (William, 30 Dec 2026).
 struct PlaceHeader: View {
     let f: Forecast
@@ -64,24 +64,25 @@ struct PlaceHeader: View {
     var body: some View {
         let hn = f.conditions(at: now)
         HStack(spacing: 16) {
-            ZStack(alignment: .trailing) {
+            HStack(spacing: 2) {   // the name as a light heading, no box (William, 30 Dec 2026)
                 Button(action: search) {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 8) {
                         Image(systemName: "magnifyingglass").font(.system(size: 18, weight: .semibold)).foregroundStyle(Theme.ink2)
-                        Text(f.name).font(.system(size: 17, weight: .semibold)).lineLimit(1).truncationMode(.tail)
-                        Spacer(minLength: 0)
+                        ViewThatFits(in: .horizontal) {   // as large as fits on one line, else two lines (web fitName)
+                            ForEach([28.0, 26, 24, 22, 20], id: \.self) { Text(f.name).font(.system(size: $0, weight: .bold)).lineLimit(1) }
+                            Text(f.name).font(.system(size: 20, weight: .bold)).lineLimit(2).multilineTextAlignment(.leading)
+                        }
                     }
-                    .padding(.leading, 12).padding(.trailing, 42)
-                    .frame(minHeight: 44)
-                    .background(Theme.boxFill, in: Capsule())
-                    .overlay(Capsule().stroke(Theme.boxLine, lineWidth: 1.5))
+                    .frame(minHeight: 44).contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
                 .accessibilityLabel("Location: \(f.name). Search for a beach")
                 Button { fav = Favourites.toggle(f.beach) } label: {
                     Image(systemName: fav ? "star.fill" : "star").font(.system(size: 20))
-                        .foregroundStyle(fav ? Theme.fav : Theme.boxLine).frame(width: 44, height: 44)
+                        .foregroundStyle(fav ? Theme.fav : Theme.navy.opacity(0.4)).frame(width: 44, height: 44)
                 }
                 .accessibilityLabel("\(f.name): favourite").accessibilityAddTraits(fav ? .isSelected : [])
+                Spacer(minLength: 0)
             }
             Button { fact("weather") } label: {   // one dotted line under both: tap for the hour's weather (William, 30 Dec 2026)
                 HStack(spacing: 8) {
@@ -234,7 +235,7 @@ struct IntensityRow: View {
                         }
                     }
                 }
-                .frame(height: 12)
+                .frame(height: 7)
             }
         }
         .buttonStyle(.plain)
@@ -244,7 +245,7 @@ struct IntensityRow: View {
     static func mix(_ t: Double) -> Color { IntensityColours.mix(t) }
 }
 
-/// ‹ Sun 27 Dec › and ‹ 15:02 › boxes, then Now (grey when already showing now) (web .daterow).
+/// ‹ Sun 27 Dec › and ‹ 15:02 ›, then Now (grey when already showing now) (web .daterow).
 struct DateTimeRow: View {
     let f: Forecast
     let shown: Date
@@ -256,14 +257,17 @@ struct DateTimeRow: View {
     var body: some View {
         let h0 = Date(timeIntervalSince1970: floor(Date().timeIntervalSince1970 / 3600) * 3600)
         let base = atNow ? h0 : shown, noNext = base.addingTimeInterval(3600) > lastHour
-        HStack(spacing: 8) {
-            stepper(Self.day(shown, f.zone), label: "date", prevOff: atNow, nextOff: noNext, by: 86400)
+        HStack(spacing: 0) {   // no boxes: light and elegant (William, 30 Dec 2026)
+            stepper(Self.day(shown, f.zone), label: "date", prevOff: atNow, nextOff: noNext, by: 86400).padding(.leading, -8)
+            Spacer(minLength: 4)
             stepper(Units.clock(shown, in: f.zone), label: "time", prevOff: atNow, nextOff: noNext, by: 3600)
-                .frame(maxWidth: 150)
+            Spacer(minLength: 4)
             Button(action: now) {
-                Text("Now").font(.system(size: 16, weight: .semibold)).lineLimit(1).fixedSize().padding(.horizontal, 14).frame(minHeight: 44)
-                    .foregroundStyle(atNow ? Theme.ink2 : Theme.tideSchoolYellow)
-                    .background(atNow ? Theme.navy.opacity(0x26 / 255.0) : Theme.navy, in: Capsule())
+                Text("Now").font(.system(size: 16, weight: .semibold)).lineLimit(1).fixedSize()
+                    .padding(.horizontal, atNow ? 0 : 14).frame(height: 34)
+                    .foregroundStyle(atNow ? Theme.navy.opacity(0.5) : Theme.tideSchoolYellow)
+                    .background(atNow ? .clear : Theme.navy, in: Capsule())
+                    .frame(minHeight: 44).contentShape(Rectangle())
             }
             .disabled(atNow)
             .accessibilityLabel("Back to now")
@@ -275,8 +279,8 @@ struct DateTimeRow: View {
                 .disabled(prevOff).opacity(prevOff ? 0.25 : 1)
                 .accessibilityLabel(by > 3600 ? "Previous day" : "An hour earlier")
             Button(action: pick) {
-                Text(value).font(.system(size: 16, weight: .semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.75)
-                    .frame(maxWidth: .infinity, minHeight: 42)
+                Text(value).font(.system(size: 16, weight: .semibold)).monospacedDigit().lineLimit(1).fixedSize()
+                    .frame(minHeight: 44)
             }
             .accessibilityLabel("Choose the \(label)")
             Button { step(by) } label: { Image(systemName: "chevron.right").font(.system(size: 16, weight: .bold)).frame(width: 28, height: 42) }
@@ -284,8 +288,6 @@ struct DateTimeRow: View {
                 .accessibilityLabel(by > 3600 ? "Next day" : "An hour later")
         }
         .foregroundStyle(Theme.navy)
-        .background(Theme.boxFill, in: Capsule())
-        .overlay(Capsule().stroke(Theme.boxLine, lineWidth: 1.5))
     }
     static func day(_ t: Date, _ zone: TimeZone) -> String {
         let df = DateFormatter(); df.locale = Locale(identifier: "en_GB"); df.timeZone = zone; df.dateFormat = "EEE d MMM"

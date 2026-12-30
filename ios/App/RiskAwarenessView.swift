@@ -1,21 +1,19 @@
 import SwiftUI
 import ForecastKit
 
-// Under the map: the Sea State Overview, then Risk Awareness (web app v=199, same rules and words via ForecastKit).
+// The sea state text under the place name, and Risk Awareness under the map (web app v=199, same rules and words via ForecastKit).
 // The app never recommends doing or not doing something (William's rule): it lists warnings, and nothing flagged
 // never reads as "safe".
 
-/// Two or three short everyday sentences on what the sea is doing at the time shown (web v=201): no box, no labels, no numbers.
+/// Two or three short everyday sentences on what the sea is doing at the time shown (web v=201): no box, no title, no numbers.
 struct SeaOverviewCard: View {
     let forecast: Forecast
     let shown: Date
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Sea State Overview").font(.headline)
-            Text(forecast.seaOverview(at: shown) ?? "No forecast for this time yet.")
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        Text(forecast.seaOverview(at: shown) ?? "No forecast for this time yet.")
+            .font(.system(size: 15)).lineSpacing(4.5).fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
