@@ -1593,24 +1593,43 @@ const chLine = P => { const m = P.map((p, i) => { const a = P[i - 1], b = P[i + 
 const chAt = (P, x) => { const i = P.findIndex(p => p[0] >= x); if (i < 1) return i ? null : P[0][1]; const a = P[i - 1], b = P[i]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); };
 const dayHours = T => { const { t0, t1 } = chX(T); return (D?.hours ?? []).filter(h => h.t >= t0 && h.t <= t1); };
 // Which way it's going, seen from above with the sea at the top, as in the 3D Forecast. deg: the way it travels.
-const miniMap = (deg, fill, rim) => `<svg viewBox="0 0 84 52" aria-hidden="true"><clipPath id="mm${fill.slice(1)}"><rect width="84" height="52" rx="8"/></clipPath><g clip-path="url(#mm${fill.slice(1)})"><rect width="84" height="52" fill="#3FA3BF"/><path d="M0 38Q21 34 42 38T84 38V52H0Z" fill="${C.sand}" stroke="#FFFFFF" stroke-width="2.5"/></g><g transform="translate(42 26) rotate(${Math.round(deg - BEACH.faces)})"><path d="M0 -21L11 -4H4.5V19H-4.5V-4H-11Z" fill="${fill}" stroke="${rim}" stroke-width="2" stroke-linejoin="round"/></g></svg>`;
+const BADGE_L = 2.3;   // how far the point reaches, as on the map
+// The Wind and Swell badge from the 3D Forecast and the map, without its words: a circle that runs out into a point the way it's going (William, 30 Dec).
+const badgeIcon = (x, y, r, deg, fill, rim, sw) => { const L = r * BADGE_L, a = Math.acos(r / L), ax = (r * Math.sin(a)).toFixed(2), ay = (-r * Math.cos(a)).toFixed(2);
+  return `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${Math.round(deg - BEACH.faces)})" d="M0 ${(-L).toFixed(2)}L${ax} ${ay}A${r} ${r} 0 1 1 -${ax} ${ay}Z" fill="${fill}" stroke="${rim}" stroke-width="${sw}" stroke-linejoin="round"/>`; };
+const miniMap = (deg, fill, rim) => `<svg viewBox="0 0 84 52" aria-hidden="true"><clipPath id="mm${fill.slice(1)}"><rect width="84" height="52" rx="8"/></clipPath><g clip-path="url(#mm${fill.slice(1)})"><rect width="84" height="52" fill="#3FA3BF"/><path d="M0 38Q21 34 42 38T84 38V52H0Z" fill="${C.sand}" stroke="#FFFFFF" stroke-width="2.5"/></g>${badgeIcon(42, 26, 9.5, deg, fill, rim, 2)}</svg>`;
 // Three blocks: small label, big answer, small detail. A block's fourth value is a picture above its answer.
 const factRow = list => `<div class="facts">${list.map(([label, big, small, pic]) => `<div class="fact-box${pic ? " pic" : ""}"><small>${label}</small>${pic ?? ""}<b${big.length > 7 ? ' class="long"' : ""}>${big}</b><span>${small}</span></div>`).join("")}</div>`;
 
+// The runs between slack waters around the shown day, each a smooth rise and fall. How strong each one is comes from the Met Office
+// current where there is one; a run without it takes the usual strength of the runs going the same way, so the day can be compared.
+function streamRuns(t0, t1) {
+  const f = D?.flow ?? [], flowAt = t => { const i = f.findIndex(p => p.t >= t); return i < 1 ? null : (f[i - 1].v + (f[i].v - f[i - 1].v) * (t - f[i - 1].t) / ((f[i].t - f[i - 1].t) || 1)) / VMAX; };
+  const runs = [], RUN = 6.2 * HOUR;
+  for (let t = t0; t < t1 + 26 * HOUR; t += Q) { const st = streamAt(t); if (!st) continue; const last = runs[runs.length - 1]; if (last && t < last.b) continue;
+    runs.push({ a: last && t - last.b < HOUR ? last.b : streamStart(st, t), b: st.turn, north: st.north }); }
+  // The forecast can start at a slack water early in the day: before it the stream ran the other way.
+  if (runs.length && runs[0].a > t0 && (BEACH.rule || BEACH.clock)) runs.unshift({ a: runs[0].a - RUN, b: runs[0].a, north: !runs[0].north });
+  for (const x of runs) { const g = []; for (let t = x.a; t < x.b; t += Q) { const sin = Math.sin(Math.PI * (t - x.a) / (x.b - x.a)), v = sin > 0.5 ? flowAt(t) : null; if (v != null) g.push(Math.max(0, x.north ? v : -v) / sin); }
+    if (g.length > 7) x.k = g.reduce((p, q) => p + q) / g.length; }
+  const usual = n => { const k = runs.filter(x => x.k != null && (n == null || x.north === n)).map(x => x.k); return k.length ? k.reduce((p, q) => p + q) / k.length : null; };
+  for (const x of runs) x.k ??= usual(x.north) ?? usual() ?? 1;
+  const most = Math.max(1, ...runs.map(x => x.k)); for (const x of runs) x.k = Math.max(0.12, x.k / most);
+  return runs.filter(x => x.b > t0 && x.a < t1);
+}
 // The stream through the day, read like the other graphs (William, 30 Dec 2026): the hours along the bottom, an arrow over each hour
 // pointing the way it flows as you stand on the beach, and height for how strong it is against this beach's strongest. No speeds, ever (P15).
 function streamChart(T) {
-  const { t0, t1, X } = chX(T), base = CH.floor, low = base - 28, top = 52, P = [], turns = [], cap = s => s[0].toUpperCase() + s.slice(1);
-  for (let t = t0, last; t <= t1; t += Q) { const st = streamAt(t); if (!st) { last = null; continue; }
-    if (last && last.north !== st.north) { const x = Math.min(t, Math.max(t - Q, last.turn)); turns.push({ t: x, to: st.north }); P.push([X(x), low]); }
-    P.push([X(t), low - (low - top) * st.v]); last = st; }
-  P.sort((a, b) => a[0] - b[0]); if (P.length < 48) return "";
+  const { t0, t1, X } = chX(T), base = CH.floor, low = base - 28, top = 52, cap = s => s[0].toUpperCase() + s.slice(1), runs = streamRuns(t0, t1); if (!runs.length) return "";
+  const at = t => { const x = runs.find(x => t >= x.a && t <= x.b); return x && { north: x.north, v: x.k * Math.sin(Math.PI * (t - x.a) / (x.b - x.a)) }; };
+  const turns = runs.slice(1).filter(x => x.a > t0 && x.a < t1).map(x => ({ t: x.a, to: x.north })), P = [];
+  for (const t of [...Array.from({ length: Math.round((t1 - t0) / Q) + 1 }, (_, i) => t0 + i * Q), ...turns.map(x => x.t)].sort((a, b) => a - b)) { const st = at(t); if (st) P.push([X(t), low - (low - top) * st.v]); }
+  if (P.length < 16) return "";
   const line = "M" + P.map(p => p.map(v => v.toFixed(1)).join(" ")).join("L"), x = X(T), y = chAt(P, x), end = P[P.length - 1][0].toFixed(1);
-  const arrows = []; for (let k = 1; k < 24; k++) { const t = t0 + k * HOUR, st = streamAt(t); if (!st) continue; const d = st.north ? -1 : 1, L = 3 + st.v * 3.6, h = 3 + st.v * 2.6, a = X(t), b = base - 12;   // longer and bolder when stronger
+  const arrows = []; for (let k = 1; k < 24; k++) { const t = t0 + k * HOUR, st = at(t); if (!st) continue; const d = st.north ? -1 : 1, L = 3 + st.v * 3.6, h = 3 + st.v * 2.6, a = X(t), b = base - 12;   // longer and bolder when stronger
     arrows.push(`<path d="M${(a - d * L).toFixed(1)} ${b}H${(a + d * (L - 2)).toFixed(1)}" stroke="${C.ink}" stroke-width="${(1.6 + st.v * 1.6).toFixed(1)}"/><path d="M${(a + d * L).toFixed(1)} ${b}l${(-d * h * 1.25).toFixed(1)} ${(-h).toFixed(1)}v${(2 * h).toFixed(1)}Z" fill="${C.ink}"/>`); }
   // Each run's name sits inside its hump; slack times stand along the top, over the dips.
-  const ends = [t0, ...turns.map(s => s.t), t1], first = turns.length ? !turns[0].to : streamAt(T)?.north;
-  const names = ends.slice(1).map((b, i) => { const a = ends[i], north = i ? turns[i - 1].to : first, w = cap(sDir(north)); return b - a < (a === t0 || b === t1 ? 4.5 : 3.5) * HOUR ? null : { x: Math.max(w.length * 4 + 6, Math.min(CH.w - w.length * 4 - 6, X((a + b) / 2))), w }; }).filter(Boolean);
+  const names = runs.map(r => { const a = Math.max(t0, r.a), b = Math.min(t1, r.b), w = cap(sDir(r.north)); return b - a < (a === t0 || b === t1 ? 4.5 : 3.5) * HOUR || r.k < 0.45 ? null : { x: Math.max(w.length * 4 + 6, Math.min(CH.w - w.length * 4 - 6, X((a + b) / 2))), w }; }).filter(Boolean);
   const slack = turns.map(s => { const sx = X(s.t), lx = Math.max(24, Math.min(CH.w - 24, sx)); return `<path d="M${sx.toFixed(1)} 42V${low}" stroke="${C.ink}" stroke-width="1" stroke-dasharray="1.5 3" opacity="0.6"/><circle cx="${sx.toFixed(1)}" cy="${low}" r="3.5" fill="#FFFFFF" stroke="${C.accent}" stroke-width="2"/>` + chText(lx, 20, "Slack", 'font-size="13" font-weight="700"') + chText(lx, 35, clock(s.t), 'font-size="13"'); }).join("");
   const clear = !names.some(n => Math.abs(n.x - x) < n.w.length * 4 + 6);   // no dotted line through a name
   return chFrame("chS", `Tidal stream through the day: ${turns.map(s => `slack water ${clock(s.t)}, then ${sDir(s.to)}`).join("; ")}`,
@@ -1619,20 +1638,20 @@ function streamChart(T) {
     `<p class="chart-note">Higher is stronger. Arrows point as you look out to sea.</p>`;
 }
 // Two lines through the day with the space between them shaded: usual and strongest wind, or usual and largest waves.
-function bandChart(T, { id, lo, hi, unit, least, step, fill, band, line, word, aria, way }) {
+function bandChart(T, { id, lo, hi, unit, least, step, fill, band, line, word, aria, way, icon }) {
   const { X } = chX(T), hs = dayHours(T).filter(h => lo(h) != null && hi(h) != null); if (hs.length < 8) return "";
   const top = 46, base = CH.floor, low = base - 28, max = Math.max(least, ...hs.map(hi)), Y = v => low - (low - top) * v / max, A = hs.map(h => [X(h.t), Y(lo(h))]), B = hs.map(h => [X(h.t), Y(hi(h))]);
   const a = chLine(A), b = chLine(B), x0 = A[0][0].toFixed(1), x1 = A[A.length - 1][0].toFixed(1), peak = hs.reduce((m, h) => hi(h) > hi(m) ? h : m), px = Math.max(62, Math.min(CH.w - 62, X(peak.t)));
   const marks = []; for (let v = step; v < max; v += step) marks.push(v);
   const grid = marks.map(v => `<path d="M0 ${Y(v).toFixed(1)}H${CH.w}" stroke="${C.ink}" stroke-width="1" opacity="0.15"/>` ).join(""), nums = marks.map(v => Y(v) < Y(hi(peak)) + 6 && px < 90 ? "" : chText(5, Y(v) - 3, v + unit, 'font-size="11" stroke="#FFFFFFB3" stroke-width="3" paint-order="stroke"', "start")).join("");
   // An arrow for each hour: which way it's going, with the sea at the top.
-  const ways = hs.filter(h => way(h) != null && X(h.t) > 6 && X(h.t) < CH.w - 6).map(h => `<path transform="translate(${X(h.t).toFixed(1)} ${base - 12}) rotate(${Math.round(way(h) + 180 - BEACH.faces)})" d="M0 -6.5L4.5 0H1.5V6.5H-1.5V0H-4.5Z" fill="${line}"/>`).join("");
+  const ways = hs.filter(h => way(h) != null && X(h.t) > 6 && X(h.t) < CH.w - 6).map(h => badgeIcon(X(h.t), base - 13, 3.7, way(h) + 180, icon[0], icon[1], 1.2)).join("");
   const yT = chAt(B, X(T));
   return chFrame(id, aria(peak), `<path d="${b}V${base}H${x0}Z" fill="${band}"/><path d="${a}V${base}H${x0}Z" fill="${fill}"/>${grid}<path d="${b}" fill="none" stroke="${line}" stroke-width="2" stroke-dasharray="5 3"/><path d="${a}" fill="none" stroke="${line}" stroke-width="2.5"/>${ways}`,
     nums + chText(px, Y(hi(peak)) - 24, word(peak), 'font-size="14" font-weight="700"') + chText(px, Y(hi(peak)) - 9, clock(peak.t), 'font-size="13"') + (yT == null || chAt(A, X(T)) == null ? "" : `<path d="M${X(T).toFixed(1)} ${yT.toFixed(1)}V${base - 22}" stroke="${C.ink}" stroke-width="1.5" stroke-dasharray="2 3"/>` + chDot(X(T), chAt(A, X(T)))));
 }
-const windChart = T => bandChart(T, { id: "chW", lo: h => h.k, hi: h => (h.k == null ? null : Math.max(h.g ?? h.k, h.k)), unit: "kn", least: 12, step: Math.max(...dayHours(T).map(h => h.g ?? h.k ?? 0)) > 32 ? 20 : 10, fill: "#FFB91F", band: "#FFE08A", line: C.ink, word: h => `Gusts ${KN(h.g ?? h.k)}kn`, aria: h => `Wind through the day: strongest gusts ${KN(h.g ?? h.k)} knots at ${clock(h.t)}`, way: h => h.from });
-const swellChart = T => bandChart(T, { id: "chV", lo: h => (h.x == null ? null : feet(usualM(h))), hi: h => (h.x == null ? null : Math.max(feet(h.x), feet(usualM(h)))), unit: "ft", least: 3, step: Math.max(...dayHours(T).map(h => feet(h.x ?? 0))) > 9 ? 5 : Math.max(...dayHours(T).map(h => feet(h.x ?? 0))) > 4.5 ? 2 : 1, fill: "#8BA6D6", band: "#D2DEF2", line: C.swell, word: h => `Largest ${metres(h.x)}`, aria: h => `Waves through the day: largest ${metres(h.x)} at ${clock(h.t)}`, way: h => h.d });
+const windChart = T => bandChart(T, { id: "chW", lo: h => h.k, hi: h => (h.k == null ? null : Math.max(h.g ?? h.k, h.k)), unit: "kn", least: 12, step: Math.max(...dayHours(T).map(h => h.g ?? h.k ?? 0)) > 32 ? 20 : 10, fill: "#FFB91F", band: "#FFE08A", line: C.ink, word: h => `Gusts ${KN(h.g ?? h.k)}kn`, aria: h => `Wind through the day: strongest gusts ${KN(h.g ?? h.k)} knots at ${clock(h.t)}`, way: h => h.from, icon: [C.wind, C.ink] });
+const swellChart = T => bandChart(T, { id: "chV", lo: h => (h.x == null ? null : feet(usualM(h))), hi: h => (h.x == null ? null : Math.max(feet(h.x), feet(usualM(h)))), unit: "ft", least: 3, step: Math.max(...dayHours(T).map(h => feet(h.x ?? 0))) > 9 ? 5 : Math.max(...dayHours(T).map(h => feet(h.x ?? 0))) > 4.5 ? 2 : 1, fill: "#8BA6D6", band: "#D2DEF2", line: C.swell, word: h => `Largest ${metres(h.x)}`, aria: h => `Waves through the day: largest ${metres(h.x)} at ${clock(h.t)}`, way: h => h.d, icon: [C.swell, "#FFFFFF"] });
 
 // ---------- Map strip: the beach from above, sea at the top, with where you stand and the sea you're looking at ----------
 function drawMap(T = viewAt()) {
@@ -1863,7 +1882,7 @@ const READ = {
       stg === 0 ? `<p>It's <b>slack water</b>: the stream is turning, and at its slowest.</p>` : `<p>Anything floating drifts to your <b>${side}</b> as you look out to sea${st.v >= 0.5 ? ", and it's <b>hard to make headway</b> against it" : ""}.</p>`,
       windOverTide(T),
       gaugeRow(T, "streams"),   // big tides drive strong streams (William, 30 Dec 2026)
-      `<p>${coef == null || (coef >= 45 && coef <= 85) || ONCE ? dayWord(T) + " tides are about average, so the streams are too." : coef < 45 ? "<b>Weak neaps</b>: the streams are gentler than usual." : "<b>Strong springs</b>: the streams are stronger than usual."}</p>`,
+      coef == null ? "" : `<p>${(coef >= 45 && coef <= 85) || ONCE ? dayWord(T) + " tides are about average, so the streams are too." : coef < 45 ? "<b>Weak neaps</b>: the streams are gentler than usual." : "<b>Strong springs</b>: the streams are stronger than usual."}</p>`,
       Math.abs(push) > 0.3 ? `<p>The wind is blowing <b>${(push < 0) === st.north ? "with" : "against"}</b> the stream, so slack water may come <b>${(push < 0) === st.north ? "later" : "sooner"}</b> than shown.</p>` : ""]; },
   wind(T) { const hr = hourAt(T); if (hr?.k == null) return ["<p>There's no wind forecast for this time.</p>"];
     const k = kmh(hr.k), g = hr.g != null ? kmh(hr.g) : null, F = bft(hr.k), word = BFT_NAME[F];
@@ -1889,7 +1908,7 @@ const READ = {
       `<p>The weather often moves the sea more than the tide. Low air pressure lets the sea rise (about 1cm for every 1mb), and a strong onshore wind piles water against the coast. The sea levels in this app, from the Copernicus Mediterranean model, already include both.</p>`].filter(Boolean);
     return [`<p>The tide is <b>${hi ? "rising" : "falling"}</b>. ${hi ? "High" : "Low"} tide is at <b>${clock(td.next.t)}</b>, in ${until(td.next.t - T)}${dh != null ? `, and the sea will ${hi ? "rise" : "fall"} another <b>${tideM(dh)}</b> by then` : ""}.</p>`,
       now != null ? `<p>The water is <b>${tideM(Math.abs(now + CD))}</b> ${now + CD < 0 ? "below" : "above"} chart datum (${BEACH.noaa ? "the average level of the lowest tide each day" : "the level of the lowest tides"}). ${hi ? `As it rises, the beach gets narrower and the waves break closer to the top of the ${BEACH.shore ? (BEACH.shoreK > 1.2 ? "rocks" : "shingle") : "beach"}, so keep an eye on your things and your way out.` : "As it falls, more beach and any sandbanks appear, and the waves break further out."}</p>` : "",
-      `<p>${tideWord(T).trim() || dayWord(T) + " tides are about average size."}</p>`].filter(Boolean); }
+      coefOf(T) == null ? "" : `<p>${tideWord(T).trim() || dayWord(T) + " tides are about average size."}</p>`].filter(Boolean); }
 };
 const NAMES = { race: BEACH.race ?? "Tide race", rip: "Rip currents", streams: "Tidal streams", wind: "Wind", swell: "Swell", tide: "Tide" };
 // The readings behind the Weather pop-up and its dotted names, for the day and time shown.
