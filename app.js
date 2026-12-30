@@ -1594,9 +1594,9 @@ const chAt = (P, x) => { const i = P.findIndex(p => p[0] >= x); if (i < 1) retur
 const dayHours = T => { const { t0, t1 } = chX(T); return (D?.hours ?? []).filter(h => h.t >= t0 && h.t <= t1); };
 // Which way it's going, seen from above with the sea at the top, as in the 3D Forecast. deg: the way it travels.
 const BADGE_L = 2.3;   // how far the point reaches, as on the map
-// The Wind and Swell badge from the 3D Forecast and the map, without its words: a circle that runs out into a point the way it's going (William, 30 Dec).
+// The Wind and Swell badge from the 3D Forecast and the map, without its words: a full circle, with a point the way it's going (William, 30 Dec).
 const badgeIcon = (x, y, r, deg, fill, rim, sw) => { const L = r * BADGE_L, a = Math.acos(r / L), ax = (r * Math.sin(a)).toFixed(2), ay = (-r * Math.cos(a)).toFixed(2);
-  return `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${Math.round(deg - BEACH.faces)})" d="M0 ${(-L).toFixed(2)}L${ax} ${ay}A${r} ${r} 0 1 1 -${ax} ${ay}Z" fill="${fill}" stroke="${rim}" stroke-width="${sw}" stroke-linejoin="round"/>`; };
+  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${Math.round(deg - BEACH.faces)})" fill="${fill}" stroke="${rim}" stroke-width="${sw}" stroke-linejoin="round"><path d="M0 ${(-L).toFixed(2)}L${ax} ${ay}A${r} ${r} 0 1 1 -${ax} ${ay}Z"/><circle r="${r}"/></g>`; };
 const miniMap = (deg, fill, rim) => `<svg viewBox="0 0 84 52" aria-hidden="true"><clipPath id="mm${fill.slice(1)}"><rect width="84" height="52" rx="8"/></clipPath><g clip-path="url(#mm${fill.slice(1)})"><rect width="84" height="52" fill="#3FA3BF"/><path d="M0 38Q21 34 42 38T84 38V52H0Z" fill="${C.sand}" stroke="#FFFFFF" stroke-width="2.5"/></g>${badgeIcon(42, 26, 9.5, deg, fill, rim, 2)}</svg>`;
 // Three blocks: small label, big answer, small detail. A block's fourth value is a picture above its answer.
 const factRow = list => `<div class="facts">${list.map(([label, big, small, pic]) => `<div class="fact-box${pic ? " pic" : ""}"><small>${label}</small>${pic ?? ""}<b${big.length > 7 ? ' class="long"' : ""}>${big}</b><span>${small}</span></div>`).join("")}</div>`;
