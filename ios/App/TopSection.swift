@@ -53,7 +53,7 @@ enum Favourites {
 }
 
 /// Left half: the location box with its star, the tide curve, then the day's highs and lows. Right half: weather icon and
-/// air temperature, then Water Temp, UV Index, Air Pressure and Visibility, each tappable (web .place).
+/// air temperature, then Water Temp and Visibility, each tappable (web .place).
 struct PlaceHeader: View {
     let f: Forecast
     let now: Date
@@ -107,10 +107,8 @@ struct PlaceHeader: View {
                 .accessibilityLabel("Weather: \(Readings.skyWord(hn) ?? "no forecast")\(hn?.airC.map { ", " + Units.celsius($0) } ?? "")")
                 .accessibilityHint("Opens the detailed weather")
                 .padding(.bottom, 4)
-                let today = f.hours.filter { f.dayKey($0.t) == f.dayKey(now) }
                 factRow("Water Temp", "water", f.coldestWater(on: now).map(Units.celsius))
-                factRow("UV Index", "uv", today.compactMap(\.uv).max().map(Readings.uvText))
-                factRow("Air Pressure", "pressure", hn?.pressureMb.map(Units.millibars))
+                // UV Index and Air Pressure are in the Weather pop-up (William, 30 Dec 2026).
                 factRow("Visibility", "vis", hn?.visibilityKm.map { Readings.seeing($0).replacingOccurrences(of: " miles", with: "mi") })
             }
             .fixedSize(horizontal: true, vertical: false)
@@ -360,6 +358,9 @@ struct Reading: Identifiable {
     /// "Learn more about wind" and the lesson it opens (web openLesson).
     var learn: String? = nil
     var lesson: [String: Any]? = nil
+    /// The Weather pop-up: opens the reading behind a dotted row name, and the way back from it.
+    var more: ((String) -> Reading)? = nil
+    var back: (() -> Reading)? = nil
 }
 
 extension Reading {
@@ -413,15 +414,18 @@ struct ReadingView: View {
                     } else if p.hasPrefix("@lead ") {
                         Text(.init(String(p.dropFirst(6)))).font(.system(size: 19)).padding(.bottom, 4)
                     } else if p.hasPrefix("@row ") {   // a line of the Weather list (web .wx-row): "Name\tvalue"
-                        let kv = p.dropFirst(5).split(separator: "\t", maxSplits: 1)
+                        let kv = p.dropFirst(5).split(separator: "\t")
                         HStack(alignment: .firstTextBaseline, spacing: 12) {
-                            Text(kv.first ?? "").bold()
+                            if kv.count > 2, let more = r.more {
+                                Button { let from = r; r = more(String(kv[2])); r.back = { from } } label: { DottedName(text: String(kv[0])) }.buttonStyle(.plain)
+                            } else {
+                                Text(kv.first ?? "").bold()
+                            }
                             Spacer(minLength: 0)
                             Text(kv.count > 1 ? kv[1] : "").monospacedDigit().multilineTextAlignment(.trailing)
                         }
                         .font(.system(size: 16)).padding(.bottom, 6)
                         .overlay(alignment: .bottom) { Rectangle().fill(Theme.navy.opacity(0.15)).frame(height: 1) }
-                        .accessibilityElement(children: .combine)
                     } else if p.hasPrefix("@when ") {
                         Text(.init(String(p.dropFirst(6)))).font(.system(size: 13)).foregroundStyle(Theme.ink2)
                     } else if p.hasPrefix("@warn ") {
@@ -437,6 +441,13 @@ struct ReadingView: View {
                 if let c = r.caveat {   // P14 note, always last, above a thin line (web .disc-note)
                     Divider().overlay(Theme.navy.opacity(0x1F / 255.0)).padding(.top, 4)
                     Text(.init(c)).font(.system(size: 13)).foregroundStyle(Theme.ink2)
+                }
+                if let back = r.back {   // web "Back to the weather"
+                    Button { r = back() } label: {
+                        Text("Back to the weather").font(.system(size: 16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 44)
+                            .overlay(Capsule().stroke(Theme.navy, lineWidth: 1.5))
+                    }
+                    .padding(.top, 6)
                 }
                 if let l = r.learn, let d = r.lesson, let next = Reading(web: d) {   // web .learn-more
                     Button { r = next } label: {

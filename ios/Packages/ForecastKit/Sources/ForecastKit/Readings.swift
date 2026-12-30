@@ -143,7 +143,7 @@ public enum Readings {
     }
 
     /// The Weather pop-up behind the icon and temperature: the hour shown in detail (web FACT_READ.weather; William, 30 Dec 2026).
-    /// "@row Name\tvalue" is one line of the list, "@warn " a warning, "@when " the small note.
+    /// "@row Name\tvalue" is one line of the list ("\tkey" at the end = tap the name for that fact's own pop-up), "@warn " a warning, "@when " the small note.
     static func weather(_ f: Forecast, _ now: Date, _ atNow: Bool = true) -> [String] {
         guard let h = f.conditions(at: now), let word = skyWord(h), let c = h.airC else { return ["There's no weather forecast for this time."] }
         func low(_ s: String) -> String { s.prefix(1).lowercased() + s.dropFirst() }
@@ -158,7 +158,7 @@ public enum Readings {
         if let s = ([h] + next).first(where: { ($0.weatherCode ?? 0) >= 95 }) {
             out.append("@warn Thunderstorms are forecast \(s.t == h.t ? at : "around " + Units.clock(s.t, in: f.zone)). Lightning tends to strike the highest point around, and on open water or an open beach that can be you.")
         }
-        func row(_ k: String, _ v: String) { out.append("@row \(k)\t\(v)") }
+        func row(_ k: String, _ v: String, _ more: String? = nil) { out.append("@row \(k)\t\(v)" + (more.map { "\t" + $0 } ?? "")) }
         let snow = snowy(h)
         // Chance of rain only when this hour is forecast dry: it's another model's figure and could contradict the rain itself.
         if let r = h.rainMm {
@@ -170,9 +170,12 @@ public enum Readings {
         }
         if let x = h.cloudPct { row("Cloud cover", "\(Int(x.rounded()))%") }
         if let x = h.humidityPct { row("Humidity", "\(Int(x.rounded()))%") }
-        if let x = h.visibilityKm { row("Visibility", seeing(x)) }
-        if let x = h.pressureMb { row("Air pressure", Units.millibars(x)) }
-        if let x = h.uv, h.isDay != 0 { row("UV index", uvText(x)) }
+        if let x = h.visibilityKm { row("Visibility", seeing(x), "vis") }
+        if let x = h.pressureMb { row("Air pressure", Units.millibars(x), "pressure") }
+        // The day's UV peak, as the main page used to show it, with this hour's figure in daylight (30 Dec 2026).
+        if let peak = today(f, now).compactMap(\.uv).max() {
+            row("UV index", (h.isDay != 0 ? h.uv.map { uvText($0) + ", " } ?? "" : "") + "day's peak \(uvText(peak))", "uv")
+        }
         if next.count >= 3, let last = next.last, let lastWord = skyWord(last) {
             let end = Units.clock(last.t, in: f.zone), turn = next.first { wet($0) != wet(h) }, chance = next.compactMap(\.rainChance).max() ?? 0
             let first: String

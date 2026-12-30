@@ -36,6 +36,15 @@ struct ContentView: View {
     @State private var showSafety = Legal.agreed && !UserDefaults.standard.bool(forKey: "seenSafety")
     @State private var showTerms = !Legal.agreed
 
+    /// A header fact's pop-up for the time shown; the Weather one can open the others (web openFact).
+    private func factReading(_ key: String, _ f: Forecast) -> Reading {
+        let t = followNow ? Date() : shown, day = Readings.dayWord(t, f).dropLast(2)
+        var r = Reading(title: Readings.factNames[key] ?? "", when: (key == "water" || key == "uv" ? day + ", " + DateTimeRow.day(t, f.zone) : DateTimeRow.day(t, f.zone) + ", " + Units.clock(t, in: f.zone)) + " at " + f.name,
+                        paragraphs: Readings.lead(Readings.fact(key, f, now: t, atNow: followNow)))
+        if key == "weather" { r.more = { factReading($0, f) } }
+        return r
+    }
+
     var body: some View {
         ScrollView {
             if let f = store.forecast, f.hours.last.map({ $0.t > Date() }) ?? false {
@@ -70,9 +79,7 @@ struct ContentView: View {
                         // Follows the time you choose (27 Dec 2026: with 5 days open, Sunday's tide times must never show on Thursday).
                         let top = followNow ? Date() : shown
                         PlaceHeader(f: f, now: top, search: { picker = true }) { key in
-                            let t = followNow ? Date() : shown, day = Readings.dayWord(t, f).dropLast(2)
-                            reading = Reading(title: Readings.factNames[key] ?? "", when: (key == "water" || key == "uv" ? day + ", " + DateTimeRow.day(t, f.zone) : DateTimeRow.day(t, f.zone) + ", " + Units.clock(t, in: f.zone)) + " at " + f.name,
-                                              paragraphs: Readings.lead(Readings.fact(key, f, now: t, atNow: followNow)))
+                            reading = factReading(key, f)
                         }
                         if f.bigTide ?? true {   // a tide of a few centimetres has no strong springs or weak neaps to speak of
                             IntensityRow(f: f, shown: shown) {
