@@ -18,6 +18,9 @@ struct SceneWebView: UIViewRepresentable {
     let shown: Date?
     /// The forecast the rest of the app shows; a newer one is passed in without reloading the page.
     var forecast: Forecast? = nil
+    /// Goes up by one each time the weather is tapped in the native top: the page then hands over its own Weather pop-up.
+    var weatherTaps = 0
+    /// A pop-up the page couldn't draw, by its key: the app shows its own words instead.
     var onLesson: (String) -> Void = { _ in }
     /// The web app's own water quality pop-up, as words.
     var onRead: ((Reading) -> Void)? = nil
@@ -46,6 +49,7 @@ struct SceneWebView: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     func makeUIView(context: Context) -> WKWebView {
+        context.coordinator.asked = weatherTaps
         let ucc = WKUserContentController()
         // Before the page's own scripts: which beach (the web app's per-beach pages do the same), and its entry file for
         // beaches kept in beaches/<key>.js. No nearest-beach jump, Rising Tide or Flood Tide checks inside the scene.
@@ -85,6 +89,7 @@ struct SceneWebView: UIViewRepresentable {
         context.coordinator.setTime(web)
         // A newer forecast from the app (the 3-hourly server run): hand it over and redraw.
         context.coordinator.setForecast(web)
+        context.coordinator.weather(web)
     }
 
     static func json(_ f: Forecast?) -> String? { (try? f?.encoded()).flatMap { String(data: $0, encoding: .utf8) } }
@@ -97,6 +102,7 @@ struct SceneWebView: UIViewRepresentable {
         var parent: SceneWebView
         var ready = false
         var sent: Date?
+        var asked = 0
         init(_ p: SceneWebView) { parent = p }
 
         func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
@@ -156,6 +162,20 @@ struct SceneWebView: UIViewRepresentable {
             let t = parent.shown.map { String(Int64($0.timeIntervalSince1970 * 1000)) } ?? "null"
             web.evaluateJavaScript("try { window.tcApp.time(\(t)); } catch (e) { console.error(e); }")
         }
+
+        /// The page's Weather pop-up with its graphs and blocks, for the time shown (setTime has already run); the app's own
+        /// words if the page isn't ready or can't draw it.
+        func weather(_ web: WKWebView) {
+            guard parent.weatherTaps != asked else { return }
+            asked = parent.weatherTaps
+            guard ready else { return fallBack() }
+            web.evaluateJavaScript("(() => { try { return window.tcApp.read('weather'); } catch (e) { console.error(e); return null; } })()") { [weak self] r, _ in
+                guard let self else { return }
+                if let d = r as? [String: Any], let onPages = self.parent.onPages, let p = InfoPages(web: d) { onPages(p) } else { self.parent.onLesson("weather") }
+            }
+        }
+
+        private func fallBack() { DispatchQueue.main.async { self.parent.onLesson("weather") } }   // not while SwiftUI is updating the view
 
         // Links out of the scene (none expected) open in Safari, never inside the app.
         func webView(_ web: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {

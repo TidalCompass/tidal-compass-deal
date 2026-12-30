@@ -30,6 +30,7 @@ struct ContentView: View {
     @State private var sceneWidth: CGFloat = 0
     @State private var reading: Reading?
     @State private var pages: InfoPages?
+    @State private var weatherTaps = 0
     @State private var water = false
     @State private var waterShut: (() -> Void)?
     @State private var showSettings = false
@@ -81,7 +82,7 @@ struct ContentView: View {
                         DateTimeRow(f: f, shown: shown, atNow: followNow, lastHour: lastHour(f), step: { step($0, f) }, pick: { timePicker = true }) {
                             shown = Date(); followNow = true
                         }
-                        SeaOverviewCard(forecast: f, shown: top) { reading = factReading("weather", f) }.padding(.top, 14)
+                        SeaOverviewCard(forecast: f, shown: top) { weatherTaps += 1 }.padding(.top, 14)
                     }
                     // The 3D scene, its map and Risk Awareness are the bundled web app's own, so they match
                     // the web exactly (William, 27 Dec 2026: "identical to the web app"); the page reports its height. The
@@ -90,8 +91,8 @@ struct ContentView: View {
                         .padding(.bottom, max(SceneWebView.mapHeight, pageHeight - sceneWidth * 1.08))
                         .background(GeometryReader { g in Color.clear.onAppear { sceneWidth = g.size.width }.onChange(of: g.size.width) { _, w in sceneWidth = w } })
                         .overlay(alignment: .top) {
-                            SceneWebView(beach: f.beach, shown: followNow ? nil : shown, forecast: f) { key in
-                                explain = Explain(rawValue: key)
+                            SceneWebView(beach: f.beach, shown: followNow ? nil : shown, forecast: f, weatherTaps: weatherTaps) { key in
+                                if key == "weather" { reading = factReading(key, f) } else { explain = Explain(rawValue: key) }
                             } onRead: { reading = $0 } onPages: { pages = $0 } onWater: { water = true } onHeight: { pageHeight = $0 }
                             .id(f.beach)
                             // While the ☰ menu is open, a clear layer over the scene catches the tap (the web view

@@ -3817,7 +3817,10 @@ if (!D || Date.now() - D.at > 30 * 60000) refresh();
 // Inside the iPhone app: the app sets the time and the forecast, and shows the scene's pop-ups natively with these same words.
 if (window.webkit?.messageHandlers?.tc) window.tcApp = { time: t => { sel = t; render(); }, forecast: f => { window.TC_FORECAST = f; refresh(); },
   // A pop-up exactly as the web draws it (graphs, blocks and all), with the ones its buttons open: the app shows them in its own sheet.
-  read: key => { if (!READ[key] || !D) return null; const page = open => { open(); return `<h2>${$("sheetTitle").textContent}</h2>${$("sheetBody").innerHTML}`; };
+  read: key => { if (!(READ[key] || key === "weather") || !D) return null; const page = open => { open(); return `<h2>${$("sheetTitle").textContent}</h2>${$("sheetBody").innerHTML}`; };
+    if (key === "weather") { const w = { weather: page(() => openFact("weather")) };   // its dotted blocks open their own reading
+      for (const k of ["water", "vis", "uv", "pressure"]) if (w.weather.includes(`data-more="${k}"`)) w[k] = page(() => openFact(k)) + '<button type="button" class="learn-more" data-more="weather">Back to the weather</button>';
+      $("sheet").hidden = true; return { first: key, pages: w }; }
     const pages = { [key]: page(() => openReading(key)) }, back = `<button type="button" class="learn-more" data-more="${key}">Back to ${BACK_TO[key]}</button>`;
     if (pages[key].includes('data-more="intensity"')) pages.intensity = page(openIntensity) + back;
     if (LESSONS[key]) pages.lesson = page(() => openLesson(key)) + back;

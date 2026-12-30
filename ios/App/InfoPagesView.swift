@@ -1,9 +1,9 @@
 import SwiftUI
 import WebKit
 
-/// The Tide, Streams, Wind, Swell, rip and race pop-ups as the web app draws them (tcApp.read in app.js), so their graphs and
+/// The Weather, Tide, Streams, Wind, Swell, rip and race pop-ups as the web app draws them (tcApp.read in app.js), so their graphs and
 /// blocks match the web exactly (William, 30 Dec 2026). `pages` holds the pop-up and the ones its buttons open: "intensity"
-/// (Tidal Intensity) and "lesson" (Learn more).
+/// (Tidal Intensity), "lesson" (Learn more), or from the weather "water", "vis", "uv" and "pressure".
 struct InfoPages: Identifiable {
     let id = UUID()
     let first: String
