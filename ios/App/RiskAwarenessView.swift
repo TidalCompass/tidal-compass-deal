@@ -9,12 +9,20 @@ import ForecastKit
 struct SeaOverviewCard: View {
     let forecast: Forecast
     let shown: Date
+    let weather: () -> Void
 
     var body: some View {
+        let o = forecast.seaOverview(at: shown), text = o?.text ?? "No forecast for this time yet."
         VStack(alignment: .leading, spacing: 4) {
-            Text("Sea State Overview").font(.system(size: 18, weight: .bold)).accessibilityAddTraits(.isHeader)
-            Text(forecast.seaOverview(at: shown) ?? "No forecast for this time yet.")
-                .font(.system(size: 15)).lineSpacing(4.5).fixedSize(horizontal: false, vertical: true)
+            HStack {
+                Text("Sea State Overview").font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.ink2).accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                WeatherButton(f: forecast, now: shown, open: weather)
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                if let h = o?.headline { Text(h).font(.system(size: 25, weight: .heavy)).tracking(-0.4).fixedSize(horizontal: false, vertical: true) }
+                if !text.isEmpty { Text(text).font(.system(size: 17)).lineSpacing(4).fixedSize(horizontal: false, vertical: true) }
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

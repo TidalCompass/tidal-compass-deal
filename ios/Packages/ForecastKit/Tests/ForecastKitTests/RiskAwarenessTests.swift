@@ -77,18 +77,25 @@ final class RiskAwarenessTests: XCTestCase {
 
     func testSeaOverviewPlainWords() throws {
         // Fresh onshore breeze and some waves; Deal fixture tides, no streams.
-        let f = try beach([["windKmh": 20 * 1.852, "windFromDeg": 90, "waveMaxM": 1.0, "wavePeriodS": 7]])
+        let f = try beach([["windKmh": 20 * 1.852, "windFromDeg": 90, "waveMaxM": 1.0, "wavePeriodS": 7, "waveFromDeg": 90]])
         let t = try XCTUnwrap(f.seaOverview(at: t0))
-        XCTAssertTrue(t.hasPrefix("The tide's "), t)
-        XCTAssertTrue(t.hasSuffix("There's a fresh breeze blowing onto the beach, and some waves rolling in."), t)
-        XCTAssertFalse(t.contains("kn") || t.contains("**"))
+        XCTAssertEqual(t.headline, "Waves rolling in")
+        XCTAssertTrue(t.text.hasPrefix("The tide's "), t.text)
+        XCTAssertTrue(t.text.hasSuffix("There's a fresh breeze blowing onto the beach."), t.text)
+        XCTAssertFalse(t.text.contains("kn") || t.text.contains("**"))
         // Calm: a quiet sea.
         let c = try XCTUnwrap(try beach([["windKmh": 2, "windFromDeg": 90, "waveMaxM": 0.1]]).seaOverview(at: t0))
-        XCTAssertTrue(c.hasPrefix("It's a quiet sea today. "), c)
-        XCTAssertTrue(c.hasSuffix("There's barely a breath of wind and hardly a ripple on the water."), c)
+        XCTAssertEqual(c.headline, "A quiet sea")
+        XCTAssertTrue(c.text.hasSuffix("There's barely a breath of wind and hardly a ripple on the water."), c.text)
         // Offshore near gale (Force 7, Beaufort name since 27 Dec 2026) and big long-period swell.
         let l = try XCTUnwrap(try beach([["windKmh": 30 * 1.852, "windFromDeg": 270, "waveMaxM": 2.4, "wavePeriodS": 13]]).seaOverview(at: t0))
-        XCTAssertTrue(l.hasSuffix("There's a near gale blowing off the land, and some very big, powerful waves rolling in, with quiet spells between the sets."), l)
+        XCTAssertEqual(l.headline, "Very big, powerful waves rolling in")
+        XCTAssertTrue(l.text.hasSuffix("There's a near gale blowing off the land. There are quiet spells between the sets."), l.text)
+        // The words go the way the Swell arrow points: Deal faces about east.
+        let o = try XCTUnwrap(try beach([["windKmh": 13 * 1.852, "windFromDeg": 270, "waveMaxM": 0.55, "waveFromDeg": 270]]).seaOverview(at: t0))
+        XCTAssertEqual(o.headline, "Small waves heading out to sea")
+        let a = try XCTUnwrap(try beach([["windKmh": 13 * 1.852, "windFromDeg": 180, "waveMaxM": 1.6, "waveFromDeg": 180]]).seaOverview(at: t0))
+        XCTAssertEqual(a.headline, "Big waves running along the beach")
     }
 
     /// The same made-up hours run through the web app's own planAt and mergeWarn (app.js v=199, in node):
