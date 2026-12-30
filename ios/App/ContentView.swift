@@ -50,7 +50,7 @@ struct ContentView: View {
             if let f = store.forecast, f.hours.last.map({ $0.t > Date() }) ?? false {
                 VStack(alignment: .leading, spacing: 14) {
                     // The top laid out as the web app (William, 27 Dec 2026): ☰ and logo, place and facts, Tidal Intensity,
-                    // sun and moon, then the date and time boxes.
+                    // then the date and time boxes.
                     VStack(alignment: .leading, spacing: 0) {
                         TopBar {   // the page's tap-to-close fires first on the same tap, so a tap that just closed it doesn't reopen it
                             if Date().timeIntervalSince(menuClosedAt) > 0.4 { withAnimation(.easeOut(duration: 0.15)) { menuOpen.toggle() } }
@@ -81,8 +81,6 @@ struct ContentView: View {
                         PlaceHeader(f: f, now: top, search: { picker = true }) { key in
                             reading = factReading(key, f)
                         }
-                        // Sun and moon on one line, above Tidal Intensity (William, 30 Dec 2026).
-                        SkyRow(f: f, shown: shown).padding(.top, 16)
                         if f.bigTide ?? true {   // a tide of a few centimetres has no strong springs or weak neaps to speak of
                             IntensityRow(f: f, shown: shown) {
                                 reading = Reading(title: Readings.dayWord(shown, f) + " Tidal Intensity", when: DateTimeRow.day(shown, f.zone) + " at " + f.name,

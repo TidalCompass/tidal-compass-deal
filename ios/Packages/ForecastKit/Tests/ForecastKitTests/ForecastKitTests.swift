@@ -82,6 +82,31 @@ final class ForecastKitTests: XCTestCase {
         XCTAssertFalse(was.contains { $0.contains("feels") || $0.hasPrefix("@row Rain") })
     }
 
+    /// Visibility is read together with the light, and the tide heights are in Tidal Intensity (William, 30 Dec 2026).
+    func testLightAndHeights() throws {
+        let iso = ISO8601DateFormatter(), f = try deal()
+        func read(_ t: String, code: Int = 0) throws -> [String] {
+            var j = try JSONSerialization.jsonObject(with: deal().encoded()) as! [String: Any]
+            j["lat"] = 51.22; j["lon"] = 1.40
+            j["hours"] = (j["hours"] as! [[String: Any]]).map { $0.merging(["airC": 9, "weatherCode": code, "isDay": 0, "visibilityKm": 23.1]) { $1 } }
+            return Readings.fact("weather", try Forecast.decode(JSONSerialization.data(withJSONObject: j)), now: iso.date(from: t)!, atNow: true)
+        }
+        // Deal, 23 Dec 2026: sun 07:57 to 15:50, full moon next day, so the moon is up all night.
+        XCTAssertTrue(try read("2026-12-23T12:00:00Z").contains { $0.hasPrefix("It's **daylight** right now, and the sun sets at **15:") })
+        XCTAssertTrue(try read("2026-12-23T07:40:00Z").contains { $0.hasPrefix("It's **getting light** right now: the sun rises at **07:") })
+        XCTAssertTrue(try read("2026-12-23T16:10:00Z").contains { $0.hasPrefix("The **light is fading** right now: the sun set at **15:") })
+        let night = try read("2026-12-23T22:00:00Z")
+        XCTAssertTrue(night.contains { $0.hasPrefix("It's **dark** right now: the sun set at **15:") && $0.hasSuffix("There's bright moonlight.") }, "\(night)")
+        XCTAssertTrue(try read("2026-12-23T22:00:00Z", code: 3).contains { $0.hasSuffix("The moon is up, but cloud is likely to hide it.") })
+        let i = night.firstIndex(of: "### Visibility and light")!
+        XCTAssertEqual(night[i + 2], "@row Visibility\t23km\tvis")
+        XCTAssertTrue(night[i + 3].hasPrefix("@row Sun\trises 07:"))
+        XCTAssertTrue(night[i + 4].hasPrefix("@row Moon\t"))
+        let day = f.hours[30].t, rows = Readings.intensity(day, f, now: day).filter { $0.hasPrefix("@row ") }
+        XCTAssertEqual(rows.count, f.dayTurns(on: day).count)
+        XCTAssertFalse(rows.isEmpty)
+    }
+
     func testHouseStyleUnits() {
         let london = TimeZone(identifier: "Europe/London")!
         XCTAssertEqual(Units.clock(Date(timeIntervalSince1970: 1_798_092_000 + 5 * 60), in: london), "06:05")  // 2026-12-24 06:05 UTC = GMT

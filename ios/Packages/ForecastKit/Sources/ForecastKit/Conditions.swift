@@ -126,6 +126,12 @@ public extension Forecast {
         return tides.filter { dayKey($0.t) == k }
     }
 
+    /// The highs and lows of that day in clock order, at most two of each (web dayTurns).
+    func dayTurns(on date: Date) -> [TideTurn] {
+        var hi = 0, lo = 0
+        return tides(on: date).filter { if $0.type == .high { hi += 1; return hi <= 2 }; lo += 1; return lo <= 2 }
+    }
+
     /// Direction name for a stream state ("north", "south"...).
     func streamDirection(_ s: StreamState) -> String { s.towardsLeft ? (streams?.left ?? "") : (streams?.right ?? "") }
 }

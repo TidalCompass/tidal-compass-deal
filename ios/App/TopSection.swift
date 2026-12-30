@@ -4,7 +4,7 @@ import ForecastKit
 
 // The top of the forecast screen, laid out like the web app (William, 27 Dec 2026: "the layout at the top of the app is
 // completely different to the web app, which is the one I want"). Sizes and colours follow style.css:
-// .top, .place, .search-row, .tide-curve, .turns, .wx, .facts, .gauge, .sky and .daterow.
+// .top, .place, .search-row, .wx, .tide-curve, .turns, .gauge and .daterow.
 
 /// Dotted underline under an element's name only, never the number (William, 20 Dec 2026).
 struct DottedName: View {
@@ -52,20 +52,20 @@ enum Favourites {
     }
 }
 
-/// Left half: the location box with its star, the tide curve, then the day's highs and lows. Right half: weather icon and
-/// air temperature, then Water Temp and Visibility, each tappable (web .place).
+/// The location box with its star and the weather, then the day's tide the full width of the screen with its high and low
+/// times on one line (web .place; William, 30 Dec 2026). Water temperature, visibility, sun and moon are in the Weather pop-up,
+/// tide heights in Tidal Intensity.
 struct PlaceHeader: View {
     let f: Forecast
     let now: Date
     let search: () -> Void
     let fact: (String) -> Void
     @State private var fav = false
-    private var narrow: Bool { UIScreen.main.bounds.width < 380 }   // web: 14px facts on phones under 380px wide
 
     var body: some View {
         let hn = f.conditions(at: now)
-        HStack(alignment: .top, spacing: 16) {
-            VStack(alignment: .leading, spacing: 0) {
+        VStack(spacing: 0) {
+            HStack(spacing: 16) {
                 ZStack(alignment: .trailing) {
                     Button(action: search) {
                         HStack(spacing: 6) {
@@ -85,13 +85,6 @@ struct PlaceHeader: View {
                     }
                     .accessibilityLabel("\(f.name): favourite").accessibilityAddTraits(fav ? .isSelected : [])
                 }
-                .padding(.trailing, -30)   // reaches a little into the free space left of the weather, as on the web
-                .zIndex(1)
-                TideCurve(f: f, now: now).frame(height: 28).padding(.top, 14).padding(.bottom, 6)
-                TideLines(f: f, now: now)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            VStack(alignment: .trailing, spacing: 2) {
                 Button { fact("weather") } label: {   // one dotted line under both: tap for the hour's weather (William, 30 Dec 2026)
                     HStack(spacing: 8) {
                         WeatherIcon(h: hn)
@@ -106,52 +99,56 @@ struct PlaceHeader: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Weather: \(Readings.skyWord(hn) ?? "no forecast")\(hn?.airC.map { ", " + Units.celsius($0) } ?? "")")
                 .accessibilityHint("Opens the detailed weather")
-                .padding(.bottom, 4)
-                factRow("Water Temp", "water", f.coldestWater(on: now).map(Units.celsius))
-                // UV Index and Air Pressure are in the Weather pop-up (William, 30 Dec 2026).
-                factRow("Visibility", "vis", hn?.visibilityKm.map { Readings.seeing($0).replacingOccurrences(of: " miles", with: "mi") })
+                .fixedSize(horizontal: true, vertical: false)
             }
-            .fixedSize(horizontal: true, vertical: false)
+            TideCurve(f: f, now: now, day: true).frame(height: 44).padding(.top, 16).padding(.bottom, 6)
+            TideTimes(f: f, now: now)
         }
         .onAppear { fav = Favourites.has(f.beach) }
         .onChange(of: f.beach) { _, k in fav = Favourites.has(k) }
     }
-
-    private func factRow(_ name: String, _ key: String, _ value: String?) -> some View {
-        Button { fact(key) } label: {
-            HStack(spacing: 4) {
-                DottedName(text: name + ":")
-                Text(value ?? "–").foregroundStyle(Theme.ink2).monospacedDigit()
-            }
-            .font(.system(size: narrow ? 14 : 15)).lineLimit(1).padding(.vertical, 2)
-        }
-        .buttonStyle(.plain)
-    }
 }
 
-/// "High 01:01 (6.4m) · 13:22 (6.5m)" then "Low …": today's turns in clock order. Heights always shown (William): in
-/// brackets if they fit, else "01:01 6.4m", shrinking a little before anything is dropped (web .turns).
-struct TideLines: View {
+/// "High 03:41   Low 10:50 …": each time under its turn on the tide line above, kept on the screen and clear of its
+/// neighbours, shrinking a little only if they can't all fit (web .turns).
+struct TideTimes: View {
     let f: Forecast
     let now: Date
     var body: some View {
-        let day = f.tides(on: now)
-        ViewThatFits(in: .horizontal) {
-            lines(day, brackets: true)
-            lines(day, brackets: false)
+        let turns = f.dayTurns(on: now), t0 = f.midnight(now), t1 = f.midnight(t0.addingTimeInterval(30 * 3600))
+        if turns.isEmpty {
+            (Text("Tides").bold().foregroundStyle(Theme.navy) + Text(" –").foregroundStyle(Theme.ink2)).font(.system(size: 15)).frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            ViewThatFits(in: .horizontal) {
+                ForEach([15.0, 14, 13, 12, 11], id: \.self) { size in
+                    UnderTurns(at: turns.map { $0.t.timeIntervalSince(t0) / t1.timeIntervalSince(t0) }) {
+                        ForEach(turns.indices, id: \.self) { i in
+                            (Text(turns[i].type == .high ? "High" : "Low").bold().foregroundStyle(Theme.navy)
+                                + Text(" " + Units.clock(turns[i].t, in: f.zone)).foregroundStyle(Theme.ink2)).lineLimit(1).fixedSize()
+                        }
+                    }
+                    .font(.system(size: size)).monospacedDigit()
+                }
+            }
         }
-        .font(.system(size: 15)).monospacedDigit()
     }
-    private func lines(_ day: [TideTurn], brackets: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            line("High", day.filter { $0.type == .high }, brackets)
-            line("Low", day.filter { $0.type == .low }, brackets)
-        }
-        .lineLimit(1).minimumScaleFactor(brackets ? 1 : 0.7)
+}
+
+/// Places each view's middle at its fraction of the width, pushed apart where they would touch.
+struct UnderTurns: Layout {
+    let at: [Double]
+    let gap: CGFloat = 8
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let s = subviews.map { $0.sizeThatFits(.unspecified) }
+        let least = s.map(\.width).reduce(0, +) + gap * CGFloat(max(0, s.count - 1))
+        return CGSize(width: max(least, proposal.width ?? least), height: s.map(\.height).max() ?? 0)
     }
-    private func line(_ label: String, _ ts: [TideTurn], _ brackets: Bool) -> some View {
-        let s = ts.prefix(2).map { Units.clock($0.t, in: f.zone) + (brackets ? " (\(Units.metres($0.heightM)))" : " " + Units.metres($0.heightM)) }.joined(separator: " · ")
-        return (Text(label).bold().foregroundStyle(Theme.navy) + Text(" " + (s.isEmpty ? "–" : s)).foregroundStyle(Theme.ink2))
+    func placeSubviews(in b: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let w = subviews.map { $0.sizeThatFits(.unspecified).width }
+        var x = w.indices.map { b.width * CGFloat(at[$0]) - w[$0] / 2 }
+        for i in x.indices { x[i] = max(x[i], i > 0 ? x[i - 1] + w[i - 1] + gap : 0) }
+        for i in x.indices.reversed() { x[i] = min(x[i], i < x.count - 1 ? x[i + 1] - gap - w[i] : b.width - w[i]) }
+        for i in x.indices { subviews[i].place(at: CGPoint(x: b.minX + x[i], y: b.minY), proposal: .unspecified) }
     }
 }
 
@@ -215,32 +212,6 @@ struct IntensityRow: View {
     }
     static let from = IntensityColours.from
     static func mix(_ t: Double) -> Color { IntensityColours.mix(t) }
-}
-
-/// Sunrise and sunset on the left, moonrise and moonset on the right in time order (web .sky).
-struct SkyRow: View {
-    let f: Forecast
-    let shown: Date
-    var body: some View {
-        if let lat = f.lat, let lon = f.lon {
-            let t0 = f.midnight(shown), s = Sky.sun(t0.addingTimeInterval(12 * 3600), lat: lat, lon: lon), m = Sky.moon(t0, lat: lat, lon: lon)
-            let moon = [("moonrise", m.rise, "Moonrise"), ("moonset", m.set, "Moonset")].sorted { ($0.1 ?? .distantFuture) < ($1.1 ?? .distantFuture) }
-            HStack(spacing: 14) {
-                item("sunrise", s.rise, "Sunrise"); item("sunset", s.set, "Sunset")
-                Spacer(minLength: 8)
-                ForEach(moon, id: \.0) { item($0.0, $0.1, $0.2) }
-            }
-            .font(.system(size: 15)).monospacedDigit()
-        }
-    }
-    private func item(_ symbol: String, _ t: Date?, _ label: String) -> some View {
-        HStack(spacing: 4) {
-            Image(systemName: symbol).font(.system(size: 18, weight: .regular))
-            Text(t.map { Units.clock($0, in: f.zone) } ?? "–")
-        }
-        .lineLimit(1).fixedSize()
-        .accessibilityElement(children: .ignore).accessibilityLabel("\(label) \(t.map { Units.clock($0, in: f.zone) } ?? "not today")")
-    }
 }
 
 /// ‹ Sun 27 Dec › and ‹ 15:02 › boxes, then Now (grey when already showing now) (web .daterow).

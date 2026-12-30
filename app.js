@@ -468,7 +468,7 @@ async function load() {
       // The Weather pop-up. Chance of rain comes from best match: the Met Office figure here only moves in steps of a third (30 Dec 2026).
       feels: A("apparent_temperature", n), rain: A("precipitation", n), pop: num(a.precipitation_probability_best_match?.[n]) ?? A("precipitation_probability", n), cld: A("cloud_cover", n), hum: A("relative_humidity_2m", n) }; });
     d.omTides = turns(m.time.map((x, n) => ({ t: x * 1000, h: num(m.sea_level_height_msl?.[n]) })).filter(p => p.h != null));
-    d.omLevel = m.time.map((x, n) => ({ t: x * 1000, h: num(m.sea_level_height_msl?.[n]) })).filter(p => p.h != null && p.t > now - 8 * HOUR && p.t < now + 40 * HOUR);
+    d.omLevel = m.time.map((x, n) => ({ t: x * 1000, h: num(m.sea_level_height_msl?.[n]) })).filter(p => p.h != null && p.t > Math.min(now - 8 * HOUR, ldnMidnight(now) - 3 * HOUR) && p.t < now + 40 * HOUR);
     d.src.om = now;
   }
   if (mo) {
@@ -1524,29 +1524,14 @@ const lastT = () => { const ends = [D?.hours, D?.level, D?.flow].filter(x => x?.
 function render() {
   if (!D) return;
   const now = Date.now(), T = viewAt(), tides = tidesOf();
-  // Header: weather, air temperature, tide line from 6 h before to 18 h after the chosen time, and that day's highs and lows.
+  // Header: weather, air temperature, then the chosen day's tide and its high and low times.
   // It follows the time you choose (27 Dec 2026: with 5 days open, Sunday's tide times must never show on Thursday).
   const hn = hourAt(T), [icon, word] = weather(hn);
   $("wxIcon").innerHTML = `<svg viewBox="0 0 24 24" role="img" aria-label="${word}">${ICON[icon]}</svg>`;
   $("airT").textContent = hn?.c != null ? deg(hn.c) : "–";
   $("wxBtn").setAttribute("aria-label", `Weather: ${skyWord(hn) ?? "no forecast"}${hn?.c != null ? ", " + deg(hn.c) : ""}. Open the detailed weather`);
-  // Two rows: the day's highs, then the day's lows, earliest first (like a tide table), with heights above chart datum
-  // in brackets where they fit on one line, and times only where they don't.
-  const line = (k, hts) => { const ps = tides.filter(p => dayKey(p.t) === dayKey(T) && p.k === k).slice(0, 2);
-    return `<span><b>${k > 0 ? "High" : "Low"}</b> ${ps.length ? ps.map(p => clock(p.t) + (hts === "short" ? " " + tideH(p.h) : hts ? " (" + tideH(p.h) + ")" : "")).join(" · ") : "–"}</span>`; };
-  // Right half: water temperature (the day's lowest) and visibility at the chosen time. UV index and air pressure are in the Weather pop-up (William, 30 Dec 2026).
-  const today = (D.hours ?? []).filter(h => dayKey(h.t) === dayKey(T)), lowest = k => { const v = today.map(h => h[k]).filter(x => x != null); return v.length ? Math.min(...v) : null; };
-  const sea = lowest("sea"), vis = hn?.vis;
-  const fact = (k, v) => `<button type="button" class="fact" data-fact="${FACT_KEY[k]}"><b>${k}:</b> ${v ?? "–"}</button>`;   // dotted underline: tap for a reading
-  $("facts").innerHTML = fact("Water Temp", sea != null ? deg(sea) : null) + fact("Visibility", vis != null ? seeing(vis).replace(" miles", "mi") : null);
-  const tu = $("turns");
-  tu.innerHTML = tides.length ? line(1, true) + line(-1, true) : "<span><b>Tides</b> –</span>";
-  // Heights always shown (William): if the lines don't fit, the text shrinks a little rather than dropping the heights.
-  // First "06:03 (5.5m)" down to 12px; on narrower phones "06:03 5.5m" down to 11px.
-  const fit = min => { tu.style.fontSize = ""; let fz = parseFloat(getComputedStyle(tu).fontSize);
-    while (tu.scrollWidth > tu.clientWidth + 1 && fz > min) { fz -= 0.5; tu.style.fontSize = fz + "px"; } return tu.scrollWidth <= tu.clientWidth + 1; };
-  if (tides.length && !fit(12)) { tu.innerHTML = line(1, "short") + line(-1, "short"); fit(10.5); }
-  drawCurve(T);
+  // Water temperature, visibility, sun and moon are in the Weather pop-up; tide heights are in Tidal Intensity (William, 30 Dec 2026).
+  drawCurve(T, tides);
 
   $("dayVal").textContent = F_DAY.format(new Date(T)); $("hourVal").textContent = clock(T);
   const h0 = Math.floor(now / HOUR) * HOUR, end = Math.floor(lastT() / HOUR) * HOUR;
@@ -1565,7 +1550,6 @@ function render() {
   $("gaugeTrack").setAttribute("aria-label", cf == null ? "Today's tidal intensity: not known yet" : `Today's tidal intensity: coefficient ${cf} of 120`);
   { const so = $("seaCard"); if (so) so.innerHTML = seaOverview(T) || "<p>No forecast for this time yet.</p>"; }
   renderPlan(T);
-  renderSky(T);
 
   // Next 12 hours, 2 hours apart: time, stream arrow, sea state word.
   if ($("cols")) $("cols").innerHTML = Array.from({ length: 6 }, (_, i) => { const at = Math.floor(now / HOUR) * HOUR + (i + 1) * 2 * HOUR, st = streamAt(at), ss = seaState(hourAt(at), st), still = !st || st.v < 0.15;
@@ -1579,13 +1563,30 @@ function render() {
   $("updated").textContent = "Updated: " + parts.join(" · ") + ".";
 }
 
-function drawCurve(now) {
-  const svg = $("tideCurve"), w = svg.clientWidth || 300, h = 24, N = 48;
-  const all = Array.from({ length: N + 1 }, (_, i) => [i / N * w, levelAt(now + (i / N * 24 - 6) * HOUR)]).filter(p => p[1] != null), here = levelAt(now);
+// The highs and lows of the day shown, in clock order (at most two of each).
+const dayTurns = (T, tides = tidesOf()) => { const n = { 1: 0, "-1": 0 }; return tides.filter(p => dayKey(p.t) === dayKey(T) && ++n[p.k] <= 2); };
+// The chosen day's tide, midnight to midnight across the screen, with a dot at the chosen time and each high and low time
+// under its place on the line (William, 30 Dec 2026).
+function drawCurve(T, tides) {
+  const svg = $("tideCurve"), tu = $("turns"), w = svg.clientWidth || 340, h = 44, t0 = ldnMidnight(T), t1 = ldnMidnight(t0 + 30 * HOUR), X = t => (t - t0) / (t1 - t0) * w;
+  const ps = []; for (let t = t0; t <= t1; t += HOUR) { const v = levelAt(t); if (v != null) ps.push([X(t), v]); }
+  const here = levelAt(T), turns = dayTurns(T, tides);
   svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-  if (all.length < 8 || here == null) { svg.innerHTML = `<path d="M0 ${h / 2}H${w}" stroke="${C.accent}" stroke-width="2.5"/>`; return; }
-  const vs = all.map(p => p[1]), lo = Math.min(...vs), span = Math.max(0.3, Math.max(...vs) - lo), y = v => (0.9 - 0.8 * (v - lo) / span) * h;
-  svg.innerHTML = `<path d="${all.map(([x, v], i) => (i ? "L" : "M") + x.toFixed(1) + " " + y(v).toFixed(1)).join("")}" fill="none" stroke="${C.accent}" stroke-width="2.5" stroke-linecap="round"/><circle cx="${w / 4}" cy="${y(here)}" r="4.5" fill="${C.ink}"/>`;
+  if (ps.length < 5) svg.innerHTML = `<path d="M0 ${h / 2}H${w}" stroke="${C.accent}" stroke-width="2.5"/>`;
+  else { const vs = ps.map(p => p[1]), lo = Math.min(...vs), span = Math.max(0.3, Math.max(...vs) - lo), y = v => (0.92 - 0.84 * (v - lo) / span) * h, at = i => ps[Math.max(0, Math.min(ps.length - 1, i))], n = x => x.toFixed(1);
+    // A smooth line through the hourly levels.
+    const d = ps.slice(1).map((p, i) => { const a = at(i - 1), b = at(i), c = at(i + 2); return `C${n(b[0] + (p[0] - a[0]) / 6)} ${n(y(b[1] + (p[1] - a[1]) / 6))} ${n(p[0] - (c[0] - b[0]) / 6)} ${n(y(p[1] - (c[1] - b[1]) / 6))} ${n(p[0])} ${n(y(p[1]))}`; }).join("");
+    svg.innerHTML = `<path d="M${n(ps[0][0])} ${n(y(ps[0][1]))}${d}" fill="none" stroke="${C.accent}" stroke-width="2.5" stroke-linecap="round"/>` + (here == null ? "" : `<circle cx="${n(X(T))}" cy="${n(y(here))}" r="5" fill="${C.ink}"/>`); }
+  tu.style.fontSize = "";
+  if (!turns.length) { tu.innerHTML = "<span><b>Tides</b> –</span>"; return; }
+  tu.innerHTML = turns.map(p => `<span class="turn"><b>${p.k > 0 ? "High" : "Low"}</b> ${clock(p.t)}</span>`).join(" ");
+  // Each time sits under its turn, kept on the screen and clear of its neighbours; the text shrinks a little only if they can't all fit.
+  const els = [...tu.children], gap = 8; let ws, fz = parseFloat(getComputedStyle(tu).fontSize);
+  while ((ws = els.map(e => e.getBoundingClientRect().width)).reduce((a, b) => a + b + gap, -gap) > w && fz > 11) tu.style.fontSize = (fz -= 0.5) + "px";
+  const xs = turns.map((p, i) => X(p.t) - ws[i] / 2);
+  xs.forEach((x, i) => { xs[i] = Math.max(x, i ? xs[i - 1] + ws[i - 1] + gap : 0); });
+  for (let i = xs.length - 1; i >= 0; i--) xs[i] = Math.min(xs[i], i < xs.length - 1 ? xs[i + 1] - gap - ws[i] : w - ws[i]);
+  els.forEach((e, i) => { e.style.left = xs[i].toFixed(1) + "px"; });
 }
 
 // ---------- Map strip: the beach from above, sea at the top, with where you stand and the sea you're looking at ----------
@@ -1864,8 +1865,7 @@ const READ = {
       `<p>${tideWord(T).trim() || "The tides are about average size today."}</p>`].filter(Boolean); }
 };
 const NAMES = { race: BEACH.race ?? "Tide race", rip: "Rip currents", streams: "Tidal streams", wind: "Wind", swell: "Swell", tide: "Tide" };
-// The four header facts (top right) get the same kind of reading, for today and now.
-const FACT_KEY = { "Water Temp": "water", "UV Index": "uv", "Air Pressure": "pressure", "Visibility": "vis" };
+// The readings behind the Weather pop-up and its dotted names, for the day and time shown.
 const FACT_NAMES = { water: "Water temperature", uv: "UV index", pressure: "Air pressure", vis: "Visibility", weather: "Weather" };
 const todayHours = () => { const T = viewAt(); return (D?.hours ?? []).filter(h => dayKey(h.t) === dayKey(T)); };
 // "today", "tomorrow" or "on Thursday" for the chosen day; "right now" or "at 19:00 on Thursday" for the chosen time.
@@ -1882,16 +1882,21 @@ const FACT_READ = {
     const out = [`<p><b>${word}</b> ${atP()} and <b>${deg(h.c)}</b>${h.feels == null ? "" : deg(h.feels) !== deg(h.c) ? `, but it feels like <b>${deg(h.feels)}</b>${windy}` : ", and that's how it feels too"}.</p>`];
     const next = (D?.hours ?? []).filter(x => x.t > h.t && x.t <= h.t + 6 * HOUR && x.code != null), last = next[next.length - 1], storm = [h, ...next].find(x => x.code >= 95);
     if (storm) out.push(`<p class="warn">Thunderstorms are forecast ${storm === h ? atP() : "around " + clock(storm.t)}. Lightning tends to strike the highest point around, and on open water or an open beach that can be you.</p>`);
+    const seas = todayHours().map(x => x.sea).filter(x => x != null);   // the day's coldest, as its own reading says
+    if (seas.length) out.push(row("Water temperature", deg(Math.min(...seas)), "water"));
     // Chance of rain only when this hour is forecast dry: it's another model's figure and could contradict the rain itself.
     if (h.rain != null) out.push(row(snowy(h) ? "Snow" : "Rain", wet(h) || h.rain > 0 ? `${rainAmt(h.rain)}${snowy(h) ? " (melted)" : ""} in the hour` : `None forecast${h.pop != null ? ` (${Math.round(h.pop)}% chance)` : ""}`));
     if (h.k != null) out.push(row("Wind", `${KN(h.k)}kn${h.g != null ? `, gusts ${KN(h.g)}kn` : ""}${h.from != null ? `, from the ${compass(h.from)}` : ""}`));
     if (h.cld != null) out.push(row("Cloud cover", `${Math.round(h.cld)}%`));
     if (h.hum != null) out.push(row("Humidity", `${Math.round(h.hum)}%`));
-    if (h.vis != null) out.push(row("Visibility", seeing(h.vis), "vis"));
     if (h.hpa != null) out.push(row("Air pressure", `${Math.round(h.hpa)}mb`, "pressure"));
     // UV: the day's peak as the main page used to show it, with this hour's figure in daylight. One decimal below 1, so a dull winter day isn't 0.
     const uvs = todayHours().map(x => x.uv).filter(x => x != null), uvT = u => u > 0 && u < 0.95 ? u.toFixed(1) : Math.round(u);
     if (uvs.length) out.push(row("UV index", `${h.uv != null && h.day !== 0 ? `${uvT(h.uv)}, ` : ""}day's peak ${uvT(Math.max(...uvs))}`, "uv"));
+    // How far you can see and what light there is, read together (William, 30 Dec 2026).
+    { const { sun, moon, text } = lightRead(T, h); out.push("<h3>Visibility and light</h3>", `<p>${text}</p>`);
+      if (h.vis != null) out.push(row("Visibility", seeing(h.vis), "vis"));
+      out.push(row("Sun", sun), row("Moon", moon)); }
     if (next.length >= 3) { const turn = next.find(x => wet(x) !== wet(h)), chance = Math.max(0, ...next.map(x => x.pop ?? 0)), what = snowy(h) ? "snow" : "rain";
       const first = wet(h) ? (turn ? `The ${what} is forecast to stop around <b>${clock(turn.t)}</b>.` : `The ${what} carries on until at least <b>${clock(last.t)}</b>.`)
         : turn ? `The forecast has ${low(skyWord(turn))} from around <b>${clock(turn.t)}</b>.` : `No rain is forecast up to <b>${clock(last.t)}</b>${chance >= 30 ? `, though there's up to a ${Math.round(chance)}% chance of some` : ""}.`;
@@ -2438,11 +2443,13 @@ function intensityRead(T) {
     rng = pairs.length ? Math.max(...pairs.map(([p, q]) => Math.abs(p.h - q.h))) : null;   // the day's biggest rise or fall
   const word = cf == null ? null : cf < 45 ? "<b>weak neaps</b>" : cf > 85 ? "<b>strong springs</b>" : d < half / 2 ? "<b>easing</b> from strong springs towards weak neaps" : "<b>building</b> from weak neaps towards strong springs";
   const nm = moonName(a).toLowerCase().replace(/ moon$/, ""), m = /quarter/.test(nm) ? "at its " + nm : nm;
-  if (ONCE) return [`<p>${rng != null && isFinite(rng) ? `The sea is rising and falling up to <b>${tideM(rng)}</b> between high and low water on this day.` : ""} The bar compares this day's tidal range with the last two weeks and the next few days: small on the left, big on the right.</p>`,
+  // The day's heights, off the main page since 30 Dec 2026 (William).
+  const hts = dayTurns(T).map(p => `<p class="wx-row"><b>${p.k > 0 ? "High" : "Low"} water ${clock(p.t)}</b> <span>${tideH(p.h)}</span></p>`).join(""), heights = hts && hts + `<p class="draft">Heights are above chart datum (${BEACH.noaa ? "the average level of the lowest tide each day" : "the level of the lowest tides"}).</p>`;
+  if (ONCE) return [`<p>${rng != null && isFinite(rng) ? `The sea is rising and falling up to <b>${tideM(rng)}</b> between high and low water on this day.` : ""} The bar compares this day's tidal range with the last two weeks and the next few days: small on the left, big on the right.</p>`, heights,
     `<h3>One tide a day</h3><p>Most coasts have two high waters a day. Along this part of the Gulf there's usually just one high and one low, and the tide is small. It's biggest when the moon is furthest north or south of the equator, and smallest about a week later, when it crosses the equator. Around then there can be two small tides in a day.</p>`,
     `<h3>What it means for you</h3><p>The sea level here changes slowly, and wind can move it as much as the tide does. A strong onshore wind can bring the water well up the beach at any time.</p>`];
   const out = [(word ? `<p>The tides are ${word}${rng != null && isFinite(rng) ? `, with the sea rising and falling up to <b>${tideM(rng)}</b> between high and low water` : ""}.</p>` : "") +
-      `<p>${dw} moon is <b>${m}</b>, ${Math.round(a)} days after the last new moon.</p>`,
+      `<p>${dw} moon is <b>${m}</b>, ${Math.round(a)} days after the last new moon.</p>`, heights,
     `<p>The bar fills from weak neaps on the left to strong springs on the right. It compares this day's tidal range with the last two weeks and the next few days.</p>`,
     `<h3>Strong springs</h3><p>At <b>new moon</b> and <b>full moon</b>, the sun and the moon are in a line. The sun's pull adds to the moon's, so the tide waves that travel along our coasts are bigger: higher highs, lower lows, and the fastest tidal streams. The name has nothing to do with the season: the tide "springs up".</p>`,
     `<h3>Weak neaps</h3><p>At the <b>first quarter</b> and <b>last quarter</b> (the half moons), the sun pulls at right angles to the moon and partly cancels it out. The tide waves are smaller: lower highs, higher lows, and gentler streams.</p>`,
@@ -2469,7 +2476,6 @@ $("wxBtn").addEventListener("click", () => openFact("weather"));
 // Dotted names in the Weather pop-up open their own reading, with a way back.
 $("sheetBody").addEventListener("click", e => { const b = e.target.closest("[data-more]"); if (!b) return; openFact(b.dataset.more);
   if (b.dataset.more !== "weather") $("sheetBody").insertAdjacentHTML("beforeend", '<button type="button" class="learn-more" data-more="weather">Back to the weather</button>'); });
-$("facts").addEventListener("click", e => { const b = e.target.closest("[data-fact]"); if (b) openFact(b.dataset.fact); });
 // Why the sea may not match the forecast: one short note at the bottom of each element's pop-up (William, 23 Dec; rulebook P14).
 const DISC = { streams: T => { const st = streamAt(T), b = streamAt(T - HOUR); return (st && (st.turn - T < 1.5 * HOUR || !b || b.north !== st.north) ? `<b>${SLACK_DISC}</b> ` : "") + STREAM_DISC; },
   wind: () => WIND_DISC, swell: () => SWELL_DISC, tide: () => BEACH.bigTide ? TIDE_DISC : "" };
@@ -2514,9 +2520,10 @@ const SC = (() => { const PI = Math.PI, sin = Math.sin, cos = Math.cos, tan = Ma
   const ra = (l, b) => atan(sin(l) * cos(e) - tan(b) * sin(e), cos(l)), dec = (l, b) => asin(sin(b) * cos(e) + cos(b) * sin(e) * sin(l));
   const alt = (H, phi, d) => asin(sin(phi) * sin(d) + cos(phi) * cos(d) * cos(H)), sid = (d, lw) => rad * (280.16 + 360.9856235 * d) - lw;
   const refr = h => 0.0002967 / tan(Math.max(h, 0) + 0.00312536 / (Math.max(h, 0) + 0.08901179));
-  const sunTimes = (t, lat, lng) => { const lw = rad * -lng, phi = rad * lat, d = toDays(t), J0 = 0.0009, n = Math.round(d - J0 - lw / (2 * PI)), ds = J0 + lw / (2 * PI) + n;
+  const sunTimes = (t, lat, lng, h0 = -0.833) => {   // h0: the sun's height in degrees, -6 for the end of twilight
+     const lw = rad * -lng, phi = rad * lat, d = toDays(t), J0 = 0.0009, n = Math.round(d - J0 - lw / (2 * PI)), ds = J0 + lw / (2 * PI) + n;
     const M = rad * (357.5291 + 0.98560028 * ds), L = M + rad * (1.9148 * sin(M) + 0.02 * sin(2 * M) + 0.0003 * sin(3 * M)) + rad * 102.9372 + PI, de = dec(L, 0);
-    const noon = J2000 + ds + 0.0053 * sin(M) - 0.0069 * sin(2 * L), w = acos((sin(-0.833 * rad) - sin(phi) * sin(de)) / (cos(phi) * cos(de)));
+    const noon = J2000 + ds + 0.0053 * sin(M) - 0.0069 * sin(2 * L), w = acos((sin(h0 * rad) - sin(phi) * sin(de)) / (cos(phi) * cos(de)));
     const set = J2000 + J0 + (w + lw) / (2 * PI) + n + 0.0053 * sin(M) - 0.0069 * sin(2 * L);
     return { rise: fromJ(noon - (set - noon)), set: fromJ(set) }; };
   const moonAlt = (t, lat, lng) => { const lw = rad * -lng, phi = rad * lat, d = toDays(t), L = rad * (218.316 + 13.176396 * d), M = rad * (134.963 + 13.064993 * d), F = rad * (93.272 + 13.22935 * d);
@@ -2531,16 +2538,17 @@ const SC = (() => { const PI = Math.PI, sin = Math.sin, cos = Math.cos, tan = Ma
     return { rise: rise != null ? t0 + rise * HOUR : null, set: set != null ? t0 + set * HOUR : null }; };
   return { sunTimes, moonTimes, moonAlt }; })();
 const ldnMidnight = T => { const [h, m] = F_CLOCK.format(new Date(T)).split(":").map(Number); return Math.floor(T / 60000) * 60000 - (h * 60 + m) * 60000; };
-const SKY_ICON = {
-  sunrise: '<path d="M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0M12 3v6M9.5 5.5L12 3l2.5 2.5"/>',
-  sunset: '<path d="M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0M12 3v6M9.5 6.5L12 9l2.5-2.5"/>',
-  moonrise: '<path d="M3 20h18M15 17a5 5 0 1 1-5.5-6.5 4 4 0 0 0 5.5 6.5zM18 4v6M15.5 6.5L18 4l2.5 2.5"/>',
-  moonset: '<path d="M3 20h18M15 17a5 5 0 1 1-5.5-6.5 4 4 0 0 0 5.5 6.5zM18 4v6M15.5 7.5L18 10l2.5-2.5"/>' };
-function renderSky(T) {
-  const t0 = ldnMidnight(T), s = SC.sunTimes(t0 + 12 * HOUR, SPOT.lat, SPOT.lon), m = SC.moonTimes(t0, SPOT.lat, SPOT.lon);
-  const item = (k, t, label) => `<span class="sky-i" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${SKY_ICON[k]}</svg><span class="sr">${label} </span>${t != null && isFinite(t) ? clock(t) : "–"}</span>`;
-  $("skySun").innerHTML = item("sunrise", s.rise, "Sunrise") + item("sunset", s.set, "Sunset");
-  $("skyMoon").innerHTML = [["moonrise", m.rise, "Moonrise"], ["moonset", m.set, "Moonset"]].sort((a, b) => (a[1] ?? 9e15) - (b[1] ?? 9e15)).map(x => item(...x)).join("");
+// Daylight, twilight, moonlight or dark at the time shown, with the day's sun and moon times (Weather pop-up).
+function lightRead(T, h) {
+  const t0 = ldnMidnight(T), noon = t0 + 12 * HOUR, { lat, lon } = SPOT, s = SC.sunTimes(noon, lat, lon), tw = SC.sunTimes(noon, lat, lon, -6), m = SC.moonTimes(t0, lat, lon), ok = isFinite(s.rise);
+  const sun = ok ? `rises ${clock(s.rise)}, sets ${clock(s.set)}` : h.day === 1 ? "up all day" : "doesn't rise";
+  const moon = [["rises", m.rise], ["sets", m.set]].filter(x => x[1] != null).sort((a, b) => a[1] - b[1]).map(x => `${x[0]} ${clock(x[1])}`).join(", ") + (m.rise == null ? (m.set == null ? "no rise or set" : ", no moonrise") : m.set == null ? ", no moonset" : "");
+  if (ok ? T >= s.rise && T < s.set : h.day === 1) return { sun, moon, text: `It's <b>daylight</b> ${atP()}${ok ? `, and the sun sets at <b>${clock(s.set)}</b>` : ""}.` };
+  if (ok && T < s.rise && T >= tw.rise) return { sun, moon, text: `It's <b>getting light</b> ${atP()}: the sun rises at <b>${clock(s.rise)}</b>.` };
+  if (ok && T >= s.set && T < tw.set) return { sun, moon, text: `The <b>light is fading</b> ${atP()}: the sun set at <b>${clock(s.set)}</b>.` };
+  const up = SC.moonAlt(T, lat, lon) * 180 / Math.PI, lit = (1 - Math.cos(2 * Math.PI * moonAge(T) / SYN)) / 2, c = h.code ?? 3;
+  const glow = up <= 0 ? "The moon isn't up, so there's no moonlight." : up < 5 || lit < 0.4 ? "The moon is up but gives very little light." : c <= 1 ? (lit >= 0.9 ? "There's bright moonlight." : "There's some moonlight.") : c === 2 ? "The moon is up, with some cloud that may cover it." : "The moon is up, but cloud is likely to hide it.";   // same limits as rulebook G5
+  return { sun, moon, text: `It's <b>dark</b> ${atP()}${ok ? `: the sun ${T < s.rise ? "rises" : "set"} at <b>${clock(T < s.rise ? s.rise : s.set)}</b>` : ""}. ${glow}` };
 }
 // ---------- Share card: an image of the scene for the time shown, to send to friends (e.g. on WhatsApp) ----------
 const APP_URL = "https://tidalcompass.github.io/tidal-compass-deal/";
