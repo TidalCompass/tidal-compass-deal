@@ -1610,10 +1610,10 @@ const miniMap = (deg, fill, rim) => `<svg viewBox="0 0 84 52" aria-hidden="true"
 const factRow = (list, tight = false) => `<div class="facts">${list.map(([label, big, small, pic, tint]) => `<div class="fact-box${pic ? " pic" : ""}"${tint ? ` style="background:${tint}"` : ""}><small>${label}</small>${pic ?? ""}<b${tight || big.length > 7 ? ' class="long"' : ""}>${big}</b><span>${small}</span></div>`).join("")}</div>`;
 
 // ---------- The Weather pop-up's graph (William, 30 Dec 2026): one picture of the day, midnight to midnight ----------
-// From the top: the sky every 3 hours; the temperature; the sun and moon crossing the sky, dark at night with stars; rain as bars; and
-// the times they rise and set, written on the sea.
+// From the top: the sky every 3 hours; sunrise and sunset where the background turns from night to day; the temperature; the moon
+// crossing the sky, with its times on the sea; and rain as bars.
 function skyChart(T) {
-  const { t0, t1, X } = chX(T), hs = dayHours(T).filter(h => h.c != null), W = CH.w, top = 50, hor = 242, base = 282, f = v => v.toFixed(1); if (hs.length < 8) return "";
+  const { t0, t1, X } = chX(T), hs = dayHours(T).filter(h => h.c != null), W = CH.w, top = 50, hor = 250, base = 274, f = v => v.toFixed(1); if (hs.length < 8) return "";
   const { lat, lon } = SPOT, S = t => SC.sunAlt(t, lat, lon), M = t => SC.moonAlt(t, lat, lon), sunDeg = t => S(t) * 180 / Math.PI, xT = X(T), timeAt = x => t0 + x / W * (t1 - t0);
   const mix = (p, q, u) => "#" + [1, 3, 5].map(n => Math.round(parseInt(p.slice(n, n + 2), 16) * (1 - u) + parseInt(q.slice(n, n + 2), 16) * u).toString(16).padStart(2, "0")).join("");
   const NIGHT = "#27335F", DUSK = "#F7A76C", DAY1 = "#BFE8FA", sky = t => { const a = sunDeg(t); return a <= -9 ? NIGHT : a < -1 ? mix(NIGHT, DUSK, (a + 9) / 8) : a < 5 ? mix(DUSK, DAY1, (a + 1) / 6) : DAY1; };
@@ -1625,26 +1625,26 @@ function skyChart(T) {
   const stars = Array.from({ length: 46 }, (_, n) => [(n * 83.7 + 11) % W, top + 6 + (n * 47.3) % (hor - top - 16), 0.7 + (n % 3) * 0.35]).filter(([x]) => sunDeg(timeAt(x)) < -9).map(([x, y, r]) => `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="#FFFFFF" opacity="0.6"/>`).join("");
   // "Night" and "Day" over each stretch that has room for the word.
   const spans = []; for (let n = 0; n < 96; n++) { const a = sunDeg(t0 + (t1 - t0) * (n + 0.5) / 96), k = a > 0 ? "Day" : a < -6 ? "Night" : "", last = spans[spans.length - 1]; if (last && last.k === k) last.b = n + 1; else spans.push({ k, a: n, b: n + 1 }); }
-  const names = spans.filter(p => p.k && (p.b - p.a) / 96 * W > 40).map(p => on((p.a + p.b) / 192 * W, top + 16, p.k, 'font-size="13" font-weight="700"')).join("");
   // Temperature.
-  const cs = hs.map(h => h.c), max = Math.max(...cs), min = Math.min(...cs), hi = top + 48, lo = top + 82, span = Math.max(4, max - min), Y = c => (hi + lo) / 2 - (c - (max + min) / 2) / span * (lo - hi), P = hs.map(h => [X(h.t), Y(h.c)]), line = chLine(P), y = chAt(P, xT);
+  const cs = hs.map(h => h.c), max = Math.max(...cs), min = Math.min(...cs), hi = top + 62, lo = top + 96, span = Math.max(4, max - min), Y = c => (hi + lo) / 2 - (c - (max + min) / 2) / span * (lo - hi), P = hs.map(h => [X(h.t), Y(h.c)]), line = chLine(P), y = chAt(P, xT);
   const warm = hs.find(h => h.c === max), cold = hs.find(h => h.c === min), lab = (h, up) => on(Math.max(24, Math.min(W - 24, X(h.t))), Y(h.c) + (up ? -11 : 21), deg(h.c), 'font-size="15" font-weight="700"');
   // Rain: height for how much falls in the hour, full height from 2mm.
   const most = Math.max(2, ...hs.map(h => h.rain ?? 0)), bars = hs.filter(h => h.rain > 0 && h.t < t1).map(h => { const b = Math.max(4, 40 * h.rain / most); return `<rect x="${f(X(h.t) + 1.5)}" y="${f(hor - b)}" width="${f(W / 24 - 3)}" height="${f(b + 4)}" rx="3" fill="#3D8FEA" stroke="#FFFFFF" stroke-width="0.8"/>`; }).join("");
-  // Sun and moon.
-  const ts = Array.from({ length: 97 }, (_, n) => t0 + n * (t1 - t0) / 96), k = 62 / Math.max(0.35, ...ts.map(t => Math.max(S(t), M(t)))), yA = a => hor - Math.max(-20, a * k), arc = g => ts.map((t, n) => (n ? "L" : "M") + f(X(t)) + " " + f(yA(g(t)))).join("");
-  const s = SC.sunTimes(t0 + 12 * HOUR, lat, lon), m = SC.moonTimes(t0, lat, lon), sun = isFinite(s.rise);
-  // The sun and moon at the top of their paths (William, 30 Dec 2026). Near a new moon the two tops meet, so the moon slides along its path.
-  const peak = g => { const t = ts.reduce((p, q) => g(q) > g(p) ? q : p); return g(t) > 0 ? Math.max(14, Math.min(W - 14, X(t))) : null; }, sx = peak(S), m0 = peak(M);
-  const mx = m0 != null && sx != null && Math.abs(m0 - sx) < 28 ? sx + (m0 < sx ? -28 : 28) : m0, yAt = (g, x) => yA(g(timeAt(x)));
-  const mark = (t, name, yy) => t == null || !isFinite(t) || t < t0 || t > t1 ? "" : `<path d="M${f(X(t))} ${hor - 4}V${hor + 4}" stroke="${C.ink}" stroke-width="2"/>` + chText(Math.max(50, Math.min(W - 50, X(t))), yy, `${name} <tspan font-weight="700">${clock(t)}</tspan>`, 'font-size="12"');
+  // The moon crossing the sky, its symbol at the top of the path and its times on the sea below. No sun path or symbol: a sun over midday
+  // could read as sunny when it's raining. Sunrise and sunset stand at the top, where the colour changes (William, 30 Dec 2026).
+  const ts = Array.from({ length: 97 }, (_, n) => t0 + n * (t1 - t0) / 96), k = 62 / Math.max(0.35, ...ts.map(M)), yA = a => hor - Math.max(-20, a * k), arc = ts.map((t, n) => (n ? "L" : "M") + f(X(t)) + " " + f(yA(M(t)))).join("");
+  const s = SC.sunTimes(t0 + 12 * HOUR, lat, lon), m = SC.moonTimes(t0, lat, lon), sun = isFinite(s.rise), tm = ts.reduce((p, q) => M(q) > M(p) ? q : p), mx = M(tm) > 0 ? Math.max(14, Math.min(W - 14, X(tm))) : null;
+  const mark = (t, name) => t == null || t < t0 || t > t1 ? "" : `<path d="M${f(X(t))} ${hor - 4}V${hor + 4}" stroke="${C.ink}" stroke-width="2"/>` + chText(Math.max(50, Math.min(W - 50, X(t))), hor + 17, `${name} <tspan font-weight="700">${clock(t)}</tspan>`, 'font-size="12"');
+  const suns = !sun ? [] : [["Sunrise", s.rise], ["Sunset", s.set]].filter(([, t]) => t >= t0 && t <= t1).map(([name, t]) => [name, t, Math.max(26, Math.min(W - 26, X(t)))]);
+  const sunText = suns.map(([name, t, x]) => `<rect x="${f(x - 24)}" y="${top + 4}" width="48" height="32" rx="8" fill="#FFFFFF" opacity="0.92"/>` + chText(x, top + 17, name, 'font-size="12"') + chText(x, top + 31, clock(t), 'font-size="13" font-weight="700"')).join("");
+  const names = spans.filter(p => p.k && (p.b - p.a) / 96 * W > 30).map(p => [(p.a + p.b) / 192 * W, p.k]).filter(([x]) => suns.every(q => Math.abs(q[2] - x) > 42)).map(([x, k]) => on(x, top + 24, k, 'font-size="13" font-weight="700"')).join("");
   const rainy = hs.filter(h => wet(h)), what = snowy(rainy[0]) ? "Snow" : "Rain", key = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`;
   return `<svg class="tide-chart" viewBox="0 0 ${W} ${base + 20}" role="img" aria-label="Weather through the day: warmest ${deg(max)} around ${clock(warm.t)}, coldest ${deg(min)} around ${clock(cold.t)}, ${rainy.length ? what.toLowerCase() + " forecast around " + clock(rainy[0].t) : "no rain forecast"}. ${sun ? `Sunrise ${clock(s.rise)}, sunset ${clock(s.set)}` : "No sunrise or sunset"}${m.rise != null ? `, moonrise ${clock(m.rise)}` : ""}${m.set != null ? `, moonset ${clock(m.set)}` : ""}."><defs>${shade}<clipPath id="skyB"><rect y="${top}" width="${W}" height="${base - top}" rx="12"/></clipPath><clipPath id="skyC"><rect y="${top}" width="${W}" height="${hor - top}"/></clipPath></defs>${icons}` +
-    `<g clip-path="url(#skyB)"><rect y="${top}" width="${W}" height="${base - top}" fill="url(#skyA)"/>${stars}${bars}<g fill="none" clip-path="url(#skyC)"><path d="${arc(M)}" stroke="${C.ink}" stroke-width="4.5" opacity="0.25"/><path d="${arc(M)}" stroke="#FFFFFF" stroke-width="2.5"/><path d="${arc(S)}" stroke="#FFB000" stroke-width="3"/></g>` +
-    `<path d="M${f(xT)} ${top + 22}V${hor}" stroke="${sunDeg(T) < -4 ? "#FFFFFF" : C.ink}" stroke-width="1.5" stroke-dasharray="2 3"/><g clip-path="url(#skyC)">${sx == null ? "" : `<circle cx="${f(sx)}" cy="${f(yAt(S, sx))}" r="11" fill="#FFC400" stroke="#F08C00" stroke-width="2.5"/>`}${mx == null ? "" : `<g transform="translate(${f(mx)} ${f(yAt(M, mx))}) scale(0.68)">${moonSVG(moonTrue(T))}</g>`}</g>` +
+    `<g clip-path="url(#skyB)"><rect y="${top}" width="${W}" height="${base - top}" fill="url(#skyA)"/>${stars}${bars}<g fill="none" clip-path="url(#skyC)"><path d="${arc}" stroke="${C.ink}" stroke-width="4.5" opacity="0.25"/><path d="${arc}" stroke="#FFFFFF" stroke-width="2.5"/></g>` +
+    `<path d="M${f(xT)} ${top + 38}V${hor}" stroke="${sunDeg(T) < -4 ? "#FFFFFF" : C.ink}" stroke-width="1.5" stroke-dasharray="2 3"/><g clip-path="url(#skyC)">${mx == null ? "" : `<g transform="translate(${f(mx)} ${f(yA(M(timeAt(mx))))}) scale(0.68)">${moonSVG(moonTrue(T))}</g>`}</g>` +
     `<path d="${line}" fill="none" stroke="#FFFFFF" stroke-width="5.5" opacity="0.75"/><path d="${line}" fill="none" stroke="#D9402A" stroke-width="3" stroke-linecap="round"/><rect y="${hor}" width="${W}" height="${base - hor}" fill="#A9E3EE"/><path d="M0 ${hor}H${W}" stroke="${C.ink}" stroke-width="1.5"/></g>` +
-    names + lab(warm, true) + (deg(max) === deg(min) ? "" : lab(cold, false)) + (y == null ? "" : chDot(xT, y)) + mark(s.rise, "Sunrise", hor + 17) + mark(s.set, "Sunset", hor + 17) + mark(m.rise, "Moonrise", hor + 33) + mark(m.set, "Moonset", hor + 33) + chHours(base + 15) + "</svg>" +
-    `<p class="chart-note">${key("#D9402A", "Temperature")}${key("#3D8FEA", what)}${key("#FFB000", "Sun")}${key("#FFFFFF", "Moon")}</p>`;
+    names + sunText + lab(warm, true) + (deg(max) === deg(min) ? "" : lab(cold, false)) + (y == null ? "" : chDot(xT, y)) + mark(m.rise, "Moonrise") + mark(m.set, "Moonset") + chHours(base + 15) + "</svg>" +
+    `<p class="chart-note">${key("#D9402A", "Temperature")}${key("#3D8FEA", what)}${key("#FFFFFF", "Moon")}</p>`;
 }
 const chHours = y => [6, 12, 18].map(k => chText(k / 24 * CH.w, y, String(k).padStart(2, "0") + ":00", 'font-size="12" opacity="0.75"')).join("");
 
