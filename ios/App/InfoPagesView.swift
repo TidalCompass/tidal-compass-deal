@@ -29,7 +29,7 @@ struct InfoPagesView: View {
     var body: some View {
         InfoPagesWeb(pages: pages, page: $page)
             .background(Theme.tideSchoolYellow.ignoresSafeArea())
-            .closeBox { if page == pages.first { close() } else { page = pages.first } }
+            .closeBox(fill: Theme.tideSchoolYellow) { if page == pages.first { close() } else { page = pages.first } }
     }
 }
 

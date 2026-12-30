@@ -185,7 +185,7 @@ struct TimePicker: View {
         VStack(spacing: 12) {
             Text("Choose a time").font(.title3.bold()).frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 0) {
-                Picker("Date", selection: $day) { ForEach(ds.indices, id: \.self) { Text(DateTimeRow.day(ds[$0], f.zone)).tag($0) } }
+                Picker("Date", selection: Binding(get: { day }, set: { day = $0; hour = 0 })) { ForEach(ds.indices, id: \.self) { Text(DateTimeRow.day(ds[$0], f.zone)).tag($0) } }
                     .pickerStyle(.wheel)
                 let hs = ds.indices.contains(day) ? hours(ds[day]) : []
                 Picker("Time", selection: $hour) { ForEach(hs.indices, id: \.self) { Text(Units.clock(hs[$0], in: f.zone)).tag($0) } }
@@ -212,7 +212,6 @@ struct TimePicker: View {
             let hs = ds.indices.contains(day) ? hours(ds[day]) : []
             hour = hs.firstIndex { $0 >= start.addingTimeInterval(-3599) } ?? 0
         }
-        .onChange(of: day) { _, _ in hour = 0 }
     }
 }
 

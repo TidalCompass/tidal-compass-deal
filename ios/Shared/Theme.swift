@@ -26,12 +26,14 @@ extension Theme {
 /// Every pop-up has an X box at the top right to exit quickly (William, 23 Dec 2026). It stays put while the content scrolls.
 struct CloseBox: View {
     var ink: Color = Theme.navy
+    var fill: Color = .clear   // behind the X, where the content scrolls under it
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Image(systemName: "xmark").font(.system(size: 16, weight: .bold))
                 .frame(width: 34, height: 34)
+                .background(fill, in: RoundedRectangle(cornerRadius: 8))
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(ink, lineWidth: 1.5))
                 .contentShape(Rectangle())
         }
@@ -43,7 +45,7 @@ struct CloseBox: View {
 
 extension View {
     /// Adds the top-right X box over a pop-up.
-    func closeBox(ink: Color = Theme.navy, _ action: @escaping () -> Void) -> some View {
-        overlay(alignment: .topTrailing) { CloseBox(ink: ink, action: action) }
+    func closeBox(ink: Color = Theme.navy, fill: Color = .clear, _ action: @escaping () -> Void) -> some View {
+        overlay(alignment: .topTrailing) { CloseBox(ink: ink, fill: fill, action: action) }
     }
 }
