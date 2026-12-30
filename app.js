@@ -2460,16 +2460,29 @@ function seaOverview(T) {
       wind = `${word} ${rel === "onshore" ? "blowing onto the beach" : rel === "offshore" ? "blowing off the land" : st && st.v >= 0.2 && wx * sx > 0 ? "blowing the same way" : "blowing along the beach"}`; } }
   let waves = null;
   if (xr != null) { const long = hr.p != null && hr.p >= 12 && xr >= 0.5;
-    waves = xr < 0.3 ? "barely a ripple on the water" : `${xr < 0.6 ? "some small" : xr < 1.2 ? "some" : xr < 2 ? "some big" : "some very big"}${long ? ", powerful" : ""} waves rolling in${long ? ", with quiet spells between the sets" : ""}`; }
+    // Size words follow the Swell badge's largest figure in feet; the direction is the arrow's (William, 30 Dec 2026).
+    const ft = Math.max(1, Math.ceil(hr.x * 3.28084 - 0.16)), away = hr.d != null ? Math.abs(((hr.d - BEACH_FACES + 540) % 360) - 180) : 0;
+    const way = away <= 65 ? "rolling in" : away < 115 ? "running along the beach" : "heading out to sea";
+    waves = xr < 0.3 ? "barely a ripple on the water" : `${ft <= 2 ? "some small" : ft <= 4 ? "some" : ft <= 6 ? "some big" : "some very big"}${long ? ", powerful" : ""} waves ${way}${long ? ", with quiet spells between the sets" : ""}`; }
   if (calm) out.push(`There's ${wind === "barely a breath of wind" ? "barely a breath of wind and " : ""}barely a ripple on the water.`.replace("and barely a ripple", "and hardly a ripple"));
-  else if (wind && waves) out.push(`There's ${wind}, and ${waves}.`); else if (wind || (waves && xr < 0.3)) out.push(`There's ${wind || waves}.`); else if (waves) out.push(`${cap(waves.replace(" rolling in", " are rolling in"))}.`);
+  else if (wind && waves) out.push(`There's ${wind}, and ${waves}.`); else if (wind || (waves && xr < 0.3)) out.push(`There's ${wind || waves}.`); else if (waves) out.push(`${cap(waves.replace(/ waves (rolling|running|heading)/, " waves are $1"))}.`);
   // Anything notable, said just as simply.
   const hits = st ? collisions(hr, st) : [], wvs = hits.some(h => h[0] === "wind" && h[1] === "stream") || (st && isWindOverTide(hr, st)), svs = hits.some(h => h[0] === "swell" && h[1] === "stream");
   if (wvs && svs) out.push("The wind and the waves are both up against the stream, which makes the sea choppy and the waves steeper.");
   else if (wvs) out.push("The wind is blowing against the stream, which makes the sea choppy.");
   else if (svs) out.push("The waves are running against the stream, which makes them steeper.");
+  if ((TOP === "b" || TOP === "c") && out.length) { const big = calm ? "A quiet sea" : waves ? cap(waves.replace(/^some /, "").replace(/, with quiet.*/, "")) : "";
+    const rest = calm ? out.slice(1) : out.map(x => waves && wind && x.startsWith("There's " + wind + ",") ? `There's ${wind}.` : x);
+    return `<p class="big">${big}</p><p>${rest.join(" ")}</p>`; }
+  if (TOP === "a") return `<p>${out.join(" ").replace(/coming in|going out|nearly in|nearly out|[Tt]he stream has almost stopped|(?:light|gentle|moderate|fresh|strong) breeze|near gale|(?:strong |severe )?gale|(?:very big|big|small|some)?(?:, powerful)? ?waves (?=rolling|heading|running)|quiet sea|running strongly|against the stream/g, m => m.startsWith(" ") ? " <b>" + m.trim() + "</b> " : `<b>${m.trim()}</b>${m.endsWith(" ") ? " " : ""}`)}</p>`;
   return out.length ? `<p>${out.join(" ")}</p>` : "";
 }
+const TOP = new URLSearchParams(location.search).get("top");   // PREVIEW
+if (TOP) { document.body.classList.add("top-new", "top-" + (TOP === "c" ? "a" : TOP), TOP === "c" ? "top-c" : "top-x"); const q = x => document.querySelector(x);
+  const wxb = q("#wxBtn"); q(".brand").replaceWith(q(".search-row")); q(".place").hidden = true;
+  if (TOP !== "b") q(".sea-overview").insertBefore(Object.assign(document.createElement("div"), { className: "sea-head" }), q(".sea-text")), q(".sea-head").append(q("#seaTitle"), q("#wxBtn"));
+  else { const d = document.createElement("div"); d.className = "when-box"; d.append(q(".date-box"), q(".time-box")); q(".daterow").prepend(d); q(".daterow").append(q("#wxBtn"));
+    const h = document.createElement("div"); h.className = "sea-head"; q(".sea-overview").prepend(h); h.append(q("#seaTitle"), q("#nowBtn")); q("#nowBtn").textContent = "Back to now"; } }
 function renderPlan(T) {
   $("actChips").innerHTML = Object.entries(ACTS).map(([k, n]) => `<button type="button" class="chip${k === act ? " on" : ""}" data-act="${k}" aria-pressed="${k === act}">${n}</button>`).join("");
   const card = $("planCard");
