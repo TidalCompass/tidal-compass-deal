@@ -167,7 +167,7 @@ struct ContentView: View {
             if let f = store.forecast { WebPanel(beach: f.beach, forecast: f, page: p.id) { webPage = nil }.ignoresSafeArea() }
         }
         .fullScreenCover(isPresented: $seaSense) { SeaSenseView() }
-        .sheet(item: $pages) { p in InfoPagesView(pages: p).closeBox { pages = nil }.presentationDetents([.large]) }
+        .sheet(item: $pages) { p in InfoPagesView(pages: p) { pages = nil }.presentationDetents([.large]) }
         .sheet(item: $reading) { r in ReadingView(r: r).presentationDetents([.large]) }
         .sheet(isPresented: $timePicker) {
             if let f = store.forecast {

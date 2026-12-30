@@ -311,6 +311,6 @@ struct ReadingView: View {
             .id(r.id)   // a lesson opened from "Learn more" starts at the top
         }
         .foregroundStyle(Theme.navy).background(Theme.tideSchoolYellow.ignoresSafeArea())
-        .closeBox { dismiss() }
+        .closeBox { if let back = r.back { r = back() } else { dismiss() } }   // X goes back one box at a time (web closeSheet; William, 30 Dec 2026)
     }
 }

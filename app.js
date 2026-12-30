@@ -1805,7 +1805,14 @@ const raceAt = T => { if (!BEACH.race) return null; const st = streamAt(T); if (
 const raceDay = T => { const k = dayKey(T), out = []; for (let t = Math.floor(T / Q) * Q - DAY; t < T + DAY; t += Q) if (dayKey(t) === k) { const r = raceAt(t); if (r) out.push([t, r.lv, r.ms]); } return out; };
 const spellsBy = (pts, ok) => { const s = []; for (const p of pts) if (ok(p)) { const l = s[s.length - 1]; if (l && p[0] - l[1] <= Q) l[1] = p[0]; else s.push([p[0], p[0]]); } return s; };
 // Every pop-up opens at its top (William, 26 Dec 2026). Focus goes to the Close button at the bottom, which used to scroll long ones down to it.
-const showSheet = () => { $("sheet").hidden = false; $("sheetClose").focus({ preventScroll: true }); $("sheet").firstElementChild.scrollTop = 0; };
+// A box opened from inside another (Tidal Intensity, Learn more, a dotted name in the Weather): X goes back to the box before, where
+// you left it, instead of closing everything (William, 30 Dec 2026). The bottom button says so.
+let sheetBack = null;
+const plainSheet = () => { sheetBack = null; $("sheetClose").textContent = "Close"; };
+const closeSheet = (all = false) => { const back = sheetBack; plainSheet(); if (back && !all) back(); else $("sheet").hidden = true; };
+const innerSheet = (open, name, before) => { const card = $("sheet").firstElementChild, at = card.scrollTop; open(); sheetBack = () => { before(); card.scrollTop = at; }; $("sheetClose").textContent = "Back to " + name; };
+const BACK_TO = { tide: "the tide", streams: "tidal streams", wind: "the wind", swell: "the swell" };
+const showSheet = () => { plainSheet(); $("sheet").hidden = false; $("sheetClose").focus({ preventScroll: true }); $("sheet").firstElementChild.scrollTop = 0; };
 // The first paragraph of every reading is the key information, in slightly larger text (William, 26 Dec 2026); the detail follows.
 const withLead = parts => parts.join("").replace("<p>", '<p class="lead">');
 const READ = {
@@ -2477,10 +2484,10 @@ function gaugeRow(T, from) {
   return `<div class="gauge"><div class="gauge-label"><svg class="moon-icon" viewBox="-18 -18 36 36" role="img" aria-label="${moonName(a)}">${moonSVG(a)}</svg><button type="button" class="fact gauge-btn" data-more="intensity" data-from="${from}">${dayWord(T)} Tidal Intensity</button></div>
     <div class="gauge-track" data-more="intensity" data-from="${from}" role="img" aria-label="${cf == null ? "Tidal intensity: not known yet" : `Tidal intensity: coefficient ${cf} of 120`}"><div class="gauge-fill" style="width:${cf == null ? "0" : Math.max(4, f * 100) + "%"};background:linear-gradient(90deg, #E8A397, ${mix("#E8A397", "#A9443B", f)})"></div></div></div>`;
 }
-function openIntensity(from) {
+function openIntensity() {
   const T = viewAt();
   $("sheetTitle").textContent = dayWord(T) + " Tidal Intensity";
-  $("sheetBody").innerHTML = `<p class="when">${F_DAY.format(new Date(T))} at ${BEACH.place}</p>` + withLead(intensityRead(T)) + '<button type="button" class="learn-more" data-more="' + from + '">Back to ' + (from === "streams" ? "tidal streams" : "the tide") + "</button>";
+  $("sheetBody").innerHTML = `<p class="when">${F_DAY.format(new Date(T))} at ${BEACH.place}</p>` + withLead(intensityRead(T));
   showSheet();
 }
 function openFact(key) {
@@ -2491,10 +2498,8 @@ function openFact(key) {
 }
 $("wxBtn").addEventListener("click", () => openFact("weather"));
 // Dotted names in the Weather and Tide pop-ups open their own reading, with a way back.
-$("sheetBody").addEventListener("click", e => { const b = e.target.closest("[data-more]"); if (!b) return;
-  if (b.dataset.more === "intensity") return openIntensity(b.dataset.from); if (b.dataset.more === "tide" || b.dataset.more === "streams") return openReading(b.dataset.more);
-  openFact(b.dataset.more);
-  if (b.dataset.more !== "weather") $("sheetBody").insertAdjacentHTML("beforeend", '<button type="button" class="learn-more" data-more="weather">Back to the weather</button>'); });
+$("sheetBody").addEventListener("click", e => { const b = e.target.closest("[data-more]"), k = b?.dataset.more; if (!k) return;
+  if (k === "intensity") innerSheet(openIntensity, BACK_TO[b.dataset.from], () => openReading(b.dataset.from)); else innerSheet(() => openFact(k), "the weather", () => openFact("weather")); });
 // Why the sea may not match the forecast: one short note at the bottom of each element's pop-up (William, 23 Dec; rulebook P14).
 const DISC = { streams: T => { const st = streamAt(T), b = streamAt(T - HOUR); return (st && (st.turn - T < 1.5 * HOUR || !b || b.north !== st.north) ? `<b>${SLACK_DISC}</b> ` : "") + STREAM_DISC; },
   wind: () => WIND_DISC, swell: () => SWELL_DISC, tide: () => BEACH.bigTide ? TIDE_DISC : "" };
@@ -2504,7 +2509,7 @@ function openReading(key) {
   $("sheetBody").innerHTML = `<p class="when">${F_DAY.format(new Date(T))}, ${clock(T)} at ${BEACH.place}</p>` + (key === "tide" ? tideChart(T) + gaugeRow(T, "tide") : "") + withLead(READ[key](T)) +
     (DISC[key]?.(T) ? `<p class="when disc-note">${DISC[key](T)}</p>` : "") +
     (LESSONS[key] ? `<button type="button" class="learn-more" id="learnMore">Learn more about ${NAMES[key].toLowerCase()}</button>` : "");
-  $("learnMore")?.addEventListener("click", () => openLesson(key));
+  $("learnMore")?.addEventListener("click", () => innerSheet(() => openLesson(key), BACK_TO[key], () => openReading(key)));
   showSheet();
 }
 // The stretches pop-up (wording approved by William, 20 Dec). Each stretch is drawn with the same figure as the scene, at one moment of its loop.
@@ -3467,8 +3472,8 @@ async function refresh() {
 }
 $("nowBtn").addEventListener("click", () => { sel = null; render(); if (!D || Date.now() - D.at > 15 * 60000) refresh(); });
 document.querySelectorAll("[data-lesson]").forEach(b => b.addEventListener("click", () => openReading(b.dataset.lesson)));
-$("sheetClose").addEventListener("click", () => { $("sheet").hidden = true; });
-$("sheet").addEventListener("click", e => { if (e.target.id === "sheet") $("sheet").hidden = true; });
+$("sheetClose").addEventListener("click", () => closeSheet());
+$("sheet").addEventListener("click", e => { if (e.target.id === "sheet") closeSheet(true); });
 const showDisc = () => { if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) $("installTip").hidden = true; $("disclaimer").hidden = false; $("discOk").focus({ preventScroll: true });
   // Open at the top, so the notice is read from its start (focusing the button used to scroll it to the bottom).
   $("disclaimer").scrollTop = 0; $("disclaimer").querySelectorAll("*").forEach(el => { if (el.scrollTop) el.scrollTop = 0; }); };
@@ -3669,7 +3674,7 @@ $("menu").querySelectorAll("[data-menu]").forEach(b => b.addEventListener("click
   $("sheetTitle").textContent = INFO[k][0]; $("sheetBody").innerHTML = INFO[k][1];
   if (k === "data") $("infoUpdated").textContent = $("updated").textContent;
   showSheet(); }));
-addEventListener("keydown", e => { if (e.key === "Escape") { $("sheet").hidden = true; $("finder").hidden = true; $("picker").hidden = true; menuOpen(false); } });
+addEventListener("keydown", e => { if (e.key === "Escape") { if (!$("sheet").hidden) closeSheet(); $("finder").hidden = true; $("picker").hidden = true; menuOpen(false); } });
 new ResizeObserver(() => render()).observe($("scene"));
 // Refresh when the app comes back to the front and the data is over 30 minutes old; redraw each minute.
 document.addEventListener("visibilitychange", () => { if (!document.hidden && (!D || Date.now() - D.at > 30 * 60000)) refresh(); });
@@ -3698,9 +3703,9 @@ if (!D || Date.now() - D.at > 30 * 60000) refresh();
 if (window.webkit?.messageHandlers?.tc) window.tcApp = { time: t => { sel = t; render(); }, forecast: f => { window.TC_FORECAST = f; refresh(); },
   // A pop-up exactly as the web draws it (graphs, blocks and all), with the ones its buttons open: the app shows them in its own sheet.
   read: key => { if (!READ[key] || !D) return null; const page = open => { open(); return `<h2>${$("sheetTitle").textContent}</h2>${$("sheetBody").innerHTML}`; };
-    const pages = { [key]: page(() => openReading(key)) };
-    if (pages[key].includes('data-more="intensity"')) pages.intensity = page(() => openIntensity(key));
-    if (LESSONS[key]) pages.lesson = page(() => openLesson(key));
+    const pages = { [key]: page(() => openReading(key)) }, back = `<button type="button" class="learn-more" data-more="${key}">Back to ${BACK_TO[key]}</button>`;
+    if (pages[key].includes('data-more="intensity"')) pages.intensity = page(openIntensity) + back;
+    if (LESSONS[key]) pages.lesson = page(() => openLesson(key)) + back;
     $("sheet").hidden = true; return { first: key, pages }; },
   // The water quality pop-up as the web shows it once the live reports are in: its title and the sheet's HTML.
   // The ☰ menu's pages (About, Data & safety, Feedback), opened in the app's own panel with the web's words and forms.
