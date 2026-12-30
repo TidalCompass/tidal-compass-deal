@@ -29,9 +29,8 @@ button { font: inherit; color: inherit; }
 .beta { font-size: 12px; font-weight: 600; border: 1.5px solid var(--ink); border-radius: 8px; padding: 0 6px; margin-left: 4px; vertical-align: 2px; }
 .link { background: none; border: 0; padding: 10px 0; text-decoration: underline; font-size: 15px; cursor: pointer; }
 
-.place { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-.facts { display: flex; flex-direction: column; gap: 2px; font-size: 15px; color: var(--ink2); margin-top: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.facts b { color: var(--ink); }
+/* Location and weather on one row, so the 3D Forecast comes sooner (William, 30 Dec 2026) */
+.place-row { display: flex; gap: 16px; align-items: center; }
 .fact { display: inline; align-self: flex-end; background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; text-align: right;
  }
 .fact b, .gauge-btn { text-decoration: underline dotted #20243F99; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }   /* only the name is dotted, not the number (William) */
@@ -49,9 +48,8 @@ button { font: inherit; color: inherit; }
 .results small { font-size: 13px; color: var(--ink2); }
 /* The favourites star sits inside the location box, at its right end (William, 24 Dec 2026): the box's own thin line when off, solid orange
    when on (background yellow wasn't clear enough), the same as in the menu. The box reaches a little into the free space left of the weather, so names aren't cut shorter. */
-.search-row { position: relative; margin-right: -30px; z-index: 1; }
+.search-row { position: relative; flex: 1; min-width: 0; }
 .search-row .search { padding: 0 42px 0 10px; gap: 6px; }
-@media (max-width: 359px) { .search-row { margin-right: -20px; } }
 #favBtn { position: absolute; top: 0; right: 0; width: 44px; height: 44px; padding: 10px; border: 0; background: none; cursor: pointer; }
 #favBtn svg { width: 24px; height: 24px; display: block; fill: none; stroke: #20243F33; stroke-width: 1.5; stroke-linejoin: round; }
 #favBtn.on svg { fill: var(--fav); stroke: var(--fav); }
@@ -74,14 +72,12 @@ button { font: inherit; color: inherit; }
 .results .clear { justify-content: center; background: none; text-decoration: underline; }
 .results button:focus-visible, #finderBack:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 .wx { display: flex; align-items: center; gap: 8px; min-height: 44px; }
-button.wx { margin-left: auto; border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer; position: relative; }
+button.wx { flex: none; margin-left: auto; border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer; position: relative; }
 button.wx::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; border-bottom: 2px dotted #20243F99; }   /* one dotted line under the icon and the temperature (William, 30 Dec 2026) */
 button.wx:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 .wx-icon svg { width: 32px; height: 32px; display: block; }
 .air { font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.tide-curve { width: 100%; height: 28px; display: block; margin: 14px 0 6px; overflow: visible; }
-.turns { display: flex; flex-direction: column; gap: 2px; overflow: hidden; font-size: 15px; color: var(--ink2); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.turns b { color: var(--ink); }
+.tide-chart { display: block; width: 100%; height: auto; margin: 2px 0 14px; }   /* top of the Tide pop-up (William, 30 Dec 2026) */
 
 .daterow { display: flex; align-items: center; gap: 2px; margin: 14px 0 8px; }
 
@@ -120,7 +116,7 @@ button.wx:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px;
 @media (prefers-reduced-motion: reduce) { .load-icon { animation-duration: 3s; } }
 .tap-hint { font-size: 13px; color: var(--ink2); margin: 6px 0 0; }
 
-.gauge { display: flex; align-items: center; gap: 10px; margin: 16px 0; }
+.gauge { display: flex; align-items: center; gap: 10px; margin: 14px 0; }   /* under the date and time (William, 30 Dec 2026) */
 .gauge-label { font-weight: 600; font-size: 16px; white-space: nowrap; }
 .gauge-btn { font-weight: 600; }
 .gauge-track { cursor: pointer; flex: 1; height: 12px; border-radius: 6px; background: #20243F24; overflow: hidden; }
@@ -164,9 +160,7 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .primary { width: 100%; min-height: 48px; border: 0; border-radius: 12px; background: var(--ink); color: var(--ground) !important; font-weight: 600; font-size: 17px; margin-top: 10px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 @media (max-width: 380px) { .when { font-size: 16px; } .water { font-size: 14px; margin-right: 2px; } .icon { width: 40px; padding: 8px; } }
-@media (max-width: 380px) { .facts, .turns { font-size: 14px; } .air { font-size: 28px; } }
-.right .wx { justify-content: flex-end; }
-.right .facts { align-items: flex-end; text-align: right; }
+@media (max-width: 380px) { .air { font-size: 28px; } }
 .daterow { gap: 8px; }
 .nowbtn { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 0; background: var(--ink); color: var(--ground); font-weight: 600; font-size: 16px; cursor: pointer; white-space: nowrap; }
 .nowbtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
@@ -222,16 +216,10 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 .plan-card .nosurf { font-size: 16px; padding: 2px 0 8px; }
 .tline { display: block; background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; white-space: nowrap; }
 .dot, .strip > b:first-child, .strip > span:first-child > b:first-child { text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
-.turns .dot { text-decoration-color: #20243F99; text-underline-offset: 4px; }
 .share-btn { position: absolute; right: 10px; bottom: 10px; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 0; background: #FFFFFFCC; color: var(--ink); box-shadow: 0 1px 4px #20243F40; cursor: pointer; padding: 0; z-index: 2; }
 .scene .share-btn svg { position: static; inset: auto; width: 20px; height: 20px; margin-top: -2px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .share-img { display: block; width: 100%; border-radius: 12px; box-shadow: 0 2px 10px #20243F33; margin-bottom: 6px; }
 .share-dl { display: flex; align-items: center; justify-content: center; text-decoration: none; }
-.sky { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin: 16px 0 0; font-size: 15px; font-variant-numeric: tabular-nums; }
-.sky-half { display: flex; gap: 14px; align-items: center; }
-.sky-half.right { justify-content: flex-end; }
-.sky-i { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-.sky-i svg { width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .sheet-card .warn { border-left: 4px solid #E07B00; padding: 4px 0 4px 10px; background: #FFFFFF59; border-radius: 0 8px 8px 0; }
 /* Llançà's sailing boat rocks gently on the sea. */

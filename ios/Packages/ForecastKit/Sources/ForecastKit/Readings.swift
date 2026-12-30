@@ -160,6 +160,7 @@ public enum Readings {
         }
         func row(_ k: String, _ v: String, _ more: String? = nil) { out.append("@row \(k)\t\(v)" + (more.map { "\t" + $0 } ?? "")) }
         let snow = snowy(h)
+        if let x = today(f, now).compactMap(\.waterC).min() { row("Water temperature", deg(x), "water") }   // the day's coldest, as its own reading says
         // Chance of rain only when this hour is forecast dry: it's another model's figure and could contradict the rain itself.
         if let r = h.rainMm {
             row(snow ? "Snow" : "Rain", wet(h) || r > 0 ? "\(rainAmount(r))\(snow ? " (melted)" : "") in the hour"
@@ -170,12 +171,16 @@ public enum Readings {
         }
         if let x = h.cloudPct { row("Cloud cover", "\(Int(x.rounded()))%") }
         if let x = h.humidityPct { row("Humidity", "\(Int(x.rounded()))%") }
-        if let x = h.visibilityKm { row("Visibility", seeing(x), "vis") }
         if let x = h.pressureMb { row("Air pressure", Units.millibars(x), "pressure") }
         // The day's UV peak, as the main page used to show it, with this hour's figure in daylight (30 Dec 2026).
         if let peak = today(f, now).compactMap(\.uv).max() {
             row("UV index", (h.isDay != 0 ? h.uv.map { uvText($0) + ", " } ?? "" : "") + "day's peak \(uvText(peak))", "uv")
         }
+        // How far you can see and what light there is, read together (William, 30 Dec 2026).
+        let light = self.light(f, now, h, at)
+        if let l = light { out += ["### Visibility and light", l.text] }
+        if let x = h.visibilityKm { row("Visibility", seeing(x), "vis") }
+        if let l = light { row("Sun", l.sun); row("Moon", l.moon) }
         if next.count >= 3, let last = next.last, let lastWord = skyWord(last) {
             let end = Units.clock(last.t, in: f.zone), turn = next.first { wet($0) != wet(h) }, chance = next.compactMap(\.rainChance).max() ?? 0
             let first: String
@@ -199,6 +204,27 @@ public enum Readings {
         }
         out.append("@when Showers are hard to time exactly, and the weather on the coast can differ from a mile inland.")
         return out
+    }
+
+    /// Daylight, twilight, moonlight or dark at the time shown, with the day's sun and moon times (web lightRead).
+    static func light(_ f: Forecast, _ t: Date, _ h: HourlyConditions, _ at: String) -> (sun: String, moon: String, text: String)? {
+        guard let lat = f.lat, let lon = f.lon else { return nil }
+        let t0 = f.midnight(t), noon = t0.addingTimeInterval(12 * 3600), clock = { (d: Date) in Units.clock(d, in: f.zone) }
+        let s = Sky.sun(noon, lat: lat, lon: lon), tw = Sky.sun(noon, lat: lat, lon: lon, height: -6), m = Sky.moon(t0, lat: lat, lon: lon)
+        var moon = [("rises", m.rise), ("sets", m.set)].compactMap { x in x.1.map { (x.0, $0) } }.sorted { $0.1 < $1.1 }.map { "\($0.0) \(clock($0.1))" }.joined(separator: ", ")
+        if m.rise == nil { moon += m.set == nil ? "no rise or set" : ", no moonrise" } else if m.set == nil { moon += ", no moonset" }
+        let up = Sky.moonHeight(t, lat: lat, lon: lon), lit = Sky.moonLit(t), c = h.weatherCode ?? 3
+        let glow = up <= 0 ? "The moon isn't up, so there's no moonlight." : up < 5 || lit < 0.4 ? "The moon is up but gives very little light."
+            : c <= 1 ? (lit >= 0.9 ? "There's bright moonlight." : "There's some moonlight.")
+            : c == 2 ? "The moon is up, with some cloud that may cover it." : "The moon is up, but cloud is likely to hide it."   // same limits as rulebook G5
+        guard let rise = s.rise, let set = s.set else {   // no sunrise or sunset that day
+            return h.isDay == 1 ? ("up all day", moon, "It's **daylight** \(at).") : ("doesn't rise", moon, "It's **dark** \(at). \(glow)")
+        }
+        let sun = "rises \(clock(rise)), sets \(clock(set))"
+        if t >= rise && t < set { return (sun, moon, "It's **daylight** \(at), and the sun sets at **\(clock(set))**.") }
+        if t < rise, let a = tw.rise, t >= a { return (sun, moon, "It's **getting light** \(at): the sun rises at **\(clock(rise))**.") }
+        if t >= set, let b = tw.set, t < b { return (sun, moon, "The **light is fading** \(at): the sun set at **\(clock(set))**.") }
+        return (sun, moon, "It's **dark** \(at): the sun \(t < rise ? "rises" : "set") at **\(clock(t < rise ? rise : set))**. \(glow)")
     }
 
     static func vis(_ f: Forecast, _ now: Date, _ atNow: Bool = true) -> [String] {

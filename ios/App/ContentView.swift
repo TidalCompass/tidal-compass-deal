@@ -49,8 +49,8 @@ struct ContentView: View {
         ScrollView {
             if let f = store.forecast, f.hours.last.map({ $0.t > Date() }) ?? false {
                 VStack(alignment: .leading, spacing: 14) {
-                    // The top laid out as the web app (William, 27 Dec 2026): ☰ and logo, place and facts, Tidal Intensity,
-                    // sun and moon, then the date and time boxes.
+                    // The top laid out as the web app (William, 30 Dec 2026): ☰ and logo, place and weather, the date and time
+                    // boxes, then Tidal Intensity.
                     VStack(alignment: .leading, spacing: 0) {
                         TopBar {   // the page's tap-to-close fires first on the same tap, so a tap that just closed it doesn't reopen it
                             if Date().timeIntervalSince(menuClosedAt) > 0.4 { withAnimation(.easeOut(duration: 0.15)) { menuOpen.toggle() } }
@@ -76,24 +76,22 @@ struct ContentView: View {
                                 .background(.white.opacity(0.6), in: RoundedRectangle(cornerRadius: 10))
                                 .padding(.bottom, 10)
                         }
-                        // Follows the time you choose (27 Dec 2026: with 5 days open, Sunday's tide times must never show on Thursday).
                         let top = followNow ? Date() : shown
                         PlaceHeader(f: f, now: top, search: { picker = true }) { key in
                             reading = factReading(key, f)
                         }
-                        // Sun and moon on one line, above Tidal Intensity (William, 30 Dec 2026).
-                        SkyRow(f: f, shown: shown).padding(.top, 16)
+                        DateTimeRow(f: f, shown: shown, atNow: followNow, lastHour: lastHour(f), step: { step($0, f) }, pick: { timePicker = true }) {
+                            shown = Date(); followNow = true
+                        }
+                        .padding(.top, 14)
+                        // Under the date and time (William, 30 Dec 2026).
                         if f.bigTide ?? true {   // a tide of a few centimetres has no strong springs or weak neaps to speak of
                             IntensityRow(f: f, shown: shown) {
                                 reading = Reading(title: Readings.dayWord(shown, f) + " Tidal Intensity", when: DateTimeRow.day(shown, f.zone) + " at " + f.name,
                                                   paragraphs: Readings.lead(Readings.intensity(shown, f)))
                             }
-                            .padding(.vertical, 16)
+                            .padding(.top, 14)
                         }
-                        DateTimeRow(f: f, shown: shown, atNow: followNow, lastHour: lastHour(f), step: { step($0, f) }, pick: { timePicker = true }) {
-                            shown = Date(); followNow = true
-                        }
-                        .padding(.top, (f.bigTide ?? true) ? 0 : 14)   // Tidal Intensity already leaves 16 below it
                     }
                     // The 3D scene, its map, Sea State Overview and Risk Awareness are the bundled web app's own, so they match
                     // the web exactly (William, 27 Dec 2026: "identical to the web app"); the page reports its height. The
@@ -104,7 +102,7 @@ struct ContentView: View {
                         .overlay(alignment: .top) {
                             SceneWebView(beach: f.beach, shown: followNow ? nil : shown, forecast: f) { key in
                                 explain = Explain(rawValue: key)
-                            } onRead: { reading = $0 } onWater: { water = true } onHeight: { pageHeight = $0 }
+                            } onRead: { var r = $0; r.forecast = f; reading = r } onWater: { water = true } onHeight: { pageHeight = $0 }
                             .id(f.beach)
                             // While the ☰ menu is open, a clear layer over the scene catches the tap (the web view
                             // would take it otherwise) and closes the menu.
