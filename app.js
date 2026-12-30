@@ -618,7 +618,9 @@ const seaState = (h, st) => { if (!h || h.k == null) return null;
 // Sea colours from the horizon to the shallows (deep blue, turquoise, pale aqua), calm to rough: deeper, then greyer.
 const WATER = [["#2C7DB5", "#33B8C6", "#9BE6D6"], ["#2A72A8", "#2EA9BC", "#86DACF"], ["#24659A", "#2896AE", "#72C9C4"], ["#215A8A", "#25869E", "#62B6B6"], ["#3E5D73", "#4F8494", "#86A9AC"]];
 
-const streamHTML = (st, T) => !st ? "<b>Streams</b> <span>–</span>" : `<b>Streams</b> <span>flowing ${sAbbr(st.north)} · slack in ${until(st.turn - T)}, then ${sAbbr(!st.north)}</span>`;
+const streamHTML = (st, T) => !st ? "<b>Streams</b> <span>–</span>"
+  // Around the turn the strip says slack water, the same as the Sea State Overview and the pop-up (30 Dec 2026).
+  : streamStage(st, T) === 0 ? `<b>Streams</b> <span>slack water now, then ${sAbbr(st.turn - T < slackHalf(T) ? !st.north : st.north)}</span>` : `<b>Streams</b> <span>flowing ${sAbbr(st.north)} · slack in ${until(st.turn - T)}, then ${sAbbr(!st.north)}</span>`;
 // Tide box: rising or falling, time to the next high or low, and how far the sea will rise or fall by then (Met Office levels).
 const tideHTML = (td, T) => { if (!td) return "<b>Tide</b> <span>–</span>";
   const now = levelAt(T), dh = now != null && td.next.h != null ? Math.abs(td.next.h - now) : null;
