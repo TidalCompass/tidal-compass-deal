@@ -321,7 +321,7 @@ struct ContentView: View {
         return VStack(spacing: 10) {
             if let s = f.stream(at: shown) {
                 box(Theme.stream, Theme.navy, "Streams", explain: .streams,
-                    "flowing \(f.streamDirection(s))" + (f.streamStage(at: shown).map { $0 == .slack ? " · slack water" : ", \($0.words)" } ?? "") + " · slack in \(Units.duration(s.slackAt.timeIntervalSince(shown)))")   // never a speed (rulebook P15)
+                    "flowing \(f.streamDirection(s))" + (f.streamStage(at: shown).map { $0 == .slack ? " · slack water" : ", \($0.words)" } ?? "") + (f.streamStage(at: shown) == .slack ? "" : " · slack in \(Units.duration(s.slackAt.timeIntervalSince(shown)))"))   // never a speed (rulebook P15)
             }
             // Wind and Swell: two round badges the same size and text style, each with an arrowhead the way it travels
             // (William, 21 Dec 2026). Tap to explain the numbers.

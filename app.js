@@ -292,7 +292,12 @@ const moUrl = (v, t) => (WAVES.includes(v) ? WAV + v : MO + (v === "vo" ? BEACH.
 const C = { ink: "#20243F", sand: "#E9C686", stream: "#9FE4FF", swell: "#0C285A", tide: "#FFFFFF", wind: "#FFD700", accent: "#12459C" };
 const num = v => (typeof v === "number" && isFinite(v) ? v : null);
 // The largest waves against an adult standing in the water (same scale as the "what you should see" text).
-const bodyHigh = x => x < 0.3 ? "ankle high at most" : x < 0.6 ? "about knee high" : "about waist high";
+// Wave height against an adult's body, ONE scale everywhere, read off the Swell badge's largest figure in feet so words and badge
+// always agree (William, 30 Dec 2026: "knee-high, waist-high etc"; rulebook change log).
+const waveFt = x => Math.max(1, Math.ceil(x * 3.28084 - 0.16));
+const BODY = ["", "ankle-high", "knee-high", "waist-high", "chest-high", "shoulder-high", "head-high"];
+const bodyWord = x => BODY[waveFt(x)] ?? (waveFt(x) < 10 ? "overhead" : "well overhead");
+const bodyHigh = x => waveFt(x) === 1 ? "ankle-high at most" : waveFt(x) > 6 ? bodyWord(x) : "about " + bodyWord(x);
 // Old comparison links (?swell=A/B/C, ?v=) quietly go back to the plain address.
 { const q = new URLSearchParams(location.search); if (q.has("swell") || q.has("v")) { q.delete("swell"); q.delete("v"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } }
 const $ = id => document.getElementById(id);
@@ -613,7 +618,9 @@ const seaState = (h, st) => { if (!h || h.k == null) return null;
 // Sea colours from the horizon to the shallows (deep blue, turquoise, pale aqua), calm to rough: deeper, then greyer.
 const WATER = [["#2C7DB5", "#33B8C6", "#9BE6D6"], ["#2A72A8", "#2EA9BC", "#86DACF"], ["#24659A", "#2896AE", "#72C9C4"], ["#215A8A", "#25869E", "#62B6B6"], ["#3E5D73", "#4F8494", "#86A9AC"]];
 
-const streamHTML = (st, T) => !st ? "<b>Streams</b> <span>–</span>" : `<b>Streams</b> <span>flowing ${sAbbr(st.north)} · slack in ${until(st.turn - T)}, then ${sAbbr(!st.north)}</span>`;
+const streamHTML = (st, T) => !st ? "<b>Streams</b> <span>–</span>"
+  // Around the turn the strip says slack water, the same as the Sea State Overview and the pop-up (30 Dec 2026).
+  : streamStage(st, T) === 0 ? `<b>Streams</b> <span>slack water now, then ${sAbbr(st.turn - T < slackHalf(T) ? !st.north : st.north)}</span>` : `<b>Streams</b> <span>flowing ${sAbbr(st.north)} · slack in ${until(st.turn - T)}, then ${sAbbr(!st.north)}</span>`;
 // Tide box: rising or falling, time to the next high or low, and how far the sea will rise or fall by then (Met Office levels).
 const tideHTML = (td, T) => { if (!td) return "<b>Tide</b> <span>–</span>";
   const now = levelAt(T), dh = now != null && td.next.h != null ? Math.abs(td.next.h - now) : null;
@@ -2241,7 +2248,7 @@ function planAt(a, T) {
     // Surfing (William, 24 Dec 2026), every beach: surfers go looking for waves, so waves are an i up to 1.8m and a warning over it.
     if (x != null) { const xr = Math.round(x * 10) / 10;
       if (xr > 1.8) add(2, `Waves up to ${metres(x)}: overhead, powerful waves and stronger rip currents`);
-      else add(0, `Waves up to ${metres(x)}: ${xr < 0.5 ? "ankle or knee high" : xr <= 1.0 ? "up to waist high" : "up to about head high"}`, "i"); }
+      else add(0, `Waves up to ${metres(x)}: ${bodyHigh(x)}`, "i"); }
     // Wind by Beaufort force of the average wind: offshore F3 i, F4+ warning; onshore and cross-shore F3-F5 i, F6+ warning.
     const F = bft(hr.k);
     if (rel === "offshore") { if (F >= 4) add(1, `Offshore wind, F${F}: hard to paddle into waves, and it blows you out`); else if (F === 3) add(0, "Offshore wind, F3: cleaner waves, and it pushes you away from the beach", "i"); }
@@ -2431,48 +2438,25 @@ function renderWarn(T, card) {
     + (act === "kite" ? KITE_NOTE : "")
     + `<p class="disc">We never recommend doing something or not doing it. Conditions that are easy for one person can be challenging for someone else, depending on your <b>experience and skill</b>, <b>risk tolerance</b>, <b>fitness</b> and the <b>quality of your equipment</b>. Always look at the sea yourself.</p><p class="draft">Draft warnings for the beta.</p>`;
 }
-// ---------- Sea State Overview (William, 24 Dec 2026) ----------
-// Under the map, above Risk Awareness: plain sentences on what the sea is doing at the time shown, in his order (tide, streams,
-// wind, swell), then anything notable: the stream against the wind or the swell. Facts only, no advice; no stream speeds (P15);
-// wind in knots (P16); waves "up to" the largest. Wind against swell isn't notable in itself (usually a clean offshore wind).
+// ---------- Sea State Overview (William, 24 Dec 2026; template 30 Dec 2026) ----------
+// ONE TEMPLATE for every beach and hour (William, 30 Dec 2026): a bold headline on the tide, then streams (they belong to the
+// tide), swell in body heights, wind strength in Beaufort words, wind direction. No streams at the beach: no streams sentence.
+// The stream against the wind or the swell is said inside the wind or swell sentence. Facts only, no advice; no numbers, times or
+// stream speeds (P15).
 function seaOverview(T) {
-  // A quick overview in two or three short everyday sentences, like a coach on the beach (William, 24 Dec 2026): no box,
-  // no labels, no numbers or times (the picture has those). Facts only, never advice.
-  const hr = hourAt(T); if (!hr) return "";
-  const st = BEACH.streams ? streamAt(T) : null, td = tideAt(T), out = [];
-  const F = hr.k != null ? bft(hr.k) : null, xr = hr.x != null ? Math.round(hr.x * 10) / 10 : null;
-  const calm = F != null && F <= 2 && xr != null && xr < 0.3;
-  // Tide and stream in one sentence.
-  const tide = td && BEACH.bigTide ? (td.next.t - T < 40 * 60000 ? `the tide's nearly ${td.rising ? "in" : "out"}` : `the tide's ${td.rising ? "coming in" : "going out"}`) : null;
-  let stream = null;
+  const hr = hourAt(T), st = BEACH.streams ? streamAt(T) : null, td = tideAt(T), out = [];
+  const tide = !td ? "" : !BEACH.bigTide ? "There's hardly any tide here" : td.next.t - T < 40 * 60000 ? `The tide's nearly ${td.rising ? "in" : "out"}` : `The tide's ${td.rising ? "coming in" : "going out"}`;
   if (st) { const g = streamStage(st, T), d = sDir(st.north);
-    stream = g === 0 ? "the stream has almost stopped" : g === 1 ? `the stream is running ${d} along the beach, getting stronger` : g === 2 ? `the stream is running strongly ${d} along the beach` : `the stream is running ${d} along the beach, easing off`; }
-  const cap = t => t[0].toUpperCase() + t.slice(1);
-  if (tide && stream) out.push(`${cap(tide)} and ${stream}.`); else if (tide || stream) out.push(`${cap(tide || stream)}.`);
-  else if (td && !BEACH.bigTide) out.push("There's hardly any tide here.");
-  // Wind and waves in one sentence.
-  let wind = null;
-  if (F != null) { if (F <= 1) wind = "barely a breath of wind";   // Beaufort calm or light air
-    else { const word = F === 12 ? "hurricane-force wind" : "a " + BFT_NAME[F];
-      const off = hr.from != null ? Math.abs(((hr.from - BEACH_FACES + 540) % 360) - 180) : 90, rel = off <= 50 ? "onshore" : off >= 112 ? "offshore" : "cross";
-      const wx = hr.from != null ? Math.cos((hr.from - ROT) * Math.PI / 180) : 0, sx = st ? (st.north ? -1 : 1) : 0;
-      wind = `${word} ${rel === "onshore" ? "blowing onto the beach" : rel === "offshore" ? "blowing off the land" : st && st.v >= 0.2 && wx * sx > 0 ? "blowing the same way" : "blowing along the beach"}`; } }
-  let waves = null, sets = false;
-  if (xr != null) { const long = hr.p != null && hr.p >= 12 && xr >= 0.5;
-    // Size words follow the Swell badge's largest figure in feet; the direction is the arrow's (William, 30 Dec 2026).
-    const ft = Math.max(1, Math.ceil(hr.x * 3.28084 - 0.16)), away = hr.d != null ? Math.abs(((hr.d - BEACH_FACES + 540) % 360) - 180) : 0;
-    const way = away <= 65 ? "rolling in" : away < 115 ? "running along the beach" : "heading out to sea";
-    waves = xr < 0.3 ? "barely a ripple on the water" : `${[ft <= 2 ? "small" : ft <= 4 ? "" : ft <= 6 ? "big" : "very big", long ? "powerful" : ""].filter(Boolean).join(", ")} waves ${way}`.trim(); sets = long; }
-  if (calm) out.push(`There's ${wind === "barely a breath of wind" ? "barely a breath of wind and " : ""}barely a ripple on the water.`.replace("and barely a ripple", "and hardly a ripple"));
-  else { if (wind) out.push(`There's ${wind}.`); if (sets) out.push("There are quiet spells between the sets."); }   // the waves are the headline
-  // Anything notable, said just as simply.
-  const hits = st ? collisions(hr, st) : [], wvs = hits.some(h => h[0] === "wind" && h[1] === "stream") || (st && isWindOverTide(hr, st)), svs = hits.some(h => h[0] === "swell" && h[1] === "stream");
-  if (wvs && svs) out.push("The wind and the waves are both up against the stream, which makes the sea choppy and the waves steeper.");
-  else if (wvs) out.push("The wind is blowing against the stream, which makes the sea choppy.");
-  else if (svs) out.push("The waves are running against the stream, which makes them steeper.");
-  // One bold line for the sea, then the rest in a sentence or two (William, 30 Dec 2026).
-  const big = calm ? "A quiet sea" : waves ? cap(waves) : "";
-  return (big ? `<p class="big">${big}</p>` : "") + (out.length ? `<p>${out.join(" ")}</p>` : "");
+    out.push(g === 0 ? "It's slack water, so the streams have almost stopped." : `The streams are flowing ${d} ${g === 1 ? "and speeding up" : g === 2 ? "at max speed" : "and slowing down"}.`); }
+  const hits = st && hr ? collisions(hr, st) : [], windV = hits.some(h => h[0] === "wind" && h[1] === "stream") || (st && isWindOverTide(hr, st)), swellV = hits.some(h => h[0] === "swell" && h[1] === "stream");
+  if (hr?.x != null) { const ft = waveFt(hr.x), long = hr.p != null && hr.p >= 12 && hr.x >= 0.5;
+    out.push(`The swell is ${long ? "powerful and " : ""}${ft === 1 ? "ankle-high at most" : bodyWord(hr.x)}${swellV ? ", and steeper because it's running against the streams" : ""}.`); }
+  if (hr?.k != null) { const F = bft(hr.k);
+    if (F === 0) out.push("The wind is calm.");
+    else { const off = hr.from != null ? Math.abs(((hr.from - BEACH_FACES + 540) % 360) - 180) : null, cross = off > 50 && off < 112;
+      out.push(`There's ${F === 1 ? "light air" : F === 12 ? "hurricane-force wind" : "a " + BFT_NAME[F]}` + (off == null ? "" : `, blowing ${off <= 50 ? "onto the beach" : cross ? "along the beach" : "off the land"}` +
+        (windV ? `${cross ? "" : " and"} against the streams, which makes the sea choppy` : "")) + "."); } }
+  return (tide ? `<p class="big">${tide}</p>` : "") + (out.length ? `<p>${out.join(" ")}</p>` : "");
 }
 function renderPlan(T) {
   $("actChips").innerHTML = Object.entries(ACTS).map(([k, n]) => `<button type="button" class="chip${k === act ? " on" : ""}" data-act="${k}" aria-pressed="${k === act}">${n}</button>`).join("");
@@ -2911,7 +2895,7 @@ function lookFor(T) {
   if (k != null) { const s = k < 6 ? "a glassy, mirror-like sea" : k < 12 ? "small ripples, with no foam" : k < 20 ? "small wavelets with glassy crests, and maybe the odd white horse further out"
       : k < 29 ? "small waves with some white horses (whitecaps)" : k < 39 ? "lots of white horses and some spray" : k < 50 ? "bigger waves with white foam crests everywhere and spray off the tops" : "foam blowing across the sea in streaks";
     out.push(`<h3>Wind</h3><p>With ${kn(k)}kn from the ${compassName(hr.from)} you'd expect <b>${s}</b>. More white horses than that means the wind is stronger than forecast; fewer means it's lighter.</p>`); }
-  if (hr?.x != null) out.push(`<h3>Waves</h3><p>The biggest waves should be up to <b>${metres(hr.x)}</b>: ${hr.x < 0.3 ? "ankle-high at most" : hr.x < 0.6 ? "about knee-high" : hr.x < 1 ? "about waist-high" : hr.x < 1.5 ? "about chest-high" : "head-high or more"} on an adult. Watch a few minutes, as the big ones come in sets.${hr.p != null ? ` Count the seconds between waves breaking: about <b>${Math.round(hr.p)}s</b> is forecast.` : ""}</p>`);
+  if (hr?.x != null) out.push(`<h3>Waves</h3><p>The biggest waves should be up to <b>${metres(hr.x)}</b>: ${bodyHigh(hr.x)} on an adult. Watch a few minutes, as the big ones come in sets.${hr.p != null ? ` Count the seconds between waves breaking: about <b>${Math.round(hr.p)}s</b> is forecast.` : ""}</p>`);
   if (st) out.push(`<h3>Tidal stream</h3><p>You usually can't see the stream itself. ${st.v < 0.15 ? "It's near <b>slack water</b> now, so there should be little sign of it." : `It should be running <b>${sDir(st.north)}</b> (to your ${st.north ? "left" : "right"} as you look out to sea).`} Look for buoys and moored boats lying to it, water piling up on one side of ${BEACH.key === "deal" ? "the pier legs" : "groynes, posts or rocks"}, and seaweed or foam drifting along the shore.${st.v >= 0.4 && hr?.k != null && hr.k >= 8 ? " Where the wind blows against the stream, the waves get shorter and steeper: wind over tide." : ""}</p>`);
   if (td) out.push(`<h3>Tide</h3><p>The tide is <b>${td.rising ? "rising" : "falling"}</b>, ${td.rising ? "high" : "low"} at <b>${clock(td.next.t)}</b>. Pick a stone or mark at the water's edge and check it again in 10 minutes. ${td.rising ? "The dark wet strip above the waves will be covered as the water comes up." : "A wet strip will appear above the water as it drops."}</p>`);
   return out.join("");
