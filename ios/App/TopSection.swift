@@ -110,7 +110,6 @@ struct PlaceHeader: View {
                 factRow("Water Temp", "water", f.coldestWater(on: now).map(Units.celsius))
                 // UV Index and Air Pressure are in the Weather pop-up (William, 30 Dec 2026).
                 factRow("Visibility", "vis", hn?.visibilityKm.map { Readings.seeing($0).replacingOccurrences(of: " miles", with: "mi") })
-                SkyLines(f: f, shown: now, narrow: narrow).padding(.top, 3)
             }
             .fixedSize(horizontal: true, vertical: false)
         }
@@ -218,20 +217,20 @@ struct IntensityRow: View {
     static func mix(_ t: Double) -> Color { IntensityColours.mix(t) }
 }
 
-/// Under Visibility: sunrise and sunset, then moonrise and moonset in time order on the line below (web .sky; William, 30 Dec 2026).
-struct SkyLines: View {
+/// Sunrise and sunset on the left, moonrise and moonset on the right in time order (web .sky).
+struct SkyRow: View {
     let f: Forecast
     let shown: Date
-    let narrow: Bool
     var body: some View {
         if let lat = f.lat, let lon = f.lon {
             let t0 = f.midnight(shown), s = Sky.sun(t0.addingTimeInterval(12 * 3600), lat: lat, lon: lon), m = Sky.moon(t0, lat: lat, lon: lon)
             let moon = [("moonrise", m.rise, "Moonrise"), ("moonset", m.set, "Moonset")].sorted { ($0.1 ?? .distantFuture) < ($1.1 ?? .distantFuture) }
-            Grid(alignment: .leading, horizontalSpacing: narrow ? 8 : 12, verticalSpacing: 3) {
-                GridRow { item("sunrise", s.rise, "Sunrise"); item("sunset", s.set, "Sunset") }
-                GridRow { ForEach(moon, id: \.0) { item($0.0, $0.1, $0.2) } }
+            HStack(spacing: 14) {
+                item("sunrise", s.rise, "Sunrise"); item("sunset", s.set, "Sunset")
+                Spacer(minLength: 8)
+                ForEach(moon, id: \.0) { item($0.0, $0.1, $0.2) }
             }
-            .font(.system(size: narrow ? 14 : 15)).monospacedDigit()
+            .font(.system(size: 15)).monospacedDigit()
         }
     }
     private func item(_ symbol: String, _ t: Date?, _ label: String) -> some View {
