@@ -4,7 +4,7 @@ import ForecastKit
 
 // The top of the forecast screen, laid out like the web app (William, 27 Dec 2026: "the layout at the top of the app is
 // completely different to the web app, which is the one I want"). Sizes and colours follow style.css:
-// .top, .place, .search-row, .tide-curve, .turns, .wx, .facts, .gauge, .sky and .daterow.
+// .top, .search-row, .wx, .daterow and .gauge.
 
 /// Dotted underline under an element's name only, never the number (William, 20 Dec 2026).
 struct DottedName: View {
@@ -18,18 +18,19 @@ struct DottedName: View {
     struct Line: Shape { func path(in r: CGRect) -> Path { Path { p in p.move(to: CGPoint(x: 0, y: r.midY)); p.addLine(to: CGPoint(x: r.maxX, y: r.midY)) } } }
 }
 
-/// ☰ left, Tide School logo right (web .top).
+/// The location box, then ☰ at the right; no logo (web .top; William, 30 Dec 2026).
 struct TopBar: View {
+    let f: Forecast
+    let search: () -> Void
     let menu: () -> Void
     var body: some View {
-        HStack {
+        HStack(spacing: 8) {
+            PlaceBox(f: f, search: search)
             Button(action: menu) {
                 Image(systemName: "line.3.horizontal").font(.system(size: 22, weight: .semibold)).frame(width: 44, height: 44)
             }
-            .padding(.leading, -10)
+            .padding(.trailing, -10)
             .accessibilityLabel("Menu")
-            Spacer()
-            Image("Logo").resizable().frame(width: 44, height: 44).clipShape(Circle()).accessibilityLabel("Tide School")
         }
     }
 }
@@ -52,187 +53,61 @@ enum Favourites {
     }
 }
 
-/// Left half: the location box with its star, the tide curve, then the day's highs and lows. Right half: weather icon and
-/// air temperature, then Water Temp, UV Index, Air Pressure and Visibility, each tappable (web .place).
-struct PlaceHeader: View {
+/// The location box with its star (web .search-row).
+struct PlaceBox: View {
     let f: Forecast
-    let now: Date
     let search: () -> Void
-    let fact: (String) -> Void
     @State private var fav = false
-    private var narrow: Bool { UIScreen.main.bounds.width < 380 }   // web: 14px facts on phones under 380px wide
 
     var body: some View {
-        let hn = f.conditions(at: now)
-        HStack(alignment: .top, spacing: 16) {
-            VStack(alignment: .leading, spacing: 0) {
-                ZStack(alignment: .trailing) {
-                    Button(action: search) {
-                        HStack(spacing: 6) {
-                            Image(systemName: "magnifyingglass").font(.system(size: 18, weight: .semibold)).foregroundStyle(Theme.ink2)
-                            Text(f.name).font(.system(size: 17, weight: .semibold)).lineLimit(1).truncationMode(.tail)
-                            Spacer(minLength: 0)
-                        }
-                        .padding(.leading, 12).padding(.trailing, 42)
-                        .frame(minHeight: 44)
-                        .background(Theme.boxFill, in: Capsule())
-                        .overlay(Capsule().stroke(Theme.boxLine, lineWidth: 1.5))
-                    }
-                    .accessibilityLabel("Location: \(f.name). Search for a beach")
-                    Button { fav = Favourites.toggle(f.beach) } label: {
-                        Image(systemName: fav ? "star.fill" : "star").font(.system(size: 20))
-                            .foregroundStyle(fav ? Theme.fav : Theme.boxLine).frame(width: 44, height: 44)
-                    }
-                    .accessibilityLabel("\(f.name): favourite").accessibilityAddTraits(fav ? .isSelected : [])
+        ZStack(alignment: .trailing) {
+            Button(action: search) {
+                HStack(spacing: 6) {
+                    Image(systemName: "magnifyingglass").font(.system(size: 18, weight: .semibold)).foregroundStyle(Theme.ink2)
+                    Text(f.name).font(.system(size: 17, weight: .semibold)).lineLimit(1).truncationMode(.tail)
+                    Spacer(minLength: 0)
                 }
-                .padding(.trailing, -30)   // reaches a little into the free space left of the weather, as on the web
-                .zIndex(1)
-                TideCurve(f: f, now: now).frame(height: 28).padding(.top, 14).padding(.bottom, 6)
-                TideLines(f: f, now: now)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            VStack(alignment: .trailing, spacing: 2) {
-                HStack(spacing: 8) {
-                    WeatherIcon(h: hn)
-                    Text(hn?.airC.map(Units.celsius) ?? "–").font(.system(size: 32, weight: .bold)).monospacedDigit()
-                }
+                .padding(.leading, 12).padding(.trailing, 42)
                 .frame(minHeight: 44)
-                .padding(.bottom, 4)
-                let today = f.hours.filter { f.dayKey($0.t) == f.dayKey(now) }
-                factRow("Water Temp", "water", f.coldestWater(on: now).map(Units.celsius))
-                factRow("UV Index", "uv", today.compactMap(\.uv).max().map(Readings.uvText))
-                factRow("Air Pressure", "pressure", hn?.pressureMb.map(Units.millibars))
-                factRow("Visibility", "vis", hn?.visibilityKm.map { Readings.seeing($0).replacingOccurrences(of: " miles", with: "mi") })
+                .background(Theme.boxFill, in: Capsule())
+                .overlay(Capsule().stroke(Theme.boxLine, lineWidth: 1.5))
             }
-            .fixedSize(horizontal: true, vertical: false)
+            .accessibilityLabel("Location: \(f.name). Search for a beach")
+            Button { fav = Favourites.toggle(f.beach) } label: {
+                Image(systemName: fav ? "star.fill" : "star").font(.system(size: 20))
+                    .foregroundStyle(fav ? Theme.fav : Theme.boxLine).frame(width: 44, height: 44)
+            }
+            .accessibilityLabel("\(f.name): favourite").accessibilityAddTraits(fav ? .isSelected : [])
         }
         .onAppear { fav = Favourites.has(f.beach) }
         .onChange(of: f.beach) { _, k in fav = Favourites.has(k) }
     }
-
-    private func factRow(_ name: String, _ key: String, _ value: String?) -> some View {
-        Button { fact(key) } label: {
-            HStack(spacing: 4) {
-                DottedName(text: name + ":")
-                Text(value ?? "–").foregroundStyle(Theme.ink2).monospacedDigit()
-            }
-            .font(.system(size: narrow ? 14 : 15)).lineLimit(1).padding(.vertical, 2)
-        }
-        .buttonStyle(.plain)
-    }
 }
 
-/// "High 01:01 (6.4m) · 13:22 (6.5m)" then "Low …": today's turns in clock order. Heights always shown (William): in
-/// brackets if they fit, else "01:01 6.4m", shrinking a little before anything is dropped (web .turns).
-struct TideLines: View {
+/// Weather icon and temperature beside the Sea State Overview title (web .wx): one dotted line under both, tap for the
+/// hour's weather, with the water temperature, visibility, sun and moon (William, 30 Dec 2026).
+struct WeatherButton: View {
     let f: Forecast
     let now: Date
-    var body: some View {
-        let day = f.tides(on: now)
-        ViewThatFits(in: .horizontal) {
-            lines(day, brackets: true)
-            lines(day, brackets: false)
-        }
-        .font(.system(size: 15)).monospacedDigit()
-    }
-    private func lines(_ day: [TideTurn], brackets: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            line("High", day.filter { $0.type == .high }, brackets)
-            line("Low", day.filter { $0.type == .low }, brackets)
-        }
-        .lineLimit(1).minimumScaleFactor(brackets ? 1 : 0.7)
-    }
-    private func line(_ label: String, _ ts: [TideTurn], _ brackets: Bool) -> some View {
-        let s = ts.prefix(2).map { Units.clock($0.t, in: f.zone) + (brackets ? " (\(Units.metres($0.heightM)))" : " " + Units.metres($0.heightM)) }.joined(separator: " · ")
-        return (Text(label).bold().foregroundStyle(Theme.navy) + Text(" " + (s.isEmpty ? "–" : s)).foregroundStyle(Theme.ink2))
-    }
-}
-
-/// The moon as seen from the UK: lit on the right while waxing, on the left while waning (web moonSVG).
-struct MoonIcon: View {
-    let age: Double
-    var body: some View {
-        Canvas { ctx, size in
-            let r = min(size.width, size.height) / 2, cx = size.width / 2, cy = size.height / 2
-            let p = age / Sky.synodic, k = cos(2 * .pi * p), wax = p < 0.5
-            let disk = Path(ellipseIn: CGRect(x: cx - r, y: cy - r, width: 2 * r, height: 2 * r))
-            ctx.fill(disk, with: .color(Theme.navy))
-            var lit = Path()
-            let steps = 40
-            for i in 0...steps {   // the limb, top to bottom
-                let a = -Double.pi / 2 + .pi * Double(i) / Double(steps)
-                let pt = CGPoint(x: cx + (wax ? 1 : -1) * r * cos(a), y: cy + r * sin(a))
-                i == 0 ? lit.move(to: pt) : lit.addLine(to: pt)
-            }
-            for i in stride(from: steps, through: 0, by: -1) {   // the terminator, back up
-                let a = -Double.pi / 2 + .pi * Double(i) / Double(steps)
-                lit.addLine(to: CGPoint(x: cx + (wax ? 1 : -1) * k * r * cos(a), y: cy + r * sin(a)))
-            }
-            lit.closeSubpath()
-            ctx.fill(lit, with: .color(Color(red: 1, green: 0xF6 / 255, blue: 0xD5 / 255)))
-            ctx.stroke(disk.insetBy(r * 0.04), with: .color(Theme.navy), lineWidth: max(1, r * 0.09))
-        }
-        .accessibilityLabel(Sky.moonName(age))
-    }
-}
-private extension Path { func insetBy(_ d: CGFloat) -> Path { Path(ellipseIn: boundingRect.insetBy(dx: d, dy: d)) } }
-
-/// Moon icon, "Today's Tidal Intensity" (dotted, tappable) and a calm red bar from the tidal coefficient, no number (web .gauge).
-struct IntensityRow: View {
-    let f: Forecast
-    let shown: Date
     let open: () -> Void
+
     var body: some View {
-        let cf = f.coefficient(on: shown), x = cf.map { max(0, min(1, (Double($0) - 20) / 100)) } ?? 0
+        let hn = f.conditions(at: now)
         Button(action: open) {
-            HStack(spacing: 10) {
-                HStack(spacing: 6) {
-                    MoonIcon(age: Sky.moonAge(shown)).frame(width: 15, height: 15)
-                    DottedName(text: Readings.dayWord(shown, f) + " Tidal Intensity").font(.system(size: 16, weight: .semibold))
-                }
-                .lineLimit(1).fixedSize()
-                GeometryReader { g in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Theme.navy.opacity(0x24 / 255.0))
-                        if cf != nil {
-                            Capsule().fill(LinearGradient(colors: [Self.from, Self.mix(x)], startPoint: .leading, endPoint: .trailing))
-                                .frame(width: g.size.width * max(0.04, x))
-                        }
-                    }
-                }
-                .frame(height: 12)
+            HStack(spacing: 8) {
+                WeatherIcon(h: hn)
+                Text(hn?.airC.map(Units.celsius) ?? "–").font(.system(size: 26, weight: .bold)).monospacedDigit()
             }
+            .frame(minHeight: 44)
+            .overlay(alignment: .bottom) {
+                DottedName.Line().stroke(Theme.navy.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [1.5, 2.5])).frame(height: 1.5)
+            }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(cf.map { "Today's tidal intensity: coefficient \($0) of 120" } ?? "Today's tidal intensity: not known yet")
-    }
-    static let from = IntensityColours.from
-    static func mix(_ t: Double) -> Color { IntensityColours.mix(t) }
-}
-
-/// Sunrise and sunset on the left, moonrise and moonset on the right in time order (web .sky).
-struct SkyRow: View {
-    let f: Forecast
-    let shown: Date
-    var body: some View {
-        if let lat = f.lat, let lon = f.lon {
-            let t0 = f.midnight(shown), s = Sky.sun(t0.addingTimeInterval(12 * 3600), lat: lat, lon: lon), m = Sky.moon(t0, lat: lat, lon: lon)
-            let moon = [("moonrise", m.rise, "Moonrise"), ("moonset", m.set, "Moonset")].sorted { ($0.1 ?? .distantFuture) < ($1.1 ?? .distantFuture) }
-            HStack(spacing: 14) {
-                item("sunrise", s.rise, "Sunrise"); item("sunset", s.set, "Sunset")
-                Spacer(minLength: 8)
-                ForEach(moon, id: \.0) { item($0.0, $0.1, $0.2) }
-            }
-            .font(.system(size: 15)).monospacedDigit()
-        }
-    }
-    private func item(_ symbol: String, _ t: Date?, _ label: String) -> some View {
-        HStack(spacing: 4) {
-            Image(systemName: symbol).font(.system(size: 18, weight: .regular))
-            Text(t.map { Units.clock($0, in: f.zone) } ?? "–")
-        }
-        .lineLimit(1).fixedSize()
-        .accessibilityElement(children: .ignore).accessibilityLabel("\(label) \(t.map { Units.clock($0, in: f.zone) } ?? "not today")")
+        .accessibilityLabel("Weather: \(Readings.skyWord(hn) ?? "no forecast")\(hn?.airC.map { ", " + Units.celsius($0) } ?? "")")
+        .accessibilityHint("Opens the detailed weather")
+        .fixedSize(horizontal: true, vertical: false)
     }
 }
 
@@ -348,13 +223,13 @@ struct Reading: Identifiable {
     let when: String
     let paragraphs: [String]
     var caveat: String? = nil
-    /// "Learn more about wind" and the lesson it opens (web openLesson).
-    var learn: String? = nil
-    var lesson: [String: Any]? = nil
+    /// The Weather pop-up: opens the reading behind a dotted row name, and the way back from it.
+    var more: ((String) -> Reading)? = nil
+    var back: (() -> Reading)? = nil
 }
 
 extension Reading {
-    /// A pop-up from the web app (tcApp.read / tcApp.water): its HTML turned into ReadingView's paragraphs, keeping the web's
+    /// A pop-up from the web app (tcApp.water): its HTML turned into ReadingView's paragraphs, keeping the web's
     /// styles: "### " heading, "@lead " the larger key point, "@when " small grey note, "@warn " orange-edged warning.
     init?(web d: [String: Any]) {
         guard let title = d["title"] as? String, let parts = d["parts"] as? [String] else { return nil }
@@ -363,8 +238,7 @@ extension Reading {
             ps[i] = "@lead " + ps[i]   // web withLead: the first plain paragraph
         }
         self.init(title: title, when: d["when"] as? String ?? "", paragraphs: ps,
-                  caveat: (d["disc"] as? String).map { Self.plain(Self.inline($0)) },
-                  learn: d["learn"] as? String, lesson: d["lesson"] as? [String: Any])
+                  caveat: (d["disc"] as? String).map { Self.plain(Self.inline($0)) })
     }
     static func paragraphs(_ html: String) -> [String] {
         let re = try! NSRegularExpression(pattern: "<(h3|p|li)([^>]*)>(.*?)</\\1>", options: [.dotMatchesLineSeparators, .caseInsensitive])
@@ -403,6 +277,19 @@ struct ReadingView: View {
                         Text(p.dropFirst(4)).font(.system(size: 16, weight: .bold)).padding(.top, 4)
                     } else if p.hasPrefix("@lead ") {
                         Text(.init(String(p.dropFirst(6)))).font(.system(size: 19)).padding(.bottom, 4)
+                    } else if p.hasPrefix("@row ") {   // a line of the Weather list (web .wx-row): "Name\tvalue"
+                        let kv = p.dropFirst(5).split(separator: "\t")
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            if kv.count > 2, let more = r.more {
+                                Button { let from = r; r = more(String(kv[2])); r.back = { from } } label: { DottedName(text: String(kv[0])) }.buttonStyle(.plain)
+                            } else {
+                                Text(kv.first ?? "").bold()
+                            }
+                            Spacer(minLength: 0)
+                            Text(kv.count > 1 ? kv[1] : "").monospacedDigit().multilineTextAlignment(.trailing)
+                        }
+                        .font(.system(size: 16)).padding(.bottom, 6)
+                        .overlay(alignment: .bottom) { Rectangle().fill(Theme.navy.opacity(0.15)).frame(height: 1) }
                     } else if p.hasPrefix("@when ") {
                         Text(.init(String(p.dropFirst(6)))).font(.system(size: 13)).foregroundStyle(Theme.ink2)
                     } else if p.hasPrefix("@warn ") {
@@ -419,9 +306,9 @@ struct ReadingView: View {
                     Divider().overlay(Theme.navy.opacity(0x1F / 255.0)).padding(.top, 4)
                     Text(.init(c)).font(.system(size: 13)).foregroundStyle(Theme.ink2)
                 }
-                if let l = r.learn, let d = r.lesson, let next = Reading(web: d) {   // web .learn-more
-                    Button { r = next } label: {
-                        Text(l).font(.system(size: 16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 44)
+                if let back = r.back {   // web "Back to the weather"
+                    Button { r = back() } label: {
+                        Text("Back to the weather").font(.system(size: 16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 44)
                             .overlay(Capsule().stroke(Theme.navy, lineWidth: 1.5))
                     }
                     .padding(.top, 6)
@@ -431,6 +318,6 @@ struct ReadingView: View {
             .id(r.id)   // a lesson opened from "Learn more" starts at the top
         }
         .foregroundStyle(Theme.navy).background(Theme.tideSchoolYellow.ignoresSafeArea())
-        .closeBox { dismiss() }
+        .closeBox { if let back = r.back { r = back() } else { dismiss() } }   // X goes back one box at a time (web closeSheet; William, 30 Dec 2026)
     }
 }

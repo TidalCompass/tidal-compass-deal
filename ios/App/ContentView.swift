@@ -29,6 +29,7 @@ struct ContentView: View {
     @State private var seaSense = false
     @State private var sceneWidth: CGFloat = 0
     @State private var reading: Reading?
+    @State private var pages: InfoPages?
     @State private var water = false
     @State private var waterShut: (() -> Void)?
     @State private var showSettings = false
@@ -36,17 +37,26 @@ struct ContentView: View {
     @State private var showSafety = Legal.agreed && !UserDefaults.standard.bool(forKey: "seenSafety")
     @State private var showTerms = !Legal.agreed
 
+    /// A header fact's pop-up for the time shown; the Weather one can open the others (web openFact).
+    private func factReading(_ key: String, _ f: Forecast) -> Reading {
+        let t = followNow ? Date() : shown, day = Readings.dayWord(t, f).dropLast(2)
+        var r = Reading(title: Readings.factNames[key] ?? "", when: (key == "water" || key == "uv" ? day + ", " + DateTimeRow.day(t, f.zone) : DateTimeRow.day(t, f.zone) + ", " + Units.clock(t, in: f.zone)) + " at " + f.name,
+                        paragraphs: Readings.lead(Readings.fact(key, f, now: t, atNow: followNow)))
+        if key == "weather" { r.more = { factReading($0, f) } }
+        return r
+    }
+
     var body: some View {
         ScrollView {
             if let f = store.forecast, f.hours.last.map({ $0.t > Date() }) ?? false {
                 VStack(alignment: .leading, spacing: 14) {
-                    // The top laid out as the web app (William, 27 Dec 2026): ☰ and logo, place and facts, Tidal Intensity,
-                    // sun and moon, then the date and time boxes.
+                    // The top laid out as the web app (William, 30 Dec 2026): the location box and ☰,
+                    // the date and time, then the Sea State Overview with the weather.
                     VStack(alignment: .leading, spacing: 0) {
-                        TopBar {   // the page's tap-to-close fires first on the same tap, so a tap that just closed it doesn't reopen it
+                        TopBar(f: f, search: { picker = true }) {   // the page's tap-to-close fires first on the same tap, so a tap that just closed it doesn't reopen it
                             if Date().timeIntervalSince(menuClosedAt) > 0.4 { withAnimation(.easeOut(duration: 0.15)) { menuOpen.toggle() } }
-                        }.padding(.bottom, 10)
-                            .overlay(alignment: .topLeading) {   // the web app's drop-down menu, under the ☰
+                        }.padding(.bottom, 12)
+                            .overlay(alignment: .topTrailing) {   // the web app's drop-down menu, under the ☰
                                 if menuOpen {
                                     MenuCard { key in
                                         menuOpen = false
@@ -56,7 +66,7 @@ struct ContentView: View {
                                         default: webPage = key
                                         }
                                     }
-                                    .offset(x: -4, y: 48)
+                                    .offset(x: 4, y: 48)
                                     .transition(.opacity)
                                 }
                             }
@@ -67,27 +77,13 @@ struct ContentView: View {
                                 .background(.white.opacity(0.6), in: RoundedRectangle(cornerRadius: 10))
                                 .padding(.bottom, 10)
                         }
-                        // Follows the time you choose (27 Dec 2026: with 5 days open, Sunday's tide times must never show on Thursday).
                         let top = followNow ? Date() : shown
-                        PlaceHeader(f: f, now: top, search: { picker = true }) { key in
-                            let t = followNow ? Date() : shown, day = Readings.dayWord(t, f).dropLast(2)
-                            reading = Reading(title: Readings.factNames[key] ?? "", when: (key == "water" || key == "uv" ? day + ", " + DateTimeRow.day(t, f.zone) : DateTimeRow.day(t, f.zone) + ", " + Units.clock(t, in: f.zone)) + " at " + f.name,
-                                              paragraphs: Readings.lead(Readings.fact(key, f, now: t, atNow: followNow)))
-                        }
-                        if f.bigTide ?? true {   // a tide of a few centimetres has no strong springs or weak neaps to speak of
-                            IntensityRow(f: f, shown: shown) {
-                                reading = Reading(title: Readings.dayWord(shown, f) + " Tidal Intensity", when: DateTimeRow.day(shown, f.zone) + " at " + f.name,
-                                                  paragraphs: Readings.lead(Readings.intensity(shown, f)))
-                            }
-                            .padding(.vertical, 16)
-                        }
-                        SkyRow(f: f, shown: shown).padding(.top, (f.bigTide ?? true) ? 4 : 12).padding(.bottom, 2)
                         DateTimeRow(f: f, shown: shown, atNow: followNow, lastHour: lastHour(f), step: { step($0, f) }, pick: { timePicker = true }) {
                             shown = Date(); followNow = true
                         }
-                        .padding(.top, 14)
+                        SeaOverviewCard(forecast: f, shown: top) { reading = factReading("weather", f) }.padding(.top, 14)
                     }
-                    // The 3D scene, its map, Sea State Overview and Risk Awareness are the bundled web app's own, so they match
+                    // The 3D scene, its map and Risk Awareness are the bundled web app's own, so they match
                     // the web exactly (William, 27 Dec 2026: "identical to the web app"); the page reports its height. The
                     // native badges stay as a fallback for VoiceOver users.
                     Color.clear.aspectRatio(1 / 1.08, contentMode: .fit)
@@ -96,7 +92,7 @@ struct ContentView: View {
                         .overlay(alignment: .top) {
                             SceneWebView(beach: f.beach, shown: followNow ? nil : shown, forecast: f) { key in
                                 explain = Explain(rawValue: key)
-                            } onRead: { reading = $0 } onWater: { water = true } onHeight: { pageHeight = $0 }
+                            } onRead: { reading = $0 } onPages: { pages = $0 } onWater: { water = true } onHeight: { pageHeight = $0 }
                             .id(f.beach)
                             // While the ☰ menu is open, a clear layer over the scene catches the tap (the web view
                             // would take it otherwise) and closes the menu.
@@ -167,6 +163,7 @@ struct ContentView: View {
             if let f = store.forecast { WebPanel(beach: f.beach, forecast: f, page: p.id) { webPage = nil }.ignoresSafeArea() }
         }
         .fullScreenCover(isPresented: $seaSense) { SeaSenseView() }
+        .sheet(item: $pages) { p in InfoPagesView(pages: p) { pages = nil }.presentationDetents([.large]) }
         .sheet(item: $reading) { r in ReadingView(r: r).presentationDetents([.large]) }
         .sheet(isPresented: $timePicker) {
             if let f = store.forecast {
@@ -324,7 +321,7 @@ struct ContentView: View {
         return VStack(spacing: 10) {
             if let s = f.stream(at: shown) {
                 box(Theme.stream, Theme.navy, "Streams", explain: .streams,
-                    "flowing \(f.streamDirection(s))" + (f.streamStage(at: shown).map { $0 == .slack ? " · slack water" : ", \($0.words)" } ?? "") + " · slack in \(Units.duration(s.slackAt.timeIntervalSince(shown)))")   // never a speed (rulebook P15)
+                    "flowing \(f.streamDirection(s))" + (f.streamStage(at: shown).map { $0 == .slack ? " · slack water" : ", \($0.words)" } ?? "") + (f.streamStage(at: shown) == .slack ? "" : " · slack in \(Units.duration(s.slackAt.timeIntervalSince(shown)))"))   // never a speed (rulebook P15)
             }
             // Wind and Swell: two round badges the same size and text style, each with an arrowhead the way it travels
             // (William, 21 Dec 2026). Tap to explain the numbers.

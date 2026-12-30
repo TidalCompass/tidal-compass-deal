@@ -120,6 +120,13 @@ public struct HourlyConditions: Codable, Sendable, Equatable {
     public let uv: Double?
     public let pressureMb: Double?
     public let visibilityKm: Double?
+    /// The Weather pop-up (30 Dec 2026): feels-like temperature, rain in the hour (melted, for snow), chance of rain,
+    /// cloud cover and humidity in %. Optional: files from before then lack them.
+    public let feelsC: Double?
+    public let rainMm: Double?
+    public let rainChance: Double?
+    public let cloudPct: Double?
+    public let humidityPct: Double?
     public let waterC: Double?
 
     /// "2-3ft": the significant wave height official forecasts give, then the largest. nil without a wave forecast.

@@ -19,8 +19,10 @@ struct SceneWebView: UIViewRepresentable {
     /// The forecast the rest of the app shows; a newer one is passed in without reloading the page.
     var forecast: Forecast? = nil
     var onLesson: (String) -> Void = { _ in }
-    /// The web app's own pop-up for that tap (READ in app.js), so the words match the web exactly.
+    /// The web app's own water quality pop-up, as words.
     var onRead: ((Reading) -> Void)? = nil
+    /// The web app's own pop-up for that tap (tcApp.read), graphs and all, so it matches the web exactly.
+    var onPages: ((InfoPages) -> Void)? = nil
     var onWater: () -> Void = {}
     /// The page's height whenever it changes (Risk Awareness grows and shrinks with the activity and the time shown).
     var onHeight: (CGFloat) -> Void = { _ in }
@@ -29,13 +31,13 @@ struct SceneWebView: UIViewRepresentable {
 
     /// Everything but the scene is hidden; the web app's own date row, warnings and notices are the app's job. The share button
     /// stays (William, 28 Dec 2026): the page draws the picture and the app's own share sheet sends it.
-    /// The map strip under the scene: 12pt gap + 140pt strip (style.css .map-strip).
-    static let mapHeight: CGFloat = 152
+    /// The map strip under the scene: 14pt gap + 140pt strip (style.css .map-strip).
+    static let mapHeight: CGFloat = 154
     static let hideCSS = """
     body > *:not(#app) { display: none !important; }
     #app > *:not(#scene):not(.map-strip):not(.plan) { display: none !important; }
     #launch { display: none !important; }
-    .map-strip { margin: 12px 0 0 !important; }
+    .map-strip { margin: 14px 0 0 !important; }
     #app { padding: 0 !important; margin: 0 !important; max-width: none !important; }
     #soundBtn { display: none !important; }
     html, body { background: transparent !important; margin: 0 !important; overflow: hidden !important; }
@@ -101,7 +103,7 @@ struct SceneWebView: UIViewRepresentable {
             guard let d = m.body as? [String: Any] else { return }
             if let h = d["height"] as? Double, h > 0 { parent.onHeight(CGFloat(h)); return }
             if let k = d["lesson"] as? String {
-                if let r = d["read"] as? [String: Any], let onRead = parent.onRead, let read = Reading(web: r) { onRead(read) } else { parent.onLesson(k) }
+                if let r = d["read"] as? [String: Any], let onPages = parent.onPages, let p = InfoPages(web: r) { onPages(p) } else { parent.onLesson(k) }
             }
             if d["share"] != nil {
                 guard let r = d["share"] as? [String: Any], let s = r["img"] as? String, let comma = s.firstIndex(of: ","),

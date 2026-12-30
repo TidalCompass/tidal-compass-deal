@@ -1,19 +1,28 @@
 import SwiftUI
 import ForecastKit
 
-// Under the map: the Sea State Overview, then Risk Awareness (web app v=199, same rules and words via ForecastKit).
+// The Sea State Overview above the 3D scene, and Risk Awareness under the map (web app v=199, same rules and words via ForecastKit).
 // The app never recommends doing or not doing something (William's rule): it lists warnings, and nothing flagged
 // never reads as "safe".
 
-/// Two or three short everyday sentences on what the sea is doing at the time shown (web v=201): no box, no labels, no numbers.
+/// Two or three short everyday sentences on what the sea is doing at the time shown (web v=201): no box, no numbers.
 struct SeaOverviewCard: View {
     let forecast: Forecast
     let shown: Date
+    let weather: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Sea State Overview").font(.headline)
-            Text(forecast.seaOverview(at: shown) ?? "No forecast for this time yet.")
+        let o = forecast.seaOverview(at: shown), text = o?.text ?? "No forecast for this time yet."
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text("Sea State Overview").font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.ink2).accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                WeatherButton(f: forecast, now: shown, open: weather)
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                if let h = o?.headline { Text(h).font(.system(size: 25, weight: .heavy)).tracking(-0.4).fixedSize(horizontal: false, vertical: true) }
+                if !text.isEmpty { Text(text).font(.system(size: 17)).lineSpacing(4).fixedSize(horizontal: false, vertical: true) }
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

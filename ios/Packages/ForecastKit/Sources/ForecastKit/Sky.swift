@@ -13,18 +13,24 @@ public enum Sky {
     private static func refr(_ h: Double) -> Double { let h = max(h, 0); return 0.0002967 / tan(h + 0.00312536 / (h + 0.08901179)) }
 
     /// Sunrise and sunset on the day around `t` (pass midday).
-    public static func sun(_ t: Date, lat: Double, lon: Double) -> (rise: Date?, set: Date?) {
+    /// `height` is the sun's height in degrees: -6 gives the ends of twilight.
+    public static func sun(_ t: Date, lat: Double, lon: Double, height: Double = -0.833) -> (rise: Date?, set: Date?) {
         let lw = rad * -lon, phi = rad * lat, d = toDays(t), J0 = 0.0009
         let n = (d - J0 - lw / (2 * .pi)).rounded(), ds = J0 + lw / (2 * .pi) + n
         let M = rad * (357.5291 + 0.98560028 * ds)
         let L = M + rad * (1.9148 * sin(M) + 0.02 * sin(2 * M) + 0.0003 * sin(3 * M)) + rad * 102.9372 + .pi, de = dec(L, 0)
         let noon = J2000 + ds + 0.0053 * sin(M) - 0.0069 * sin(2 * L)
-        let c = (sin(-0.833 * rad) - sin(phi) * sin(de)) / (cos(phi) * cos(de))
+        let c = (sin(height * rad) - sin(phi) * sin(de)) / (cos(phi) * cos(de))
         guard abs(c) <= 1 else { return (nil, nil) }   // no sunrise or sunset that day (far north in summer or winter)
         let w = acos(c)
         let set = J2000 + J0 + (w + lw) / (2 * .pi) + n + 0.0053 * sin(M) - 0.0069 * sin(2 * L)
         return (fromJ(noon - (set - noon)), fromJ(set))
     }
+
+    /// The moon's height above the horizon in degrees.
+    public static func moonHeight(_ t: Date, lat: Double, lon: Double) -> Double { moonAlt(t, lat: lat, lon: lon) / rad }
+    /// How much of the moon is lit, 0 to 1.
+    public static func moonLit(_ t: Date) -> Double { (1 - cos(2 * .pi * moonAge(t) / synodic)) / 2 }
 
     private static func moonAlt(_ t: Date, lat: Double, lon: Double) -> Double {
         let lw = rad * -lon, phi = rad * lat, d = toDays(t)
@@ -63,7 +69,7 @@ public enum Sky {
         return a < 0 ? a + synodic : a
     }
     public static func moonName(_ age: Double) -> String {
-        ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full moon", "Waning gibbous", "Last quarter", "Waning crescent"][Int((age / synodic) * 8 + 0.5) % 8]
+        ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full moon", "Waning gibbous", "Third quarter", "Waning crescent"][Int((age / synodic) * 8 + 0.5) % 8]
     }
 }
 

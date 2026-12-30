@@ -6,7 +6,7 @@ import Foundation
 public enum Readings {
     /// Marks the first paragraph as the larger key point (web withLead), for ReadingView.
     public static func lead(_ ps: [String]) -> [String] { ps.isEmpty ? ps : ["@lead " + ps[0]] + ps.dropFirst() }
-    public static let factNames = ["water": "Water temperature", "uv": "UV index", "pressure": "Air pressure", "vis": "Visibility"]
+    public static let factNames = ["water": "Water temperature", "uv": "UV index", "pressure": "Air pressure", "vis": "Visibility", "weather": "Weather"]
 
     static func overseas(_ f: Forecast) -> Bool {
         let l = f.label ?? ""; return [", USA", ", US", ", Canada", ", CA"].contains { l.hasSuffix($0) }
@@ -46,6 +46,7 @@ public enum Readings {
         case "water": return water(f, now)
         case "uv": return uv(f, now)
         case "pressure": return pressure(f, now, atNow)
+        case "weather": return weather(f, now, atNow)
         default: return vis(f, now, atNow)
         }
     }
@@ -101,6 +102,131 @@ public enum Readings {
                 "Pressure also moves the sea itself. Each 1mb below average lets the sea rise about \(smallCm(1)) higher than the normal tide, so \(effect) \(allow)"]
     }
 
+    /// The weather in words, from the WMO code (web skyWord).
+    public static func skyWord(_ h: HourlyConditions?) -> String? {
+        guard let c = h?.weatherCode else { return nil }
+        let night = h?.isDay == 0
+        switch Int(c) {
+        case 0: return night ? "Clear" : "Sunny"
+        case 1: return night ? "Mostly clear" : "Mostly sunny"
+        case 2: return "Partly cloudy"
+        case 3: return "Cloudy"
+        case 48: return "Freezing fog"
+        case 4..<50: return "Fog"
+        case 51: return "Light drizzle"
+        case 53: return "Drizzle"
+        case 55: return "Heavy drizzle"
+        case 56, 57: return "Freezing drizzle"
+        case 61: return "Light rain"
+        case 63: return "Rain"
+        case 65: return "Heavy rain"
+        case 66, 67: return "Freezing rain"
+        case 71: return "Light snow"
+        case 73: return "Snow"
+        case 75: return "Heavy snow"
+        case 77: return "Snow grains"
+        case 80: return "Light showers"
+        case 81: return "Showers"
+        case 82: return "Heavy showers"
+        case 85: return "Snow showers"
+        case 86: return "Heavy snow showers"
+        case 96, 99: return "Thunderstorms with hail"
+        case 95...: return "Thunderstorms"
+        default: return "Rain"
+        }
+    }
+    static func wet(_ h: HourlyConditions) -> Bool { (h.weatherCode ?? 0) >= 51 }
+    static func snowy(_ h: HourlyConditions) -> Bool { [71, 73, 75, 77, 85, 86].contains(h.weatherCode ?? 0) }
+    static func rainAmount(_ mm: Double) -> String {
+        if Units.imperial { return mm / 25.4 < 0.01 ? "under 0.01in" : String(format: "%.2fin", mm / 25.4) }
+        return mm < 0.1 ? "under 0.1mm" : String(format: "%.1fmm", mm)
+    }
+
+    /// The Weather pop-up behind the icon and temperature: the hour shown in detail (web FACT_READ.weather; William, 30 Dec 2026).
+    /// "@row Name\tvalue" is one line of the list ("\tkey" at the end = tap the name for that fact's own pop-up), "@warn " a warning, "@when " the small note.
+    static func weather(_ f: Forecast, _ now: Date, _ atNow: Bool = true) -> [String] {
+        guard let h = f.conditions(at: now), let word = skyWord(h), let c = h.airC else { return ["There's no weather forecast for this time."] }
+        func low(_ s: String) -> String { s.prefix(1).lowercased() + s.dropFirst() }
+        let at = atP(now, f, atNow)
+        var feel = ""
+        if let x = h.feelsC {
+            let colder = x.rounded() < c.rounded() && (h.windKmh.map { Units.beaufort(fromKmh: $0) } ?? 0) >= 3
+            feel = deg(x) != deg(c) ? ", but it feels like **\(deg(x))**" + (colder ? " in the wind" : "") : ", and that's how it feels too"
+        }
+        var out = ["**\(word)** \(at) and **\(deg(c))**\(feel)."]
+        let next = f.hours.filter { $0.t > h.t && $0.t <= h.t.addingTimeInterval(6 * 3600) && $0.weatherCode != nil }
+        if let s = ([h] + next).first(where: { ($0.weatherCode ?? 0) >= 95 }) {
+            out.append("@warn Thunderstorms are forecast \(s.t == h.t ? at : "around " + Units.clock(s.t, in: f.zone)). Lightning tends to strike the highest point around, and on open water or an open beach that can be you.")
+        }
+        func row(_ k: String, _ v: String, _ more: String? = nil) { out.append("@row \(k)\t\(v)" + (more.map { "\t" + $0 } ?? "")) }
+        let snow = snowy(h)
+        if let x = today(f, now).compactMap(\.waterC).min() { row("Water temperature", deg(x), "water") }   // the day's coldest, as its own reading says
+        // Chance of rain only when this hour is forecast dry: it's another model's figure and could contradict the rain itself.
+        if let r = h.rainMm {
+            row(snow ? "Snow" : "Rain", wet(h) || r > 0 ? "\(rainAmount(r))\(snow ? " (melted)" : "") in the hour"
+                : "None forecast" + (h.rainChance.map { " (\(Int($0.rounded()))% chance)" } ?? ""))
+        }
+        if let k = h.windKmh {
+            row("Wind", Units.knots(fromKmh: k) + (h.gustKmh.map { ", gusts " + Units.knots(fromKmh: $0) } ?? "") + (h.windFromDeg.map { ", from the " + Units.compass($0) } ?? ""))
+        }
+        if let x = h.cloudPct { row("Cloud cover", "\(Int(x.rounded()))%") }
+        if let x = h.humidityPct { row("Humidity", "\(Int(x.rounded()))%") }
+        if let x = h.pressureMb { row("Air pressure", Units.millibars(x), "pressure") }
+        // The day's UV peak, as the main page used to show it, with this hour's figure in daylight (30 Dec 2026).
+        if let peak = today(f, now).compactMap(\.uv).max() {
+            row("UV index", (h.isDay != 0 ? h.uv.map { uvText($0) + ", " } ?? "" : "") + "day's peak \(uvText(peak))", "uv")
+        }
+        // How far you can see and what light there is, read together (William, 30 Dec 2026).
+        let light = self.light(f, now, h, at)
+        if let l = light { out += ["### Visibility and light", l.text] }
+        if let x = h.visibilityKm { row("Visibility", seeing(x), "vis") }
+        if let l = light { row("Sun", l.sun); row("Moon", l.moon) }
+        if next.count >= 3, let last = next.last, let lastWord = skyWord(last) {
+            let end = Units.clock(last.t, in: f.zone), turn = next.first { wet($0) != wet(h) }, chance = next.compactMap(\.rainChance).max() ?? 0
+            let first: String
+            if wet(h) {
+                first = turn.map { "The \(snow ? "snow" : "rain") is forecast to stop around **\(Units.clock($0.t, in: f.zone))**." } ?? "The \(snow ? "snow" : "rain") carries on until at least **\(end)**."
+            } else if let t = turn {
+                first = "The forecast has \(low(skyWord(t) ?? "rain")) from around **\(Units.clock(t.t, in: f.zone))**."
+            } else {
+                first = "No rain is forecast up to **\(end)**" + (chance >= 30 ? ", though there's up to a \(Int(chance.rounded()))% chance of some" : "") + "."
+            }
+            var then = ""
+            if let lc = last.airC {
+                then = " By **\(end)** the forecast is \(low(lastWord)) and \(deg(lc))"
+                if let x = last.feelsC, deg(x) != deg(lc) { then += ", feeling like \(deg(x))" }
+                then += "."
+            }
+            out += ["### The next few hours", first + then]
+        }
+        if h.feelsC != nil {
+            out += ["### What \"feels like\" means", "It allows for the wind, the humidity and the sun, for someone who is dry. Wet skin or a wet wetsuit loses heat faster, so out of the water in a wind it can feel colder still."]
+        }
+        out.append("@when Showers are hard to time exactly, and the weather on the coast can differ from a mile inland.")
+        return out
+    }
+
+    /// Daylight, twilight, moonlight or dark at the time shown, with the day's sun and moon times (web lightRead).
+    static func light(_ f: Forecast, _ t: Date, _ h: HourlyConditions, _ at: String) -> (sun: String, moon: String, text: String)? {
+        guard let lat = f.lat, let lon = f.lon else { return nil }
+        let t0 = f.midnight(t), noon = t0.addingTimeInterval(12 * 3600), clock = { (d: Date) in Units.clock(d, in: f.zone) }
+        let s = Sky.sun(noon, lat: lat, lon: lon), tw = Sky.sun(noon, lat: lat, lon: lon, height: -6), m = Sky.moon(t0, lat: lat, lon: lon)
+        var moon = [("rises", m.rise), ("sets", m.set)].compactMap { x in x.1.map { (x.0, $0) } }.sorted { $0.1 < $1.1 }.map { "\($0.0) \(clock($0.1))" }.joined(separator: ", ")
+        if m.rise == nil { moon += m.set == nil ? "no rise or set" : ", no moonrise" } else if m.set == nil { moon += ", no moonset" }
+        let up = Sky.moonHeight(t, lat: lat, lon: lon), lit = Sky.moonLit(t), c = h.weatherCode ?? 3
+        let glow = up <= 0 ? "The moon isn't up, so there's no moonlight." : up < 5 || lit < 0.4 ? "The moon is up but gives very little light."
+            : c <= 1 ? (lit >= 0.9 ? "There's bright moonlight." : "There's some moonlight.")
+            : c == 2 ? "The moon is up, with some cloud that may cover it." : "The moon is up, but cloud is likely to hide it."   // same limits as rulebook G5
+        guard let rise = s.rise, let set = s.set else {   // no sunrise or sunset that day
+            return h.isDay == 1 ? ("up all day", moon, "It's **daylight** \(at).") : ("doesn't rise", moon, "It's **dark** \(at). \(glow)")
+        }
+        let sun = "rises \(clock(rise)), sets \(clock(set))"
+        if t >= rise && t < set { return (sun, moon, "It's **daylight** \(at), and the sun sets at **\(clock(set))**.") }
+        if t < rise, let a = tw.rise, t >= a { return (sun, moon, "It's **getting light** \(at): the sun rises at **\(clock(rise))**.") }
+        if t >= set, let b = tw.set, t < b { return (sun, moon, "The **light is fading** \(at): the sun set at **\(clock(set))**.") }
+        return (sun, moon, "It's **dark** \(at): the sun \(t < rise ? "rises" : "set") at **\(clock(t < rise ? rise : set))**. \(glow)")
+    }
+
     static func vis(_ f: Forecast, _ now: Date, _ atNow: Bool = true) -> [String] {
         guard let km = f.conditions(at: now)?.visibilityKm else { return ["There's no visibility forecast for this time."] }
         let band: (String, String) = km < 1 ? ("**fog**", "Boats can't see you and you can lose sight of the shore very quickly. Even close to the beach it's very hard to see or be seen.")
@@ -125,7 +251,7 @@ public enum Readings {
         let syn = Sky.synodic, a = Sky.moonAge(t), half = syn / 2, d = a.truncatingRemainder(dividingBy: half), cf = f.coefficient(on: t), dw = dayWord(t, f, now: now)
         let syz = t.addingTimeInterval((half - d) * 86400), quart = t.addingTimeInterval(((d < half / 2 ? half / 2 : 1.5 * half) - d) * 86400)
         let nextBig = a < half ? "full moon" : "new moon"
-        let nextHalf = a < half ? (d < half / 2 ? "first quarter" : "last quarter") : (d < half / 2 ? "last quarter" : "first quarter")
+        let nextHalf = a < half ? (d < half / 2 ? "first quarter" : "third quarter") : (d < half / 2 ? "third quarter" : "first quarter")
         let k = f.dayKey(t), ps = f.tides
         let rngs = zip(ps.dropFirst(), ps).filter { f.dayKey($0.0.t) == k || f.dayKey($0.1.t) == k }.map { abs($0.0.heightM - $0.1.heightM) }
         let rng = rngs.max()
@@ -142,7 +268,7 @@ public enum Readings {
         return lead + ["\(dw) moon is **\(m)**, \(Int(a.rounded())) days after the last new moon.",
                 "The bar fills from weak neaps on the left to strong springs on the right. It compares this day's tidal range with the last two weeks and the next few days.",
                 "### Strong springs", "At **new moon** and **full moon**, the sun and the moon are in a line. The sun's pull adds to the moon's, so the tide waves that travel along our coasts are bigger: higher highs, lower lows, and the fastest tidal streams. The name has nothing to do with the season: the tide \"springs up\".",
-                "### Weak neaps", "At the **first quarter** and **last quarter** (the half moons), the sun pulls at right angles to the moon and partly cancels it out. The tide waves are smaller: lower highs, higher lows, and gentler streams.",
+                "### Weak neaps", "At the **first quarter** and **third quarter** (the half moons), the sun pulls at right angles to the moon and partly cancels it out. The tide waves are smaller: lower highs, higher lows, and gentler streams.",
                 "### The fortnightly rhythm", "So the tides swing from strong springs to weak neaps and back about every two weeks, taking about a week each way. \(os ? "Usually" : "Around the UK") the biggest tides come a day or two after the new or full moon, because the sea takes time to respond. The very biggest strong springs of the year come around the equinoxes in March and September.",
                 "### What's coming", coming,
                 "### What it means for you", "On strong springs \(runs)the sea comes further up the beach at high water and goes further out at low water, so the beach changes fast in the middle of the tide. On weak neaps \(streams ? "the streams are gentler and " : "")the sea moves less, which makes them a better time for beginners, families and longer trips."]

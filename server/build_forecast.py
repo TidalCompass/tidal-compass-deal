@@ -236,17 +236,21 @@ def open_meteo(beach: dict):
                       "&hourly=sea_level_height_msl,swell_wave_height,wave_period,wave_height,wave_direction,sea_surface_temperature")
     sky = get_json(f"https://{host}api.open-meteo.com/v1/forecast?{where}&past_days=1&wind_speed_unit=kmh"
                    f"&models={beach['weather_models']}"
-                   "&hourly=temperature_2m,weather_code,is_day,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,pressure_msl,visibility")
+                   "&hourly=temperature_2m,weather_code,is_day,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,pressure_msl,visibility,"
+                   "apparent_temperature,precipitation,precipitation_probability,cloud_cover,relative_humidity_2m")
     return marine, sky
 
 
 # Hourly weather refresh (27 Dec 2026): the full build (tides, streams, waves from the Met Office) takes over an hour and
 # the ocean models only update once or twice a day, so it runs every 6 hours. In between, this refreshes just the wind and
 # weather for the next 2 days, once an hour, so the app's wind is never more than about an hour old.
-# Kept small for the Open-Meteo plan's monthly allowance: 6 variables, 2 days, no past days.
-QUICK_VARS = ("temperature_2m", "weather_code", "is_day", "wind_speed_10m", "wind_gusts_10m", "wind_direction_10m")
+# Kept small for the Open-Meteo plan's monthly allowance: 10 variables, 2 days, no past days, and only the first model
+# (the Met Office covers all 10 for 2 days; anything it lacks keeps the full build's value).
+QUICK_VARS = ("temperature_2m", "weather_code", "is_day", "wind_speed_10m", "wind_gusts_10m", "wind_direction_10m",
+              "apparent_temperature", "precipitation", "cloud_cover", "relative_humidity_2m")
 QUICK_FIELDS = {"temperature_2m": "airC", "weather_code": "weatherCode", "is_day": "isDay",
-                "wind_speed_10m": "windKmh", "wind_gusts_10m": "gustKmh", "wind_direction_10m": "windFromDeg"}
+                "wind_speed_10m": "windKmh", "wind_gusts_10m": "gustKmh", "wind_direction_10m": "windFromDeg",
+                "apparent_temperature": "feelsC", "precipitation": "rainMm", "cloud_cover": "cloudPct", "relative_humidity_2m": "humidityPct"}
 
 
 def refresh_weather(path: str) -> bool:
@@ -259,7 +263,7 @@ def refresh_weather(path: str) -> bool:
     key = os.environ.get("OPEN_METEO_API_KEY")
     host = "customer-" if key else ""
     sky = get_json(f"https://{host}api.open-meteo.com/v1/forecast?latitude={b['lat']}&longitude={b['lon']}"
-                   f"&timeformat=unixtime&timezone=GMT&forecast_days=2&wind_speed_unit=kmh&models={b['weather_models']}"
+                   f"&timeformat=unixtime&timezone=GMT&forecast_days=2&wind_speed_unit=kmh&models={b['weather_models'].split(',')[0]}"
                    f"&hourly={','.join(QUICK_VARS)}" + (f"&apikey={urllib.parse.quote(key)}" if key else ""))
     if not sky or "hourly" not in sky:
         return False
@@ -364,6 +368,12 @@ def build(key: str, pool: ThreadPoolExecutor) -> dict:
                 "uv": model_value(a, "uv_index", n, models),
                 "pressureMb": model_value(a, "pressure_msl", n, models),
                 "visibilityKm": None if vis is None else round(vis / 1000, 1),
+                # Weather pop-up (30 Dec 2026). Chance of rain from best match: the Met Office one here only moves in steps of a third.
+                "feelsC": model_value(a, "apparent_temperature", n, models),
+                "rainMm": model_value(a, "precipitation", n, models),
+                "rainChance": model_value(a, "precipitation_probability", n, [m for m in models if m == "best_match"] or models),
+                "cloudPct": model_value(a, "cloud_cover", n, models),
+                "humidityPct": model_value(a, "relative_humidity_2m", n, models),
             }
     if marine:
         m = marine["hourly"]
