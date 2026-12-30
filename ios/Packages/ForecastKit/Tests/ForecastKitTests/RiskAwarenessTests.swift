@@ -34,11 +34,11 @@ final class RiskAwarenessTests: XCTestCase {
         let f = try beach([["windKmh": 5 * 1.852, "windFromDeg": 270, "waveMaxM": 0.2, "wavePeriodS": 4, "waterC": 16]])
         let c = try XCTUnwrap(f.riskCard(.swim, at: t0))
         XCTAssertEqual(c.warnings, [])
-        XCTAssertEqual(c.info, ["Waves up to 1ft: ankle high at most"])
+        XCTAssertEqual(c.info, ["Waves up to 1ft: ankle-high at most"])
         // 1.04m shows as 1.0m, so it is still "up to 1m" (an i, with the getting in and out line).
         let g = try beach([["windKmh": 5 * 1.852, "windFromDeg": 270, "waveMaxM": 1.04]])
         XCTAssertEqual(try XCTUnwrap(g.riskCard(.swim, at: t0)).info,
-                       ["Waves up to 4ft: about waist high. Be careful getting in and out: if the waves break on a steep bank there's a risk of getting knocked over"])
+                       ["Waves up to 4ft: about chest-high. Be careful getting in and out: if the waves break on a steep bank there's a risk of getting knocked over"])
     }
 
     func testPaddleboardOffshoreAndGusts() throws {
@@ -75,27 +75,25 @@ final class RiskAwarenessTests: XCTestCase {
         XCTAssertEqual(line.text, "the lowest risk of the day is **13:00 to 15:00**, with no warnings")   // Deal in winter = UTC
     }
 
-    func testSeaOverviewPlainWords() throws {
-        // Fresh onshore breeze and some waves; Deal fixture tides, no streams.
-        let f = try beach([["windKmh": 20 * 1.852, "windFromDeg": 90, "waveMaxM": 1.0, "wavePeriodS": 7, "waveFromDeg": 90]])
-        let t = try XCTUnwrap(f.seaOverview(at: t0))
-        XCTAssertEqual(t.headline, "Waves rolling in")
-        XCTAssertTrue(t.text.hasPrefix("The tide's "), t.text)
-        XCTAssertTrue(t.text.hasSuffix("There's a fresh breeze blowing onto the beach."), t.text)
-        XCTAssertFalse(t.text.contains("kn") || t.text.contains("**"))
-        // Calm: a quiet sea.
-        let c = try XCTUnwrap(try beach([["windKmh": 2, "windFromDeg": 90, "waveMaxM": 0.1]]).seaOverview(at: t0))
-        XCTAssertEqual(c.headline, "A quiet sea")
-        XCTAssertTrue(c.text.hasSuffix("There's barely a breath of wind and hardly a ripple on the water."), c.text)
-        // Offshore near gale (Force 7, Beaufort name since 27 Dec 2026) and big long-period swell.
-        let l = try XCTUnwrap(try beach([["windKmh": 30 * 1.852, "windFromDeg": 270, "waveMaxM": 2.4, "wavePeriodS": 13]]).seaOverview(at: t0))
-        XCTAssertEqual(l.headline, "Very big, powerful waves rolling in")
-        XCTAssertTrue(l.text.hasSuffix("There's a near gale blowing off the land. There are quiet spells between the sets."), l.text)
-        // The words go the way the Swell arrow points: Deal faces about east.
-        let o = try XCTUnwrap(try beach([["windKmh": 13 * 1.852, "windFromDeg": 270, "waveMaxM": 0.55, "waveFromDeg": 270]]).seaOverview(at: t0))
-        XCTAssertEqual(o.headline, "Small waves heading out to sea")
-        let a = try XCTUnwrap(try beach([["windKmh": 13 * 1.852, "windFromDeg": 180, "waveMaxM": 1.6, "waveFromDeg": 180]]).seaOverview(at: t0))
-        XCTAssertEqual(a.headline, "Big waves running along the beach")
+    /// The one template (William, 30 Dec 2026): tide headline, then streams, swell, wind strength, wind direction.
+    func testSeaOverviewTemplate() throws {
+        func over(_ h: [String: Any]) throws -> (headline: String?, text: String) { try XCTUnwrap(try beach([h]).seaOverview(at: t0)) }
+        let f = try over(["windKmh": 20 * 1.852, "windFromDeg": 90, "waveMaxM": 1.0, "wavePeriodS": 7])
+        XCTAssertTrue(f.headline?.hasPrefix("The tide's ") == true, f.headline ?? "nil")
+        XCTAssertEqual(f.text, "The swell is chest-high. There's a fresh breeze, blowing onto the beach.")   // no streams here
+        XCTAssertEqual(try over(["windKmh": 0, "windFromDeg": 90, "waveMaxM": 0.1]).text, "The swell is ankle-high at most. The wind is calm.")
+        XCTAssertEqual(try over(["windKmh": 3, "windFromDeg": 180, "waveMaxM": 0.5]).text, "The swell is knee-high. There's light air, blowing along the beach.")
+        XCTAssertEqual(try over(["windKmh": 30 * 1.852, "windFromDeg": 270, "waveMaxM": 2.4, "wavePeriodS": 13]).text,
+                       "The swell is powerful and overhead. There's a near gale, blowing off the land.")
+    }
+
+    /// The body words always go with the Swell badge's largest figure.
+    func testBodyHeightsFollowTheBadge() {
+        let words = [1: "ankle-high", 2: "knee-high", 3: "waist-high", 4: "chest-high", 5: "shoulder-high", 6: "head-high", 7: "overhead", 9: "overhead", 10: "well overhead"]
+        for cm in 1...400 {
+            let x = Double(cm) / 100, n = Int(Units.waves(x).dropLast(2))!
+            if let w = words[n] { XCTAssertEqual(Forecast.bodyWord(x), w, "\(x)m") }
+        }
     }
 
     /// The same made-up hours run through the web app's own planAt and mergeWarn (app.js v=199, in node):
@@ -107,13 +105,13 @@ final class RiskAwarenessTests: XCTestCase {
              ["Cold water, 11°C: without a wetsuit, cold water shock hits in the first minute, and arms and legs can weaken within 10 minutes (depending on the individual)"]),
             (.swim, ["windKmh": 5 * 1.852, "windFromDeg": 270, "waveMaxM": 0.2, "wavePeriodS": 4, "waterC": 16, "isDay": 1],
              [],
-             ["Waves up to 1ft: ankle high at most"]),
+             ["Waves up to 1ft: ankle-high at most"]),
             (.swim, ["windKmh": 5 * 1.852, "windFromDeg": 270, "waveMaxM": 1.04, "isDay": 1],
              [],
-             ["Waves up to 4ft: about waist high. Be careful getting in and out: if the waves break on a steep bank there's a risk of getting knocked over"]),
+             ["Waves up to 4ft: about chest-high. Be careful getting in and out: if the waves break on a steep bank there's a risk of getting knocked over"]),
             (.sup, ["windKmh": 5 * 1.852, "gustKmh": 18 * 1.852, "windFromDeg": 270, "waveMaxM": 0.3, "isDay": 1],
              ["Offshore wind, F2: it blows you out to sea and is hard to paddle back against; gusts to 18kn can knock you off balance"],
-             ["Waves up to 1ft: about knee high"]),
+             ["Waves up to 1ft: ankle-high at most"]),
             (.walk, ["windKmh": 2, "windFromDeg": 0, "isDay": 0, "visibilityKm": 0.5, "weatherCode": 95],
              ["Thunderstorms: lightning on an open beach or headland", "Fog: you can't see or be seen", "It's dark"],
              []),
@@ -125,13 +123,13 @@ final class RiskAwarenessTests: XCTestCase {
              ["Cold water, 13°C: without a wetsuit, cold water shock hits in the first minute, and arms and legs can weaken within 10 minutes (depending on the individual)"]),
             (.sail, ["windKmh": 1 * 1.852, "windFromDeg": 90, "waveMaxM": 0.4, "isDay": 1, "visibilityKm": 1.5],
              [],
-             ["Waves up to 2ft: about knee high", "Very light wind: you may drift with the stream", "Poor visibility, 1.5km"]),
+             ["Waves up to 2ft: about knee-high", "Very light wind: you may drift with the stream", "Poor visibility, 1.5km"]),
             (.fish, ["windKmh": 19 * 1.852, "windFromDeg": 180, "waveMaxM": 1.3, "wavePeriodS": 12, "airC": 30, "isDay": 1],
              ["Waves up to 5ft: waves can surge up the beach or wash over low rocks and ledges", "Now and then a wave can run much further up the beach, without warning"],
              ["Wind, F5: hard to cast", "Hot, 30°C: little shade on a beach"]),
             (.surf, ["windKmh": 9 * 1.852, "windFromDeg": 270, "waveMaxM": 1.5, "isDay": 1],
              [],
-             ["Waves up to 5ft: up to about head high", "Offshore wind, F3: cleaner waves, and it pushes you away from the beach"]),
+             ["Waves up to 5ft: about shoulder-high", "Offshore wind, F3: cleaner waves, and it pushes you away from the beach"]),
         ]
         for (a, h, warn, info) in cases {
             let c = try XCTUnwrap(try beach([h]).riskCard(a, at: t0))
