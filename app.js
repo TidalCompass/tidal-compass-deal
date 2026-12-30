@@ -1597,36 +1597,35 @@ const miniMap = (deg, fill, rim) => `<svg viewBox="0 0 84 52" aria-hidden="true"
 // Three blocks: small label, big answer, small detail. A block's fourth value is a picture above its answer.
 const factRow = list => `<div class="facts">${list.map(([label, big, small, pic]) => `<div class="fact-box${pic ? " pic" : ""}"><small>${label}</small>${pic ?? ""}<b${big.length > 7 ? ' class="long"' : ""}>${big}</b><span>${small}</span></div>`).join("")}</div>`;
 
-// The stream through the day: one way above the line, the other way below, nothing at slack water. No speeds, ever (P15).
+// The stream hour by hour from the chosen time (William, 30 Dec 2026: "direction and relative speed, each hour"): an arrow to the
+// left or right as you look out to sea, as in the 3D Forecast, longer when it's stronger. No speeds, ever (P15).
 function streamChart(T) {
-  const { t0, t1, X } = chX(T), mid = 86, amp = 62, P = [], turns = [];
-  for (let t = t0; t <= t1; t += Q) { const st = streamAt(t); if (!st) continue; const last = P[P.length - 1]; if (last && last.north !== st.north) { const x = streamAt(t - Q)?.turn ?? t; turns.push({ t: x, to: st.north }); P.push({ t: x, y: mid, north: st.north }); }
-    P.push({ t, y: mid - (st.north ? 1 : -1) * st.v * amp, north: st.north }); }
-  P.sort((a, b) => a.t - b.t); if (P.length < 48) return "";
-  const xy = P.map(p => [X(p.t), p.y]), line = "M" + xy.map(p => p.map(v => v.toFixed(1)).join(" ")).join("L"), y = chAt(xy, X(T)), cap = s => s[0].toUpperCase() + s.slice(1);
-  // Each run's name sits inside it, where there's room; slack times sit in the free corner beside each turn.
-  const ends = [t0, ...turns.map(x => x.t), t1], runs = ends.slice(1).map((b, i) => ({ a: ends[i], b, north: i ? turns[i - 1].to : !turns[0]?.to })).filter(r => r.b - r.a > 4 * HOUR);
-  if (!turns.length) return "";
-  const names = runs.map(r => { const x = X((r.a + r.b) / 2); return Math.abs(x - X(T)) < 30 && Math.abs((r.north ? mid - 14 : mid + 24) - y) < 18 ? "" : chText(x, r.north ? mid - 12 : mid + 24, cap(sDir(r.north)), `font-size="${sDir(r.north).length > 6 ? 12 : 14}" font-weight="700"`); }).join("");
-  const slack = turns.map(s => { const x = X(s.t), edge = s.to ? x < 48 : x > CH.w - 48, right = s.to === edge, tx = x + (right ? 6 : -6), ty = edge ? mid + 18 : mid - 24;   // by the edge of the graph: the free corner below the line
-    return chText(tx, ty, "Slack", 'font-size="12" font-weight="700"', right ? "start" : "end") + chText(tx, ty + 14, clock(s.t), 'font-size="12"', right ? "start" : "end"); }).join("");
-  return chFrame("chS", `Tidal stream through the day: ${turns.map(s => `slack water ${clock(s.t)}, then ${sDir(s.to)}`).join("; ")}`,
-    `<path d="${line}L${xy[xy.length - 1][0].toFixed(1)} ${mid}L${xy[0][0].toFixed(1)} ${mid}Z" fill="${C.stream}"/><path d="M0 ${mid}H${CH.w}" stroke="${C.ink}" stroke-width="1" opacity="0.35"/><path d="${line}" fill="none" stroke="${C.accent}" stroke-width="2.5" stroke-linejoin="round"/>`,
-    turns.map(s => `<circle cx="${X(s.t).toFixed(1)}" cy="${mid}" r="3.5" fill="#FFFFFF" stroke="${C.accent}" stroke-width="2"/>`).join("") + names + slack + (y == null ? "" : chDot(X(T), y)));
+  const rows = [{ t: T, now: true }], end = Math.floor(T / HOUR) * HOUR + 12 * HOUR; for (let t = (Math.floor(T / HOUR) + 1) * HOUR; t <= end; t += HOUR) if (t - T > HOUR / 4) rows.push({ t });
+  for (let t = T, st; (st = streamAt(t)) && st.turn <= end && st.turn >= t; t = st.turn + Q) rows.push({ t: st.turn, slack: true });
+  rows.sort((a, b) => a.t - b.t); if (rows.some(x => !x.slack && !streamAt(x.t))) return "";
+  const w = CH.w, mid = w / 2, head = 30, rh = 21, h = head + rows.length * rh + 8, cap = s => s[0].toUpperCase() + s.slice(1);
+  const arrow = (st, y) => { const L = 20 + st.v * 105, d = st.north ? -1 : 1, a = mid + d * 31, b = a + d * L, k = b - d * Math.min(12, L * 0.8);   // tapered tail, swept head
+    return `<path d="M${a.toFixed(1)} ${y - 1.5}L${k.toFixed(1)} ${y - 4}L${(k - d * 2).toFixed(1)} ${y - 8}L${b.toFixed(1)} ${y}L${(k - d * 2).toFixed(1)} ${y + 8}L${k.toFixed(1)} ${y + 4}L${a.toFixed(1)} ${y + 1.5}Z" fill="${C.stream}" stroke="${C.accent}" stroke-width="1.2" stroke-linejoin="round"/>`; };
+  const body = rows.map((x, i) => { const y = head + i * rh + rh / 2; if (x.slack) return `<rect x="${mid - 66}" y="${y - 9}" width="132" height="18" rx="9" fill="#FFFFFF"/>` + chText(mid, y + 4.5, `Slack water <tspan font-weight="700">${clock(x.t)}</tspan>`, 'font-size="12"');
+    return (x.now ? `<rect x="4" y="${y - 10.5}" width="${w - 8}" height="21" rx="8" fill="#FFFFFFB3"/>` : "") + arrow(streamAt(x.t), y) + chText(mid, y + 4.5, clock(x.t), `font-size="13" ${x.now ? 'font-weight="700"' : ""}`); }).join("");
+  return `<svg class="tide-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Tidal stream hour by hour: ${rows.map(x => `${clock(x.t)} ${x.slack ? "slack water" : `${sDir(streamAt(x.t).north)}, ${stageWord(streamAt(x.t), x.t)}`}`).join("; ")}"><rect width="${w}" height="${h}" rx="12" fill="#FFFFFF80"/>` +
+    chText(14, 20, `← ${cap(sDir(true))}`, 'font-size="14" font-weight="700"', "start") + chText(w - 14, 20, `${cap(sDir(false))} →`, 'font-size="14" font-weight="700"', "end") + body + "</svg>" + `<p class="chart-note">The longer the arrow, the stronger the stream.</p>`;
 }
 // Two lines through the day with the space between them shaded: usual and strongest wind, or usual and largest waves.
-function bandChart(T, { id, lo, hi, unit, least, step, fill, band, line, word, aria }) {
+function bandChart(T, { id, lo, hi, unit, least, step, fill, band, line, word, aria, way }) {
   const { X } = chX(T), hs = dayHours(T).filter(h => lo(h) != null && hi(h) != null); if (hs.length < 8) return "";
-  const top = 46, base = CH.floor, max = Math.max(least, ...hs.map(hi)), Y = v => base - 14 - (base - 14 - top) * v / max, A = hs.map(h => [X(h.t), Y(lo(h))]), B = hs.map(h => [X(h.t), Y(hi(h))]);
+  const top = 46, base = CH.floor, low = base - 28, max = Math.max(least, ...hs.map(hi)), Y = v => low - (low - top) * v / max, A = hs.map(h => [X(h.t), Y(lo(h))]), B = hs.map(h => [X(h.t), Y(hi(h))]);
   const a = chLine(A), b = chLine(B), x0 = A[0][0].toFixed(1), x1 = A[A.length - 1][0].toFixed(1), peak = hs.reduce((m, h) => hi(h) > hi(m) ? h : m), px = Math.max(62, Math.min(CH.w - 62, X(peak.t)));
   const marks = []; for (let v = step; v < max; v += step) marks.push(v);
   const grid = marks.map(v => `<path d="M0 ${Y(v).toFixed(1)}H${CH.w}" stroke="${C.ink}" stroke-width="1" opacity="0.15"/>` ).join(""), nums = marks.map(v => Y(v) < Y(hi(peak)) + 6 && px < 90 ? "" : chText(5, Y(v) - 3, v + unit, 'font-size="11" stroke="#FFFFFFB3" stroke-width="3" paint-order="stroke"', "start")).join("");
+  // An arrow for each hour: which way it's going, with the sea at the top.
+  const ways = hs.filter(h => way(h) != null && X(h.t) > 6 && X(h.t) < CH.w - 6).map(h => `<path transform="translate(${X(h.t).toFixed(1)} ${base - 12}) rotate(${Math.round(way(h) + 180 - BEACH.faces)})" d="M0 -6.5L4.5 0H1.5V6.5H-1.5V0H-4.5Z" fill="${line}"/>`).join("");
   const yT = chAt(B, X(T));
-  return chFrame(id, aria(peak), `<path d="${b}V${base}H${x0}Z" fill="${band}"/><path d="${a}V${base}H${x0}Z" fill="${fill}"/>${grid}<path d="${b}" fill="none" stroke="${line}" stroke-width="2" stroke-dasharray="5 3"/><path d="${a}" fill="none" stroke="${line}" stroke-width="2.5"/>`,
-    nums + chText(px, Y(hi(peak)) - 24, word(peak), 'font-size="14" font-weight="700"') + chText(px, Y(hi(peak)) - 9, clock(peak.t), 'font-size="13"') + (yT == null || chAt(A, X(T)) == null ? "" : `<path d="M${X(T).toFixed(1)} ${yT.toFixed(1)}V${base}" stroke="${C.ink}" stroke-width="1.5" stroke-dasharray="2 3"/>` + chDot(X(T), chAt(A, X(T)))));
+  return chFrame(id, aria(peak), `<path d="${b}V${base}H${x0}Z" fill="${band}"/><path d="${a}V${base}H${x0}Z" fill="${fill}"/>${grid}<path d="${b}" fill="none" stroke="${line}" stroke-width="2" stroke-dasharray="5 3"/><path d="${a}" fill="none" stroke="${line}" stroke-width="2.5"/>${ways}`,
+    nums + chText(px, Y(hi(peak)) - 24, word(peak), 'font-size="14" font-weight="700"') + chText(px, Y(hi(peak)) - 9, clock(peak.t), 'font-size="13"') + (yT == null || chAt(A, X(T)) == null ? "" : `<path d="M${X(T).toFixed(1)} ${yT.toFixed(1)}V${base - 22}" stroke="${C.ink}" stroke-width="1.5" stroke-dasharray="2 3"/>` + chDot(X(T), chAt(A, X(T)))));
 }
-const windChart = T => bandChart(T, { id: "chW", lo: h => h.k, hi: h => (h.k == null ? null : Math.max(h.g ?? h.k, h.k)), unit: "kn", least: 12, step: Math.max(...dayHours(T).map(h => h.g ?? h.k ?? 0)) > 32 ? 20 : 10, fill: "#FFB91F", band: "#FFE08A", line: C.ink, word: h => `Gusts ${KN(h.g ?? h.k)}kn`, aria: h => `Wind through the day: strongest gusts ${KN(h.g ?? h.k)} knots at ${clock(h.t)}` });
-const swellChart = T => bandChart(T, { id: "chV", lo: h => (h.x == null ? null : feet(usualM(h))), hi: h => (h.x == null ? null : Math.max(feet(h.x), feet(usualM(h)))), unit: "ft", least: 3, step: Math.max(...dayHours(T).map(h => feet(h.x ?? 0))) > 9 ? 5 : Math.max(...dayHours(T).map(h => feet(h.x ?? 0))) > 4.5 ? 2 : 1, fill: "#8BA6D6", band: "#D2DEF2", line: C.swell, word: h => `Largest ${metres(h.x)}`, aria: h => `Waves through the day: largest ${metres(h.x)} at ${clock(h.t)}` });
+const windChart = T => bandChart(T, { id: "chW", lo: h => h.k, hi: h => (h.k == null ? null : Math.max(h.g ?? h.k, h.k)), unit: "kn", least: 12, step: Math.max(...dayHours(T).map(h => h.g ?? h.k ?? 0)) > 32 ? 20 : 10, fill: "#FFB91F", band: "#FFE08A", line: C.ink, word: h => `Gusts ${KN(h.g ?? h.k)}kn`, aria: h => `Wind through the day: strongest gusts ${KN(h.g ?? h.k)} knots at ${clock(h.t)}`, way: h => h.from });
+const swellChart = T => bandChart(T, { id: "chV", lo: h => (h.x == null ? null : feet(usualM(h))), hi: h => (h.x == null ? null : Math.max(feet(h.x), feet(usualM(h)))), unit: "ft", least: 3, step: Math.max(...dayHours(T).map(h => feet(h.x ?? 0))) > 9 ? 5 : Math.max(...dayHours(T).map(h => feet(h.x ?? 0))) > 4.5 ? 2 : 1, fill: "#8BA6D6", band: "#D2DEF2", line: C.swell, word: h => `Largest ${metres(h.x)}`, aria: h => `Waves through the day: largest ${metres(h.x)} at ${clock(h.t)}`, way: h => h.d });
 
 // ---------- Map strip: the beach from above, sea at the top, with where you stand and the sea you're looking at ----------
 function drawMap(T = viewAt()) {
@@ -1846,7 +1845,7 @@ const READ = {
     const dir = sDir(st.north), other = sDir(!st.north), side = st.north ? "left" : "right", soon = st.turn - T, stg = streamStage(st, T);
     const cap = w => w[0].toUpperCase() + w.slice(1), way = n => (n ? "←" : "→"), h = hourAt(T), push = h?.k != null && h.from != null && kmh(h.k) >= 15 ? Math.cos((h.from - ROT) * Math.PI / 180) : 0, coef = coefOf(T);   // push > 0: the wind blows to your right
     return [streamChart(T),
-      factRow([["Now", cap(dir), `${way(st.north)} ${STAGE[stg]}`], ["Slack water", clock(st.turn), `in ${until(soon)}`], ["Then", cap(other), `${way(!st.north)} until ${clock(streamAt(st.turn + HOUR)?.turn ?? st.turn + 6.2 * HOUR)}`]]),
+      factRow([[sel == null ? "Now" : "At " + clock(T), cap(dir), `${way(st.north)} ${STAGE[stg]}`], ["Slack water", clock(st.turn), `in ${until(soon)}`], ["Then", cap(other), `${way(!st.north)} until ${clock(streamAt(st.turn + HOUR)?.turn ?? st.turn + 6.2 * HOUR)}`]]),
       stg === 0 ? `<p>It's <b>slack water</b>: the stream is turning, and at its slowest.</p>` : `<p>Anything floating drifts to your <b>${side}</b> as you look out to sea${st.v >= 0.5 ? ", and it's <b>hard to make headway</b> against it" : ""}.</p>`,
       windOverTide(T),
       gaugeRow(T, "streams"),   // big tides drive strong streams (William, 30 Dec 2026)
