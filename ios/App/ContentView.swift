@@ -519,6 +519,7 @@ struct SafetyView: View {
     @State private var countOn = Counts.on
     @State private var units = UserDefaults.standard.string(forKey: "tc-units") ?? "auto"
     @State private var seaSense = false
+    @State private var manage = false
     var store: ForecastStore? = nil
     /// true = opened from ☰ > Settings and terms: settings first, no "Before you go" heading.
     var settings = false
@@ -564,6 +565,11 @@ struct SafetyView: View {
         Button { seaSense = true } label: {
             HStack { Text("Sea Sense for schools").bold(); Spacer(); Image(systemName: "chevron.right") }
         }
+        // Cancel online at any time (UK subscription rules, contracts from Jan 2027): Apple's own manage sheet, in the app.
+        Button { manage = true } label: {
+            HStack { Text("Manage or cancel Premium").bold(); Spacer(); Image(systemName: "chevron.right") }
+        }
+        .manageSubscriptionsSheet(isPresented: $manage)
         Link("Terms of use", destination: Legal.terms).bold()
         Link("Privacy policy", destination: Legal.privacy).bold()
         Text("Visitor counts").font(.headline)

@@ -8,6 +8,7 @@ struct PaywallView: View {
     @Environment(SubscriptionStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var busy = false
+    @State private var manage = false
 
     var body: some View {
         NavigationStack {
@@ -40,8 +41,17 @@ struct PaywallView: View {
                         .disabled(busy)
                     }
                     if store.products.isEmpty { Text("Premium isn't available right now. Please try again later.").foregroundStyle(.secondary) }
-                    Text("Premium renews automatically until you cancel it in Settings › Apple Account › Subscriptions.")
-                        .font(.footnote)
+                    // Key facts shown right before someone subscribes (UK subscription rules, contracts from Jan 2027).
+                    // DRAFT wording: the legal pages work replaces it with the agreed text before launch.
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Before you subscribe").bold()
+                        Text("• No free trial. You pay when you subscribe.")
+                        Text("• Premium renews automatically at the same price, every month or every year, until you cancel.")
+                        Text("• Cancel any time in Settings › Apple Account › Subscriptions, or with Manage or cancel Premium below. Premium stays on until the end of the time you've paid for.")
+                        Text("• We'll remind you before a yearly plan renews. After a yearly renewal you have 14 days to cancel.")
+                    }
+                    .font(.footnote)
+                    Button("Manage or cancel Premium") { manage = true }.font(.footnote.bold())
                     HStack {
                         Button("Restore purchases") { Task { await store.restore(); if store.isSubscribed { dismiss() } } }
                         Spacer()
@@ -58,6 +68,7 @@ struct PaywallView: View {
             .background(Theme.tideSchoolYellow.ignoresSafeArea())
             .closeBox { dismiss() }
             .task { await store.loadProducts() }
+            .manageSubscriptionsSheet(isPresented: $manage)
         }
     }
 }
