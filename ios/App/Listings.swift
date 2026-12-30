@@ -59,6 +59,8 @@ struct Brand: Decodable, Identifiable {
     let review: Review?
     /// Where the brand is listed for ("UK", "USA", "CA"); missing = the UK and Ireland list.
     let market: String?
+    /// The brand's affiliate link, when it has one: the Shop button then uses it and is marked "Ad" (promised to brands, 29 Dec 2026).
+    let aff: String?
 }
 
 enum Listings {

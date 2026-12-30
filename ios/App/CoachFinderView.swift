@@ -30,7 +30,7 @@ struct CoachFinderView: View {
                         Text("A list of independent coaches, clubs and schools, closest to \(placeName) first").padding(.horizontal)
                         ActChips(keys: Acts.coach, on: $act)
                         let l = list
-                        if l.isEmpty { Text("No \(Acts.name(act).lowercased()) coaches listed near here yet.").padding(.horizontal) }
+                        if l.isEmpty { Text(Listings.coaches.isEmpty ? "Coaches are joining now. Check back soon." : "No \(Acts.name(act).lowercased()) coaches listed near here yet.").padding(.horizontal) }
                         ForEach(l, id: \.0.id) { c, km in
                             Button { open = c; proxy.scrollTo("top") } label: { CoachRow(coach: c, km: km, act: act) }
                         }

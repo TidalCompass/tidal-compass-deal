@@ -48,3 +48,11 @@ Canadian (`CA`) shop. `brands` are the extra ones that aren't listed for the UK 
 A brand is in only for a country its own website shows it sells in, checked on 24 December 2026. If the site just had the country in a
 menu, or didn't say, it's left out; the private Google Sheet lists those to check. Brands show there with their name, our own words and a shop
 link. No logos, photos, products or reviews until the brand says yes: US courts can award damages for each picture.
+
+## iPhone app fields (30 Dec 2026)
+
+- `"app": true` = the brand said yes. The iPhone app shows its full page. Brands that haven't answered follow `UNREPLIED`
+  in `ios/tools/export_listings.js` (default `plain`: name and our own words, no logo, photos, products or reviews).
+- `"aff": "<link>"` = the brand's affiliate link. The Shop button uses it and is marked "Ad".
+- Coaches: `"app": true` in `coaches/coaches.json` (or in `SEA_SENSE` in app.js) = the coach said yes to the iPhone app.
+  Only those coaches are in the app. Run `node ios/tools/export_listings.js` after any change.
