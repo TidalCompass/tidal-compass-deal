@@ -251,7 +251,7 @@ public enum Readings {
         let syn = Sky.synodic, a = Sky.moonAge(t), half = syn / 2, d = a.truncatingRemainder(dividingBy: half), cf = f.coefficient(on: t), dw = dayWord(t, f, now: now)
         let syz = t.addingTimeInterval((half - d) * 86400), quart = t.addingTimeInterval(((d < half / 2 ? half / 2 : 1.5 * half) - d) * 86400)
         let nextBig = a < half ? "full moon" : "new moon"
-        let nextHalf = a < half ? (d < half / 2 ? "first quarter" : "last quarter") : (d < half / 2 ? "last quarter" : "first quarter")
+        let nextHalf = a < half ? (d < half / 2 ? "first quarter" : "third quarter") : (d < half / 2 ? "third quarter" : "first quarter")
         let k = f.dayKey(t), ps = f.tides
         let rngs = zip(ps.dropFirst(), ps).filter { f.dayKey($0.0.t) == k || f.dayKey($0.1.t) == k }.map { abs($0.0.heightM - $0.1.heightM) }
         let rng = rngs.max()
@@ -268,7 +268,7 @@ public enum Readings {
         return lead + ["\(dw) moon is **\(m)**, \(Int(a.rounded())) days after the last new moon.",
                 "The bar fills from weak neaps on the left to strong springs on the right. It compares this day's tidal range with the last two weeks and the next few days.",
                 "### Strong springs", "At **new moon** and **full moon**, the sun and the moon are in a line. The sun's pull adds to the moon's, so the tide waves that travel along our coasts are bigger: higher highs, lower lows, and the fastest tidal streams. The name has nothing to do with the season: the tide \"springs up\".",
-                "### Weak neaps", "At the **first quarter** and **last quarter** (the half moons), the sun pulls at right angles to the moon and partly cancels it out. The tide waves are smaller: lower highs, higher lows, and gentler streams.",
+                "### Weak neaps", "At the **first quarter** and **third quarter** (the half moons), the sun pulls at right angles to the moon and partly cancels it out. The tide waves are smaller: lower highs, higher lows, and gentler streams.",
                 "### The fortnightly rhythm", "So the tides swing from strong springs to weak neaps and back about every two weeks, taking about a week each way. \(os ? "Usually" : "Around the UK") the biggest tides come a day or two after the new or full moon, because the sea takes time to respond. The very biggest strong springs of the year come around the equinoxes in March and September.",
                 "### What's coming", coming,
                 "### What it means for you", "On strong springs \(runs)the sea comes further up the beach at high water and goes further out at low water, so the beach changes fast in the middle of the tide. On weak neaps \(streams ? "the streams are gentler and " : "")the sea moves less, which makes them a better time for beginners, families and longer trips."]
