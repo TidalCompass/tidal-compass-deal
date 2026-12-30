@@ -30,6 +30,8 @@ struct ContentView: View {
     @State private var sceneWidth: CGFloat = 0
     @State private var reading: Reading?
     @State private var pages: InfoPages?
+    @State private var ask = PageAsk()
+    @State private var rowBottom: CGFloat = 0   // the date and time row's lower edge, where a pop-up starts
     @State private var water = false
     @State private var waterShut: (() -> Void)?
     @State private var showSettings = false
@@ -46,13 +48,46 @@ struct ContentView: View {
         return r
     }
 
+    /// The Weather, Tide, Streams, Wind and Swell pop-ups start just under the date and time row, which stays in use: changing it
+    /// updates the open one (William, 30 Dec 2026).
+    @ViewBuilder private var infoBox: some View {
+        if let p = pages {
+            InfoPagesView(pages: p) { pages = nil }
+                .clipShape(UnevenRoundedRectangle(topLeadingRadius: 20, topTrailingRadius: 20))
+                .shadow(color: Theme.navy.opacity(0.35), radius: 8, y: -2)
+                .padding(.top, rowBottom + 12)
+                .ignoresSafeArea(edges: .bottom)
+                .transition(.move(edge: .bottom))
+        }
+    }
+
+    /// Asks the page for the open pop-up again, for the new time or forecast.
+    private func again() { if let p = pages { ask = PageAsk(key: p.first, n: ask.n + 1) } }
+
     var body: some View {
+        ScrollViewReader { scroller in
+            page
+                .scrollDisabled(pages != nil)
+                .onPreferenceChange(RowBottom.self) { rowBottom = $0 }
+                .overlay(alignment: .top) { infoBox }
+                .coordinateSpace(name: "screen")
+                .onChange(of: pages == nil) { _, shut in if !shut { scroller.scrollTo("top", anchor: .top) } }   // the row into view
+        }
+        .onChange(of: shown) { _, _ in again() }
+        .onChange(of: followNow) { _, _ in again() }
+        .onChange(of: store.forecast?.generatedAt) { _, _ in again() }
+        .onChange(of: store.beach) { _, _ in pages = nil }
+        .onChange(of: menuOpen) { _, open in if open { pages = nil } }
+    }
+
+    private var page: some View {
         ScrollView {
             if let f = store.forecast, f.hours.last.map({ $0.t > Date() }) ?? false {
                 VStack(alignment: .leading, spacing: 14) {
                     // The top laid out as the web app (William, 30 Dec 2026): the location box and ☰,
                     // the date and time, then the Sea State Overview with the weather.
                     VStack(alignment: .leading, spacing: 0) {
+                        Color.clear.frame(height: 0).id("top")
                         TopBar(f: f, search: { picker = true }) {   // the page's tap-to-close fires first on the same tap, so a tap that just closed it doesn't reopen it
                             if Date().timeIntervalSince(menuClosedAt) > 0.4 { withAnimation(.easeOut(duration: 0.15)) { menuOpen.toggle() } }
                         }.padding(.bottom, 12)
@@ -81,7 +116,8 @@ struct ContentView: View {
                         DateTimeRow(f: f, shown: shown, atNow: followNow, lastHour: lastHour(f), step: { step($0, f) }, pick: { timePicker = true }) {
                             shown = Date(); followNow = true
                         }
-                        SeaOverviewCard(forecast: f, shown: top) { reading = factReading("weather", f) }.padding(.top, 14)
+                        .background(GeometryReader { g in Color.clear.preference(key: RowBottom.self, value: g.frame(in: .named("screen")).maxY) })
+                        SeaOverviewCard(forecast: f, shown: top) { ask = PageAsk(key: "weather", n: ask.n + 1) }.padding(.top, 14)
                     }
                     // The 3D scene, its map and Risk Awareness are the bundled web app's own, so they match
                     // the web exactly (William, 27 Dec 2026: "identical to the web app"); the page reports its height. The
@@ -90,8 +126,9 @@ struct ContentView: View {
                         .padding(.bottom, max(SceneWebView.mapHeight, pageHeight - sceneWidth * 1.08))
                         .background(GeometryReader { g in Color.clear.onAppear { sceneWidth = g.size.width }.onChange(of: g.size.width) { _, w in sceneWidth = w } })
                         .overlay(alignment: .top) {
-                            SceneWebView(beach: f.beach, shown: followNow ? nil : shown, forecast: f) { key in
-                                explain = Explain(rawValue: key)
+                            SceneWebView(beach: f.beach, shown: followNow ? nil : shown, forecast: f, ask: ask) { key in
+                                if pages != nil { return }   // the open box stays as it was
+                                if key == "weather" { reading = factReading(key, f) } else { explain = Explain(rawValue: key) }
                             } onRead: { reading = $0 } onPages: { pages = $0 } onWater: { water = true } onHeight: { pageHeight = $0 }
                             .id(f.beach)
                             // While the ☰ menu is open, a clear layer over the scene catches the tap (the web view
@@ -163,7 +200,6 @@ struct ContentView: View {
             if let f = store.forecast { WebPanel(beach: f.beach, forecast: f, page: p.id) { webPage = nil }.ignoresSafeArea() }
         }
         .fullScreenCover(isPresented: $seaSense) { SeaSenseView() }
-        .sheet(item: $pages) { p in InfoPagesView(pages: p) { pages = nil }.presentationDetents([.large]) }
         .sheet(item: $reading) { r in ReadingView(r: r).presentationDetents([.large]) }
         .sheet(isPresented: $timePicker) {
             if let f = store.forecast {
@@ -537,3 +573,8 @@ struct SafetyView: View {
     }
 }
 
+/// Where the date and time row ends on the screen.
+private struct RowBottom: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
