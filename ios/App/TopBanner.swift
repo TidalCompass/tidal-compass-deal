@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import ForecastKit
 
 /// One slim navy banner with light blue text across the top of the app, for every user (William, 30 Dec 2026: "let's include
@@ -6,13 +7,17 @@ import ForecastKit
 /// What it says and what a tap opens depend on the person:
 ///   - joined through a sponsor's offer code: "Proudly sponsored by X", tap opens the sponsor's page
 ///   - on the free plan (only once the paywall is on): a line inviting them to upgrade, tap opens the subscribe screen
-///   - paying, no sponsor: `BannerText.paid` (nil = no banner; William hasn't decided yet)
+///   - paying, no sponsor: "Share with a friend", tap opens the iPhone's share sheet with the app's link (William, 30 Dec 2026).
+///     A reward for friends who subscribe comes later; don't mention it here until it's built.
 /// Never promise safety in any of these lines.
 enum BannerText {
     /// The free-plan line: plain part, then the bold part. William picks the wording (3 options shown 30 Dec).
     static let free = ("See the days ahead.", "Get the 5-day forecast")
-    /// What a paying person without a sponsor sees. nil = no banner.
-    static let paid: (String, String)? = nil
+    /// What a paying person without a sponsor sees (plain part, bold part).
+    static let paid = ("Enjoying the app?", "Share with a friend")
+    /// The link the share sheet sends. Switch to the App Store page (apps.apple.com/app/id<number>) once the app is out.
+    static let shareLink = URL(string: "https://tidalcompass.github.io/tidal-compass-deal/")!
+    static let shareMessage = "3D Beach Forecast: tides, tidal streams, swell and wind at your beach in one picture."
 }
 
 /// A business that pays for families' subscriptions. Each has its own Apple offer code, so the app knows the sponsor from
@@ -39,9 +44,18 @@ struct TopBanner: View {
 
     private var content: (String, String, () -> Void)? {
         if let s = Sponsor.forOffer(subscription.offerID) { return ("Proudly sponsored by", s.name, { sponsorPage = s }) }
-        if subscription.isSubscribed { return BannerText.paid.map { ($0.0, $0.1, {}) } }
+        if subscription.isSubscribed { return (BannerText.paid.0, BannerText.paid.1, share) }
         if Access.paywallOn { return (BannerText.free.0, BannerText.free.1, { paywall = true }) }
         return nil
+    }
+
+    private func share() {
+        let sheet = UIActivityViewController(activityItems: [BannerText.shareMessage, BannerText.shareLink], applicationActivities: nil)
+        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        var top = scene?.keyWindow?.rootViewController
+        while let next = top?.presentedViewController { top = next }
+        sheet.popoverPresentationController?.sourceView = top?.view
+        top?.present(sheet, animated: true)
     }
 
     var body: some View {
