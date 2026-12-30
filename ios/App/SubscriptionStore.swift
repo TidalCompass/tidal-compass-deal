@@ -13,6 +13,8 @@ final class SubscriptionStore {
 
     private(set) var products: [Product] = []
     private(set) var isSubscribed = false
+    /// The Apple offer the subscription was started with (a sponsor's offer code), so the banner can name the sponsor.
+    private(set) var offerID: String?
     private var updates: Task<Void, Never>?
 
     func start() async {
@@ -34,11 +36,15 @@ final class SubscriptionStore {
     }
 
     func refreshEntitlement() async {
-        var active = false
+        var active = false, offer: String?
         for await result in Transaction.currentEntitlements {
-            if case .verified(let t) = result, Self.productIDs.contains(t.productID), t.revocationDate == nil { active = true }
+            if case .verified(let t) = result, Self.productIDs.contains(t.productID), t.revocationDate == nil {
+                active = true
+                offer = offer ?? t.offerID
+            }
         }
         isSubscribed = active
+        offerID = offer
         UserDefaults(suiteName: ForecastClient.appGroup)?.set(active, forKey: "subscribed")   // the widget's ‹ › arrows
     }
 

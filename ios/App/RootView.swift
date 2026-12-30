@@ -12,6 +12,10 @@ struct RootView: View {
     enum Tab { case kit, forecast, coach }
 
     var body: some View {
+        tabs.safeAreaInset(edge: .top, spacing: 0) { TopBanner() }   // upgrade or sponsor line, for every user
+    }
+
+    @ViewBuilder private var tabs: some View {
         if Self.showLaunchTabs {
             TabView(selection: $tab) {
                 KitStoreView().tabItem { Label("Kit Store", systemImage: "bag") }.tag(Tab.kit)
