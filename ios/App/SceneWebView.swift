@@ -22,6 +22,8 @@ struct SceneWebView: UIViewRepresentable {
     /// The web app's own pop-up for that tap (READ in app.js), so the words match the web exactly.
     var onRead: ((Reading) -> Void)? = nil
     var onWater: () -> Void = {}
+    /// Tidal Intensity, the row under the scene (William, 30 Dec 2026): the app opens its own pop-up.
+    var onIntensity: () -> Void = {}
     /// The page's height whenever it changes (Risk Awareness grows and shrinks with the activity and the time shown).
     var onHeight: (CGFloat) -> Void = { _ in }
 
@@ -29,13 +31,13 @@ struct SceneWebView: UIViewRepresentable {
 
     /// Everything but the scene is hidden; the web app's own date row, warnings and notices are the app's job. The share button
     /// stays (William, 28 Dec 2026): the page draws the picture and the app's own share sheet sends it.
-    /// The map strip under the scene: 12pt gap + 140pt strip (style.css .map-strip).
-    static let mapHeight: CGFloat = 152
+    /// The map strip under the scene: 14pt gap + 140pt strip (style.css .map-strip).
+    static let mapHeight: CGFloat = 154
     static let hideCSS = """
     body > *:not(#app) { display: none !important; }
-    #app > *:not(#scene):not(.map-strip):not(.plan) { display: none !important; }
+    #app > *:not(#scene):not(.gauge):not(.map-strip):not(.plan) { display: none !important; }
     #launch { display: none !important; }
-    .map-strip { margin: 12px 0 0 !important; }
+    .map-strip { margin: 14px 0 0 !important; }
     #app { padding: 0 !important; margin: 0 !important; max-width: none !important; }
     #soundBtn { display: none !important; }
     html, body { background: transparent !important; margin: 0 !important; overflow: hidden !important; }
@@ -57,6 +59,7 @@ struct SceneWebView: UIViewRepresentable {
         document.addEventListener('click', e => {
           if (e.target.closest('#shareBtn')) { e.stopImmediatePropagation(); e.preventDefault(); Promise.resolve(window.tcApp && window.tcApp.share ? window.tcApp.share() : null).catch(() => null).then(r => window.webkit.messageHandlers.tc.postMessage({ share: r || false })); return; }
           if (e.target.closest('#tubeBtn')) { e.stopImmediatePropagation(); e.preventDefault(); Promise.resolve(window.tcApp && window.tcApp.water ? window.tcApp.water() : null).catch(() => null).then(r => window.webkit.messageHandlers.tc.postMessage({ water: true, read: r })); return; }
+          if (e.target.closest('.gauge')) { e.stopImmediatePropagation(); e.preventDefault(); window.webkit.messageHandlers.tc.postMessage({ intensity: true }); return; }
           const b = e.target.closest('[data-lesson]'); if (!b) return;
           e.stopImmediatePropagation(); e.preventDefault(); let r = null; try { r = window.tcApp && window.tcApp.read(b.dataset.lesson); } catch (x) { console.error(x); }
           window.webkit.messageHandlers.tc.postMessage({ lesson: b.dataset.lesson, read: r }); }, true);
@@ -103,6 +106,7 @@ struct SceneWebView: UIViewRepresentable {
             if let k = d["lesson"] as? String {
                 if let r = d["read"] as? [String: Any], let onRead = parent.onRead, let read = Reading(web: r) { onRead(read) } else { parent.onLesson(k) }
             }
+            if d["intensity"] != nil { parent.onIntensity(); return }
             if d["share"] != nil {
                 guard let r = d["share"] as? [String: Any], let s = r["img"] as? String, let comma = s.firstIndex(of: ","),
                       let data = Data(base64Encoded: String(s[s.index(after: comma)...])), let image = UIImage(data: data) else {

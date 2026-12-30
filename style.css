@@ -116,7 +116,7 @@ button.wx:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px;
 @media (prefers-reduced-motion: reduce) { .load-icon { animation-duration: 3s; } }
 .tap-hint { font-size: 13px; color: var(--ink2); margin: 6px 0 0; }
 
-.gauge { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; }   /* at the top, above the location (William, 30 Dec 2026) */
+.gauge { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; }   /* directly below the 3D Forecast, so it reads with the Tide box (William, 30 Dec 2026) */
 .gauge-label { font-weight: 600; font-size: 16px; white-space: nowrap; }
 .gauge-btn { font-weight: 600; }
 .gauge-track { cursor: pointer; flex: 1; height: 7px; border-radius: 4px; background: #20243F1F; overflow: hidden; }
@@ -231,7 +231,7 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
 @keyframes boatRock { 0%, 100% { transform: rotate(-2.5deg) translateY(0); } 50% { transform: rotate(2.5deg) translateY(1.5px); } }
 @media (prefers-reduced-motion: reduce) { .boat-rock { animation: none; } }
 /* Map strip under the 3D Forecast: the beach from above, sea at the top. */
-.map-strip { margin: 12px 0 4px; border-radius: 16px; overflow: hidden; height: 140px; box-shadow: 0 1px 0 #20243F22; }
+.map-strip { margin: 14px 0 4px; border-radius: 16px; overflow: hidden; height: 140px; box-shadow: 0 1px 0 #20243F22; }
 .map-strip svg { display: block; width: 100%; height: 100%; }
 /* Whitewater practice (?ww=F): each breaking cap in a tide race flashes white, holds, then its foam fades. */
 .wwc { animation: wwc 3s ease-out infinite; opacity: 0; }
