@@ -1534,13 +1534,11 @@ function render() {
   // in brackets where they fit on one line, and times only where they don't.
   const line = (k, hts) => { const ps = tides.filter(p => dayKey(p.t) === dayKey(T) && p.k === k).slice(0, 2);
     return `<span><b>${k > 0 ? "High" : "Low"}</b> ${ps.length ? ps.map(p => clock(p.t) + (hts === "short" ? " " + tideH(p.h) : hts ? " (" + tideH(p.h) + ")" : "")).join(" · ") : "–"}</span>`; };
-  // Right half: water temperature (the day's lowest), UV index (the day's peak; one decimal below 1, so a dull winter day isn't shown as 0), air pressure and visibility at the chosen time.
+  // Right half: water temperature (the day's lowest) and visibility at the chosen time. UV index and air pressure are in the Weather pop-up (William, 30 Dec 2026).
   const today = (D.hours ?? []).filter(h => dayKey(h.t) === dayKey(T)), lowest = k => { const v = today.map(h => h[k]).filter(x => x != null); return v.length ? Math.min(...v) : null; };
-  const peak = k => { const v = today.map(h => h[k]).filter(x => x != null); return v.length ? Math.max(...v) : null; };
-  const sea = lowest("sea"), uv = peak("uv"), vis = hn?.vis;
+  const sea = lowest("sea"), vis = hn?.vis;
   const fact = (k, v) => `<button type="button" class="fact" data-fact="${FACT_KEY[k]}"><b>${k}:</b> ${v ?? "–"}</button>`;   // dotted underline: tap for a reading
-  $("facts").innerHTML = fact("Water Temp", sea != null ? deg(sea) : null) + fact("UV Index", uv != null ? (uv > 0 && uv < 0.95 ? uv.toFixed(1) : Math.round(uv)) : null)
-    + fact("Air Pressure", hn?.hpa != null ? Math.round(hn.hpa) + "mb" : null) + fact("Visibility", vis != null ? seeing(vis).replace(" miles", "mi") : null);
+  $("facts").innerHTML = fact("Water Temp", sea != null ? deg(sea) : null) + fact("Visibility", vis != null ? seeing(vis).replace(" miles", "mi") : null);
   const tu = $("turns");
   tu.innerHTML = tides.length ? line(1, true) + line(-1, true) : "<span><b>Tides</b> –</span>";
   // Heights always shown (William): if the lines don't fit, the text shrinks a little rather than dropping the heights.
@@ -1879,7 +1877,7 @@ const rainAmt = mm => IMP ? (mm / 25.4 < 0.01 ? "under 0.01in" : (mm / 25.4).toF
 const FACT_READ = {
   // Weather (William, 30 Dec 2026): tap the icon and temperature for the hour shown in detail. Facts only, no advice.
   weather() { const T = viewAt(), h = hourAt(T), word = skyWord(h); if (!word || h.c == null) return ["<p>There's no weather forecast for this time.</p>"];
-    const row = (k, v) => `<p class="wx-row"><b>${k}</b> <span>${v}</span></p>`, low = s => s[0].toLowerCase() + s.slice(1), feels = h.feels != null ? Math.round(h.feels) - Math.round(h.c) : 0;
+    const row = (k, v, more) => `<p class="wx-row">${more ? `<button type="button" class="fact" data-more="${more}"><b>${k}</b></button>` : `<b>${k}</b>`} <span>${v}</span></p>`, low = s => s[0].toLowerCase() + s.slice(1), feels = h.feels != null ? Math.round(h.feels) - Math.round(h.c) : 0;
     const windy = feels < 0 && h.k != null && bft(h.k) >= 3 ? " in the wind" : "";
     const out = [`<p><b>${word}</b> ${atP()} and <b>${deg(h.c)}</b>${h.feels == null ? "" : deg(h.feels) !== deg(h.c) ? `, but it feels like <b>${deg(h.feels)}</b>${windy}` : ", and that's how it feels too"}.</p>`];
     const next = (D?.hours ?? []).filter(x => x.t > h.t && x.t <= h.t + 6 * HOUR && x.code != null), last = next[next.length - 1], storm = [h, ...next].find(x => x.code >= 95);
@@ -1889,9 +1887,11 @@ const FACT_READ = {
     if (h.k != null) out.push(row("Wind", `${KN(h.k)}kn${h.g != null ? `, gusts ${KN(h.g)}kn` : ""}${h.from != null ? `, from the ${compass(h.from)}` : ""}`));
     if (h.cld != null) out.push(row("Cloud cover", `${Math.round(h.cld)}%`));
     if (h.hum != null) out.push(row("Humidity", `${Math.round(h.hum)}%`));
-    if (h.vis != null) out.push(row("Visibility", seeing(h.vis)));
-    if (h.hpa != null) out.push(row("Air pressure", `${Math.round(h.hpa)}mb`));
-    if (h.uv != null && h.day !== 0) out.push(row("UV index", h.uv > 0 && h.uv < 0.95 ? h.uv.toFixed(1) : Math.round(h.uv)));
+    if (h.vis != null) out.push(row("Visibility", seeing(h.vis), "vis"));
+    if (h.hpa != null) out.push(row("Air pressure", `${Math.round(h.hpa)}mb`, "pressure"));
+    // UV: the day's peak as the main page used to show it, with this hour's figure in daylight. One decimal below 1, so a dull winter day isn't 0.
+    const uvs = todayHours().map(x => x.uv).filter(x => x != null), uvT = u => u > 0 && u < 0.95 ? u.toFixed(1) : Math.round(u);
+    if (uvs.length) out.push(row("UV index", `${h.uv != null && h.day !== 0 ? `${uvT(h.uv)}, ` : ""}day's peak ${uvT(Math.max(...uvs))}`, "uv"));
     if (next.length >= 3) { const turn = next.find(x => wet(x) !== wet(h)), chance = Math.max(0, ...next.map(x => x.pop ?? 0)), what = snowy(h) ? "snow" : "rain";
       const first = wet(h) ? (turn ? `The ${what} is forecast to stop around <b>${clock(turn.t)}</b>.` : `The ${what} carries on until at least <b>${clock(last.t)}</b>.`)
         : turn ? `The forecast has ${low(skyWord(turn))} from around <b>${clock(turn.t)}</b>.` : `No rain is forecast up to <b>${clock(last.t)}</b>${chance >= 30 ? `, though there's up to a ${Math.round(chance)}% chance of some` : ""}.`;
@@ -2466,6 +2466,9 @@ function openFact(key) {
   showSheet();
 }
 $("wxBtn").addEventListener("click", () => openFact("weather"));
+// Dotted names in the Weather pop-up open their own reading, with a way back.
+$("sheetBody").addEventListener("click", e => { const b = e.target.closest("[data-more]"); if (!b) return; openFact(b.dataset.more);
+  if (b.dataset.more !== "weather") $("sheetBody").insertAdjacentHTML("beforeend", '<button type="button" class="learn-more" data-more="weather">Back to the weather</button>'); });
 $("facts").addEventListener("click", e => { const b = e.target.closest("[data-fact]"); if (b) openFact(b.dataset.fact); });
 // Why the sea may not match the forecast: one short note at the bottom of each element's pop-up (William, 23 Dec; rulebook P14).
 const DISC = { streams: T => { const st = streamAt(T), b = streamAt(T - HOUR); return (st && (st.turn - T < 1.5 * HOUR || !b || b.north !== st.north) ? `<b>${SLACK_DISC}</b> ` : "") + STREAM_DISC; },
