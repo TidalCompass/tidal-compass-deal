@@ -98,7 +98,7 @@ button.wx:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px;
 .strip b { font-weight: 700; } .strip span { font-weight: 400; }
 .stream-strip { background: var(--stream); display: flex; align-items: center; justify-content: center; gap: 5px; max-width: none; border-radius: 12px; }
 .rip-strip { background: #C0392B; color: #fff; display: flex; align-items: center; justify-content: center; gap: 5px; max-width: none; border-radius: 12px; }
-.rip-strip[hidden], .stream-strip[hidden], .gauge[hidden] { display: none; }
+.rip-strip[hidden], .stream-strip[hidden] { display: none; }
 .race-strip { border: 2px solid #20243F; }
 .race-strip b { flex: none; }
 .race-strip span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -116,7 +116,7 @@ button.wx:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px;
 @media (prefers-reduced-motion: reduce) { .load-icon { animation-duration: 3s; } }
 .tap-hint { font-size: 13px; color: var(--ink2); margin: 6px 0 0; }
 
-.gauge { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; }   /* directly below the 3D Forecast, so it reads with the Tide box (William, 30 Dec 2026) */
+.gauge { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; }   /* in the Tide pop-up, under the graph (William, 30 Dec 2026) */
 .gauge-label { font-weight: 600; font-size: 16px; white-space: nowrap; }
 .gauge-btn { font-weight: 600; }
 .gauge-track { cursor: pointer; flex: 1; height: 7px; border-radius: 4px; background: #20243F1F; overflow: hidden; }

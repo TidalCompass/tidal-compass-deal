@@ -45,6 +45,12 @@ struct ContentView: View {
         return r
     }
 
+    /// Opened from the Tide pop-up (web openIntensity).
+    private func intensityReading(_ t: Date, _ f: Forecast) -> Reading {
+        Reading(title: Readings.dayWord(t, f) + " Tidal Intensity", when: DateTimeRow.day(t, f.zone) + " at " + f.name,
+                paragraphs: Readings.lead(Readings.intensity(t, f)))
+    }
+
     var body: some View {
         ScrollView {
             if let f = store.forecast, f.hours.last.map({ $0.t > Date() }) ?? false {
@@ -86,7 +92,7 @@ struct ContentView: View {
                         .padding(.top, 14)
                         SeaOverviewCard(forecast: f, shown: top).padding(.top, 24)
                     }
-                    // The 3D scene, Tidal Intensity, the map and Risk Awareness are the bundled web app's own, so they match
+                    // The 3D scene, its map and Risk Awareness are the bundled web app's own, so they match
                     // the web exactly (William, 27 Dec 2026: "identical to the web app"); the page reports its height. The
                     // native badges stay as a fallback for VoiceOver users.
                     Color.clear.aspectRatio(1 / 1.08, contentMode: .fit)
@@ -95,10 +101,7 @@ struct ContentView: View {
                         .overlay(alignment: .top) {
                             SceneWebView(beach: f.beach, shown: followNow ? nil : shown, forecast: f) { key in
                                 explain = Explain(rawValue: key)
-                            } onRead: { var r = $0; r.forecast = f; reading = r } onWater: { water = true } onIntensity: {
-                                reading = Reading(title: Readings.dayWord(shown, f) + " Tidal Intensity", when: DateTimeRow.day(shown, f.zone) + " at " + f.name,
-                                                  paragraphs: Readings.lead(Readings.intensity(shown, f)))
-                            } onHeight: { pageHeight = $0 }
+                            } onRead: { var r = $0; r.forecast = f; r.intensity = { intensityReading($0, f) }; reading = r } onWater: { water = true } onHeight: { pageHeight = $0 }
                             .id(f.beach)
                             // While the ☰ menu is open, a clear layer over the scene catches the tap (the web view
                             // would take it otherwise) and closes the menu.

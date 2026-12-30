@@ -182,6 +182,69 @@ struct TideChart: View {
     }
 }
 
+/// The moon as seen from the UK: lit on the right while waxing, on the left while waning (web moonSVG).
+struct MoonIcon: View {
+    let age: Double
+    var body: some View {
+        Canvas { ctx, size in
+            let r = min(size.width, size.height) / 2, cx = size.width / 2, cy = size.height / 2
+            let p = age / Sky.synodic, k = cos(2 * .pi * p), wax = p < 0.5
+            let disk = Path(ellipseIn: CGRect(x: cx - r, y: cy - r, width: 2 * r, height: 2 * r))
+            ctx.fill(disk, with: .color(Theme.navy))
+            var lit = Path()
+            let steps = 40
+            for i in 0...steps {   // the limb, top to bottom
+                let a = -Double.pi / 2 + .pi * Double(i) / Double(steps)
+                let pt = CGPoint(x: cx + (wax ? 1 : -1) * r * cos(a), y: cy + r * sin(a))
+                i == 0 ? lit.move(to: pt) : lit.addLine(to: pt)
+            }
+            for i in stride(from: steps, through: 0, by: -1) {   // the terminator, back up
+                let a = -Double.pi / 2 + .pi * Double(i) / Double(steps)
+                lit.addLine(to: CGPoint(x: cx + (wax ? 1 : -1) * k * r * cos(a), y: cy + r * sin(a)))
+            }
+            lit.closeSubpath()
+            ctx.fill(lit, with: .color(Color(red: 1, green: 0xF6 / 255, blue: 0xD5 / 255)))
+            ctx.stroke(disk.insetBy(r * 0.04), with: .color(Theme.navy), lineWidth: max(1, r * 0.09))
+        }
+        .accessibilityLabel(Sky.moonName(age))
+    }
+}
+private extension Path { func insetBy(_ d: CGFloat) -> Path { Path(ellipseIn: boundingRect.insetBy(dx: d, dy: d)) } }
+
+/// Moon icon, "Today's Tidal Intensity" (dotted, tappable) and a calm red bar from the tidal coefficient, no number, under the graph
+/// in the Tide pop-up (web gaugeRow; William, 30 Dec 2026).
+struct IntensityRow: View {
+    let f: Forecast
+    let shown: Date
+    let open: () -> Void
+    var body: some View {
+        let cf = f.coefficient(on: shown), x = cf.map { max(0, min(1, (Double($0) - 20) / 100)) } ?? 0
+        Button(action: open) {
+            HStack(spacing: 10) {
+                HStack(spacing: 6) {
+                    MoonIcon(age: Sky.moonAge(shown)).frame(width: 15, height: 15)
+                    DottedName(text: Readings.dayWord(shown, f) + " Tidal Intensity").font(.system(size: 16, weight: .semibold))
+                }
+                .lineLimit(1).fixedSize()
+                GeometryReader { g in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Theme.navy.opacity(0x24 / 255.0))
+                        if cf != nil {
+                            Capsule().fill(LinearGradient(colors: [Self.from, Self.mix(x)], startPoint: .leading, endPoint: .trailing))
+                                .frame(width: g.size.width * max(0.04, x))
+                        }
+                    }
+                }
+                .frame(height: 7)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(cf.map { "Today's tidal intensity: coefficient \($0) of 120" } ?? "Today's tidal intensity: not known yet")
+    }
+    static let from = IntensityColours.from
+    static func mix(_ t: Double) -> Color { IntensityColours.mix(t) }
+}
+
 /// ‹ Sun 27 Dec › and ‹ 15:02 › boxes, then Now (grey when already showing now) (web .daterow).
 struct DateTimeRow: View {
     let f: Forecast
@@ -300,6 +363,9 @@ struct Reading: Identifiable {
     /// The Weather pop-up: opens the reading behind a dotted row name, and the way back from it.
     var more: ((String) -> Reading)? = nil
     var back: (() -> Reading)? = nil
+    var backLabel = "Back to the weather"
+    /// The Tide pop-up: opens Tidal Intensity from the row under its graph.
+    var intensity: ((Date) -> Reading)? = nil
     /// The Tide pop-up: the time its graph shows, and the forecast it draws (web tideChart).
     var chart: Date? = nil
     var forecast: Forecast? = nil
@@ -352,6 +418,9 @@ struct ReadingView: View {
                 Text(r.title).font(.system(size: 22, weight: .bold)).padding(.trailing, 50)
                 if !r.when.isEmpty { Text(r.when).font(.system(size: 13)).foregroundStyle(Theme.ink2).padding(.bottom, 4) }
                 if let t = r.chart, let f = r.forecast, !f.dayTurns(on: t).isEmpty { TideChart(f: f, at: t).padding(.bottom, 4) }
+                if let t = r.chart, let f = r.forecast, f.bigTide ?? true, let intensity = r.intensity {   // a tide of a few centimetres has no strong springs or weak neaps to speak of
+                    IntensityRow(f: f, shown: t) { let from = r; r = intensity(t); r.back = { from }; r.backLabel = "Back to the tide" }.padding(.bottom, 6)
+                }
                 ForEach(Array(r.paragraphs.enumerated()), id: \.offset) { _, p in
                     if p.hasPrefix("### ") {
                         Text(p.dropFirst(4)).font(.system(size: 16, weight: .bold)).padding(.top, 4)
@@ -386,9 +455,9 @@ struct ReadingView: View {
                     Divider().overlay(Theme.navy.opacity(0x1F / 255.0)).padding(.top, 4)
                     Text(.init(c)).font(.system(size: 13)).foregroundStyle(Theme.ink2)
                 }
-                if let back = r.back {   // web "Back to the weather"
+                if let back = r.back {   // web "Back to the weather" and "Back to the tide"
                     Button { r = back() } label: {
-                        Text("Back to the weather").font(.system(size: 16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 44)
+                        Text(r.backLabel).font(.system(size: 16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 44)
                             .overlay(Capsule().stroke(Theme.navy, lineWidth: 1.5))
                     }
                     .padding(.top, 6)
