@@ -450,7 +450,7 @@ const fromServer = F => { const t = x => Date.parse(x), cd = BEACH.cd ?? 0, at =
   const level = (F.hours ?? []).filter(h => h.levelM != null).map(h => ({ t: t(h.t), h: h.levelM - cd }));
   const flow = BEACH.streams ? (F.hours ?? []).filter(h => h.streamMs != null).map(h => ({ t: t(h.t), v: h.streamMs })) : null;
   const tides = (F.tides ?? []).map(p => ({ t: t(p.t), h: p.heightM - cd, k: p.type === "high" ? 1 : -1, q: 1 }));
-  return { at, hours, omTides: [], level, moTides: tides, flow, waves: [], src: { mo: at, om: at, wav: at }, app: true }; };
+  return { at, hours, omTides: [], level, moTides: tides, flow, waves: [], coef: Object.fromEntries((F.tidalCoefficient ?? []).map(c => [dayKey(Date.parse(c.date + "T12:00Z")), c.value])), src: { mo: at, om: at, wav: at }, app: true }; };
 async function load() {
   if (window.TC_FORECAST) { wavesPending = false; const d = fromServer(window.TC_FORECAST); applyWaves(d); D = d; return; }
   const now = Date.now(), h0 = Math.floor(now / HOUR) * HOUR, old = D;
@@ -555,7 +555,7 @@ const tidesOf = () => D?.moTides ?? D?.omTides ?? [];
 const levelAt = T => { const L = D?.level ?? []; const i = L.findIndex(p => p.t >= T); if (i < 1) return null; const a = L[i - 1], b = L[i]; return a.h + (b.h - a.h) * (T - a.t) / (b.t - a.t || 1); };
 // Today's tidal coefficient, 20 (deepest neaps) to 120 (biggest springs): today's largest rise or fall against the smallest and largest
 // in the last 15 days and next 3 days. From Open-Meteo's sea level, the only source with 18 days.
-const coefOf = T => { const tt = D?.omTides ?? []; if (tt.length < 8 || (tt[tt.length - 1].t - tt[0].t) / DAY < 12) return null;
+const coefOf = T => { if (D?.app) return D.coef[dayKey(T)] ?? null; const tt = D?.omTides ?? []; if (tt.length < 8 || (tt[tt.length - 1].t - tt[0].t) / DAY < 12) return null;
   const rs = tt.slice(1).map((p, i) => ({ t: (p.t + tt[i].t) / 2, r: Math.abs(p.h - tt[i].h) })), all = rs.map(x => x.r), lo = Math.min(...all), hi = Math.max(...all);
   const today = rs.filter(x => dayKey(x.t) === dayKey(T)).map(x => x.r); if (!today.length || hi - lo < 0.05) return null;
   return Math.round(20 + 100 * (Math.max(...today) - lo) / (hi - lo)); };
@@ -1775,7 +1775,7 @@ const LESSONS = {
   streams: ["Tidal streams", [
     ["What it is", BEACH.rule ? "The tide doesn't only rise and fall: it also moves water along the coast. At Deal the stream runs north for about six hours, from 2 hours before high water to 4 hours after, then south until 2 hours before the next high water."
       : `The tide doesn't only rise and fall: it also moves water along the coast. ${UNSURE || NOSTREAM ? "The stream usually runs one way along the coast, then the other, turning about every six hours." : `At ${BEACH.name} the stream runs ${LEFT}, then ${RIGHT}, turning about every six hours.`}${BEACH.race ? ` Off the end of the Bill it speeds up and forms ${BEACH.race}.` : ""}`],
-    ["How it shows here", NOSTREAM ? `There's almost no stream at ${BEACH.name}, so no arrows are shown. At beaches with one, light blue arrows on the sea point the way the stream flows.` : UNSURE ? `Stream times aren't confirmed at ${BEACH.name} yet, so no arrows are shown. Where they are, light blue arrows on the sea point the way the stream flows.` : `Light blue arrows lie flat on the sea: left for ${LEFT}, right for ${RIGHT}. The longer and bolder they are, the faster the stream. The strip at the top says which way it flows and when it next turns."`],
+    ["How it shows here", NOSTREAM ? `There's almost no stream at ${BEACH.name}, so no arrows are shown. At beaches with one, light blue arrows on the sea point the way the stream flows.` : UNSURE ? `Stream times aren't confirmed at ${BEACH.name} yet, so no arrows are shown. Where they are, light blue arrows on the sea point the way the stream flows.` : `Light blue arrows lie flat on the sea: left for ${LEFT}, right for ${RIGHT}. The longer and bolder they are, the faster the stream. The strip at the top says which way it flows and when it next turns.`],
     ["What to look out for", `It's strongest in the middle of each run and around strong spring tides${BEACH.rule ? ", especially going north at Deal" : ""}. That's faster than most people can swim or paddle for long. Head out against the stream first, so it brings you home. Slack water times are for calm weather: wind can move them by up to an hour, later when it blows with the stream and sooner when it blows against it.`],
     ["The cycle", "Every tide the stream goes through the same cycle: slack water (slowest), speeding up, max speed, slowing down, then slack water again as it turns and runs the other way. Slack water is short on strong springs, sometimes just 5 minutes, and lasts longer on weak neaps, sometimes around 45 minutes. The stream is usually weaker in the shallow water close to the shore, and stronger further out in deeper water."],
     ["How it combines", "Stream against the wind, or against the swell, makes the sea short, steep and choppy."]]],

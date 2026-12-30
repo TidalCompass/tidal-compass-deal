@@ -39,7 +39,7 @@ struct InfoPagesWeb: UIViewRepresentable {
     @Binding var page: String
 
     static let css = """
-    body { padding: 0; } #card { padding: 20px; } #card h2 { margin: 0 0 6px; padding-right: 50px; font-size: 22px; }
+    body { padding: 0; } #card { padding: 20px; max-height: none; overflow: visible; border-radius: 0; } #card h2 { margin: 0 0 6px; padding-right: 50px; font-size: 22px; }
     """
 
     private var html: String {
