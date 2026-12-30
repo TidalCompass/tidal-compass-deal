@@ -526,14 +526,14 @@ const tideH = h => (BEACH.bigTide ? aboveCD(h) : cmMean(h));
 // ---------- Moon phase (worked out on the phone; no data source) ----------
 // Age of the moon in days since new moon, from a known new moon (6 Jan 2000 18:14 UTC) and the mean month of 29.53 days.
 const SYN = 29.530588853, moonAge = T => { const a = ((T - Date.UTC(2000, 0, 6, 18, 14)) / DAY) % SYN; return a < 0 ? a + SYN : a; };
-const moonName = a => ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full moon", "Waning gibbous", "Last quarter", "Waning crescent"][Math.floor(((a / SYN) * 8 + 0.5)) % 8];
+const moonName = a => ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full moon", "Waning gibbous", "Third quarter", "Waning crescent"][Math.floor(((a / SYN) * 8 + 0.5)) % 8];
 // The moon drawn as seen from the UK: lit on the right while waxing, on the left while waning.
 const moonSVG = a => { const p = a / SYN, k = Math.cos(2 * Math.PI * p), r = 17, rx = Math.abs(k) * r, wax = p < 0.5;
   const lit = `M0 ${-r}A${r} ${r} 0 0 ${wax ? 1 : 0} 0 ${r}A${rx.toFixed(2)} ${r} 0 0 ${(wax ? k < 0 : k > 0) ? 1 : 0} 0 ${-r}Z`;
   return `<circle r="${r}" fill="#20243F"/><path d="${lit}" fill="#FFF6D5"/><circle r="${r}" fill="none" stroke="#20243F" stroke-width="1.5"/>`; };
 // Draft wording (for William to rewrite). Spring tides at Deal come about 1-2 days after new and full moon, neaps 1-2 days after the half moons.
 const moonTide = (a, day) => { const half = SYN / 2, d = a % half, phase = a < half ? "new moon" : "full moon", next = a < half ? "full moon" : "new moon";
-  const quarter = a < half ? "first quarter" : "last quarter", m = `${day} ${moonName(a).toLowerCase().replace(/ moon$/, "")} moon`;
+  const quarter = a < half ? "first quarter" : "third quarter", m = `${day} ${moonName(a).toLowerCase().replace(/ moon$/, "")} moon`;
   if (d < 3.5) return `${m} lines up with the sun, so these are strong spring tides: higher highs, lower lows and the strongest streams. Strong springs peak a day or two after the ${phase}.`;
   if (d < 5.5) return `${m} means strong spring tides are easing after the ${phase}. The range and the streams get smaller each day towards weak neaps, which follow the ${quarter} moon.`;
   if (d < 9.5) return `${m} pulls at right angles to the sun, so these are weak neap tides: a small range and gentler streams. Weak neaps are at their weakest a day or two after the ${quarter} moon.`;
@@ -1624,7 +1624,9 @@ const sideFill = left => left ? C.stream : "#4DAEEA";
 // The day runs down the page, one arrow an hour from a centre line: to the left or right as you look out to sea, longer and bolder
 // when the stream is faster, gone at slack water (William, 30 Dec).
 function streamChart(T) {
-  const { t0, t1 } = chX(T), runs = streamRuns(t0, t1), cap = w => w[0].toUpperCase() + w.slice(1); if (!runs.length) return "";
+  let { t0, t1 } = chX(T); const runs = streamRuns(t0, t1); if (!runs.length) return "";
+  // Some beaches have no stream times for the start of today or the end of the last day: the graph leaves those hours out.
+  const a0 = t0 + Math.floor((runs[0].a - t0) / HOUR) * HOUR, b1 = t0 + Math.ceil((runs[runs.length - 1].b - t0) / HOUR) * HOUR; if (a0 - t0 > 2 * HOUR) t0 = a0; if (t1 - b1 > 2 * HOUR) t1 = b1;
   const row = 18, top = 34, W = CH.w, L0 = 46, mid = (L0 + W) / 2, reach = (W - L0) / 2 - 8, H = (t1 - t0) / HOUR * row, Y = t => top + (t - t0) / HOUR * row, bot = top + H;
   const at = t => { const x = runs.find(x => t >= x.a && t <= x.b); return x && { left: x.north, v: x.k * Math.sin(Math.PI * (t - x.a) / (x.b - x.a)) }; };
   const turns = runs.slice(1).filter(x => x.a > t0 && x.a < t1).map(x => ({ t: x.a, to: x.north })), f = v => v.toFixed(1);
@@ -1633,13 +1635,15 @@ function streamChart(T) {
     return `<path d="M${mid} ${f(Y(a))}L${P.join("L")}L${mid} ${f(Y(b))}Z" fill="${x.north ? "#D6F3FF" : "#B5DDF7"}"/>`; }).join("");
   const arrows = [], hours = [], nowY = Y(T);
   for (let k = 0; k * HOUR < t1 - t0; k++) { const t = t0 + (k + 0.5) * HOUR - HOUR / 2, y = Y(t), st = at(t);
-    if (k && Math.abs(y - nowY) > 13) hours.push(chText(L0 - 8, y + 4, clock(t), 'font-size="12"', "end"));
+    if (k && Math.abs(y - nowY) > 15) hours.push(chText(L0 - 8, y + 4, clock(t), 'font-size="12"', "end"));
     if (!k || !st || st.v < 0.07) continue; const d = st.left ? -1 : 1, len = reach * st.v, w = 0.8 + 4.4 * st.v, hw = 2.6 + 5.8 * st.v, hl = Math.min(len, 4 + 11 * st.v), x1 = mid + d * len, xb = x1 - d * hl;
     arrows.push(`<path d="M${f(mid)} ${f(y - w)}H${f(xb)}V${f(y - hw)}L${f(x1)} ${f(y)}L${f(xb)} ${f(y + hw)}V${f(y + w)}H${f(mid)}Z" fill="${sideFill(st.left)}" stroke="${C.accent}" stroke-width="1.3" stroke-linejoin="round"/>`); }
   const slack = turns.map(s => { const y = Y(s.t); return `<path d="M${L0} ${f(y)}H${W}" stroke="${C.ink}" stroke-width="1" stroke-dasharray="1.5 3" opacity="0.6"/><circle cx="${mid}" cy="${f(y)}" r="4" fill="#FFFFFF" stroke="${C.accent}" stroke-width="2"/>`; }).join("");
-  // Words go on the empty side: which way it's going beside each run, and the time of each slack water at the edge.
-  const words = runs.map(x => { const a = Math.max(t0, x.a), b = Math.min(t1, x.b); return b - a < 2.5 * HOUR ? "" : chText(mid + (x.north ? 1 : -1) * reach / 2, Math.max(Y((a + b) / 2) + 5, x.north && a > t0 ? Y(a) + 34 : 0), cap(sDir(x.north)), 'font-size="16" font-weight="700"'); }).join("") +
-    turns.map(s => chText(W - 8, Y(s.t) + (Y(s.t) > bot - 18 || (nowY >= Y(s.t) && nowY < Y(s.t) + 17) ? -5 : 14), `<tspan font-weight="700">Slack</tspan> ${clock(s.t)}`, 'font-size="12"', "end")).join("");
+  // Beside each run, on the empty side, which way it's going; the time of each slack water sits at the other edge, over the small first arrows.
+  const words = runs.map(x => { const a = Math.max(t0, x.a), b = Math.min(t1, x.b), at = mid + (x.north ? 1 : -1) * reach / 2; let y = Y((a + b) / 2);
+    if (nowY > y - 20 && nowY < y + 22) y = nowY - Y(a) > Y(b) - nowY ? nowY - 23 : nowY + 21;   // off the line for the chosen time
+    return b - a < 2.5 * HOUR ? "" : chText(at, y - 4, "Streams flow", 'font-size="13"') + chText(at, y + 14, x.north ? "← " + sDir(true) : sDir(false) + " →", 'font-size="16" font-weight="700"'); }).join("") +
+    turns.map(s => { const y = Y(s.t), up = y > bot - 18 || (nowY >= y && nowY < y + 17); return chText(s.to ? L0 + 8 : W - 8, y + (up ? -5 : 14), `<tspan font-weight="700">Slack</tspan> ${clock(s.t)}`, 'font-size="12"', s.to ? "start" : "end"); }).join("");
   const now = `<rect x="0" y="${f(nowY - 10)}" width="${L0}" height="20" rx="10" fill="${C.ink}"/><text x="${L0 / 2}" y="${f(nowY + 4.3)}" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="700">${clock(T)}</text>`;
   return `<svg class="tide-chart" viewBox="0 0 ${W} ${bot + 2}" role="img" aria-label="Tidal stream through the day: ${turns.map(s => `slack water ${clock(s.t)}, then ${sDir(s.to)}`).join("; ")}"><defs><clipPath id="chS"><rect x="${L0}" y="${top}" width="${W - L0}" height="${H}" rx="12"/></clipPath></defs>` +
     chText(mid - 12, 14, "← Left", 'font-size="14" font-weight="700"', "end") + chText(mid + 12, 14, "Right →", 'font-size="14" font-weight="700"', "start") + chText(mid, 28, "as you look out to sea", 'font-size="12" opacity="0.75"') +
@@ -1886,7 +1890,7 @@ const READ = {
     const st = streamAt(T); if (!st) return ["<p>There's no stream forecast for this time.</p>"];
     const dir = sDir(st.north), other = sDir(!st.north), side = st.north ? "left" : "right", soon = st.turn - T, stg = streamStage(st, T);
     const cap = w => w[0].toUpperCase() + w.slice(1), way = n => (n ? "←" : "→"), h = hourAt(T), push = h?.k != null && h.from != null && kmh(h.k) >= 15 ? Math.cos((h.from - ROT) * Math.PI / 180) : 0, coef = coefOf(T);   // push > 0: the wind blows to your right
-    return [factRow([[sel == null ? "Now" : "At " + clock(T), cap(dir), `${way(st.north)} ${STAGE[stg]}`, null, sideFill(st.north)], ["Slack water", clock(st.turn), `in ${until(soon)}`], ["Then", cap(other), `${way(!st.north)} until ${clock(streamAt(st.turn + HOUR)?.turn ?? st.turn + 6.2 * HOUR)}`, null, sideFill(!st.north)]]),
+    return [factRow([[sel == null ? "Flows now" : "Flows at " + clock(T), cap(dir), `${way(st.north)} ${STAGE[stg]}`, null, sideFill(st.north)], ["Slack water", clock(st.turn), `in ${until(soon)}`], ["Then flows", cap(other), `${way(!st.north)} until ${clock(streamAt(st.turn + HOUR)?.turn ?? st.turn + 6.2 * HOUR)}`, null, sideFill(!st.north)]]),
       streamChart(T),
       stg === 0 ? `<p>It's <b>slack water</b>: the stream is turning, and at its slowest.</p>` : `<p>Anything floating drifts to your <b>${side}</b> as you look out to sea${st.v >= 0.5 ? ", and it's <b>hard to make headway</b> against it" : ""}.</p>`,
       windOverTide(T),
@@ -2490,43 +2494,46 @@ $("actChips").addEventListener("click", e => { const b = e.target.closest("[data
 
 // Today's Tidal Intensity: how the moon makes strong springs and weak neaps, for the day being shown (drafts for William).
 const F_DATE = fmt({ weekday: "long", day: "numeric", month: "long" });
-// Each day's coefficient round the moon's month. Real tides for the last two weeks and the week ahead; beyond that (sure: false) the tides
-// of a fortnight before, because strong springs and weak neaps come round about every 14.8 days.
-function coefDay(t) {
-  const tt = D?.omTides ?? [], real = x => { const m = ldnMidnight(x); return tt.length && tt[0].t <= m + 6 * HOUR && tt[tt.length - 1].t >= m + 20 * HOUR ? coefOf(x) : null; };
-  const c = real(t); if (c != null) return { c, sure: true };
-  for (const back of [-SYN / 2, SYN / 2, -SYN]) { const x = t + back * DAY, k = [x - DAY / 2, x + DAY / 2].map(real).filter(v => v != null); if (k.length) return { c: k.reduce((p, q) => p + q) / k.length, sure: false }; }
-  return null;
-}
-// The day the next strong springs (or weak neaps) peak: the biggest (smallest) tides within a few days after the moon's phase.
+// Days since the new moon from where the moon really is (Meeus' main terms, good to about an hour); moonAge above is an average that can be
+// more than half a day out, enough to put a date on the wrong day.
+const moonTrue = T => { const d = (T - Date.UTC(2000, 0, 1, 12)) / DAY / 36525, sn = x => Math.sin(x * Math.PI / 180), D = 297.8502 + 445267.1115 * d, M = 357.5291 + 35999.0503 * d, m = 134.9634 + 477198.8676 * d;
+  const e = D + 6.289 * sn(m) - 2.1 * sn(M) + 1.274 * sn(2 * D - m) + 0.658 * sn(2 * D) + 0.214 * sn(2 * m) + 0.11 * sn(D); return ((e % 360 + 360) % 360) / 360 * SYN; };
+// Strong springs peak about 1.7 days after the new and full moon, weak neaps the same after the half moons. Checked 30 Dec 2026 with the
+// weather taken out of 90 days of sea level at Deal, Margate and Brighton: the forecast's own smallest day was two days late.
+const TIDE_LAG = 1.7;
+// The next day strong springs (or weak neaps) peak, counting this day too.
 function nextPeak(T, springs) {
-  const half = SYN / 2, d = moonAge(T) % half, noon = ldnMidnight(T) + 12 * HOUR;
-  for (let n = -1; n < 3; n++) { const mid = noon + ((springs ? 0 : half / 2) - d + n * half + 1.5) * DAY; let best = null;
-    for (let k = -3; k <= 3; k++) { const t = noon + (Math.round((mid - noon) / DAY) + k) * DAY, v = [-1, 0, 1].map(i => coefDay(t + i * DAY)?.c); if (v.some(x => x == null)) continue; const m = (v[0] + 2 * v[1] + v[2]) / 4 * (springs ? 1 : -1) - Math.abs(k) * 0.5; if (!best || m > best.m) best = { t, m }; }
-    const t = best?.t ?? noon + Math.round((mid - noon) / DAY) * DAY; if (t > noon) return t; }
+  const half = SYN / 2, noon = t => ldnMidnight(t) + 12 * HOUR, goal = (springs ? 0 : half / 2);
+  for (let from = noon(T) - 2 * DAY; from < T + 40 * DAY; from += half * DAY * 0.6) {
+    let t = from + (((goal - moonTrue(from)) % half + half) % half) * DAY;
+    for (let k = 0; k < 4; k++) t += ((goal - moonTrue(t) + 2.5 * half) % half - half / 2) * DAY;   // onto the phase itself
+    const day = noon(t + TIDE_LAG * DAY); if (day >= noon(T)) return day; }
   return null;
 }
-// The moon's month as one ring, shaded from deep red where strong springs peak (a day or two after the new and full moon) to pale where
-// weak neaps do (after the half moons). In the middle, this day's moon in a circle of its shade, with a hand to its place on the ring
-// (William, 30 Dec 2026). The peaks sit where nextPeak finds them, so the ring agrees with the dates below it.
+// The moon's month as one ring, shaded from deep red where strong springs peak to pale where weak neaps do. It turns the way the moon goes
+// round the Earth seen from above the north: new moon at the bottom, first quarter right, full moon top, third quarter left, with arrows.
+// In the middle, this day's moon in a circle of its shade, with a hand to its place on the ring (William, 30 Dec 2026).
 function moonWheel(T) {
-  const W = 350, H = 356, cx = W / 2, cy = 178, R = 102, TH = 25, half = SYN / 2, a = moonAge(T), f = v => v.toFixed(2), pos = (age, r) => { const q = 2 * Math.PI * age / SYN; return [cx + r * Math.sin(q), cy - r * Math.cos(q)]; };
-  const peak = (springs, usual) => { const t = nextPeak(T, springs); return t == null ? usual : moonAge(t) % half; }, sp = peak(true, 1.5), np = (peak(false, half / 2 + 1.5) - sp + half) % half;
-  const strong = age => { const d = ((age - sp) % half + half) % half; return (1 + Math.cos(Math.PI * (d < np ? d / np : (half - d) / (half - np)))) / 2; };   // 1 at strong springs, 0 at weak neaps
+  const W = 350, H = 356, cx = W / 2, cy = 178, R = 98, TH = 25, half = SYN / 2, a = moonTrue(T), f = v => v.toFixed(2), pos = (age, r) => { const q = 2 * Math.PI * age / SYN; return [cx + r * Math.sin(q), cy + r * Math.cos(q)]; };
+  const strong = age => (1 + Math.cos(2 * Math.PI * (age - TIDE_LAG) / half)) / 2;   // 1 at strong springs, 0 at weak neaps
   const mix = (p, q, t) => "#" + [1, 3, 5].map(i => Math.round(parseInt(p.slice(i, i + 2), 16) * (1 - t) + parseInt(q.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join(""), shade = v => v < 0.5 ? mix("#FFF1DC", "#EE8A72", v * 2) : mix("#EE8A72", "#C4201A", v * 2 - 1);
-  const N = 180, ring = Array.from({ length: N }, (_, i) => { const [x0, y0] = pos(i / N * SYN, R), [x1, y1] = pos((i + 1.35) / N * SYN, R); return `<path d="M${f(x0)} ${f(y0)}A${R} ${R} 0 0 1 ${f(x1)} ${f(y1)}" stroke="${shade(strong((i + 0.5) / N * SYN))}"/>`; }).join("");
-  const [tx, ty] = pos(a, R), [hx, hy] = pos(a, 50), [ex, ey] = pos(a, R - TH / 2 - 4);
+  const arc = (a0, a1, r) => { const [x0, y0] = pos(a0, r), [x1, y1] = pos(a1, r); return `M${f(x0)} ${f(y0)}A${r} ${r} 0 0 0 ${f(x1)} ${f(y1)}`; };
+  const N = 180, ring = Array.from({ length: N }, (_, i) => `<path d="${arc(i / N * SYN, (i + 1.35) / N * SYN, R)}" stroke="${shade(strong((i + 0.5) / N * SYN))}"/>`).join("");
+  // The moon's way round: an arrow in each gap between two phases.
+  const orbit = [0, 1, 2, 3].map(k => { const a0 = (k + 0.27) * SYN / 4, a1 = (k + 0.71) * SYN / 4, r = 134, q = 2 * Math.PI * a1 / SYN, [x, y] = pos(a1, r), dx = Math.cos(q), dy = -Math.sin(q), nx = -dy, ny = dx;
+    return `<path d="${arc(a0, a1, r)}" fill="none" stroke="${C.ink}" stroke-width="2.5" stroke-linecap="round"/><path d="M${f(x + dx * 10)} ${f(y + dy * 10)}L${f(x + nx * 6)} ${f(y + ny * 6)}L${f(x - nx * 6)} ${f(y - ny * 6)}Z" fill="${C.ink}"/>`; }).join("");
+  const [tx, ty] = pos(a, R), [hx, hy] = pos(a, 48), [ex, ey] = pos(a, R - TH / 2 - 4);
   const moon = (x, y, k, age) => `<g transform="translate(${f(x)} ${f(y)}) scale(${k})">${moonSVG(age)}</g>`, name = (x, y, t) => chText(x, y, t, 'font-size="13" font-weight="600"');
-  const four = moon(cx, 38, 0.95, 0) + name(cx, 14, "New moon") + moon(cx, H - 38, 0.95, half) + name(cx, H - 6, "Full moon") +
-    moon(W - 28, cy - 10, 0.95, SYN / 4) + name(W - 28, cy + 22, "First") + name(W - 28, cy + 37, "quarter") + moon(28, cy - 10, 0.95, SYN * 0.75) + name(28, cy + 22, "Last") + name(28, cy + 37, "quarter");
-  return `<svg class="moon-wheel" viewBox="0 0 ${W} ${H}" role="img" aria-label="The moon's month: the tides are biggest just after the new and full moon and smallest just after the half moons. ${moonName(a)} now.">${four}<g fill="none" stroke-width="${TH}">${ring}</g>` +
+  const four = moon(cx, 40, 0.95, half) + name(cx, 14, "Full moon") + moon(cx, H - 40, 0.95, 0) + name(cx, H - 6, "New moon") +
+    moon(W - 28, cy - 10, 0.95, SYN / 4) + name(W - 28, cy + 22, "First") + name(W - 28, cy + 37, "quarter") + moon(28, cy - 10, 0.95, SYN * 0.75) + name(28, cy + 22, "Third") + name(28, cy + 37, "quarter");
+  return `<svg class="moon-wheel" viewBox="0 0 ${W} ${H}" role="img" aria-label="The moon's way round the Earth in a month: the tides are biggest just after the new and full moon and smallest just after the half moons. ${moonName(a)} now.">${orbit}${four}<g fill="none" stroke-width="${TH}">${ring}</g>` +
     `<path d="M${f(hx)} ${f(hy)}L${f(ex)} ${f(ey)}" stroke="${C.ink}" stroke-width="2.5" stroke-linecap="round"/><circle cx="${f(tx)}" cy="${f(ty)}" r="${TH / 2 + 3}" fill="none" stroke="${C.ink}" stroke-width="2.5"/>` +
-    `<circle cx="${cx}" cy="${cy}" r="44" fill="${shade(strong(a))}"/>${moon(cx, cy, 1.5, a)}</svg>`;
+    `<circle cx="${cx}" cy="${cy}" r="42" fill="${shade(strong(a))}"/>${moon(cx, cy, 1.45, a)}</svg>`;
 }
 function intensityRead(T) {
-  const a = moonAge(T), half = SYN / 2, d = a % half, cf = coefOf(T), dw = dayWord(T);
+  const a = moonTrue(T), half = SYN / 2, d = a % half, cf = coefOf(T), dw = dayWord(T);
   const syz = T + (half - d) * DAY, quart = T + ((d < half / 2 ? half / 2 : 1.5 * half) - d) * DAY;   // next new/full moon, next half moon
-  const nextBig = a < half ? "full moon" : "new moon", nextHalf = a < half ? (d < half / 2 ? "first quarter" : "last quarter") : (d < half / 2 ? "last quarter" : "first quarter");
+  const nextBig = a < half ? "full moon" : "new moon", nextHalf = a < half ? (d < half / 2 ? "first quarter" : "third quarter") : (d < half / 2 ? "third quarter" : "first quarter");
   const ps = tidesOf(), pairs = ps.slice(1).map((p, i) => [p, ps[i]]).filter(([p, q]) => dayKey(p.t) === dayKey(T) || dayKey(q.t) === dayKey(T)),
     rng = pairs.length ? Math.max(...pairs.map(([p, q]) => Math.abs(p.h - q.h))) : null;   // the day's biggest rise or fall
   const word = cf == null ? null : cf < 45 ? "<b>weak neaps</b>" : cf > 85 ? "<b>strong springs</b>" : d < half / 2 ? "<b>easing</b> from strong springs towards weak neaps" : "<b>building</b> from weak neaps towards strong springs";
@@ -2535,8 +2542,9 @@ function intensityRead(T) {
     `<h3>One tide a day</h3><p>Most coasts have two high waters a day. Along this part of the Gulf there's usually just one high and one low, and the tide is small. It's biggest when the moon is furthest north or south of the equator, and smallest about a week later, when it crosses the equator. Around then there can be two small tides in a day.</p>`,
     `<h3>What it means for you</h3><p>The sea level here changes slowly, and wind can move it as much as the tide does. A strong onshore wind can bring the water well up the beach at any time.</p>`];
   const inDays = t => { const n = Math.round((ldnMidnight(t) - ldnMidnight(T)) / DAY); return dw === "Today's" ? (n === 1 ? "tomorrow" : `in ${n} days`) : n === 1 ? "the next day" : `${n} days later`; }, day = t => fmt({ weekday: "short", day: "numeric", month: "short" }).format(new Date(t)).replace(",", "");
-  const ahead = [["Strong springs", nextPeak(T, true)], ["Weak neaps", nextPeak(T, false)]].filter(x => x[1]).sort((x, y) => x[1] - y[1]);
-  const big = cf == null ? null : cf < 45 ? ["Weak neaps", "small tides"] : cf > 85 ? ["Strong springs", "big tides"] : ahead[0]?.[0] === "Weak neaps" ? ["Easing", "tides getting smaller"] : ["Building", "tides getting bigger"];
+  const peaks = [["Strong springs", true], ["Weak neaps", false]].map(([k, sp]) => { const t = nextPeak(T, sp), now = t != null && dayKey(t) === dayKey(T); return { k, now, t: now ? nextPeak(T + 3 * DAY, sp) : t }; }).filter(x => x.t).sort((x, y) => x.t - y.t);
+  const ahead = peaks.map(x => [x.k, x.t]), peak = peaks.find(x => x.now)?.k ?? (cf == null ? null : cf < 45 ? "Weak neaps" : cf > 85 ? "Strong springs" : null);
+  const big = peak ? [peak, peak === "Weak neaps" ? "small tides" : "big tides"] : ahead[0]?.[0] === "Weak neaps" ? ["Easing", "tides getting smaller"] : ["Building", "tides getting bigger"];
   const out = [moonWheel(T) + `<p class="chart-note">Deeper red, bigger tides. The hand points to ${dw === "Today's" ? "today" : "this day"}.</p>`,
     factRow([...(big ? [[dw.slice(0, -2), ...big]] : []), ...ahead.map(([k, t]) => [k, day(t), inDays(t)])], true),
     `<p>${dw} moon is <b>${m}</b>${rng != null && isFinite(rng) ? `, and the sea rises and falls up to <b>${tideM(rng)}</b> between high and low water` : ""}.</p>`,

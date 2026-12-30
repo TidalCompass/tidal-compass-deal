@@ -69,7 +69,7 @@ public enum Sky {
         return a < 0 ? a + synodic : a
     }
     public static func moonName(_ age: Double) -> String {
-        ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full moon", "Waning gibbous", "Last quarter", "Waning crescent"][Int((age / synodic) * 8 + 0.5) % 8]
+        ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full moon", "Waning gibbous", "Third quarter", "Waning crescent"][Int((age / synodic) * 8 + 0.5) % 8]
     }
 }
 
