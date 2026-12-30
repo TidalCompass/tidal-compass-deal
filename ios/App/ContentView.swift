@@ -50,13 +50,13 @@ struct ContentView: View {
         ScrollView {
             if let f = store.forecast, f.hours.last.map({ $0.t > Date() }) ?? false {
                 VStack(alignment: .leading, spacing: 14) {
-                    // The top laid out as the web app (William, 30 Dec 2026): ☰ and logo, place and weather,
-                    // the date and time, then the Sea State Overview.
+                    // The top laid out as the web app (William, 30 Dec 2026): the location box and ☰,
+                    // the date and time, then the Sea State Overview with the weather.
                     VStack(alignment: .leading, spacing: 0) {
-                        TopBar {   // the page's tap-to-close fires first on the same tap, so a tap that just closed it doesn't reopen it
+                        TopBar(f: f, search: { picker = true }) {   // the page's tap-to-close fires first on the same tap, so a tap that just closed it doesn't reopen it
                             if Date().timeIntervalSince(menuClosedAt) > 0.4 { withAnimation(.easeOut(duration: 0.15)) { menuOpen.toggle() } }
-                        }.padding(.bottom, 10)
-                            .overlay(alignment: .topLeading) {   // the web app's drop-down menu, under the ☰
+                        }.padding(.bottom, 12)
+                            .overlay(alignment: .topTrailing) {   // the web app's drop-down menu, under the ☰
                                 if menuOpen {
                                     MenuCard { key in
                                         menuOpen = false
@@ -66,7 +66,7 @@ struct ContentView: View {
                                         default: webPage = key
                                         }
                                     }
-                                    .offset(x: -4, y: 48)
+                                    .offset(x: 4, y: 48)
                                     .transition(.opacity)
                                 }
                             }
@@ -78,14 +78,10 @@ struct ContentView: View {
                                 .padding(.bottom, 10)
                         }
                         let top = followNow ? Date() : shown
-                        PlaceHeader(f: f, now: top, search: { picker = true }) { key in
-                            reading = factReading(key, f)
-                        }
                         DateTimeRow(f: f, shown: shown, atNow: followNow, lastHour: lastHour(f), step: { step($0, f) }, pick: { timePicker = true }) {
                             shown = Date(); followNow = true
                         }
-                        .padding(.top, 14)
-                        SeaOverviewCard(forecast: f, shown: top).padding(.top, 24)
+                        SeaOverviewCard(forecast: f, shown: top) { reading = factReading("weather", f) }.padding(.top, 14)
                     }
                     // The 3D scene, its map and Risk Awareness are the bundled web app's own, so they match
                     // the web exactly (William, 27 Dec 2026: "identical to the web app"); the page reports its height. The

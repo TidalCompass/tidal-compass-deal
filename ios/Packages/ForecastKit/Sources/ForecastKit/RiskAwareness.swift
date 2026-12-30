@@ -386,14 +386,14 @@ public extension Forecast {
 // Under the map, above Risk Awareness: two or three short everyday sentences, like a coach on the beach. No box, no labels,
 // no numbers or times (the picture has those). Facts only, never advice.
 public extension Forecast {
-    /// One plain paragraph, or nil without a forecast for the time.
-    func seaOverview(at date: Date) -> String? {
+    /// A bold headline for the waves (nil without wave data) and a plain sentence or two (may be empty), or nil without a
+    /// forecast for the time (web v=323, William, 30 Dec 2026).
+    func seaOverview(at date: Date) -> (headline: String?, text: String)? {
         guard let h = conditions(at: date) else { return nil }
         let st = streams != nil ? stream(at: date) : nil, td = tide(at: date)
         var out: [String] = []
         let F = h.windKmh.map { Units.beaufort(fromKmh: $0) }, xr = h.waveMaxM.map { ($0 * 10).rounded() / 10 }
         let calm = F.map { $0 <= 2 } == true && xr.map { $0 < 0.3 } == true
-        if calm { out.append("It's a quiet sea today.") }
         let cap = { (t: String) -> String in t.prefix(1).uppercased() + t.dropFirst() }
         // Tide and stream in one sentence ("nearly" = under 40 minutes to the turn).
         let tide: String? = td.flatMap { td in hasBigTide
@@ -427,17 +427,21 @@ public extension Forecast {
                 wind = "\(word) \(how)"
             }
         }
-        var waves: String? = nil
-        if let xr {
-            let long = (h.wavePeriodS ?? 0) >= 12 && xr >= 0.5
-            waves = xr < 0.3 ? "barely a ripple on the water"
-                : (xr < 0.6 ? "some small" : xr < 1.2 ? "some" : xr < 2 ? "some big" : "some very big") + (long ? ", powerful" : "")
-                    + " waves rolling in" + (long ? ", with quiet spells between the sets" : "")
+        var waves: String? = nil, sets = false
+        if let xr, let m = h.waveMaxM {
+            // Size words follow the Swell badge's largest figure in feet; the direction is the arrow's (William, 30 Dec 2026).
+            let long = (h.wavePeriodS ?? 0) >= 12 && xr >= 0.5, ft = Int(Units.waves(m).dropLast(2)) ?? 1
+            let away = h.waveFromDeg.map { windOff($0) } ?? 0
+            let way = away <= 65 ? "rolling in" : away < 115 ? "running along the beach" : "heading out to sea"
+            let size = [ft <= 2 ? "small" : ft <= 4 ? "" : ft <= 6 ? "big" : "very big", long ? "powerful" : ""].filter { !$0.isEmpty }.joined(separator: ", ")
+            waves = xr < 0.3 ? "barely a ripple on the water" : (size.isEmpty ? "" : size + " ") + "waves " + way
+            sets = long
         }
         if calm { out.append(wind == "barely a breath of wind" ? "There's barely a breath of wind and hardly a ripple on the water." : "There's barely a ripple on the water.") }
-        else if let wind, let waves { out.append("There's \(wind), and \(waves).") }
-        else if let one = wind ?? (xr.map { $0 < 0.3 } == true ? waves : nil) { out.append("There's \(one).") }
-        else if let waves { out.append(cap(waves.replacingOccurrences(of: " rolling in", with: " are rolling in")) + ".") }
+        else {   // the waves are the headline
+            if let wind { out.append("There's \(wind).") }
+            if sets { out.append("There are quiet spells between the sets.") }
+        }
         // Anything notable, said just as simply.
         let hits = st != nil ? collisions(h, st) : []
         let wvs = hits.contains { $0.0 == "wind" && $0.1 == "stream" } || (st != nil && isWindOverTide(h, st))
@@ -445,7 +449,7 @@ public extension Forecast {
         if wvs && svs { out.append("The wind and the waves are both up against the stream, which makes the sea choppy and the waves steeper.") }
         else if wvs { out.append("The wind is blowing against the stream, which makes the sea choppy.") }
         else if svs { out.append("The waves are running against the stream, which makes them steeper.") }
-        return out.isEmpty ? nil : out.joined(separator: " ")
+        return (calm ? "A quiet sea" : waves.map(cap), out.joined(separator: " "))
     }
 
     /// Eight-point name in words ("north-east"), as the web app's compassName.

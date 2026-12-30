@@ -4,7 +4,7 @@ import ForecastKit
 
 // The top of the forecast screen, laid out like the web app (William, 27 Dec 2026: "the layout at the top of the app is
 // completely different to the web app, which is the one I want"). Sizes and colours follow style.css:
-// .top, .place, .search-row, .wx, .daterow and .gauge.
+// .top, .search-row, .wx, .daterow and .gauge.
 
 /// Dotted underline under an element's name only, never the number (William, 20 Dec 2026).
 struct DottedName: View {
@@ -18,18 +18,19 @@ struct DottedName: View {
     struct Line: Shape { func path(in r: CGRect) -> Path { Path { p in p.move(to: CGPoint(x: 0, y: r.midY)); p.addLine(to: CGPoint(x: r.maxX, y: r.midY)) } } }
 }
 
-/// ☰ left, Tide School logo right (web .top).
+/// The location box, then ☰ at the right; no logo (web .top; William, 30 Dec 2026).
 struct TopBar: View {
+    let f: Forecast
+    let search: () -> Void
     let menu: () -> Void
     var body: some View {
-        HStack {
+        HStack(spacing: 8) {
+            PlaceBox(f: f, search: search)
             Button(action: menu) {
                 Image(systemName: "line.3.horizontal").font(.system(size: 22, weight: .semibold)).frame(width: 44, height: 44)
             }
-            .padding(.leading, -10)
+            .padding(.trailing, -10)
             .accessibilityLabel("Menu")
-            Spacer()
-            Image("Logo").resizable().frame(width: 44, height: 44).clipShape(Circle()).accessibilityLabel("Tide School")
         }
     }
 }
@@ -52,55 +53,61 @@ enum Favourites {
     }
 }
 
-/// The location box with its star, and the weather (web .place-row). Water temperature, visibility, sun and moon are in the
-/// Weather pop-up, the day's tide in the Tide pop-up, so the 3D Forecast comes sooner (William, 30 Dec 2026).
-struct PlaceHeader: View {
+/// The location box with its star (web .search-row).
+struct PlaceBox: View {
     let f: Forecast
-    let now: Date
     let search: () -> Void
-    let fact: (String) -> Void
     @State private var fav = false
 
     var body: some View {
-        let hn = f.conditions(at: now)
-        HStack(spacing: 16) {
-            ZStack(alignment: .trailing) {
-                Button(action: search) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "magnifyingglass").font(.system(size: 18, weight: .semibold)).foregroundStyle(Theme.ink2)
-                        Text(f.name).font(.system(size: 17, weight: .semibold)).lineLimit(1).truncationMode(.tail)
-                        Spacer(minLength: 0)
-                    }
-                    .padding(.leading, 12).padding(.trailing, 42)
-                    .frame(minHeight: 44)
-                    .background(Theme.boxFill, in: Capsule())
-                    .overlay(Capsule().stroke(Theme.boxLine, lineWidth: 1.5))
+        ZStack(alignment: .trailing) {
+            Button(action: search) {
+                HStack(spacing: 6) {
+                    Image(systemName: "magnifyingglass").font(.system(size: 18, weight: .semibold)).foregroundStyle(Theme.ink2)
+                    Text(f.name).font(.system(size: 17, weight: .semibold)).lineLimit(1).truncationMode(.tail)
+                    Spacer(minLength: 0)
                 }
-                .accessibilityLabel("Location: \(f.name). Search for a beach")
-                Button { fav = Favourites.toggle(f.beach) } label: {
-                    Image(systemName: fav ? "star.fill" : "star").font(.system(size: 20))
-                        .foregroundStyle(fav ? Theme.fav : Theme.boxLine).frame(width: 44, height: 44)
-                }
-                .accessibilityLabel("\(f.name): favourite").accessibilityAddTraits(fav ? .isSelected : [])
-            }
-            Button { fact("weather") } label: {   // one dotted line under both: tap for the hour's weather (William, 30 Dec 2026)
-                HStack(spacing: 8) {
-                    WeatherIcon(h: hn)
-                    Text(hn?.airC.map(Units.celsius) ?? "–").font(.system(size: 32, weight: .bold)).monospacedDigit()
-                }
+                .padding(.leading, 12).padding(.trailing, 42)
                 .frame(minHeight: 44)
-                .overlay(alignment: .bottom) {
-                    DottedName.Line().stroke(Theme.navy.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [1.5, 2.5])).frame(height: 1.5)
-                }
-                .contentShape(Rectangle())
+                .background(Theme.boxFill, in: Capsule())
+                .overlay(Capsule().stroke(Theme.boxLine, lineWidth: 1.5))
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Weather: \(Readings.skyWord(hn) ?? "no forecast")\(hn?.airC.map { ", " + Units.celsius($0) } ?? "")")
-            .accessibilityHint("Opens the detailed weather")
-            .fixedSize(horizontal: true, vertical: false)
+            .accessibilityLabel("Location: \(f.name). Search for a beach")
+            Button { fav = Favourites.toggle(f.beach) } label: {
+                Image(systemName: fav ? "star.fill" : "star").font(.system(size: 20))
+                    .foregroundStyle(fav ? Theme.fav : Theme.boxLine).frame(width: 44, height: 44)
+            }
+            .accessibilityLabel("\(f.name): favourite").accessibilityAddTraits(fav ? .isSelected : [])
         }
         .onAppear { fav = Favourites.has(f.beach) }
         .onChange(of: f.beach) { _, k in fav = Favourites.has(k) }
+    }
+}
+
+/// Weather icon and temperature beside the Sea State Overview title (web .wx): one dotted line under both, tap for the
+/// hour's weather, with the water temperature, visibility, sun and moon (William, 30 Dec 2026).
+struct WeatherButton: View {
+    let f: Forecast
+    let now: Date
+    let open: () -> Void
+
+    var body: some View {
+        let hn = f.conditions(at: now)
+        Button(action: open) {
+            HStack(spacing: 8) {
+                WeatherIcon(h: hn)
+                Text(hn?.airC.map(Units.celsius) ?? "–").font(.system(size: 26, weight: .bold)).monospacedDigit()
+            }
+            .frame(minHeight: 44)
+            .overlay(alignment: .bottom) {
+                DottedName.Line().stroke(Theme.navy.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [1.5, 2.5])).frame(height: 1.5)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Weather: \(Readings.skyWord(hn) ?? "no forecast")\(hn?.airC.map { ", " + Units.celsius($0) } ?? "")")
+        .accessibilityHint("Opens the detailed weather")
+        .fixedSize(horizontal: true, vertical: false)
     }
 }
 
