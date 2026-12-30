@@ -1632,12 +1632,15 @@ function skyChart(T) {
   const most = Math.max(2, ...hs.map(h => h.rain ?? 0)), bars = hs.filter(h => h.rain > 0 && h.t < t1).map(h => { const b = Math.max(4, 40 * h.rain / most); return `<rect x="${f(X(h.t) + 1.5)}" y="${f(hor - b)}" width="${f(W / 24 - 3)}" height="${f(b + 4)}" rx="3" fill="#3D8FEA" stroke="#FFFFFF" stroke-width="0.8"/>`; }).join("");
   // Sun and moon.
   const ts = Array.from({ length: 97 }, (_, n) => t0 + n * (t1 - t0) / 96), k = 62 / Math.max(0.35, ...ts.map(t => Math.max(S(t), M(t)))), yA = a => hor - Math.max(-20, a * k), arc = g => ts.map((t, n) => (n ? "L" : "M") + f(X(t)) + " " + f(yA(g(t)))).join("");
-  const s = SC.sunTimes(t0 + 12 * HOUR, lat, lon), m = SC.moonTimes(t0, lat, lon), sun = isFinite(s.rise), sunUp = S(T) > 0, moonUp = M(T) > 0;
+  const s = SC.sunTimes(t0 + 12 * HOUR, lat, lon), m = SC.moonTimes(t0, lat, lon), sun = isFinite(s.rise);
+  // The sun and moon at the top of their paths (William, 30 Dec 2026). Near a new moon the two tops meet, so the moon slides along its path.
+  const peak = g => { const t = ts.reduce((p, q) => g(q) > g(p) ? q : p); return g(t) > 0 ? Math.max(14, Math.min(W - 14, X(t))) : null; }, sx = peak(S), m0 = peak(M);
+  const mx = m0 != null && sx != null && Math.abs(m0 - sx) < 28 ? sx + (m0 < sx ? -28 : 28) : m0, yAt = (g, x) => yA(g(timeAt(x)));
   const mark = (t, name, yy) => t == null || !isFinite(t) || t < t0 || t > t1 ? "" : `<path d="M${f(X(t))} ${hor - 4}V${hor + 4}" stroke="${C.ink}" stroke-width="2"/>` + chText(Math.max(50, Math.min(W - 50, X(t))), yy, `${name} <tspan font-weight="700">${clock(t)}</tspan>`, 'font-size="12"');
   const rainy = hs.filter(h => wet(h)), what = snowy(rainy[0]) ? "Snow" : "Rain", key = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`;
   return `<svg class="tide-chart" viewBox="0 0 ${W} ${base + 20}" role="img" aria-label="Weather through the day: warmest ${deg(max)} around ${clock(warm.t)}, coldest ${deg(min)} around ${clock(cold.t)}, ${rainy.length ? what.toLowerCase() + " forecast around " + clock(rainy[0].t) : "no rain forecast"}. ${sun ? `Sunrise ${clock(s.rise)}, sunset ${clock(s.set)}` : "No sunrise or sunset"}${m.rise != null ? `, moonrise ${clock(m.rise)}` : ""}${m.set != null ? `, moonset ${clock(m.set)}` : ""}."><defs>${shade}<clipPath id="skyB"><rect y="${top}" width="${W}" height="${base - top}" rx="12"/></clipPath><clipPath id="skyC"><rect y="${top}" width="${W}" height="${hor - top}"/></clipPath></defs>${icons}` +
     `<g clip-path="url(#skyB)"><rect y="${top}" width="${W}" height="${base - top}" fill="url(#skyA)"/>${stars}${bars}<g fill="none" clip-path="url(#skyC)"><path d="${arc(M)}" stroke="${C.ink}" stroke-width="4.5" opacity="0.25"/><path d="${arc(M)}" stroke="#FFFFFF" stroke-width="2.5"/><path d="${arc(S)}" stroke="#FFB000" stroke-width="3"/></g>` +
-    `<path d="M${f(xT)} ${top + 22}V${hor}" stroke="${sunDeg(T) < -4 ? "#FFFFFF" : C.ink}" stroke-width="1.5" stroke-dasharray="2 3"/><g clip-path="url(#skyC)">${sunUp ? `<circle cx="${f(xT)}" cy="${f(yA(S(T)))}" r="11" fill="#FFC400" stroke="#F08C00" stroke-width="2.5"/>` : ""}${moonUp ? `<g transform="translate(${f(xT)} ${f(yA(M(T)))}) scale(0.68)">${moonSVG(moonTrue(T))}</g>` : ""}</g>` +
+    `<path d="M${f(xT)} ${top + 22}V${hor}" stroke="${sunDeg(T) < -4 ? "#FFFFFF" : C.ink}" stroke-width="1.5" stroke-dasharray="2 3"/><g clip-path="url(#skyC)">${sx == null ? "" : `<circle cx="${f(sx)}" cy="${f(yAt(S, sx))}" r="11" fill="#FFC400" stroke="#F08C00" stroke-width="2.5"/>`}${mx == null ? "" : `<g transform="translate(${f(mx)} ${f(yAt(M, mx))}) scale(0.68)">${moonSVG(moonTrue(T))}</g>`}</g>` +
     `<path d="${line}" fill="none" stroke="#FFFFFF" stroke-width="5.5" opacity="0.75"/><path d="${line}" fill="none" stroke="#D9402A" stroke-width="3" stroke-linecap="round"/><rect y="${hor}" width="${W}" height="${base - hor}" fill="#A9E3EE"/><path d="M0 ${hor}H${W}" stroke="${C.ink}" stroke-width="1.5"/></g>` +
     names + lab(warm, true) + (deg(max) === deg(min) ? "" : lab(cold, false)) + (y == null ? "" : chDot(xT, y)) + mark(s.rise, "Sunrise", hor + 17) + mark(s.set, "Sunset", hor + 17) + mark(m.rise, "Moonrise", hor + 33) + mark(m.set, "Moonset", hor + 33) + chHours(base + 15) + "</svg>" +
     `<p class="chart-note">${key("#D9402A", "Temperature")}${key("#3D8FEA", what)}${key("#FFB000", "Sun")}${key("#FFFFFF", "Moon")}</p>`;
@@ -1979,7 +1982,7 @@ const READ = {
 };
 const NAMES = { race: BEACH.race ?? "Tide race", rip: "Rip currents", streams: "Tidal streams", wind: "Wind", swell: "Swell", tide: "Tide" };
 // The readings behind the Weather pop-up and its dotted names, for the day and time shown.
-const FACT_NAMES = { water: "Water temperature", uv: "UV index", pressure: "Air pressure", vis: "Visibility", weather: "Weather" };
+const FACT_NAMES = { air: "Air temperature", water: "Water temperature", uv: "UV index", pressure: "Air pressure", vis: "Visibility", weather: "Weather" };
 const todayHours = () => { const T = viewAt(); return (D?.hours ?? []).filter(h => dayKey(h.t) === dayKey(T)); };
 // "today", "tomorrow" or "on Thursday" for the chosen day; "right now" or "at 19:00 on Thursday" for the chosen time.
 const dayP = () => { const w = dayWord(viewAt()); return w === "Today's" ? "today" : w === "Tomorrow's" ? "tomorrow" : "on " + w.slice(0, -2); };
@@ -1994,7 +1997,7 @@ const FACT_READ = {
     // Three blocks, the dotted ones opening their own reading.
     const box = ([label, big, small, more]) => { const b = `<small>${more ? `<u>${label}</u>` : label}</small><b${String(big).length > 7 ? ' class="long"' : ""}>${big}</b><span>${small}</span>`; return more ? `<button type="button" class="fact-box" data-more="${more}">${b}</button>` : `<div class="fact-box">${b}</div>`; }, boxes = l => l.length ? `<div class="facts">${l.map(box).join("")}</div>` : "";
     const seas = todayHours().map(x => x.sea).filter(x => x != null), uvs = todayHours().map(x => x.uv).filter(x => x != null), uv = uvs.length ? Math.max(...uvs) : null;
-    const a = [["Air", deg(h.c), h.feels != null ? `feels like ${deg(h.feels)}` : ""]], b = [], falls = wet(h) || h.rain > 0, what = snowy(h) ? "snow" : "rain", turn = next.find(x => wet(x) !== wet(h));
+    const a = [["Air", deg(h.c), h.feels != null ? `feels like ${deg(h.feels)}` : "", "air"]], b = [], falls = wet(h) || h.rain > 0, what = snowy(h) ? "snow" : "rain", turn = next.find(x => wet(x) !== wet(h));
     if (seas.length) a.push(["Sea", deg(Math.min(...seas)), "at its coldest", "water"]);   // the day's coldest, as its own reading says
     if (h.vis != null) { const km = h.vis / 1000; b.push(["Visibility", seeing(h.vis), km < 1 ? "fog" : km < 4 ? "poor" : km < 10 ? "moderate" : "good", "vis"]); }
     if (uv != null) b.push(["UV peak", uv > 0 && uv < 0.95 ? uv.toFixed(1) : Math.round(uv), uv < 3 ? "low" : uv < 6 ? "moderate" : uv < 8 ? "high" : "very high", "uv"]);
@@ -2006,6 +2009,14 @@ const FACT_READ = {
       storm ? `<p class="warn"><b>Thunderstorms</b> are forecast ${storm === h ? atP() : "around " + clock(storm.t)}. Lightning tends to strike the highest point around, and on open water or an open beach that can be you.</p>` : "",
       skyChart(T), boxes(a), boxes(b),
       '<p class="when disc-note">Showers are hard to time exactly, and the coast can differ from a mile inland. "Feels like" is for dry skin: when you\'re wet, it can feel colder still.</p>'].filter(Boolean); },
+  air() { const T = viewAt(), h = hourAt(T); if (h?.c == null) return ["<p>There's no air temperature forecast for this time.</p>"];
+    const hs = dayHours(T).filter(x => x.c != null), warm = hs.reduce((a, x) => x.c > a.c ? x : a, h), cold = hs.reduce((a, x) => x.c < a.c ? x : a, h), size = n => Math.round(IMP ? n * 1.8 : n) + (IMP ? "°F" : "°C");
+    const d = h.feels == null ? 0 : Math.round(IMP ? h.feels * 1.8 + 32 : h.feels) - Math.round(IMP ? h.c * 1.8 + 32 : h.c), seas = todayHours().map(x => x.sea).filter(x => x != null), sea = seas.length ? Math.min(...seas) : null, gap = sea == null ? 0 : sea - h.c;
+    return [`<p>The air is <b>${deg(h.c)}</b> ${atP()}${h.feels == null ? "" : d ? `, but it feels like <b>${deg(h.feels)}</b>` : ", and that's how it feels too"}.</p>`,
+      deg(warm.c) === deg(cold.c) ? "" : `<p>The warmest it gets ${dayP()} is <b>${deg(warm.c)}</b>, around <b>${clock(warm.t)}</b>. The coldest is <b>${deg(cold.c)}</b>, around <b>${clock(cold.t)}</b>.</p>`,
+      h.feels == null ? "" : `<p>"Feels like" allows for the wind, the humidity and the sun. ${d < 0 ? (h.k != null && bft(h.k) >= 3 ? `The ${BFT_NAME[bft(h.k)]} carries warmth away from your skin, so it feels colder than the thermometer says.` : "Together they make it feel colder than the thermometer says.") : d > 0 ? "Together they make it feel warmer than the thermometer says." : "They make little difference at this time."}</p>`,
+      "<p>It's worked out for someone who is <b>dry</b>. Wet skin or a wet wetsuit loses heat much faster, so out of the water in a wind it can feel a lot colder.</p>",
+      gap >= 2 ? `<p>The air is about <b>${size(gap)} colder than the sea</b>, which is ${deg(sea)}.</p>` : gap <= -2 ? `<p>The sea is about <b>${size(-gap)} colder than the air</b>, at ${deg(sea)}, so a warm day doesn't mean warm water.</p>` : ""].filter(Boolean); },
   water() { const v = todayHours().map(h => h.sea).filter(x => x != null); if (!v.length) return [`<p>There's no water temperature forecast ${forDay()}.</p>`];
     const c = Math.min(...v);
     const band = c < 6 ? ["<b>very cold</b>", "Even people used to winter sea keep their time in the water short at this temperature, and a fall in from a board or kayak is serious. Cold water shock and losing the use of your hands come quickly."]
@@ -3832,7 +3843,7 @@ if (window.webkit?.messageHandlers?.tc) window.tcApp = { time: t => { sel = t; r
   // A pop-up exactly as the web draws it (graphs, blocks and all), with the ones its buttons open: the app shows them in its own sheet.
   read: key => { if (!(READ[key] || key === "weather") || !D) return null; const page = open => { open(); return `<h2>${$("sheetTitle").textContent}</h2>${$("sheetBody").innerHTML}`; };
     if (key === "weather") { const w = { weather: page(() => openFact("weather")) };   // its dotted blocks open their own reading
-      for (const k of ["water", "vis", "uv", "pressure"]) if (w.weather.includes(`data-more="${k}"`)) w[k] = page(() => openFact(k)) + '<button type="button" class="learn-more" data-more="weather">Back to the weather</button>';
+      for (const k of ["air", "water", "vis", "uv", "pressure"]) if (w.weather.includes(`data-more="${k}"`)) w[k] = page(() => openFact(k)) + '<button type="button" class="learn-more" data-more="weather">Back to the weather</button>';
       $("sheet").hidden = true; return { first: key, pages: w }; }
     const pages = { [key]: page(() => openReading(key)) }, back = `<button type="button" class="learn-more" data-more="${key}">Back to ${BACK_TO[key]}</button>`;
     if (pages[key].includes('data-more="intensity"')) pages.intensity = page(openIntensity) + back;
