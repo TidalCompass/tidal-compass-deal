@@ -276,7 +276,7 @@ const sDir = left => (left ? LEFT : RIGHT), sAbbr = left => sDir(left).split("-"
 // Open-Meteo's best match fills anything the Met Office models lack (UV beyond 2 days).
 const OM_WHERE = `latitude=${SPOT.lat}&longitude=${SPOT.lon}&timeformat=unixtime&timezone=GMT&forecast_days=7`;
 const MARINE = "https://marine-api.open-meteo.com/v1/marine?" + OM_WHERE + "&past_days=15&cell_selection=sea&hourly=sea_level_height_msl,swell_wave_height,swell_wave_period,wave_period,swell_wave_direction,wave_height,wave_direction,sea_surface_temperature";
-const SKY = "https://api.open-meteo.com/v1/forecast?" + OM_WHERE + "&past_days=1&wind_speed_unit=kn&models=" + BEACH.models + "&hourly=temperature_2m,weather_code,is_day,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,pressure_msl,visibility";
+const SKY = "https://api.open-meteo.com/v1/forecast?" + OM_WHERE + "&past_days=1&wind_speed_unit=kn&models=" + BEACH.models + "&hourly=temperature_2m,weather_code,is_day,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,pressure_msl,visibility,apparent_temperature,precipitation,precipitation_probability,cloud_cover,relative_humidity_2m";
 // Met Office 1.5 km North-West Shelf model (Copernicus Marine) for the sea just off Deal beach, 51.216 N 1.424 E:
 // hourly sea level (zos, m) and northward current (vo, m/s), one value per request.
 const MO = "https://wmts.marine.copernicus.eu/teroWmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetFeatureInfo&LAYER=" + BEACH.phy;
@@ -440,7 +440,8 @@ const fromServer = F => { const t = x => Date.parse(x), cd = BEACH.cd ?? 0, at =
   const hours = (F.hours ?? []).map(h => ({ t: t(h.t), c: h.airC, code: h.weatherCode, day: h.isDay, sea: h.waterC,
     om: h.waveMaxM == null ? null : { hs: h.waveSigM ?? null, x: h.waveMaxM, p: h.wavePeriodS ?? null, d: h.waveFromDeg ?? null, w: h.swellM ?? null },
     k: h.windKmh == null ? null : h.windKmh / 1.852, g: h.gustKmh == null ? null : h.gustKmh / 1.852, from: h.windFromDeg,
-    uv: h.uv, hpa: h.pressureMb, vis: h.visibilityKm == null ? null : h.visibilityKm * 1000 }));
+    uv: h.uv, hpa: h.pressureMb, vis: h.visibilityKm == null ? null : h.visibilityKm * 1000,
+    feels: h.feelsC, rain: h.rainMm, pop: h.rainChance, cld: h.cloudPct, hum: h.humidityPct }));
   const level = (F.hours ?? []).filter(h => h.levelM != null).map(h => ({ t: t(h.t), h: h.levelM - cd }));
   const flow = BEACH.streams ? (F.hours ?? []).filter(h => h.streamMs != null).map(h => ({ t: t(h.t), v: h.streamMs })) : null;
   const tides = (F.tides ?? []).map(p => ({ t: t(p.t), h: p.heightM - cd, k: p.type === "high" ? 1 : -1, q: 1 }));
@@ -463,7 +464,9 @@ async function load() {
     const A = (v, n) => num(a[v + "_ukmo_seamless"]?.[n]) ?? num(a[v + "_best_match"]?.[n]) ?? num(a[v]?.[n]);   // Met Office first
     d.hours = a.time.map((x, n) => { const k = row.get(x); return { t: x * 1000, c: A("temperature_2m", n), code: A("weather_code", n), day: A("is_day", n),
       sea: num(m.sea_surface_temperature?.[k]), om: { w: num(m.swell_wave_height?.[k]), hs: num(m.wave_height?.[k]) ?? num(m.swell_wave_height?.[k]), x: big(num(m.wave_height?.[k]) ?? num(m.swell_wave_height?.[k])),
-      p: num(m.wave_period?.[k]) ?? num(m.swell_wave_period?.[k]), d: num(m.wave_direction?.[k]) ?? num(m.swell_wave_direction?.[k]) }, k: A("wind_speed_10m", n), g: A("wind_gusts_10m", n), from: A("wind_direction_10m", n), uv: A("uv_index", n), hpa: A("pressure_msl", n), vis: (BEACH.visModel ? num(a["visibility_" + BEACH.visModel]?.[n]) : null) ?? A("visibility", n) }; });
+      p: num(m.wave_period?.[k]) ?? num(m.swell_wave_period?.[k]), d: num(m.wave_direction?.[k]) ?? num(m.swell_wave_direction?.[k]) }, k: A("wind_speed_10m", n), g: A("wind_gusts_10m", n), from: A("wind_direction_10m", n), uv: A("uv_index", n), hpa: A("pressure_msl", n), vis: (BEACH.visModel ? num(a["visibility_" + BEACH.visModel]?.[n]) : null) ?? A("visibility", n),
+      // The Weather pop-up. Chance of rain comes from best match: the Met Office figure here only moves in steps of a third (30 Dec 2026).
+      feels: A("apparent_temperature", n), rain: A("precipitation", n), pop: num(a.precipitation_probability_best_match?.[n]) ?? A("precipitation_probability", n), cld: A("cloud_cover", n), hum: A("relative_humidity_2m", n) }; });
     d.omTides = turns(m.time.map((x, n) => ({ t: x * 1000, h: num(m.sea_level_height_msl?.[n]) })).filter(p => p.h != null));
     d.omLevel = m.time.map((x, n) => ({ t: x * 1000, h: num(m.sea_level_height_msl?.[n]) })).filter(p => p.h != null && p.t > now - 8 * HOUR && p.t < now + 40 * HOUR);
     d.src.om = now;
@@ -1506,6 +1509,10 @@ const weather = h => { const c = h?.code; if (c == null) return ["cloud", "Weath
   if (c < 70) return ["rain", c < 60 ? "Drizzle" : "Rain"];
   if (c < 80 || c === 85 || c === 86) return ["snow", "Snow"];
   return c < 90 ? ["rain", "Showers"] : ["storm", "Storm"]; };
+// The same codes in full, for the Weather pop-up (WMO codes, as Open-Meteo gives them).
+const SKY_WORD = { 45: "Fog", 48: "Freezing fog", 51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle", 56: "Freezing drizzle", 57: "Freezing drizzle", 61: "Light rain", 63: "Rain", 65: "Heavy rain",
+  66: "Freezing rain", 67: "Freezing rain", 71: "Light snow", 73: "Snow", 75: "Heavy snow", 77: "Snow grains", 80: "Light showers", 81: "Showers", 82: "Heavy showers", 85: "Snow showers", 86: "Heavy snow showers", 95: "Thunderstorms", 96: "Thunderstorms with hail", 99: "Thunderstorms with hail" };
+const skyWord = h => { const c = h?.code; return c == null ? null : c === 0 ? (h.day === 0 ? "Clear" : "Sunny") : c === 1 ? (h.day === 0 ? "Mostly clear" : "Mostly sunny") : c === 2 ? "Partly cloudy" : c === 3 ? "Cloudy" : SKY_WORD[c] ?? weather(h)[1]; };
 const ARROW = { left: '<path d="M20 12H5M11 6l-6 6 6 6"/>', right: '<path d="M4 12h15M13 6l6 6-6 6"/>', slack: '<path d="M6 12h12"/>' };
 
 // ---------- Page ----------
@@ -1522,6 +1529,7 @@ function render() {
   const hn = hourAt(T), [icon, word] = weather(hn);
   $("wxIcon").innerHTML = `<svg viewBox="0 0 24 24" role="img" aria-label="${word}">${ICON[icon]}</svg>`;
   $("airT").textContent = hn?.c != null ? deg(hn.c) : "–";
+  $("wxBtn").setAttribute("aria-label", `Weather: ${skyWord(hn) ?? "no forecast"}${hn?.c != null ? ", " + deg(hn.c) : ""}. Open the detailed weather`);
   // Two rows: the day's highs, then the day's lows, earliest first (like a tide table), with heights above chart datum
   // in brackets where they fit on one line, and times only where they don't.
   const line = (k, hts) => { const ps = tides.filter(p => dayKey(p.t) === dayKey(T) && p.k === k).slice(0, 2);
@@ -1860,13 +1868,37 @@ const READ = {
 const NAMES = { race: BEACH.race ?? "Tide race", rip: "Rip currents", streams: "Tidal streams", wind: "Wind", swell: "Swell", tide: "Tide" };
 // The four header facts (top right) get the same kind of reading, for today and now.
 const FACT_KEY = { "Water Temp": "water", "UV Index": "uv", "Air Pressure": "pressure", "Visibility": "vis" };
-const FACT_NAMES = { water: "Water temperature", uv: "UV index", pressure: "Air pressure", vis: "Visibility" };
+const FACT_NAMES = { water: "Water temperature", uv: "UV index", pressure: "Air pressure", vis: "Visibility", weather: "Weather" };
 const todayHours = () => { const T = viewAt(); return (D?.hours ?? []).filter(h => dayKey(h.t) === dayKey(T)); };
 // "today", "tomorrow" or "on Thursday" for the chosen day; "right now" or "at 19:00 on Thursday" for the chosen time.
 const dayP = () => { const w = dayWord(viewAt()); return w === "Today's" ? "today" : w === "Tomorrow's" ? "tomorrow" : "on " + w.slice(0, -2); };
 const forDay = () => { const d = dayP(); return d.startsWith("on ") ? "for " + d.slice(3) : "for " + d; };
 const atP = () => sel == null ? "right now" : `at ${clock(viewAt())}${dayP() === "today" ? "" : " " + dayP()}`;
+const wet = h => h?.code >= 51, snowy = h => [71, 73, 75, 77, 85, 86].includes(h?.code);
+const rainAmt = mm => IMP ? (mm / 25.4 < 0.01 ? "under 0.01in" : (mm / 25.4).toFixed(2) + "in") : mm < 0.1 ? "under 0.1mm" : mm.toFixed(1) + "mm";
 const FACT_READ = {
+  // Weather (William, 30 Dec 2026): tap the icon and temperature for the hour shown in detail. Facts only, no advice.
+  weather() { const T = viewAt(), h = hourAt(T), word = skyWord(h); if (!word || h.c == null) return ["<p>There's no weather forecast for this time.</p>"];
+    const row = (k, v) => `<p class="wx-row"><b>${k}</b> <span>${v}</span></p>`, low = s => s[0].toLowerCase() + s.slice(1), feels = h.feels != null ? Math.round(h.feels) - Math.round(h.c) : 0;
+    const windy = feels < 0 && h.k != null && bft(h.k) >= 3 ? " in the wind" : "";
+    const out = [`<p><b>${word}</b> ${atP()} and <b>${deg(h.c)}</b>${h.feels == null ? "" : deg(h.feels) !== deg(h.c) ? `, but it feels like <b>${deg(h.feels)}</b>${windy}` : ", and that's how it feels too"}.</p>`];
+    const next = (D?.hours ?? []).filter(x => x.t > h.t && x.t <= h.t + 6 * HOUR && x.code != null), last = next[next.length - 1], storm = [h, ...next].find(x => x.code >= 95);
+    if (storm) out.push(`<p class="warn">Thunderstorms are forecast ${storm === h ? atP() : "around " + clock(storm.t)}. Lightning tends to strike the highest point around, and on open water or an open beach that can be you.</p>`);
+    // Chance of rain only when this hour is forecast dry: it's another model's figure and could contradict the rain itself.
+    if (h.rain != null) out.push(row(snowy(h) ? "Snow" : "Rain", wet(h) || h.rain > 0 ? `${rainAmt(h.rain)}${snowy(h) ? " (melted)" : ""} in the hour` : `None forecast${h.pop != null ? ` (${Math.round(h.pop)}% chance)` : ""}`));
+    if (h.k != null) out.push(row("Wind", `${KN(h.k)}kn${h.g != null ? `, gusts ${KN(h.g)}kn` : ""}${h.from != null ? `, from the ${compass(h.from)}` : ""}`));
+    if (h.cld != null) out.push(row("Cloud cover", `${Math.round(h.cld)}%`));
+    if (h.hum != null) out.push(row("Humidity", `${Math.round(h.hum)}%`));
+    if (h.vis != null) out.push(row("Visibility", seeing(h.vis)));
+    if (h.hpa != null) out.push(row("Air pressure", `${Math.round(h.hpa)}mb`));
+    if (h.uv != null && h.day !== 0) out.push(row("UV index", h.uv > 0 && h.uv < 0.95 ? h.uv.toFixed(1) : Math.round(h.uv)));
+    if (next.length >= 3) { const turn = next.find(x => wet(x) !== wet(h)), chance = Math.max(0, ...next.map(x => x.pop ?? 0)), what = snowy(h) ? "snow" : "rain";
+      const first = wet(h) ? (turn ? `The ${what} is forecast to stop around <b>${clock(turn.t)}</b>.` : `The ${what} carries on until at least <b>${clock(last.t)}</b>.`)
+        : turn ? `The forecast has ${low(skyWord(turn))} from around <b>${clock(turn.t)}</b>.` : `No rain is forecast up to <b>${clock(last.t)}</b>${chance >= 30 ? `, though there's up to a ${Math.round(chance)}% chance of some` : ""}.`;
+      out.push("<h3>The next few hours</h3>", `<p>${first}${last.c == null ? "" : ` By <b>${clock(last.t)}</b> the forecast is ${low(skyWord(last))} and ${deg(last.c)}${last.feels != null && deg(last.feels) !== deg(last.c) ? `, feeling like ${deg(last.feels)}` : ""}.`}</p>`); }
+    if (h.feels != null) out.push("<h3>What \"feels like\" means</h3>", "<p>It allows for the wind, the humidity and the sun, for someone who is dry. Wet skin or a wet wetsuit loses heat faster, so out of the water in a wind it can feel colder still.</p>");
+    out.push('<p class="draft">Showers are hard to time exactly, and the weather on the coast can differ from a mile inland.</p>');
+    return out; },
   water() { const v = todayHours().map(h => h.sea).filter(x => x != null); if (!v.length) return [`<p>There's no water temperature forecast ${forDay()}.</p>`];
     const c = Math.min(...v);
     const band = c < 6 ? ["<b>very cold</b>", "Even people used to winter sea keep their time in the water short at this temperature, and a fall in from a board or kayak is serious. Cold water shock and losing the use of your hands come quickly."]
@@ -2433,6 +2465,7 @@ function openFact(key) {
   $("sheetBody").innerHTML = `<p class="when">${key === "water" || key === "uv" ? dayWord(T).slice(0, -2) + ", " + F_DAY.format(new Date(T)) : F_DAY.format(new Date(T)) + ", " + clock(T)} at ${BEACH.place}</p>` + withLead(FACT_READ[key]());
   showSheet();
 }
+$("wxBtn").addEventListener("click", () => openFact("weather"));
 $("facts").addEventListener("click", e => { const b = e.target.closest("[data-fact]"); if (b) openFact(b.dataset.fact); });
 // Why the sea may not match the forecast: one short note at the bottom of each element's pop-up (William, 23 Dec; rulebook P14).
 const DISC = { streams: T => { const st = streamAt(T), b = streamAt(T - HOUR); return (st && (st.turn - T < 1.5 * HOUR || !b || b.north !== st.north) ? `<b>${SLACK_DISC}</b> ` : "") + STREAM_DISC; },

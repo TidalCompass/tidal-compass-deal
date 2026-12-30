@@ -6,7 +6,7 @@ import Foundation
 public enum Readings {
     /// Marks the first paragraph as the larger key point (web withLead), for ReadingView.
     public static func lead(_ ps: [String]) -> [String] { ps.isEmpty ? ps : ["@lead " + ps[0]] + ps.dropFirst() }
-    public static let factNames = ["water": "Water temperature", "uv": "UV index", "pressure": "Air pressure", "vis": "Visibility"]
+    public static let factNames = ["water": "Water temperature", "uv": "UV index", "pressure": "Air pressure", "vis": "Visibility", "weather": "Weather"]
 
     static func overseas(_ f: Forecast) -> Bool {
         let l = f.label ?? ""; return [", USA", ", US", ", Canada", ", CA"].contains { l.hasSuffix($0) }
@@ -46,6 +46,7 @@ public enum Readings {
         case "water": return water(f, now)
         case "uv": return uv(f, now)
         case "pressure": return pressure(f, now, atNow)
+        case "weather": return weather(f, now, atNow)
         default: return vis(f, now, atNow)
         }
     }
@@ -99,6 +100,102 @@ public enum Readings {
             : "The \(f.streams != nil ? "Met Office" : "Copernicus") sea levels in this app already allow for it."
         return [first, "Average at sea level is about 1013mb.",
                 "Pressure also moves the sea itself. Each 1mb below average lets the sea rise about \(smallCm(1)) higher than the normal tide, so \(effect) \(allow)"]
+    }
+
+    /// The weather in words, from the WMO code (web skyWord).
+    public static func skyWord(_ h: HourlyConditions?) -> String? {
+        guard let c = h?.weatherCode else { return nil }
+        let night = h?.isDay == 0
+        switch Int(c) {
+        case 0: return night ? "Clear" : "Sunny"
+        case 1: return night ? "Mostly clear" : "Mostly sunny"
+        case 2: return "Partly cloudy"
+        case 3: return "Cloudy"
+        case 48: return "Freezing fog"
+        case 4..<50: return "Fog"
+        case 51: return "Light drizzle"
+        case 53: return "Drizzle"
+        case 55: return "Heavy drizzle"
+        case 56, 57: return "Freezing drizzle"
+        case 61: return "Light rain"
+        case 63: return "Rain"
+        case 65: return "Heavy rain"
+        case 66, 67: return "Freezing rain"
+        case 71: return "Light snow"
+        case 73: return "Snow"
+        case 75: return "Heavy snow"
+        case 77: return "Snow grains"
+        case 80: return "Light showers"
+        case 81: return "Showers"
+        case 82: return "Heavy showers"
+        case 85: return "Snow showers"
+        case 86: return "Heavy snow showers"
+        case 96, 99: return "Thunderstorms with hail"
+        case 95...: return "Thunderstorms"
+        default: return "Rain"
+        }
+    }
+    static func wet(_ h: HourlyConditions) -> Bool { (h.weatherCode ?? 0) >= 51 }
+    static func snowy(_ h: HourlyConditions) -> Bool { [71, 73, 75, 77, 85, 86].contains(h.weatherCode ?? 0) }
+    static func rainAmount(_ mm: Double) -> String {
+        if Units.imperial { return mm / 25.4 < 0.01 ? "under 0.01in" : String(format: "%.2fin", mm / 25.4) }
+        return mm < 0.1 ? "under 0.1mm" : String(format: "%.1fmm", mm)
+    }
+
+    /// The Weather pop-up behind the icon and temperature: the hour shown in detail (web FACT_READ.weather; William, 30 Dec 2026).
+    /// "@row Name\tvalue" is one line of the list, "@warn " a warning, "@when " the small note.
+    static func weather(_ f: Forecast, _ now: Date, _ atNow: Bool = true) -> [String] {
+        guard let h = f.conditions(at: now), let word = skyWord(h), let c = h.airC else { return ["There's no weather forecast for this time."] }
+        func low(_ s: String) -> String { s.prefix(1).lowercased() + s.dropFirst() }
+        let at = atP(now, f, atNow)
+        var feel = ""
+        if let x = h.feelsC {
+            let colder = x.rounded() < c.rounded() && (h.windKmh.map { Units.beaufort(fromKmh: $0) } ?? 0) >= 3
+            feel = deg(x) != deg(c) ? ", but it feels like **\(deg(x))**" + (colder ? " in the wind" : "") : ", and that's how it feels too"
+        }
+        var out = ["**\(word)** \(at) and **\(deg(c))**\(feel)."]
+        let next = f.hours.filter { $0.t > h.t && $0.t <= h.t.addingTimeInterval(6 * 3600) && $0.weatherCode != nil }
+        if let s = ([h] + next).first(where: { ($0.weatherCode ?? 0) >= 95 }) {
+            out.append("@warn Thunderstorms are forecast \(s.t == h.t ? at : "around " + Units.clock(s.t, in: f.zone)). Lightning tends to strike the highest point around, and on open water or an open beach that can be you.")
+        }
+        func row(_ k: String, _ v: String) { out.append("@row \(k)\t\(v)") }
+        let snow = snowy(h)
+        // Chance of rain only when this hour is forecast dry: it's another model's figure and could contradict the rain itself.
+        if let r = h.rainMm {
+            row(snow ? "Snow" : "Rain", wet(h) || r > 0 ? "\(rainAmount(r))\(snow ? " (melted)" : "") in the hour"
+                : "None forecast" + (h.rainChance.map { " (\(Int($0.rounded()))% chance)" } ?? ""))
+        }
+        if let k = h.windKmh {
+            row("Wind", Units.knots(fromKmh: k) + (h.gustKmh.map { ", gusts " + Units.knots(fromKmh: $0) } ?? "") + (h.windFromDeg.map { ", from the " + Units.compass($0) } ?? ""))
+        }
+        if let x = h.cloudPct { row("Cloud cover", "\(Int(x.rounded()))%") }
+        if let x = h.humidityPct { row("Humidity", "\(Int(x.rounded()))%") }
+        if let x = h.visibilityKm { row("Visibility", seeing(x)) }
+        if let x = h.pressureMb { row("Air pressure", Units.millibars(x)) }
+        if let x = h.uv, h.isDay != 0 { row("UV index", uvText(x)) }
+        if next.count >= 3, let last = next.last, let lastWord = skyWord(last) {
+            let end = Units.clock(last.t, in: f.zone), turn = next.first { wet($0) != wet(h) }, chance = next.compactMap(\.rainChance).max() ?? 0
+            let first: String
+            if wet(h) {
+                first = turn.map { "The \(snow ? "snow" : "rain") is forecast to stop around **\(Units.clock($0.t, in: f.zone))**." } ?? "The \(snow ? "snow" : "rain") carries on until at least **\(end)**."
+            } else if let t = turn {
+                first = "The forecast has \(low(skyWord(t) ?? "rain")) from around **\(Units.clock(t.t, in: f.zone))**."
+            } else {
+                first = "No rain is forecast up to **\(end)**" + (chance >= 30 ? ", though there's up to a \(Int(chance.rounded()))% chance of some" : "") + "."
+            }
+            var then = ""
+            if let lc = last.airC {
+                then = " By **\(end)** the forecast is \(low(lastWord)) and \(deg(lc))"
+                if let x = last.feelsC, deg(x) != deg(lc) { then += ", feeling like \(deg(x))" }
+                then += "."
+            }
+            out += ["### The next few hours", first + then]
+        }
+        if h.feelsC != nil {
+            out += ["### What \"feels like\" means", "It allows for the wind, the humidity and the sun, for someone who is dry. Wet skin or a wet wetsuit loses heat faster, so out of the water in a wind it can feel colder still."]
+        }
+        out.append("@when Showers are hard to time exactly, and the weather on the coast can differ from a mile inland.")
+        return out
     }
 
     static func vis(_ f: Forecast, _ now: Date, _ atNow: Bool = true) -> [String] {

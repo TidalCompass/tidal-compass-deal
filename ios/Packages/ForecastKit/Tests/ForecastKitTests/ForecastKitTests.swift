@@ -57,6 +57,29 @@ final class ForecastKitTests: XCTestCase {
         XCTAssertEqual(f.coldestWater(on: day), all.min())
     }
 
+    /// The Weather pop-up reads the same as the web app's (FACT_READ.weather).
+    func testWeatherReading() throws {
+        var j = try JSONSerialization.jsonObject(with: deal().encoded()) as! [String: Any]
+        var hs = j["hours"] as! [[String: Any]]
+        for i in hs.indices {
+            let wet = i >= 13
+            hs[i].merge(["airC": 9.2, "feelsC": 6.6, "weatherCode": wet ? 51 : 3, "isDay": 1, "windKmh": 11 * 1.852, "gustKmh": 21 * 1.852, "windFromDeg": 225,
+                         "rainMm": wet ? 0.1 : 0, "rainChance": 26, "cloudPct": 100, "humidityPct": 84, "visibilityKm": 23.1, "pressureMb": 1016, "uv": 0.4]) { $1 }
+        }
+        j["hours"] = hs
+        let f = try Forecast.decode(JSONSerialization.data(withJSONObject: j))
+        let at = f.hours[10].t, dry = Readings.fact("weather", f, now: at)
+        XCTAssertEqual(dry[0], "**Cloudy** right now and **9°C**, but it feels like **7°C** in the wind.")
+        XCTAssertTrue(dry.contains("@row Rain\tNone forecast (26% chance)"))
+        XCTAssertTrue(dry.contains("@row Wind\t11kn, gusts 21kn, from the SW"))
+        XCTAssertTrue(dry.contains { $0.hasPrefix("The forecast has light drizzle from around **\(Units.clock(f.hours[13].t, in: f.zone))**.") })
+        let rain = Readings.fact("weather", f, now: f.hours[14].t)
+        XCTAssertTrue(rain.contains("@row Rain\t0.1mm in the hour"))
+        // Files from before 30 Dec 2026 lack the new figures: no feels-like, no rain line, nothing made up.
+        let old = try deal(), was = Readings.fact("weather", old, now: old.hours[10].t)
+        XCTAssertFalse(was.contains { $0.contains("feels") || $0.hasPrefix("@row Rain") })
+    }
+
     func testHouseStyleUnits() {
         let london = TimeZone(identifier: "Europe/London")!
         XCTAssertEqual(Units.clock(Date(timeIntervalSince1970: 1_798_092_000 + 5 * 60), in: london), "06:05")  // 2026-12-24 06:05 UTC = GMT
