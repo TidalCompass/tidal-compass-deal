@@ -8,38 +8,46 @@
   "lon": -6.0222,
   "beach": "Magheramore Beach",
   "faces": 103,
-  "stream_at": null
+  "stream_at": [
+   52.9324,
+   -6.0
+  ]
  },
  "app": {
   "model": "metoffice",
-  "cell": "TILEROW=1335&TILECOL=1979&I=99&J=207",
-  "lat": 52.91892,
-  "lon": -6.0303,
+  "cell": "TILEROW=1335&TILECOL=1979&I=187&J=142",
+  "lat": 52.93243,
+  "lon": -6,
   "faces": 103,
   "left": "NNE",
   "right": "SSW",
-  "vmax": 1.2,
-  "axis": 23,
+  "vmax": 1.05,
+  "axis": 14,
   "streams": true
  },
  "speed": {
-  "left": 2.2,
-  "right": 2.3
+  "left": 2.0,
+  "right": 2.0
+ },
+ "gauge": {
+  "name": "Dublin Port",
+  "km": 48,
+  "model_minus_measured": -3
  },
  "slack": [
   {
    "to": "NNE",
-   "after_hw": 4.17,
-   "earliest": 3.28,
-   "latest": 5.12,
-   "text": "HW+4h10"
+   "after_hw": 4.11,
+   "earliest": 3.23,
+   "latest": 4.83,
+   "text": "HW+4h06"
   },
   {
    "to": "SSW",
-   "after_hw": -2.01,
-   "earliest": -2.83,
-   "latest": -1.12,
-   "text": "HW-2h01"
+   "after_hw": -2.07,
+   "earliest": -2.9,
+   "latest": -1.37,
+   "text": "HW-2h04"
   }
  ],
  "basis": "the model's high water here",
@@ -50,8 +58,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "NNE": -6,
-    "SSW": -11
+    "NNE": -10,
+    "SSW": -16
    }
   },
   {
@@ -60,8 +68,18 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "NNE": 4,
-    "SSW": 3
+    "NNE": 0,
+    "SSW": -1
+   }
+  },
+  {
+   "kind": "guide",
+   "name": "eOceanic, Wicklow Head to the Arklow Bank",
+   "link": "https://api.eoceanic.com/sailing/harbours/48/resources",
+   "verdict": "disagrees",
+   "minutes": {
+    "NNE": -126,
+    "SSW": -125
    }
   }
  ],
@@ -74,12 +92,12 @@
   {
    "name": "Model reach",
    "state": "pass",
-   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.5km from the beach. Close to the beach the stream can turn earlier than this."
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.0km from the stream point. Close to the beach the stream can turn earlier than this."
   },
   {
    "name": "Stream runs along the beach",
    "state": "pass",
-   "text": "The stream runs NNE and SSW, 10° off the line of the beach."
+   "text": "The stream runs NNE and SSW, 1° off the line of the beach."
   },
   {
    "name": "Regular tide",
@@ -88,8 +106,8 @@
   },
   {
    "name": "High water v measured",
-   "state": "look",
-   "text": "No open tide gauge close enough to test the model's high water."
+   "state": "pass",
+   "text": "At the Dublin Port tide gauge (48km away) the model's high water is 3 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -99,7 +117,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 9 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 5 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -108,11 +126,11 @@
   },
   {
    "name": "Slack water double-checked",
-   "state": "look",
-   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "state": "fail",
+   "text": "2 of 3 other sources agree with the model within 30 minutes on both turns. A non-model source disagrees, so streams stay hidden until that is settled."
   }
  ],
- "status": "waiting",
- "at": "2026-12-28T01:00:07Z",
- "stamp": "d0ead3513fb3"
+ "status": "stopped",
+ "at": "2026-12-31T20:19:53Z",
+ "stamp": "b667a693af73"
 }

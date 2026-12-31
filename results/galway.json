@@ -8,12 +8,15 @@
   "lon": -9.0347,
   "beach": "Dead Mans Beach",
   "faces": 175,
-  "stream_at": null
+  "stream_at": [
+   53.2568,
+   -9.0303
+  ]
  },
  "app": {
   "model": "metoffice",
-  "cell": "TILEROW=1329&TILECOL=1945&I=65&J=39",
-  "lat": 53.27027,
+  "cell": "TILEROW=1329&TILECOL=1945&I=65&J=105",
+  "lat": 53.25676,
   "lon": -9.0303,
   "faces": 175,
   "left": "ENE",
@@ -35,15 +38,15 @@
   {
    "name": "Model reach",
    "state": "pass",
-   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.3km from the beach. Close to the beach the stream can turn earlier than this."
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.0km from the stream point. Close to the beach the stream can turn earlier than this."
   },
   {
    "name": "Tidal streams",
    "state": "pass",
-   "text": "Strongest tidal stream is only 0.19kn (0.18kn in a second model), too weak to show. Leave streams off here."
+   "text": "Strongest tidal stream is only 0.20kn (0.09kn in a second model), too weak to show. Leave streams off here."
   }
  ],
  "status": "nostreams",
- "at": "2026-12-28T06:58:00Z",
- "stamp": "c19e4c9321dd"
+ "at": "2026-12-31T20:38:27Z",
+ "stamp": "f9c9033b4982"
 }

@@ -8,38 +8,46 @@
   "lon": -6.2368,
   "beach": null,
   "faces": 107,
-  "stream_at": null
+  "stream_at": [
+   53.7838,
+   -6.2121
+  ]
  },
  "app": {
   "model": "metoffice",
-  "cell": "TILEROW=1319&TILECOL=1976&I=249&J=16",
-  "lat": 53.7973,
-  "lon": -6.24242,
+  "cell": "TILEROW=1319&TILECOL=1977&I=81&J=83",
+  "lat": 53.78378,
+  "lon": -6.21212,
   "faces": 107,
-  "left": "NNW",
-  "right": "SSE",
-  "vmax": 0.27,
-  "axis": 339,
+  "left": "N",
+  "right": "S",
+  "vmax": 0.26,
+  "axis": 359,
   "streams": true
  },
  "speed": {
   "left": 0.5,
   "right": 0.5
  },
+ "gauge": {
+  "name": "Skerries Harbour",
+  "km": 24,
+  "model_minus_measured": -4
+ },
  "slack": [
   {
-   "to": "NNW",
-   "after_hw": 5.1,
-   "earliest": 4.82,
-   "latest": 5.38,
-   "text": "HW+5h06"
+   "to": "N",
+   "after_hw": 4.86,
+   "earliest": 4.55,
+   "latest": 5.12,
+   "text": "HW+4h52"
   },
   {
-   "to": "SSE",
-   "after_hw": -1.14,
-   "earliest": -1.33,
-   "latest": -0.97,
-   "text": "HW-1h08"
+   "to": "S",
+   "after_hw": -1.28,
+   "earliest": -1.53,
+   "latest": -1.13,
+   "text": "HW-1h17"
   }
  ],
  "basis": "the model's high water here",
@@ -48,10 +56,10 @@
    "kind": "model",
    "name": "Iberia-Biscay-Ireland 2.5km",
    "link": null,
-   "verdict": "agrees",
+   "verdict": "roughly",
    "minutes": {
-    "NNW": -23,
-    "SSE": -13
+    "N": -34,
+    "S": -18
    }
   },
   {
@@ -60,8 +68,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "NNW": -6,
-    "SSE": -1
+    "N": -5,
+    "S": 6
    }
   }
  ],
@@ -74,22 +82,22 @@
   {
    "name": "Model reach",
    "state": "pass",
-   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.4km from the beach. Close to the beach the stream can turn earlier than this."
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.0km from the stream point. Close to the beach the stream can turn earlier than this."
   },
   {
    "name": "Stream runs along the beach",
-   "state": "look",
-   "text": "The stream runs NNW and SSE, 38° off the line of the beach."
+   "state": "pass",
+   "text": "The stream runs N and S, 18° off the line of the beach."
   },
   {
    "name": "Regular tide",
    "state": "pass",
-   "text": "The regular tide explains 94% of the stream; the rest is weather."
+   "text": "The regular tide explains 93% of the stream; the rest is weather."
   },
   {
    "name": "High water v measured",
-   "state": "look",
-   "text": "No open tide gauge close enough to test the model's high water."
+   "state": "pass",
+   "text": "At the Skerries Harbour tide gauge (24km away) the model's high water is 4 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -99,20 +107,20 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 11 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 15 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 12 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 11 min of this one."
   },
   {
    "name": "Slack water double-checked",
    "state": "look",
-   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
   }
  ],
  "status": "waiting",
- "at": "2026-12-28T16:33:13Z",
- "stamp": "c75ee8460734"
+ "at": "2026-12-31T20:52:17Z",
+ "stamp": "b0e04e93e72d"
 }

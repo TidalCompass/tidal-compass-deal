@@ -8,17 +8,20 @@
   "lon": 0.9964,
   "beach": null,
   "faces": 140,
-  "stream_at": null
+  "stream_at": [
+   51.7838,
+   1.0
+  ]
  },
  "app": {
   "model": "metoffice",
-  "cell": "TILEROW=1356&TILECOL=2059&I=96&J=181",
-  "lat": 51.7973,
+  "cell": "TILEROW=1356&TILECOL=2059&I=96&J=244",
+  "lat": 51.78378,
   "lon": 1,
   "faces": 140,
   "left": "ESE",
   "right": "WNW",
-  "vmax": 0.36,
+  "vmax": 0.37,
   "axis": 104,
   "streams": true
  },
@@ -29,22 +32,22 @@
  "gauge": {
   "name": "Harwich",
   "km": 27,
-  "model_minus_measured": -11
+  "model_minus_measured": -12
  },
  "slack": [
   {
    "to": "ESE",
-   "after_hw": 0.2,
-   "earliest": 0.08,
-   "latest": 0.33,
-   "text": "HW+0h12"
+   "after_hw": 0.22,
+   "earliest": 0.03,
+   "latest": 0.35,
+   "text": "HW+0h13"
   },
   {
    "to": "WNW",
-   "after_hw": -5.88,
-   "earliest": -6.13,
-   "latest": -5.7,
-   "text": "HW-5h53"
+   "after_hw": -5.86,
+   "earliest": -6.27,
+   "latest": -5.65,
+   "text": "HW-5h52"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +58,8 @@
    "link": null,
    "verdict": "disagrees",
    "minutes": {
-    "ESE": -58,
-    "WNW": -70
+    "ESE": -57,
+    "WNW": -69
    }
   },
   {
@@ -65,8 +68,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "ESE": 5,
-    "WNW": 5
+    "ESE": 9,
+    "WNW": 8
    }
   }
  ],
@@ -79,7 +82,7 @@
   {
    "name": "Model reach",
    "state": "pass",
-   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.7km from the beach. Close to the beach the stream can turn earlier than this."
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.0km from the stream point. Close to the beach the stream can turn earlier than this."
   },
   {
    "name": "Stream runs along the beach",
@@ -94,7 +97,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Harwich tide gauge (27km away) the model's high water is 11 min earlier than measured, over 54 tides."
+   "text": "At the Harwich tide gauge (27km away) the model's high water is 12 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,7 +107,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 1 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 4 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -118,6 +121,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-25T22:12:26Z",
- "stamp": "24a497a319b1"
+ "at": "2026-12-31T20:06:00Z",
+ "stamp": "ef8bd5130183"
 }
