@@ -93,10 +93,10 @@ final class RiskAwarenessTests: XCTestCase {
             Forecast.seaWords(F: F, kn: kn, off: off, ft: ft, power: false, w: w, s: s).joined(separator: " ")
         }
         XCTAssertEqual(say(3, 9, 150, 3, nil, .against), "A waist-high swell is coming the other way, so they push against each other and the sea turns choppy. There's just a gentle breeze, blowing off the land.")
-        XCTAssertEqual(say(4, 14, 80, 3, .with, .with), "A waist-high swell is going the same way. There's a moderate breeze, blowing along the beach, the same way as the streams, so the sea's a little choppy.")
-        XCTAssertEqual(say(7, 30, 80, 4, .with, nil), "The swell is chest-high. There's a near gale, blowing along the beach, the same way as the streams, so the sea's rough.")
-        // West Bay, 31 Dec 2026: 4-6ft, 14 knots along the beach with the streams, and really rough.
-        XCTAssertEqual(say(4, 14, 80, 6, .with, nil), "The swell is head-high. There's a moderate breeze, blowing along the beach, the same way as the streams, so the sea's rough.")
+        XCTAssertEqual(say(4, 14, 80, 3, .with, .with), "A waist-high swell is going the same way. There's a moderate breeze, blowing along the beach, the same way as the streams. It makes the sea a little choppy.")
+        XCTAssertEqual(say(7, 30, 80, 4, .with, nil), "The swell is chest-high. There's a near gale, blowing along the beach, the same way as the streams. It makes the sea rough.")
+        // West Bay, 31 Dec 2026: 4-6ft, 14 knots along the beach with the streams, and really rough because of the swell, not the streams.
+        XCTAssertEqual(say(4, 14, 80, 6, .with, nil), "The swell is head-high, so the sea's rough. There's a moderate breeze, blowing along the beach, the same way as the streams.")
         XCTAssertEqual(say(5, 19, 80, 2, .soon, nil), "The swell is knee-high. There's a fresh breeze, blowing along the beach against the streams, so the sea will get choppier as they pick up.")
     }
 
