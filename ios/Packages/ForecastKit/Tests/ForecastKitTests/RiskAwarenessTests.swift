@@ -81,10 +81,10 @@ final class RiskAwarenessTests: XCTestCase {
         let f = try over(["windKmh": 20 * 1.852, "windFromDeg": 90, "waveMaxM": 1.0, "wavePeriodS": 7])
         XCTAssertTrue(f.headline?.hasPrefix("The tide's ") == true, f.headline ?? "nil")
         XCTAssertEqual(f.text, "The swell's chest-high and choppy. A fresh breeze onto the beach makes the sea rough.")   // no streams here
-        XCTAssertEqual(try over(["windKmh": 0, "windFromDeg": 90, "waveMaxM": 0.1]).text, "The swell's only ankle-high. There's no wind, so the sea's flat and calm.")
-        XCTAssertEqual(try over(["windKmh": 3, "windFromDeg": 180, "waveMaxM": 0.5]).text, "The swell's knee-high. There's only light air.")
+        XCTAssertEqual(try over(["windKmh": 0, "windFromDeg": 90, "waveMaxM": 0.1]).text, "The swell's ankle-high. There's no wind, so the sea's calm.")
+        XCTAssertEqual(try over(["windKmh": 3, "windFromDeg": 180, "waveMaxM": 0.5]).text, "The swell's knee-high. There's light air.")
         XCTAssertEqual(try over(["windKmh": 30 * 1.852, "windFromDeg": 270, "waveMaxM": 2.4, "wavePeriodS": 13]).text,
-                       "The swell's overhead and powerful. A near gale off the land tidies up the waves.")
+                       "The swell's overhead and powerful. A near gale off the land makes the sea rougher further out.")
     }
 
     /// Rough only from William's four causes (31 Dec 2026), each named; never "smoother" with the streams; short, and only about the
@@ -101,7 +101,7 @@ final class RiskAwarenessTests: XCTestCase {
         // Big, long-period swell isn't rough, and never sounds calm.
         XCTAssertEqual(say(3, 9, 80, 8, 14), "The swell's overhead and powerful. A gentle breeze is blowing along the beach.")
         // Looks calm but is powerful.
-        XCTAssertEqual(say(4, 14, 150, 2, 15), "The swell's knee-high but powerful. A moderate breeze off the land makes the sea look calmer than it is.")
+        XCTAssertEqual(say(4, 14, 150, 2, 15), "The swell's knee-high and powerful. A moderate breeze off the land makes the sea look calmer than it is.")
         XCTAssertFalse(say(3, 9, 150, 2, 6).contains("calmer"))
     }
 
