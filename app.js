@@ -1,6 +1,14 @@
 // Every interpretation (sea state, pop-ups, Planning Assistant, hazard strips) follows the Tidal Compass analysis rulebook:
 // https://claude.ai/artifact/9vvUapbCqVqFcqgeD36rx8 . Rule IDs (W2, S2, X1...) are defined there; if code and rulebook disagree, the rulebook wins.
 // Tidal Compass · 3D Beach Forecast · Deal beta (web).
+// Back to the website: a slim strip at the top when the visitor came from tidalcompass.com (its /app link adds ?from=site).
+// Kept for the rest of the visit (other beaches included) and never shown inside the iPhone app (31 Dec 2026).
+(() => { try { const q = new URLSearchParams(location.search);
+  if (q.get("from") === "site") { sessionStorage.setItem("tc-from-site", "1"); q.delete("from"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); }
+  if (window.TC_FORECAST || sessionStorage.getItem("tc-from-site") !== "1" || document.querySelector(".site-bar")) return;
+  const a = document.createElement("a"); a.className = "site-bar"; a.href = "https://tidalcompass.com/";
+  a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Tidal Compass';
+  document.body.prepend(a); document.documentElement.classList.add("has-site-bar"); } catch {} })();
 // A port of William's "3D Sea Forecast" widget for Deal: the sea seen from the beach, with the tidal stream,
 // wind, swell and tide drawn together. Each element keeps one colour: wind yellow, stream light blue, swell navy, tide white.
 {

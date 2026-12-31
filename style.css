@@ -496,3 +496,7 @@ img.coach-pic { aspect-ratio: 4 / 3; object-fit: cover; }
 #launchTitle { font-size: 20px; text-wrap: balance; } #launch .primary { margin: 0 0 12px; } #launchWhy { outline: none; }
 .plan-card .launch-use { font-size: 13px; color: var(--ink2); line-height: 1.4; } .launch-use a { color: var(--ink); }
 
+/* Back to tidalcompass.com, only when the visitor came from the website (31 Dec 2026) */
+.site-bar { display: flex; align-items: center; gap: 6px; padding: calc(env(safe-area-inset-top) + 9px) calc(env(safe-area-inset-right) + 16px) 9px calc(env(safe-area-inset-left) + 16px); background: var(--ink); color: var(--ground); font-weight: 700; font-size: 15px; text-decoration: none; }
+.site-bar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.has-site-bar #app, .has-site-bar .app-view { padding-top: 10px; }
