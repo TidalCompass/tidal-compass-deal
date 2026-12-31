@@ -8,43 +8,46 @@
   "lon": 1.279,
   "beach": null,
   "faces": 130,
-  "stream_at": null
+  "stream_at": [
+   51.9324,
+   1.303
+  ]
  },
  "app": {
   "model": "metoffice",
-  "cell": "TILEROW=1353&TILECOL=2062&I=123&J=248",
-  "lat": 51.94594,
-  "lon": 1.27273,
+  "cell": "TILEROW=1354&TILECOL=2062&I=211&J=55",
+  "lat": 51.93243,
+  "lon": 1.30303,
   "faces": 130,
   "left": "E",
   "right": "W",
-  "vmax": 0.38,
-  "axis": 80,
+  "vmax": 0.39,
+  "axis": 79,
   "streams": true
  },
  "speed": {
   "left": 0.7,
-  "right": 0.7
+  "right": 0.8
  },
  "gauge": {
   "name": "Harwich",
   "km": 2,
-  "model_minus_measured": -11
+  "model_minus_measured": -13
  },
  "slack": [
   {
    "to": "E",
-   "after_hw": -0.09,
-   "earliest": -0.2,
-   "latest": 0.02,
-   "text": "HW-0h05"
+   "after_hw": -0.07,
+   "earliest": -0.23,
+   "latest": 0.05,
+   "text": "HW-0h04"
   },
   {
    "to": "W",
-   "after_hw": 6.13,
-   "earliest": 5.87,
-   "latest": 6.35,
-   "text": "HW+6h08"
+   "after_hw": 6.17,
+   "earliest": 5.82,
+   "latest": 6.47,
+   "text": "HW+6h10"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +58,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "E": -28,
-    "W": -25
+    "E": -26,
+    "W": -23
    }
   },
   {
@@ -65,8 +68,8 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "E": 46,
-    "W": 43
+    "E": 50,
+    "W": 46
    }
   }
  ],
@@ -79,12 +82,12 @@
   {
    "name": "Model reach",
    "state": "pass",
-   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.5km from the beach. Close to the beach the stream can turn earlier than this."
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.0km from the stream point. Close to the beach the stream can turn earlier than this."
   },
   {
    "name": "Stream runs along the beach",
    "state": "look",
-   "text": "The stream runs E and W, 40° off the line of the beach."
+   "text": "The stream runs E and W, 39° off the line of the beach."
   },
   {
    "name": "Regular tide",
@@ -94,7 +97,7 @@
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Harwich tide gauge (2km away) the model's high water is 11 min earlier than measured, over 54 tides."
+   "text": "At the Harwich tide gauge (2km away) the model's high water is 13 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,12 +107,12 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 4 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 6 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 2 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 4 min of this one."
   },
   {
    "name": "Slack water double-checked",
@@ -118,6 +121,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-25T21:25:28Z",
- "stamp": "2faf9052ac25"
+ "at": "2026-12-31T18:46:10Z",
+ "stamp": "ceb8f45704ac"
 }

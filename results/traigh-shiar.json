@@ -8,38 +8,41 @@
   "lon": -7.5436,
   "beach": "Tràigh Siar",
   "faces": 284,
-  "stream_at": null
+  "stream_at": [
+   56.9189,
+   -7.5758
+  ]
  },
  "app": {
   "model": "metoffice",
-  "cell": "TILEROW=1256&TILECOL=1962&I=126&J=139",
+  "cell": "TILEROW=1256&TILECOL=1961&I=205&J=139",
   "lat": 56.91892,
-  "lon": -7.51515,
+  "lon": -7.57576,
   "faces": 284,
-  "left": "SW",
-  "right": "NE",
-  "vmax": 0.25,
-  "axis": 234,
+  "left": "SE",
+  "right": "NW",
+  "vmax": 0.47,
+  "axis": 131,
   "streams": true
  },
  "speed": {
-  "left": 0.4,
-  "right": 0.5
+  "left": 0.7,
+  "right": 0.9
  },
  "slack": [
   {
-   "to": "SW",
-   "after_hw": -0.57,
-   "earliest": -1.95,
-   "latest": 1.48,
-   "text": "HW-0h34"
+   "to": "SE",
+   "after_hw": -4.8,
+   "earliest": -6.52,
+   "latest": -2.78,
+   "text": "HW-4h48"
   },
   {
-   "to": "NE",
-   "after_hw": 6.08,
-   "earliest": 5.4,
-   "latest": 6.54,
-   "text": "HW+6h05"
+   "to": "NW",
+   "after_hw": 1.33,
+   "earliest": -2.93,
+   "latest": 5.28,
+   "text": "HW+1h20"
   }
  ],
  "basis": "the model's high water here",
@@ -48,8 +51,11 @@
    "kind": "model",
    "name": "Global tide currents 8km",
    "link": null,
-   "verdict": "no match",
-   "minutes": null
+   "verdict": "roughly",
+   "minutes": {
+    "SE": 51,
+    "NW": 41
+   }
   }
  ],
  "steps": [
@@ -61,17 +67,17 @@
   {
    "name": "Model reach",
    "state": "pass",
-   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.8km from the beach. Close to the beach the stream can turn earlier than this."
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.0km from the stream point. Close to the beach the stream can turn earlier than this."
   },
   {
    "name": "Stream runs along the beach",
-   "state": "look",
-   "text": "The stream runs SW and NE, 40° off the line of the beach."
+   "state": "fail",
+   "text": "The stream runs SE and NW, 63° off the line of the beach."
   },
   {
    "name": "Regular tide",
    "state": "pass",
-   "text": "The regular tide explains 87% of the stream; the rest is weather."
+   "text": "The regular tide explains 92% of the stream; the rest is weather."
   },
   {
    "name": "High water v measured",
@@ -85,13 +91,13 @@
   },
   {
    "name": "Same answer in another season",
-   "state": "fail",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 724 min against high water."
+   "state": "pass",
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 4 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "look",
-   "text": "Slack water at the 2 nearest cells is a different pattern altogether."
+   "text": "Slack water at the 2 nearest cells is within 32 min of this one."
   },
   {
    "name": "Slack water double-checked",
@@ -100,6 +106,6 @@
   }
  ],
  "status": "stopped",
- "at": "2026-12-27T07:53:30Z",
- "stamp": "57eda49e1625"
+ "at": "2026-12-31T18:31:27Z",
+ "stamp": "0b58cc876ca0"
 }

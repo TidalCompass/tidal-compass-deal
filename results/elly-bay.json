@@ -8,60 +8,27 @@
   "lon": -10.0854,
   "beach": "Elly Strand",
   "faces": 167,
-  "stream_at": null
+  "stream_at": [
+   54.1486,
+   -10.0606
+  ]
  },
  "app": {
   "model": "metoffice",
-  "cell": "TILEROW=1311&TILECOL=1933&I=48&J=190",
-  "lat": 54.17567,
-  "lon": -10.09091,
+  "cell": "TILEROW=1312&TILECOL=1933&I=136&J=68",
+  "lat": 54.14865,
+  "lon": -10.06061,
   "faces": 167,
   "left": "N",
   "right": "S",
-  "vmax": 0.22,
-  "axis": 2,
-  "streams": true
+  "vmax": 0.06,
+  "axis": 10,
+  "streams": false
  },
  "speed": {
-  "left": 0.4,
-  "right": 0.4
+  "left": 0.1,
+  "right": 0.1
  },
- "slack": [
-  {
-   "to": "N",
-   "after_hw": -1.25,
-   "earliest": -2.68,
-   "latest": 1.0,
-   "text": "HW-1h15"
-  },
-  {
-   "to": "S",
-   "after_hw": 5.18,
-   "earliest": 1.22,
-   "latest": 8.0,
-   "text": "HW+5h11"
-  }
- ],
- "basis": "the model's high water here",
- "cross": [
-  {
-   "kind": "model",
-   "name": "Iberia-Biscay-Ireland 2.5km",
-   "link": null,
-   "verdict": "agrees",
-   "minutes": {
-    "N": 15,
-    "S": 16
-   }
-  },
-  {
-   "kind": "model",
-   "name": "Global tide currents 8km",
-   "link": null,
-   "verdict": "no match",
-   "minutes": null
-  }
- ],
  "steps": [
   {
    "name": "Beach and facing",
@@ -71,45 +38,15 @@
   {
    "name": "Model reach",
    "state": "pass",
-   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.9km from the beach. Close to the beach the stream can turn earlier than this."
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.0km from the stream point. Close to the beach the stream can turn earlier than this."
   },
   {
-   "name": "Stream runs along the beach",
-   "state": "fail",
-   "text": "The stream runs N and S, 75° off the line of the beach."
-  },
-  {
-   "name": "Regular tide",
-   "state": "look",
-   "text": "The regular tide explains 63% of the stream; the rest is weather."
-  },
-  {
-   "name": "High water v measured",
-   "state": "look",
-   "text": "No open tide gauge close enough to test the model's high water."
-  },
-  {
-   "name": "High water v tide table",
-   "state": "look",
-   "text": "No published high water for this beach added yet."
-  },
-  {
-   "name": "Same answer in another season",
-   "state": "fail",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 47 min against high water."
-  },
-  {
-   "name": "Steady along the coast",
-   "state": "look",
-   "text": "Slack water at the 2 nearest cells is a different pattern altogether."
-  },
-  {
-   "name": "Slack water double-checked",
-   "state": "look",
-   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "name": "Tidal streams",
+   "state": "pass",
+   "text": "Strongest tidal stream is only 0.12kn (0.26kn in a second model), too weak to show. Leave streams off here."
   }
  ],
- "status": "stopped",
- "at": "2026-12-28T09:50:05Z",
- "stamp": "1422cfe81229"
+ "status": "nostreams",
+ "at": "2026-12-31T18:50:53Z",
+ "stamp": "233c9988d385"
 }

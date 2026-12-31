@@ -8,23 +8,26 @@
   "lon": -2.4523,
   "beach": null,
   "faces": 70,
-  "stream_at": null
+  "stream_at": [
+   50.6081,
+   -2.4242
+  ]
  },
  "app": {
   "model": "metoffice",
-  "cell": "TILEROW=1378&TILECOL=2020&I=18&J=139",
-  "lat": 50.59459,
-  "lon": -2.45455,
+  "cell": "TILEROW=1378&TILECOL=2020&I=106&J=77",
+  "lat": 50.60811,
+  "lon": -2.42424,
   "faces": 70,
   "left": "NNE",
   "right": "SSW",
-  "vmax": 0.14,
-  "axis": 18,
+  "vmax": 0.1,
+  "axis": 30,
   "streams": false
  },
  "speed": {
-  "left": 0.3,
-  "right": 0.3
+  "left": 0.2,
+  "right": 0.2
  },
  "steps": [
   {
@@ -35,15 +38,15 @@
   {
    "name": "Model reach",
    "state": "pass",
-   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.8km from the beach. Close to the beach the stream can turn earlier than this."
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.0km from the stream point. Close to the beach the stream can turn earlier than this."
   },
   {
    "name": "Tidal streams",
    "state": "pass",
-   "text": "Strongest tidal stream is only 0.27kn (0.14kn in a second model), too weak to show. Leave streams off here."
+   "text": "Strongest tidal stream is only 0.20kn (0.15kn in a second model), too weak to show. Leave streams off here."
   }
  ],
  "status": "nostreams",
- "at": "2026-12-25T02:17:42Z",
- "stamp": "42ac6d36391a"
+ "at": "2026-12-31T18:05:04Z",
+ "stamp": "0e3dbc3878eb"
 }
