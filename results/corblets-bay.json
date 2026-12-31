@@ -8,38 +8,41 @@
   "lon": -2.1738,
   "beach": "Corblets Beach",
   "faces": 20,
-  "stream_at": null
+  "stream_at": [
+   49.7432,
+   -2.1818
+  ]
  },
  "app": {
   "model": "metoffice",
-  "cell": "TILEROW=1393&TILECOL=2023&I=133&J=232",
-  "lat": 49.72973,
-  "lon": -2.15152,
+  "cell": "TILEROW=1393&TILECOL=2023&I=44&J=171",
+  "lat": 49.74324,
+  "lon": -2.18182,
   "faces": 20,
-  "left": "SSW",
-  "right": "NNE",
-  "vmax": 1.6,
-  "axis": 200,
+  "left": "WSW",
+  "right": "ENE",
+  "vmax": 1.99,
+  "axis": 250,
   "streams": true
  },
  "speed": {
-  "left": 3.0,
-  "right": 3.1
+  "left": 3.6,
+  "right": 3.9
  },
  "slack": [
   {
-   "to": "SSW",
-   "after_hw": 3.04,
-   "earliest": 2.82,
-   "latest": 3.43,
-   "text": "HW+3h03"
+   "to": "WSW",
+   "after_hw": 3.32,
+   "earliest": 3.12,
+   "latest": 3.7,
+   "text": "HW+3h19"
   },
   {
-   "to": "NNE",
-   "after_hw": -3.17,
-   "earliest": -3.45,
-   "latest": -2.85,
-   "text": "HW-3h10"
+   "to": "ENE",
+   "after_hw": -2.81,
+   "earliest": -3.02,
+   "latest": -2.55,
+   "text": "HW-2h48"
   }
  ],
  "basis": "the model's high water here",
@@ -48,10 +51,10 @@
    "kind": "model",
    "name": "Iberia-Biscay-Ireland 2.5km",
    "link": null,
-   "verdict": "agrees",
+   "verdict": "roughly",
    "minutes": {
-    "SSW": 25,
-    "NNE": 11
+    "WSW": 34,
+    "ENE": 24
    }
   },
   {
@@ -60,8 +63,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "SSW": 0,
-    "NNE": -5
+    "WSW": 14,
+    "ENE": 14
    }
   }
  ],
@@ -74,17 +77,17 @@
   {
    "name": "Model reach",
    "state": "pass",
-   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.6km from the beach. Close to the beach the stream can turn earlier than this."
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.0km from the stream point. Close to the beach the stream can turn earlier than this."
   },
   {
    "name": "Stream runs along the beach",
-   "state": "fail",
-   "text": "The stream runs SSW and NNE, 90° off the line of the beach."
+   "state": "look",
+   "text": "The stream runs WSW and ENE, 40° off the line of the beach."
   },
   {
    "name": "Regular tide",
    "state": "pass",
-   "text": "The regular tide explains 98% of the stream; the rest is weather."
+   "text": "The regular tide explains 99% of the stream; the rest is weather."
   },
   {
    "name": "High water v measured",
@@ -99,7 +102,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 1 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 4 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -109,10 +112,10 @@
   {
    "name": "Slack water double-checked",
    "state": "look",
-   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
   }
  ],
- "status": "stopped",
- "at": "2026-12-29T07:35:34Z",
- "stamp": "283f57fd7dca"
+ "status": "waiting",
+ "at": "2026-12-31T21:18:37Z",
+ "stamp": "1b27f27ec3ff"
 }

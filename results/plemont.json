@@ -8,38 +8,41 @@
   "lon": -2.2313,
   "beach": "Plemont",
   "faces": 321,
-  "stream_at": null
+  "stream_at": [
+   49.2703,
+   -2.2424
+  ]
  },
  "app": {
   "model": "metoffice",
-  "cell": "TILEROW=1402&TILECOL=2022&I=212&J=49",
-  "lat": 49.25676,
-  "lon": -2.21212,
+  "cell": "TILEROW=1401&TILECOL=2022&I=124&J=244",
+  "lat": 49.27027,
+  "lon": -2.24242,
   "faces": 321,
-  "left": "W",
-  "right": "E",
-  "vmax": 0.84,
-  "axis": 273,
+  "left": "WSW",
+  "right": "ENE",
+  "vmax": 1.24,
+  "axis": 259,
   "streams": true
  },
  "speed": {
-  "left": 1.2,
-  "right": 1.6
+  "left": 1.8,
+  "right": 2.4
  },
  "slack": [
   {
-   "to": "W",
-   "after_hw": 1.52,
-   "earliest": 1.27,
-   "latest": 2.03,
-   "text": "HW+1h31"
+   "to": "WSW",
+   "after_hw": 2.03,
+   "earliest": 1.85,
+   "latest": 2.47,
+   "text": "HW+2h02"
   },
   {
-   "to": "E",
-   "after_hw": -4.16,
-   "earliest": -4.28,
-   "latest": -3.85,
-   "text": "HW-4h09"
+   "to": "ENE",
+   "after_hw": -3.67,
+   "earliest": -3.85,
+   "latest": -3.38,
+   "text": "HW-3h40"
   }
  ],
  "basis": "the model's high water here",
@@ -48,20 +51,20 @@
    "kind": "model",
    "name": "Iberia-Biscay-Ireland 2.5km",
    "link": null,
-   "verdict": "disagrees",
+   "verdict": "roughly",
    "minutes": {
-    "W": -61,
-    "E": -39
+    "WSW": -54,
+    "ENE": -37
    }
   },
   {
    "kind": "model",
    "name": "Global tide currents 8km",
    "link": null,
-   "verdict": "disagrees",
+   "verdict": "roughly",
    "minutes": {
-    "W": -85,
-    "E": -65
+    "WSW": -53,
+    "ENE": -36
    }
   }
  ],
@@ -74,12 +77,12 @@
   {
    "name": "Model reach",
    "state": "pass",
-   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 1.4km from the beach. Close to the beach the stream can turn earlier than this."
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.0km from the stream point. Close to the beach the stream can turn earlier than this."
   },
   {
    "name": "Stream runs along the beach",
-   "state": "look",
-   "text": "The stream runs W and E, 42° off the line of the beach."
+   "state": "pass",
+   "text": "The stream runs WSW and ENE, 28° off the line of the beach."
   },
   {
    "name": "Regular tide",
@@ -99,7 +102,7 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 2 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 3 min against high water."
   },
   {
    "name": "Steady along the coast",
@@ -113,6 +116,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-29T03:04:27Z",
- "stamp": "e09e6290bd1c"
+ "at": "2026-12-31T21:06:08Z",
+ "stamp": "4ea69c4bd5ef"
 }
