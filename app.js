@@ -3812,7 +3812,7 @@ const picked = (root, name) => [...root.querySelectorAll(`[data-name="${name}"] 
 function fbSender(btn, msg, check, send) {
   btn.addEventListener("click", async () => {
     const err = check(); if (err) { msg.textContent = err; return; }
-    if (!fbOn()) { msg.textContent = "Feedback isn't switched on yet in this test version. Sorry!"; return; }
+    if (!fbOn()) { msg.textContent = "Feedback isn't switched on yet. Sorry!"; return; }
     btn.disabled = true; msg.textContent = "Sending…";
     try { await send(); } catch { msg.textContent = "Couldn't send. Check your signal and try again."; btn.disabled = false; }
   });
