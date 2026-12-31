@@ -61,8 +61,7 @@ final class WaterStore {
     private func releases(_ co: String, _ now: Date) async throws -> WaterQuality.Live {
         var list: [WaterQuality.Overflow] = [], top: Date?
         if co == "scottish" {
-            var r = URLRequest(url: URL(string: WaterQuality.scotlandCopy)!); r.timeoutInterval = 20
-            let (d, _) = try await URLSession.shared.data(for: r)
+            let (d, _) = try await DataHost.file("water/scotland.json", fresh: DataHost.freshScotland)
             guard let j = try JSONSerialization.jsonObject(with: d) as? [String: Any], let o = j["overflows"] as? [[Any]] else { throw URLError(.cannotParseResponse) }
             top = Self.ms(j["updated"])
             list = o.compactMap { a in

@@ -115,7 +115,6 @@ public enum WaterQuality {
         "yorkshire": ("Yorkshire Water", "https://services-eu1.arcgis.com/1WqkK5cDKUbF0CkH/arcgis/rest/services/Yorkshire_Water_Storm_Overflow_Activity/FeatureServer/0"),
         "anglian": ("Anglian Water", "https://services3.arcgis.com/VCOY1atHWVcDlvlJ/arcgis/rest/services/stream_service_outfall_locations_view/FeatureServer/0"),
         "scottish": ("Scottish Water", nil)]
-    public static let scotlandCopy = "https://raw.githubusercontent.com/TidalCompass/tidal-compass-deal/water-live/scotland.json"
     public static let northCarolina = "https://services2.arcgis.com/kCu40SDxsCGcuUWO/arcgis/rest/services/PUBLICVIEWRecreationWaterQualityDatabase/FeatureServer/"
     public static let other: [String: (name: String, url: String)] = ["welsh": ("Welsh Water", "https://corporate.dwrcymru.com/en/community/environment/storm-overflow-map")]
 

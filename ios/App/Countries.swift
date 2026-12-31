@@ -29,8 +29,7 @@ enum Countries {
     static func isOn(country: String?) -> Bool { country.map { !off.contains($0) } ?? true }
 
     static func refresh() async {
-        guard let (d, r) = try? await URLSession.shared.data(from: ForecastClient.betaBaseURL.appendingPathComponent("countries.json")),
-              (r as? HTTPURLResponse)?.statusCode == 200,
+        guard let (d, status) = try? await DataHost.file("v1/countries.json"), status == 200,
               let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any], let list = j["off"] as? [String] else { return }
         UserDefaults.standard.set(list, forKey: key)
     }

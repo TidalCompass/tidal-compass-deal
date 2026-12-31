@@ -6,16 +6,17 @@ import FoundationNetworking
 /// Fetches beach forecasts from the data server and keeps the last good copy on disk,
 /// in the App Group container so the widgets can read what the app downloaded (and the other way round).
 public struct ForecastClient: Sendable {
-    /// Beta host: files published by the "Forecast data" GitHub Action. Move to a proper host before the paid launch.
-    public static let betaBaseURL = URL(string: "https://raw.githubusercontent.com/tidalcompass/tidal-compass-deal/forecast-data/v1/")!
     public static let appGroup = "group.com.tidalcompass.beachforecast"
 
-    public let baseURL: URL
-    public let cacheFolder: URL?
+    /// The files are refreshed every hour. Older than this at our own address means its updates have stopped, so GitHub is asked too.
+    static let staleAfter: TimeInterval = 4 * 3600
 
-    public init(baseURL: URL = ForecastClient.betaBaseURL, cacheFolder: URL? = ForecastClient.sharedCacheFolder()) {
-        self.baseURL = baseURL
+    public let cacheFolder: URL?
+    private let load: DataHost.Load
+
+    public init(cacheFolder: URL? = ForecastClient.sharedCacheFolder(), load: @escaping DataHost.Load = DataHost.network) {
         self.cacheFolder = cacheFolder
+        self.load = load
     }
 
     /// Latest forecast for a beach ("deal"). Falls back to the cached copy when offline (widgets).
@@ -29,12 +30,26 @@ public struct ForecastClient: Sendable {
     /// Latest forecast from the server, saved for next time; throws when it can't be reached (no saved-copy fallback,
     /// so the app can say it is showing a saved copy).
     public func fetch(_ beach: String) async throws -> Forecast {
-        let (data, response) = try await URLSession.shared.data(from: baseURL.appendingPathComponent("\(beach).json"))
-        if let http = response as? HTTPURLResponse, http.statusCode != 200 { throw ForecastError.http(http.statusCode) }
-        let f = try Forecast.decode(data)
-        save(data, beach: beach)
-        return f
+        let path = "v1/\(beach).json"
+        let own = try? await get(DataHost.ownRequest(path))
+        if let own, Date().timeIntervalSince(own.1.generatedAt) < Self.staleAfter { return keep(own, beach) }
+        do {
+            let backup = try await get(DataHost.backupRequest(path))
+            if let own, own.1.generatedAt >= backup.1.generatedAt { return keep(own, beach) }
+            return keep(backup, beach)
+        } catch {
+            if let own { return keep(own, beach) }
+            throw error
+        }
     }
+
+    private func get(_ request: URLRequest) async throws -> (Data, Forecast) {
+        let (data, status) = try await load(request)
+        if status != 200 { throw ForecastError.http(status) }
+        return (data, try Forecast.decode(data))
+    }
+
+    private func keep(_ got: (Data, Forecast), _ beach: String) -> Forecast { save(got.0, beach: beach); return got.1 }
 
     public func cached(_ beach: String) -> Forecast? {
         guard let url = cacheURL(beach), let data = try? Data(contentsOf: url) else { return nil }

@@ -19,7 +19,6 @@ private let log = Logger(subsystem: "com.tidalcompass.beachforecast", category: 
 final class FloodMonitor: NSObject, CLLocationManagerDelegate {
     static let shared = FloodMonitor()
     static let enabledKey = "floodAlerts"
-    static let tilesURL = URL(string: "https://tidalcompass.github.io/tidal-compass-deal/flood/")!
 
     /// Called on the main thread when the full-screen warning should show (app open, or a notification tapped).
     var onWarning: ((String) -> Void)? { didSet { if let t = pendingWarning, let onWarning { pendingWarning = nil; onWarning(t) } } }
@@ -279,8 +278,7 @@ final class FloodMonitor: NSObject, CLLocationManagerDelegate {
             if let t = tiles[k] { out.append(t); continue }
             let file = folder.appendingPathComponent(k + ".json")
             var data = try? Data(contentsOf: file)
-            if data == nil, let (d, resp) = try? await URLSession.shared.data(from: Self.tilesURL.appendingPathComponent(k + ".json")) {
-                let status = (resp as? HTTPURLResponse)?.statusCode ?? 0
+            if data == nil, let (d, status) = try? await DataHost.file("flood/\(k).json") {
                 if status == 200 { data = d; try? d.write(to: file) } else if status == 404 { data = Data("[]".utf8); try? data?.write(to: file) }
             }
             if let data, let t = try? FloodTile(json: data) { tiles[k] = t; out.append(t) }

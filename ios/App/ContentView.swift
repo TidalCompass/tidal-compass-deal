@@ -232,8 +232,7 @@ struct ContentView: View {
               f.levelDatum == "chart datum", f.tide(at: Date())?.rising == true else { return }
         var tiles: [FloodTile] = []
         for k in FloodTile.keys(around: lat, lon) {
-            if let (d, r) = try? await URLSession.shared.data(from: FloodMonitor.tilesURL.appendingPathComponent(k + ".json")),
-               (r as? HTTPURLResponse)?.statusCode == 200, let t = try? FloodTile(json: d) { tiles.append(t) }
+            if let (d, status) = try? await DataHost.file("flood/\(k).json"), status == 200, let t = try? FloodTile(json: d) { tiles.append(t) }
         }
         guard FloodPlaces.contains(lat: lat, lon: lon, in: tiles) else { return }
         // Once per rising tide (William, 28 Dec 2026), with the high water so people know when the danger passes.
@@ -283,7 +282,7 @@ struct ContentView: View {
     /// for 12 hours (official) or the rest of that high water (7 hours).
     private func checkSurge() async {
         guard let f = store.forecast, !warnings.contains(where: { $0.kind == .surge }),
-              let (ld, _) = try? await URLSession.shared.data(from: FloodMonitor.tilesURL.appendingPathComponent("surge.json")),
+              let (ld, _) = try? await DataHost.file("flood/surge.json"),
               let lim = (try? Surge.limits(json: ld))?[f.beach] else { return }
         surgeBeach = f.beach
         var w: Surge.Warning? = nil
