@@ -107,7 +107,7 @@ BEACHES = {
         # Risk Awareness inputs (app.js bigTide, rip, acts, actsNote, notSurf).
         "big_tide": True, "rip": False, "acts": None,
         "acts_note": None,
-        "not_surf": "Wembury gets surf at times, but surf reports aren't in the beta yet.",
+        "not_surf": "Wembury gets surf at times, but surf reports aren't in the app yet.",
     },
     "ilfracombe": {
         "name": "Ilfracombe", "area": "Devon", "county": "Devon", "country": "UK", "zone": "Europe/London", "lat": 51.2109, "lon": -4.1217, "faces": 353,
@@ -139,7 +139,7 @@ BEACHES = {
         # Risk Awareness inputs (app.js bigTide, rip, acts, actsNote, notSurf).
         "big_tide": True, "rip": True, "acts": None,
         "acts_note": None,
-        "not_surf": "Manorbier is a known surf beach, but surf reports aren't in the beta yet.",
+        "not_surf": "Manorbier is a known surf beach, but surf reports aren't in the app yet.",
     },
     "lytham-st-annes": {
         "name": "Lytham St Annes", "area": "Lancashire", "county": "Lancashire", "country": "UK", "zone": "Europe/London", "lat": 53.752, "lon": -3.04, "faces": 230,
@@ -171,7 +171,7 @@ BEACHES = {
         # Risk Awareness inputs (app.js bigTide, rip, acts, actsNote, notSurf).
         "big_tide": True, "rip": True, "acts": None,
         "acts_note": None,
-        "not_surf": "Dunnet Bay is a well-known surf beach, but surf reports aren't in the beta yet.",
+        "not_surf": "Dunnet Bay is a well-known surf beach, but surf reports aren't in the app yet.",
     },
     "lerwick": {
         "name": "Lerwick", "area": "Shetland", "county": "Shetland", "country": "UK", "zone": "Europe/London", "lat": 60.14096, "lon": -1.1676, "faces": 165,
@@ -203,7 +203,7 @@ BEACHES = {
         # Risk Awareness inputs (app.js bigTide, rip, acts, actsNote, notSurf).
         "big_tide": True, "rip": True, "acts": None,
         "acts_note": None,
-        "not_surf": "Bamburgh gets surf when the swell is right, but surf reports aren't in the beta yet.",
+        "not_surf": "Bamburgh gets surf when the swell is right, but surf reports aren't in the app yet.",
     },
     "south-shields": {
         "name": "South Shields", "area": "Tyne and Wear", "county": "Tyne and Wear", "country": "UK", "zone": "Europe/London", "lat": 54.9987, "lon": -1.4106, "faces": 62,
@@ -219,7 +219,7 @@ BEACHES = {
         # Risk Awareness inputs (app.js bigTide, rip, acts, actsNote, notSurf).
         "big_tide": True, "rip": True, "acts": None,
         "acts_note": None,
-        "not_surf": "South Shields is a well-known surf spot, but surf reports aren't in the beta yet.",
+        "not_surf": "South Shields is a well-known surf spot, but surf reports aren't in the app yet.",
     },
     "margate": {
         "name": "Margate", "area": "Kent", "county": "Kent", "country": "UK", "zone": "Europe/London", "lat": 51.3926, "lon": 1.3979, "faces": 3,
@@ -279,7 +279,7 @@ BEACHES = {
         # Risk Awareness inputs (app.js bigTide, rip, acts, actsNote, notSurf; web v=199).
         "big_tide": True, "rip": True, "acts": None,
         "acts_note": None,
-        "not_surf": "Wrightsville Beach is a well-known surf beach, but surf reports aren't in the beta yet.",
+        "not_surf": "Wrightsville Beach is a well-known surf beach, but surf reports aren't in the app yet.",
     },
 }
 

@@ -102,7 +102,7 @@ def entry(b, g, wave, harm, info):
         e["tides"] = "uneven"
     e["rip"] = k not in SHELTERED
     e["cell"] = "TILEROW={TILEROW}&TILECOL={TILECOL}&I={I}&J={J}".format(**td.pixel(*wave["q"]))
-    e["notSurf"] = f"Surf reports for {name} aren't in the beta yet."
+    e["notSurf"] = f"Surf reports for {name} aren't in the app yet."
     m = dict(g["map"])
     m["lm"] = [x for x in m.get("lm", []) if x[2] not in DROP] + LANDMARKS.get(k, [])
     e["map"] = m

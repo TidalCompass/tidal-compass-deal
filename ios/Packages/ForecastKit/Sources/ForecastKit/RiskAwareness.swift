@@ -55,9 +55,10 @@ public struct OptimumWindow: Sendable, Equatable {
 
 public extension Forecast {
     /// The activity tabs for this beach: its own list (Portland: Diving) plus Walking and Fishing, else all of them.
+    /// No Surfing tab (William, 31 Dec 2026: "surfers can see for themselves what the conditions risk is and that's their decision").
     var activities: [Activity] {
-        guard let a = acts else { return Activity.allCases }
-        var out = a.compactMap(Activity.init(rawValue:)).filter { $0 != .walk && $0 != .fish }
+        guard let a = acts else { return Activity.allCases.filter { $0 != .surf } }
+        var out = a.compactMap(Activity.init(rawValue:)).filter { $0 != .walk && $0 != .fish && $0 != .surf }
         out += [.walk, .fish]
         return out
     }
@@ -155,9 +156,9 @@ public extension Forecast {
             if rel == "offshore" {
                 if F >= 7 { add(1, "Strong offshore wind, F\(F): flat by the beach, rough further out") }
                 else if F >= 5 { i("Offshore wind, F\(F): flat by the beach, rougher further out") }
-            } else if F >= 5 { add(1, "\(Rel) wind, F\(F): rough and choppy, with waves breaking over your face") }
+            } else if F >= 5 { add(1, "\(Rel) wind, F\(F): \(rel == "onshore" ? "rough and choppy" : "choppy"), with waves breaking over your face") }
             else if F == 4 { i("\(Rel) wind, F\(F): choppy") }
-            if let x, x >= 1.2 { add(x < 1.5 ? 1 : x < 2.2 ? 1 : 2, "Waves up to \(Units.waves(x)): a rough sea to swim in") }
+            if let x, x >= 1.2, seaRough(h, st, stg, at: date) { add(x < 1.5 ? 1 : x < 2.2 ? 1 : 2, "Waves up to \(Units.waves(x)): a rough sea to swim in") }
             if running, let S { i("\(cap(S)): it will carry you along the beach") }
         case .sup:
             if rel == "offshore" {
@@ -397,62 +398,89 @@ public extension Forecast {
     internal enum Meets: String { case against, soon, with }
 
     /// The swell and wind sentences, with how they work with the streams woven in (web seaWords, word for word). `off`: the wind's angle from
-    /// straight onshore; `ft`: the Swell badge's largest figure.
-    internal static func seaWords(F: Int?, kn: Double, off: Double?, ft: Int?, power: Bool, w: Meets?, s: Meets?) -> [String] {
+    /// straight onshore; `ft`: the Swell badge's largest figure; `p`: its period.
+    /// Rough only from William's four causes (31 Dec 2026): short-period swell, onshore wind, wind or swell against the streams.
+    internal static func seaWords(F: Int?, kn: Double, off: Double?, ft: Int?, p: Int?, power: Bool, w: Meets?, s: Meets?) -> [String] {
         let names = ["calm", "light air", "light breeze", "gentle breeze", "moderate breeze", "fresh breeze", "strong breeze", "near gale", "gale", "strong gale", "storm", "violent storm", "hurricane force"]
         let body = ["", "ankle-high", "knee-high", "waist-high", "chest-high", "shoulder-high", "head-high"]
         let force = F ?? -1, size = ft ?? 0
-        let onshore = off.map { $0 <= 50 } ?? false, offshore = off.map { $0 >= 112 } ?? false
-        let clash = w == .against || s == .against, later = w == .soon || s == .soon, strong = force >= 6, rough = strong && !offshore
-        let messy = onshore && kn >= 10, blown = rough || messy || (force >= 4 && !offshore)
-        // Rough because of the swell, so said in the swell sentence (William, 31 Dec 2026; web swellRough).
-        let swellRough = !strong && ((force >= 4 && off != nil && !onshore && !offshore && size > 5) || (w == .against && size > 6))
-        let already = later ? "already " : ""
+        let onshore = off.map { $0 <= 50 } ?? false, offshore = off.map { $0 >= 112 } ?? false, close = p.map { $0 <= 9 } ?? false
+        // What the swell makes of the sea: 2 rough, 1 choppy, 0 neither (long, high swell: its height and power, never called calm).
+        // Clear, professional, objective (William, 31 Dec 2026): no subjective words such as "only", "but", "huge", "a big sea", "lively", "messy".
+        let sea = ft == nil ? 0 : s == .against ? (size >= 4 ? 2 : 1) : close && size >= 6 ? 2 : close && size >= 4 ? 1 : 0
+        // Hidden dangers, where the sea looks calm but is powerful, are told in the sentence on their cause (William, 31 Dec 2026; web sets, looks).
+        let looks = force >= 4 && offshore && ft != nil && size <= 3 && w != .against && s != .against
+        // Short and sharp (William, 31 Dec 2026: "60% that length"): the swell, then the wind, and never what they do to people.
         var out: [String] = []
         if let ft {
-            let a = ft == 1 ? "ankle-high" : ft > 9 ? "huge" : ft > 6 ? "overhead" : body[ft]
-            let S = (power ? "A powerful, " : ft == 1 || (ft > 6 && ft <= 9) ? "An " : "A ") + a + " swell"
-            switch s {
-            case .against: out.append("\(S) is coming the other way, so they push against each other and the sea turns \(strong || swellRough || ft > 6 ? "rough and choppy" : ft <= 2 && force <= 3 ? "a little choppy" : "choppy").")
-            case .soon where swellRough: out.append("\(S) is coming the other way. It already makes the sea rough, and it'll get rougher as they push against each other.")
-            case .soon: out.append("\(S) is coming the other way, so they'll push against each other and the sea will \(strong || ft > 6 ? "get rougher" : "turn choppy").")
-            case .with: out.append("\(S) is going the same way" + (swellRough ? ", and it's big enough to make the sea rough" : ft > 6 ? ", and it's a big sea" : ft > 3 && !clash && !later && !blown ? ", and the sea's lively" : "") + ".")
-            case nil:
-                out.append("The swell is " + (power ? "powerful and " : "") + (ft == 1 ? "only ankle-high" : ft > 9 ? "huge, well overhead" : ft > 6 ? "overhead" : body[ft])
-                    + (swellRough ? ", so the sea's rough" : ft > 6 ? ", so it's a big sea" : ft > 3 && !clash && !later && !blown ? ", so the sea's lively" : "") + ".")
+            let S = "The swell's " + (ft > 9 ? "well overhead" : ft > 6 ? "overhead" : body[ft])
+            let P = S + (power ? " and powerful" : "")
+            if s == .against { out.append("\(S) and \(sea == 2 ? "rough" : ft <= 2 && force <= 3 ? "slightly choppy" : "choppy") against the streams.") }
+            else if s == .soon {
+                out.append(sea > 0 ? "\(S) and \(sea == 2 ? "rough" : "choppy"), and will get rougher as the streams build against it."
+                    : "\(P), and will turn \(ft >= 4 ? "rough" : "choppy") as the streams build against it.")
             }
+            else if sea > 0 { out.append("\(S) and \(sea == 2 ? "rough" : "choppy").") }
+            else { out.append("\(P).") }
         }
         guard let F else { return out }
-        if F == 0 { out.append(ft == 1 ? "There's no wind, so the sea's flat and calm." : "There's no wind."); return out }
-        var t = "There's " + (F == 1 ? "only light air" : F >= 12 ? "hurricane-force wind" : (F <= 3 ? "just a " : "a ") + names[F])
-        if off != nil {
-            let slant = onshore || offshore
-            t += ", blowing " + (onshore ? "onto the beach" : offshore ? "off the land" : "along the beach")
-            // With the streams: only that they go the same way, never that it's smoother (William, 31 Dec 2026).
-            if w == .with { t += (slant ? " and" : ",") + " the same way as the streams" }
-            if w == .against || w == .soon {
-                t += (slant ? " and" : "") + " against the streams" + (s == w ? " too" : "")
-                if s != .against {
-                    if w == .against { t += swellRough ? ", so it's choppy too" : ", so the sea turns " + (strong ? "rough and choppy" : "choppy") }
-                    else if s != .soon {
-                        t += strong ? ", so the sea's rough\(offshore ? " further out" : ""), and will get rougher as they pick up"
-                            : ", so the sea will \(F > 3 ? "get choppier" : "turn choppy") as they pick up"
-                    }
-                }
-            } else if clash {
-            } else if w == .with {
-                let how = rough ? "rough" : messy ? (F > 3 ? "messy" : "a little messy") : F < 4 || swellRough ? ""
-                    : offshore ? (strong ? "rougher" : "choppier") + " further out" : F == 4 && size <= 3 ? "a little choppy" : "choppy"
-                if !how.isEmpty { t += ". It \(already)makes the sea \(how)" }
-            } else if rough { t += ", so the sea's \(already)rough" }
-            else if messy { t += ", which \(already)makes the sea " + (F > 3 ? "messy" : "a little messy") }
-            else if offshore && F >= 4 { t += size > 3 ? ", which tidies up the waves" : ", which flattens the sea by the beach, but it's \(strong ? "rougher" : "choppier") further out" }
-            else if F >= 4 { t += swellRough ? "" : ", so the sea's \(already)" + (F == 4 && size <= 3 ? "a little choppy" : "choppy") }
-            else if F == 1 && ft == 1 { t += ", so the sea's flat and calm" }
-            else if offshore && s == nil && ft != nil && size <= 3 { t += ", so the sea's smooth by the beach" }
-        }
-        out.append(t + ".")
+        if F <= 1 { out.append("There's " + (F == 1 ? "light air" : "no wind") + (ft == 1 ? ", so the sea's calm." : ".")); return out }
+        let W = F >= 12 ? "Hurricane-force wind" : "A " + names[F], slant = onshore || offshore
+        guard off != nil else { out.append("\(W) is blowing."); return out }
+        let dir = onshore ? " onto the beach" : offshore ? " off the land" : " along the beach", A = W + (slant ? dir : ""), but = sea == 2 ? "rougher" : "rough"
+        // The wind makes the sea rough from F5, blowing onto the beach or against the streams. Along the beach it only makes it choppy.
+        let own: String
+        if onshore && F >= 5 { own = but }
+        else if onshore && kn >= 10 { own = sea > 0 ? "choppier" : F > 3 ? "choppy" : "slightly choppy" }
+        else if offshore || F < 4 { own = "" }
+        else if F >= 6 { own = "very choppy" }
+        else { own = sea > 0 ? "" : F == 4 ? "slightly choppy" : "choppy" }
+        let further = offshore && F >= 4 ? (sea == 2 || F >= 6 ? "rougher" : "choppier") + " further out" : ""
+        if w == .against {
+            let c = slant ? "," : ""
+            out.append("\(A)\(c) against the streams\(c) makes the sea \(F >= 5 ? but : sea > 0 ? "choppier" : "choppy").")
+        } else if w == .soon && !(s == .soon && F < 5) {
+            out.append(onshore && F >= 5 && sea != 2 ? "\(A) makes the sea \(own)" + (s == .soon ? "." : ", then rougher as the streams build against it.")
+                : "\(A) will make the sea \(sea == 2 ? "rougher" : F >= 5 ? "rough" : F > 3 || sea > 0 ? "choppier" : "choppy")" + (s == .soon ? "." : " as the streams build against it."))
+        } else if looks { out.append("\(A) makes the sea calm by the beach and choppier further out.") }
+        else if !own.isEmpty { out.append("\(W)\(dir) makes the sea \(own).") }
+        else if !further.isEmpty { out.append("\(A) makes the sea \(further).") }
+        else if w == .with { out.append("\(W) is blowing\(dir) with the streams.") }
+        else { out.append("\(W) is blowing\(dir).") }
         return out
+    }
+
+    /// What seaWords needs, for one hour (web seaInputs).
+    private func seaInputs(_ h: HourlyConditions, _ st: StreamState?, _ g: StreamStage?, at date: Date)
+        -> (F: Int?, kn: Double, off: Double?, ft: Int?, p: Int?, power: Bool, w: Meets?, s: Meets?) {
+        let along = { (d: Double) -> Double in cos((d - (self.facesDeg - 90)) * .pi / 180) }
+        let hits = st != nil ? collisions(h, st) : [], run = st.map { g != .slack && $0.strength >= 0.4 } ?? false
+        // "soon": the stream is picking up and will be running by the middle of this run.
+        var soon = false
+        if let st, g == .speedingUp, !run, let a = streamStart(at: date) {
+            soon = (stream(at: a.addingTimeInterval(st.slackAt.timeIntervalSince(a) / 2))?.strength ?? 0) >= 0.4
+        }
+        func meet(_ k: String, _ push: Double) -> Meets? {
+            guard let st, g != .slack else { return nil }
+            if hits.contains(where: { $0.0 == k && $0.1 == "stream" }) { return .against }
+            let p = push * (st.towardsLeft ? -1 : 1)
+            return p < 0 ? (run ? .against : soon ? .soon : nil) : p > 0 && run ? .with : nil
+        }
+        let kn = (h.windKmh ?? 0) / 1.852, wx = h.windFromDeg.map { along($0) * kn } ?? 0
+        let sx = (h.waveMaxM ?? 0) >= 0.6 ? h.waveFromDeg.map(along) ?? 0 : 0
+        let F = h.windKmh.map { Units.beaufort(fromKmh: $0) }, off = h.windKmh != nil ? h.windFromDeg.map { windOff($0) } : nil
+        let ft = h.waveMaxM.map(Self.waveFt), p = h.wavePeriodS.map { Int($0.rounded()) }
+        let w = meet("wind", abs(wx) >= 8 ? wx : 0), s = meet("swell", abs(sx) > 0.25 ? sx : 0)
+        return (F: F, kn: kn, off: off, ft: ft, p: p, power: (h.wavePeriodS ?? 0) >= 12 && (h.waveMaxM ?? 0) >= 0.5, w: w, s: s)
+    }
+
+    /// Is the sea rough now? Only William's four causes (31 Dec 2026), with the same limits as seaWords (web seaRough): short period swell,
+    /// onshore wind, wind or swell against the streams.
+    private func seaRough(_ h: HourlyConditions, _ st: StreamState?, _ g: StreamStage?, at date: Date) -> Bool {
+        let v = seaInputs(h, st, g, at: date), F = v.F ?? 0, ft = v.ft ?? 0
+        if let p = v.p, p <= 9, ft >= 6 { return true }
+        if v.s == .against && ft >= 4 { return true }
+        return F >= 5 && (v.w == .against || (v.off ?? 180) <= 50)
     }
 
     /// One template for every beach and hour (web seaOverview; William, 30 Dec 2026): a bold headline on the tide (nil without tide
@@ -462,39 +490,28 @@ public extension Forecast {
         let h = conditions(at: date), st = streams != nil ? stream(at: date) : nil, g = st != nil ? streamStage(at: date) : nil
         var out: [String] = []
         let tide: String? = tide(at: date).map { td in
-            !hasBigTide ? "There's hardly any tide here"
+            !hasBigTide ? "The tide range is small here"
                 : td.next.t.timeIntervalSince(date) < 40 * 60 ? "The tide's nearly \(td.rising ? "in" : "out")" : "The tide's \(td.rising ? "coming in" : "going out")"
         }
         if let st, let g {
             let d = streamDirection(st)
             switch g {
-            case .slack: out.append("It's slack water, so the streams have almost stopped.")
+            case .slack: out.append("It's slack water, when the streams are slowest.")
             case .speedingUp: out.append("The streams are flowing \(d) and picking up.")
-            case .maxSpeed: out.append("The streams are flowing \(d) at max speed.")
+            case .maxSpeed:
+                // Hidden danger: strong springs, from about half a knot (the speed itself is never shown).
+                let fast = (coefficient(on: date) ?? 0) > 85 && st.speedKmh >= 0.93
+                out.append("The streams are flowing \(d) at max speed" + (fast ? " on strong springs." : "."))
             case .slowingDown: out.append("The streams are flowing \(d) and slowing down.")
             }
         }
         if let h {
-            let along = { (d: Double) -> Double in cos((d - (self.facesDeg - 90)) * .pi / 180) }
-            let hits = st != nil ? collisions(h, st) : [], run = st.map { g != .slack && $0.strength >= 0.4 } ?? false
-            // "soon": the stream is picking up and will be running by the middle of this run.
-            var soon = false
-            if let st, g == .speedingUp, !run, let a = streamStart(at: date) {
-                soon = (stream(at: a.addingTimeInterval(st.slackAt.timeIntervalSince(a) / 2))?.strength ?? 0) >= 0.4
-            }
-            func meet(_ k: String, _ push: Double) -> Meets? {
-                guard let st, g != .slack else { return nil }
-                if hits.contains(where: { $0.0 == k && $0.1 == "stream" }) { return .against }
-                let p = push * (st.towardsLeft ? -1 : 1)
-                return p < 0 ? (run ? .against : soon ? .soon : nil) : p > 0 && run ? .with : nil
-            }
-            let kn = (h.windKmh ?? 0) / 1.852, wx = h.windFromDeg.map { along($0) * kn } ?? 0
-            let sx = (h.waveMaxM ?? 0) >= 0.6 ? h.waveFromDeg.map(along) ?? 0 : 0
-            out += Self.seaWords(F: h.windKmh.map { Units.beaufort(fromKmh: $0) }, kn: kn, off: h.windKmh != nil ? h.windFromDeg.map { windOff($0) } : nil,
-                                 ft: h.waveMaxM.map(Self.waveFt), power: (h.wavePeriodS ?? 0) >= 12 && (h.waveMaxM ?? 0) >= 0.5,
-                                 w: meet("wind", abs(wx) >= 8 ? wx : 0), s: meet("swell", abs(sx) > 0.25 ? sx : 0))
+            let v = seaInputs(h, st, g, at: date)
+            out += Self.seaWords(F: v.F, kn: v.kn, off: v.off, ft: v.ft, p: v.p, power: v.power, w: v.w, s: v.s)
         }
-        return tide == nil && out.isEmpty ? nil : (tide, out.joined(separator: " "))
+        if tide == nil && out.isEmpty { return nil }
+        let text: String = out.joined(separator: " ")
+        return (headline: tide, text: text)
     }
 
     /// Eight-point name in words ("north-east"), as the web app's compassName.

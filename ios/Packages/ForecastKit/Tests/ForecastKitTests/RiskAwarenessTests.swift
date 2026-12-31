@@ -56,7 +56,7 @@ final class RiskAwarenessTests: XCTestCase {
     }
 
     func testActivitiesAndSurf() throws {
-        XCTAssertEqual(try beach([]).activities, [.swim, .sup, .kayak, .sail, .dive, .walk, .fish, .surf])
+        XCTAssertEqual(try beach([]).activities, [.swim, .sup, .kayak, .sail, .dive, .walk, .fish])
         let p = try beach([], extra: ["acts": ["dive"], "notSurf": "Portland Bill is not a recognised surf beach."])
         XCTAssertEqual(p.activities, [.dive, .walk, .fish])
         XCTAssertEqual(p.surfLine, "Portland Bill is not a recognised surf beach.")
@@ -80,24 +80,29 @@ final class RiskAwarenessTests: XCTestCase {
         func over(_ h: [String: Any]) throws -> (headline: String?, text: String) { try XCTUnwrap(try beach([h]).seaOverview(at: t0)) }
         let f = try over(["windKmh": 20 * 1.852, "windFromDeg": 90, "waveMaxM": 1.0, "wavePeriodS": 7])
         XCTAssertTrue(f.headline?.hasPrefix("The tide's ") == true, f.headline ?? "nil")
-        XCTAssertEqual(f.text, "The swell is chest-high. There's a fresh breeze, blowing onto the beach, which makes the sea messy.")   // no streams here
-        XCTAssertEqual(try over(["windKmh": 0, "windFromDeg": 90, "waveMaxM": 0.1]).text, "The swell is only ankle-high. There's no wind, so the sea's flat and calm.")
-        XCTAssertEqual(try over(["windKmh": 3, "windFromDeg": 180, "waveMaxM": 0.5]).text, "The swell is knee-high. There's only light air, blowing along the beach.")
+        XCTAssertEqual(f.text, "The swell's chest-high and choppy. A fresh breeze onto the beach makes the sea rough.")   // no streams here
+        XCTAssertEqual(try over(["windKmh": 0, "windFromDeg": 90, "waveMaxM": 0.1]).text, "The swell's ankle-high. There's no wind, so the sea's calm.")
+        XCTAssertEqual(try over(["windKmh": 3, "windFromDeg": 180, "waveMaxM": 0.5]).text, "The swell's knee-high. There's light air.")
         XCTAssertEqual(try over(["windKmh": 30 * 1.852, "windFromDeg": 270, "waveMaxM": 2.4, "wavePeriodS": 13]).text,
-                       "The swell is powerful and overhead, so it's a big sea. There's a near gale, blowing off the land, which tidies up the waves.")
+                       "The swell's overhead and powerful. A near gale off the land makes the sea rougher further out.")
     }
 
-    /// Against the streams = choppy; with them never says smoother (William, 30 and 31 Dec 2026), the same words as the web's seaWords.
-    func testStreamsWithAndAgainst() {
-        func say(_ F: Int, _ kn: Double, _ off: Double, _ ft: Int, _ w: Forecast.Meets?, _ s: Forecast.Meets?) -> String {
-            Forecast.seaWords(F: F, kn: kn, off: off, ft: ft, power: false, w: w, s: s).joined(separator: " ")
+    /// Rough only from William's four causes (31 Dec 2026), each named; never "smoother" with the streams; short, and only about the
+    /// elements: what they do to people belongs in Risk Awareness. The web's seaWords, word for word.
+    func testSeaWords() {
+        func say(_ F: Int, _ kn: Double, _ off: Double, _ ft: Int, _ p: Int, _ w: Forecast.Meets? = nil, _ s: Forecast.Meets? = nil) -> String {
+            Forecast.seaWords(F: F, kn: kn, off: off, ft: ft, p: p, power: p >= 12, w: w, s: s).joined(separator: " ")
         }
-        XCTAssertEqual(say(3, 9, 150, 3, nil, .against), "A waist-high swell is coming the other way, so they push against each other and the sea turns choppy. There's just a gentle breeze, blowing off the land.")
-        XCTAssertEqual(say(4, 14, 80, 3, .with, .with), "A waist-high swell is going the same way. There's a moderate breeze, blowing along the beach, the same way as the streams. It makes the sea a little choppy.")
-        XCTAssertEqual(say(7, 30, 80, 4, .with, nil), "The swell is chest-high. There's a near gale, blowing along the beach, the same way as the streams. It makes the sea rough.")
-        // West Bay, 31 Dec 2026: 4-6ft, 14 knots along the beach with the streams, and really rough because of the swell, not the streams.
-        XCTAssertEqual(say(4, 14, 80, 6, .with, nil), "The swell is head-high, so the sea's rough. There's a moderate breeze, blowing along the beach, the same way as the streams.")
-        XCTAssertEqual(say(5, 19, 80, 2, .soon, nil), "The swell is knee-high. There's a fresh breeze, blowing along the beach against the streams, so the sea will get choppier as they pick up.")
+        // West Bay, 31 Dec 2026: 4-6ft at 9s, 14 knots along the beach with the streams, and really rough because of the swell.
+        XCTAssertEqual(say(4, 14, 80, 6, 9, .with), "The swell's head-high and rough. A moderate breeze is blowing along the beach with the streams.")
+        XCTAssertEqual(say(5, 19, 20, 3, 10), "The swell's waist-high. A fresh breeze onto the beach makes the sea rough.")
+        XCTAssertEqual(say(5, 19, 80, 3, 10, .against), "The swell's waist-high. A fresh breeze against the streams makes the sea rough.")
+        XCTAssertEqual(say(2, 5, 150, 4, 10, nil, .against), "The swell's chest-high and rough against the streams. A light breeze is blowing off the land.")
+        // Big, long-period swell isn't rough, and never sounds calm.
+        XCTAssertEqual(say(3, 9, 80, 8, 14), "The swell's overhead and powerful. A gentle breeze is blowing along the beach.")
+        // Looks calm but is powerful.
+        XCTAssertEqual(say(4, 14, 150, 2, 15), "The swell's knee-high and powerful. A moderate breeze off the land makes the sea calm by the beach and choppier further out.")
+        XCTAssertFalse(say(3, 9, 150, 2, 6).contains("calm"))
     }
 
     /// The body words always go with the Swell badge's largest figure.
@@ -116,6 +121,18 @@ final class RiskAwarenessTests: XCTestCase {
             (.swim, ["windKmh": 20 * 1.852, "windFromDeg": 90, "waveMaxM": 1.2, "wavePeriodS": 6, "waterC": 11, "isDay": 1],
              ["Waves up to 4ft: a risk of being knocked over, hard getting in and out; a rough sea to swim in", "Onshore wind, F5: rough and choppy, with waves breaking over your face"],
              ["Cold water, 11°C: without a wetsuit, cold water shock hits in the first minute, and arms and legs can weaken within 10 minutes (depending on the individual)"]),
+            // Long, powerful swell isn't a rough sea; offshore wind says nothing at F4, and never mentions inflatables (William, 31 Dec 2026).
+            (.swim, ["windKmh": 13 * 1.852, "windFromDeg": 270, "waveMaxM": 1.5, "wavePeriodS": 14, "waterC": 16, "isDay": 1],
+             ["Waves up to 5ft: a risk of being knocked over, hard getting in and out"],
+             ["Long gaps between waves (14s): powerful, with bigger sets after a calm spell"]),
+            // Short period swell of 6ft or more is.
+            (.swim, ["windKmh": 5 * 1.852, "windFromDeg": 270, "waveMaxM": 1.8, "wavePeriodS": 9, "waterC": 16, "isDay": 1],
+             ["Waves up to 6ft: a risk of being knocked over, hard getting in and out; a rough sea to swim in"],
+             []),
+            // Along the beach the wind makes the sea choppy, not rough (William, 31 Dec 2026).
+            (.swim, ["windKmh": 20 * 1.852, "windFromDeg": 180, "waveMaxM": 0.2, "isDay": 1],
+             ["Cross-shore wind, F5: choppy, with waves breaking over your face"],
+             ["Waves up to 1ft: ankle-high at most"]),
             (.swim, ["windKmh": 5 * 1.852, "windFromDeg": 270, "waveMaxM": 0.2, "wavePeriodS": 4, "waterC": 16, "isDay": 1],
              [],
              ["Waves up to 1ft: ankle-high at most"]),

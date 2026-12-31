@@ -21,7 +21,7 @@ What an entry holds, beyond the fields explained in `app.js`:
 - `streamsUnsure`: there is a stream but its times aren't confirmed, so the app says so and shows no direction or slack water time.
 
 Maps are drawn from OpenStreetMap data (ODbL) via Overture Maps. Don't edit the files by hand: they are rebuilt from the checks.
-Exceptions to put back after a rebuild: the 40 beaches above (their `clock` and `slackNote`) and Portrush and Donaghadee (streams hidden, an eddy runs along the shore), and Weymouth (`localNone`: no streams, local knowledge says they are negligible, whatever the models show).
+Exceptions to put back after a rebuild: the 40 beaches above (their `clock` and `slackNote`) and Portrush and Donaghadee (streams hidden, an eddy runs along the shore), the sea points (`cell`) of Fortuneswell, Plémont, Dovercourt, Elly Bay, Traigh Shiar, Weymouth, Porthcawl, Druridge Bay, Clogherhead, Minehead, Rhossili, Corblets Bay, Barley Cove, Scarista, Magheramore, Galway and Brightlingsea, and Weymouth (`localNone`: no streams, local knowledge says they are negligible, whatever the models show).
 
 ## US and Canadian beaches
 

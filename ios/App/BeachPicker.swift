@@ -27,7 +27,7 @@ struct BeachPicker: View {
                     let hidden = NearestBeach.all.filter { b in Self.seek(b.name) == q && !shown.contains { $0.key == b.key } }
                     let hits = shown.filter { Self.named($0, q) || Self.other($0, q) != nil } + hidden
                     ForEach(hits) { row($0, note: Self.named($0, q) ? nil : Self.other($0, q)) }   // found by another name: say which
-                    if hits.isEmpty { note("That beach isn't in the beta yet. More beaches are coming once they're checked.") }
+                    if hits.isEmpty { note("That beach isn't in the app yet. More beaches are coming once they're checked.") }
                 } else {
                     if let here = NearestBeach.all.first(where: { $0.key == current }) { row(here) }
                     mapRow("Map of beaches", MapPlace())

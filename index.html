@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tidal Compass · Deal</title>
-<meta name="description" content="Tidal Compass 3D Beach Forecast for Deal, Kent: tidal streams, wind, swell and tide drawn together, as seen from the beach. Beta.">
+<meta name="description" content="Tidal Compass 3D Beach Forecast for Deal, Kent: tidal streams, wind, swell and tide drawn together, as seen from the beach.">
 <meta name="robots" content="noimageindex">
 <meta name="theme-color" content="#FFD700">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -193,7 +193,6 @@
 <div class="sheet" id="disclaimer" hidden>
   <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="discTitle">
     <h2 id="discTitle">Before you use Tidal Compass</h2>
-    <p>This is an early test version, shared with a small group of testers.</p>
     <p><b>It is a guide, not a guarantee.</b> The tide, tidal streams, wind and swell come from computer forecasts. They can be wrong, and they don't see local effects such as the pier, groynes or rip currents.</p>
     <p>Tidal stream times are approximate and can vary by an hour or so either side, especially in strong wind. Around slack water, the stream may turn earlier or later than shown. High and low water times are predictions too: air pressure and wind can make them earlier or later, and the water higher or lower. The wind you feel may differ from the forecast: cliffs, buildings and the shape of the land can block it, funnel it or make it swirl.</p>
     <p id="floodNote" hidden>A Flood Tide warning appears once on each rising tide when the location you select, or the place you're in if you share your location, is in a bay or by cliffs, and says when high tide is. It only works while the app is open and online, and it can miss places.</p>
@@ -216,7 +215,7 @@
 
 <script src="schools.js?v=20"></script>
 <!-- Tests only: on the live site each beach's own page loads its file (beaches/<key>.js) before the app. -->
-<script>if (location.hostname !== "tidalcompass.github.io" && !window.TC_ENTRY) { let k = window.TC_BEACH || new URLSearchParams(location.search).get("beach"); try { k = k || localStorage.getItem("tc-beach"); } catch {} if (/^[a-z0-9-]+$/.test(k || "")) document.write('<script src="beaches/' + k + '.js?v=309"><\/script>'); }</script>
-<script src="app.js?v=340"></script>
+<script>if (location.hostname !== "tidalcompass.github.io" && !window.TC_ENTRY) { let k = window.TC_BEACH || new URLSearchParams(location.search).get("beach"); try { k = k || localStorage.getItem("tc-beach"); } catch {} if (/^[a-z0-9-]+$/.test(k || "")) document.write('<script src="beaches/' + k + '.js?v=311"><\/script>'); }</script>
+<script src="app.js?v=349"></script>
 </body>
 </html>

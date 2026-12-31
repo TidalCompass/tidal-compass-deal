@@ -67,7 +67,6 @@ struct RiskAwarenessCard: View {
             if let note = forecast.actsNote { Text(note).font(.footnote) }
             Text("We never recommend doing something or not doing it. Conditions that are easy for one person can be challenging for someone else, depending on your **experience and skill**, **risk tolerance**, **fitness** and the **quality of your equipment**. Always look at the sea yourself.")
                 .font(.footnote)
-            Text("Draft warnings for the beta.").font(.caption2).italic()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
