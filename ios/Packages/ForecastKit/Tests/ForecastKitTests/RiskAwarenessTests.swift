@@ -87,14 +87,16 @@ final class RiskAwarenessTests: XCTestCase {
                        "The swell is powerful and overhead, so it's a big sea. There's a near gale, blowing off the land, which tidies up the waves.")
     }
 
-    /// With the streams = smoother, against them = choppy (William, 30 Dec 2026), the same words as the web's seaWords.
+    /// Against the streams = choppy; with them never says smoother (William, 30 and 31 Dec 2026), the same words as the web's seaWords.
     func testStreamsWithAndAgainst() {
         func say(_ F: Int, _ kn: Double, _ off: Double, _ ft: Int, _ w: Forecast.Meets?, _ s: Forecast.Meets?) -> String {
             Forecast.seaWords(F: F, kn: kn, off: off, ft: ft, power: false, w: w, s: s).joined(separator: " ")
         }
         XCTAssertEqual(say(3, 9, 150, 3, nil, .against), "A waist-high swell is coming the other way, so they push against each other and the sea turns choppy. There's just a gentle breeze, blowing off the land.")
-        XCTAssertEqual(say(4, 14, 80, 3, .with, .with), "A waist-high swell is going the same way, so the sea's smoother. There's a moderate breeze, blowing along the beach, the same way as the streams.")
-        XCTAssertEqual(say(7, 30, 80, 4, .with, nil), "The swell is chest-high. There's a near gale, blowing along the beach, the same way as the streams. That helps, but there's enough of it to make the sea rough.")
+        XCTAssertEqual(say(4, 14, 80, 3, .with, .with), "A waist-high swell is going the same way. There's a moderate breeze, blowing along the beach, the same way as the streams, so the sea's a little choppy.")
+        XCTAssertEqual(say(7, 30, 80, 4, .with, nil), "The swell is chest-high. There's a near gale, blowing along the beach, the same way as the streams, so the sea's rough.")
+        // West Bay, 31 Dec 2026: 4-6ft, 14 knots along the beach with the streams, and really rough.
+        XCTAssertEqual(say(4, 14, 80, 6, .with, nil), "The swell is head-high. There's a moderate breeze, blowing along the beach, the same way as the streams, so the sea's rough.")
         XCTAssertEqual(say(5, 19, 80, 2, .soon, nil), "The swell is knee-high. There's a fresh breeze, blowing along the beach against the streams, so the sea will get choppier as they pick up.")
     }
 
