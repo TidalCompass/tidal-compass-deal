@@ -8,43 +8,46 @@
   "lon": -1.566,
   "beach": null,
   "faces": 76,
-  "stream_at": null
+  "stream_at": [
+   55.2703,
+   -1.5455
+  ]
  },
  "app": {
   "model": "metoffice",
-  "cell": "TILEROW=1290&TILECOL=2030&I=18&J=45",
+  "cell": "TILEROW=1290&TILECOL=2030&I=106&J=45",
   "lat": 55.27027,
-  "lon": -1.57576,
+  "lon": -1.54545,
   "faces": 76,
-  "left": "NNE",
-  "right": "SSW",
-  "vmax": 0.32,
-  "axis": 16,
+  "left": "N",
+  "right": "S",
+  "vmax": 0.48,
+  "axis": 353,
   "streams": true
  },
  "speed": {
-  "left": 0.6,
-  "right": 0.6
+  "left": 0.9,
+  "right": 0.9
  },
  "gauge": {
   "name": "North Shields",
   "km": 30,
-  "model_minus_measured": -25
+  "model_minus_measured": -23
  },
  "slack": [
   {
-   "to": "NNE",
-   "after_hw": 2.01,
-   "earliest": 1.65,
-   "latest": 2.37,
-   "text": "HW+2h01"
+   "to": "N",
+   "after_hw": 2.43,
+   "earliest": 2.27,
+   "latest": 2.73,
+   "text": "HW+2h26"
   },
   {
-   "to": "SSW",
-   "after_hw": -4.25,
-   "earliest": -4.64,
-   "latest": -3.93,
-   "text": "HW-4h15"
+   "to": "S",
+   "after_hw": -3.83,
+   "earliest": -4.0,
+   "latest": -3.65,
+   "text": "HW-3h50"
   }
  ],
  "basis": "the model's high water here",
@@ -53,20 +56,20 @@
    "kind": "model",
    "name": "Iberia-Biscay-Ireland 2.5km",
    "link": null,
-   "verdict": "roughly",
+   "verdict": "agrees",
    "minutes": {
-    "NNE": -37,
-    "SSW": -39
+    "N": -7,
+    "S": -9
    }
   },
   {
    "kind": "model",
    "name": "Global tide currents 8km",
    "link": null,
-   "verdict": "agrees",
+   "verdict": "roughly",
    "minutes": {
-    "NNE": 2,
-    "SSW": 2
+    "N": 31,
+    "S": 31
    }
   }
  ],
@@ -79,12 +82,12 @@
   {
    "name": "Model reach",
    "state": "pass",
-   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.6km from the beach. Close to the beach the stream can turn earlier than this."
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.0km from the stream point. Close to the beach the stream can turn earlier than this."
   },
   {
    "name": "Stream runs along the beach",
    "state": "pass",
-   "text": "The stream runs NNE and SSW, 30° off the line of the beach."
+   "text": "The stream runs N and S, 7° off the line of the beach."
   },
   {
    "name": "Regular tide",
@@ -94,7 +97,7 @@
   {
    "name": "High water v measured",
    "state": "look",
-   "text": "At the North Shields tide gauge (30km away) the model's high water is 25 min earlier than measured, over 53 tides."
+   "text": "At the North Shields tide gauge (30km away) the model's high water is 23 min earlier than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -104,12 +107,12 @@
   {
    "name": "Same answer in another season",
    "state": "pass",
-   "text": "Repeated for a month half a year earlier: slack water moved by up to 7 min against high water."
+   "text": "Repeated for a month half a year earlier: slack water moved by up to 5 min against high water."
   },
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 30 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 29 min of this one."
   },
   {
    "name": "Slack water double-checked",
@@ -118,6 +121,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-27T21:52:29Z",
- "stamp": "042681150db9"
+ "at": "2026-12-31T19:51:13Z",
+ "stamp": "de98345d9c38"
 }

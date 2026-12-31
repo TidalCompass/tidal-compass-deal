@@ -8,23 +8,26 @@
   "lon": -3.6949,
   "beach": "Coney Beach",
   "faces": 179,
-  "stream_at": null
+  "stream_at": [
+   51.4595,
+   -3.697
+  ]
  },
  "app": {
   "model": "metoffice",
-  "cell": "TILEROW=1362&TILECOL=2006&I=72&J=167",
-  "lat": 51.47297,
-  "lon": -3.66667,
+  "cell": "TILEROW=1362&TILECOL=2005&I=239&J=230",
+  "lat": 51.45946,
+  "lon": -3.69697,
   "faces": 179,
   "left": "ESE",
   "right": "WNW",
-  "vmax": 0.63,
-  "axis": 110,
+  "vmax": 1.01,
+  "axis": 105,
   "streams": true
  },
  "speed": {
-  "left": 1.0,
-  "right": 1.2
+  "left": 1.6,
+  "right": 2.0
  },
  "gauge": {
   "name": "Ilfracombe",
@@ -34,17 +37,17 @@
  "slack": [
   {
    "to": "ESE",
-   "after_hw": 5.69,
-   "earliest": 5.35,
-   "latest": 5.93,
-   "text": "HW+5h41"
+   "after_hw": 5.84,
+   "earliest": 5.49,
+   "latest": 6.07,
+   "text": "HW+5h50"
   },
   {
    "to": "WNW",
-   "after_hw": -0.06,
-   "earliest": -0.28,
-   "latest": 0.12,
-   "text": "HW-0h03"
+   "after_hw": 0.03,
+   "earliest": -0.2,
+   "latest": 0.18,
+   "text": "HW+0h02"
   }
  ],
  "basis": "the model's high water here",
@@ -55,8 +58,8 @@
    "link": null,
    "verdict": "agrees",
    "minutes": {
-    "ESE": -24,
-    "WNW": -10
+    "ESE": -18,
+    "WNW": -7
    }
   },
   {
@@ -65,8 +68,8 @@
    "link": null,
    "verdict": "roughly",
    "minutes": {
-    "ESE": 39,
-    "WNW": 47
+    "ESE": 16,
+    "WNW": 34
    }
   },
   {
@@ -75,8 +78,8 @@
    "link": "https://issuu.com/pesdapress/docs/10tuskerrock/1",
    "verdict": "roughly",
    "minutes": {
-    "ESE": -39,
-    "WNW": -16
+    "ESE": -35,
+    "WNW": -17
    }
   }
  ],
@@ -89,12 +92,12 @@
   {
    "name": "Model reach",
    "state": "pass",
-   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 2.1km from the beach. Close to the beach the stream can turn earlier than this."
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.0km from the stream point. Close to the beach the stream can turn earlier than this."
   },
   {
    "name": "Stream runs along the beach",
    "state": "pass",
-   "text": "The stream runs ESE and WNW, 21° off the line of the beach."
+   "text": "The stream runs ESE and WNW, 16° off the line of the beach."
   },
   {
    "name": "Regular tide",
@@ -119,7 +122,7 @@
   {
    "name": "Steady along the coast",
    "state": "pass",
-   "text": "Slack water at the 2 nearest cells is within 7 min of this one."
+   "text": "Slack water at the 2 nearest cells is within 18 min of this one."
   },
   {
    "name": "Slack water double-checked",
@@ -128,6 +131,6 @@
   }
  ],
  "status": "waiting",
- "at": "2026-12-26T18:38:15Z",
- "stamp": "b3f3bdad5b3a"
+ "at": "2026-12-31T19:19:56Z",
+ "stamp": "d1c4fc02d1e3"
 }

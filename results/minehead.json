@@ -8,43 +8,46 @@
   "lon": -3.4625,
   "beach": null,
   "faces": 350,
-  "stream_at": null
+  "stream_at": [
+   51.2162,
+   -3.4545
+  ]
  },
  "app": {
   "model": "metoffice",
-  "cell": "TILEROW=1367&TILECOL=2008&I=177&J=147",
-  "lat": 51.2027,
+  "cell": "TILEROW=1367&TILECOL=2008&I=177&J=84",
+  "lat": 51.21622,
   "lon": -3.45455,
   "faces": 350,
   "left": "WNW",
   "right": "ESE",
-  "vmax": 0.87,
+  "vmax": 0.91,
   "axis": 302,
   "streams": true
  },
  "speed": {
-  "left": 1.7,
-  "right": 1.4
+  "left": 1.8,
+  "right": 1.5
  },
  "gauge": {
   "name": "Hinkley Point",
   "km": 23,
-  "model_minus_measured": 7
+  "model_minus_measured": 5
  },
  "slack": [
   {
    "to": "WNW",
-   "after_hw": -0.01,
-   "earliest": -0.13,
-   "latest": 0.08,
-   "text": "HW-0h00"
+   "after_hw": 0.03,
+   "earliest": -0.15,
+   "latest": 0.13,
+   "text": "HW+0h02"
   },
   {
    "to": "ESE",
-   "after_hw": 5.97,
-   "earliest": 5.72,
-   "latest": 6.18,
-   "text": "HW+5h58"
+   "after_hw": 5.99,
+   "earliest": 5.69,
+   "latest": 6.2,
+   "text": "HW+5h59"
   }
  ],
  "basis": "the model's high water here",
@@ -56,17 +59,17 @@
    "verdict": "agrees",
    "minutes": {
     "WNW": 6,
-    "ESE": 5
+    "ESE": 4
    }
   },
   {
    "kind": "model",
    "name": "Global tide currents 8km",
    "link": null,
-   "verdict": "roughly",
+   "verdict": "agrees",
    "minutes": {
-    "WNW": 32,
-    "ESE": 19
+    "WNW": 16,
+    "ESE": 1
    }
   }
  ],
@@ -79,7 +82,7 @@
   {
    "name": "Model reach",
    "state": "pass",
-   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.8km from the beach. Close to the beach the stream can turn earlier than this."
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.0km from the stream point. Close to the beach the stream can turn earlier than this."
   },
   {
    "name": "Stream runs along the beach",
@@ -89,12 +92,12 @@
   {
    "name": "Regular tide",
    "state": "pass",
-   "text": "The regular tide explains 99% of the stream; the rest is weather."
+   "text": "The regular tide explains 98% of the stream; the rest is weather."
   },
   {
    "name": "High water v measured",
    "state": "pass",
-   "text": "At the Hinkley Point tide gauge (23km away) the model's high water is 7 min later than measured, over 54 tides."
+   "text": "At the Hinkley Point tide gauge (23km away) the model's high water is 5 min later than measured, over 54 tides."
   },
   {
    "name": "High water v tide table",
@@ -114,10 +117,10 @@
   {
    "name": "Slack water double-checked",
    "state": "look",
-   "text": "1 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
+   "text": "2 of 2 other sources agree with the model within 30 minutes on both turns. Needs a published guide, a measured current or local knowledge that agrees."
   }
  ],
  "status": "waiting",
- "at": "2026-12-25T08:34:48Z",
- "stamp": "f726e15401c8"
+ "at": "2026-12-31T19:05:43Z",
+ "stamp": "07e9487fe657"
 }

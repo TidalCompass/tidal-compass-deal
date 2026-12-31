@@ -8,12 +8,15 @@
   "lon": -7.0514,
   "beach": "Tràigh Sgarasta",
   "faces": 326,
-  "stream_at": null
+  "stream_at": [
+   57.8378,
+   -7.0606
+  ]
  },
  "app": {
   "model": "metoffice",
-  "cell": "TILEROW=1237&TILECOL=1967&I=170&J=111",
-  "lat": 57.82432,
+  "cell": "TILEROW=1237&TILECOL=1967&I=170&J=37",
+  "lat": 57.83784,
   "lon": -7.06061,
   "faces": 326,
   "left": "WNW",
@@ -35,15 +38,15 @@
   {
    "name": "Model reach",
    "state": "pass",
-   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.6km from the beach. Close to the beach the stream can turn earlier than this."
+   "text": "Met Office North-West Shelf 1.5km: nearest sea cell is 0.0km from the stream point. Close to the beach the stream can turn earlier than this."
   },
   {
    "name": "Tidal streams",
    "state": "look",
-   "text": "Strongest tidal stream is only 0.06kn (0.90kn in a second model), but the second model is stronger."
+   "text": "Strongest tidal stream is only 0.06kn (0.94kn in a second model), but the second model is stronger."
   }
  ],
  "status": "waiting",
- "at": "2026-12-27T08:14:14Z",
- "stamp": "d0f4087296e4"
+ "at": "2026-12-31T19:37:20Z",
+ "stamp": "9e1f87c35fbc"
 }
