@@ -3482,7 +3482,7 @@ const whereIs = b => { const p = b.label.split(", "), last = p.at(-1), region = 
   if (["Jersey", "Guernsey", "Alderney", "Sark", "Herm"].includes(last)) return { country: "Channel Islands", region: last };
   return { country: last === "ES" ? "Spain" : last, region }; };
 const FIND_ICON = { fav: '<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>', near: '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
-  recent: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.4 2"/>', place: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/>', next: '<path d="M9 5l7 7-7 7"/>', back: '<path d="M15 5l-7 7 7 7"/>' };
+  recent: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.4 2"/>', place: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/>', map: '<path d="M3.5 6.5l5.5-2.5 6 2.5 5.5-2.5v13.5l-5.5 2.5-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>', next: '<path d="M9 5l7 7-7 7"/>', back: '<path d="M15 5l-7 7 7 7"/>' };
 const findSvg = (k, cls = "") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${FIND_ICON[k]}</svg>`;
 // find: which list is open ({ v: null } is the menu). pos: where the phone is, only after "Closest beaches" is tapped; never sent or kept.
 let find = { v: null }, findPos = null, findTry = 0;
@@ -3490,7 +3490,7 @@ const beachRow = (b, note) => { const on = keep.get("tc-fav").includes(b.key), h
   return `<li class="beach-row"><button type="button" data-beach="${b.key}"><span>${esc(b.label)}</span><small>${note ?? (here ? "Selected" : "")}</small></button>` +
     `<button type="button" class="star${on ? " on" : ""}" data-star="${b.key}" aria-pressed="${on}" aria-label="${esc(b.label.split(", ")[0])}: favourite">${findSvg("fav")}</button></li>`; };
 const menuRow = (attr, label, note, icon) => `<li><button type="button" ${attr}>${icon ? findSvg(icon) : ""}<span>${esc(label)}</span><small>${note}</small>${findSvg("next", "go")}</button></li>`;
-const setFav = k => { const l = keep.get("tc-fav"), on = !l.includes(k); keep.set("tc-fav", on ? [...l, k] : l.filter(x => x !== k)); headStar(); return on; };
+const setFav = k => { const l = keep.get("tc-fav"), on = !l.includes(k); keep.set("tc-fav", on ? [...l, k] : l.filter(x => x !== k)); headStar(); if (window.tcApp) window.webkit.messageHandlers.tc.postMessage({ fav: k }); return on; };
 // The star beside the location (William, 24 Dec 2026): adds the beach on screen to Favourites, in step with the stars in the menu.
 const headStar = () => { const on = keep.get("tc-fav").includes(BEACH.key); $("favBtn").classList.toggle("on", on); $("favBtn").setAttribute("aria-pressed", on); };
 $("favBtn").setAttribute("aria-label", BEACH.name + ": favourite"); $("favBtn").addEventListener("click", () => setFav(BEACH.key)); headStar();
@@ -3506,7 +3506,7 @@ function listBeaches() {
   if (q) { const hits = LIST.all.filter(b => plain(`${b.label} ${b.place ?? ""} ${b.key} ${whereIs(b).country}`).includes(q));
     html = rows(hits); note = hits.length ? "" : "That beach isn't in the beta yet. More beaches are coming once they're checked."; }
   else if (!find.v) { const n = keep.get("tc-fav").filter(by).length, here = by(BEACH.key) ?? BEACH;
-    html = beachRow(here) + menuRow('data-find="fav"', "Favourites", n || "", "fav") + menuRow('data-find="near"', "Closest beaches", "", "near")
+    html = beachRow(here) + menuRow('data-find="map"', "Map of beaches", "", "map") + menuRow('data-find="fav"', "Favourites", n || "", "fav") + menuRow('data-find="near"', "Closest beaches", "", "near")
       + menuRow('data-find="recent"', "Recent beaches", "", "recent") + menuRow('data-find="place"', "Country or region", "", "place"); }
   else if (find.v === "fav") { title = "Favourites"; const l = keep.get("tc-fav").map(by).filter(Boolean); html = rows(l);
     note = l.length ? "Tap a star to take a beach off this list." : "No favourites yet. Tap the star beside any beach to add it here."; }
@@ -3519,31 +3519,36 @@ function listBeaches() {
     else if (find.err) { html = '<li><button type="button" class="clear" data-again>Try again</button></li>';
       note = find.err === "denied" ? "Your phone isn't sharing its location with this app. On an iPhone, open Settings, Privacy & Security, Location Services, Safari Websites, and choose While Using the App." : "Your phone couldn't find its location. Try again, or choose a country or region instead."; }
     else note = "Finding the beaches closest to you…"; }
+  else if (find.v === "map") { title = "Map of beaches"; note = "Every dot is a beach with a forecast. Tap one to open it."; }
   else if (find.v === "place") { const all = LIST.all.map(b => ({ b, ...whereIs(b) })), count = l => l.length + (l.length === 1 ? " beach" : " beaches");
     if (!find.country) { title = "Country or region"; const has = [...new Set([...COUNTRIES, ...all.map(x => x.country)])].filter(c => all.some(x => x.country === c));
       html = has.map(c => menuRow(`data-country="${esc(c)}"`, c, count(all.filter(x => x.country === c)))).join(""); }
     else { const l = all.filter(x => x.country === find.country), regions = [...new Set(l.map(x => x.region))]; title = find.region ?? find.country;
       if (find.region || regions.length < 2) html = rows(l.filter(x => !find.region || x.region === find.region).map(x => x.b));
       else html = regions.map(r => menuRow(`data-region="${esc(r)}"`, r, count(l.filter(x => x.region === r)))).join("");
-      note = "Listed clockwise around the coast."; } }
+      note = "Listed clockwise around the coast."; html = menuRow('data-find="map"', "See them on the map", "", "map") + html; } }
+  const map = !q && find.v === "map"; $("finder").classList.toggle("map", map); if (!map) beachMap.close();
   $("finderTitle").textContent = title; $("finderBack").hidden = !back; $("finderList").innerHTML = html; $("finderNote").textContent = note; $("finderNote").hidden = !note;
 }
 const findGo = to => { find = to; listBeaches(); $("finder").firstElementChild.scrollTop = 0; $("finderTitle").focus({ preventScroll: true }); };
-function pickBeach(k) { $("finder").hidden = true;
+function pickBeach(k) { if (window.tcApp) return window.webkit.messageHandlers.tc.postMessage({ beach: k });   // the iPhone app opens it itself
+  $("finder").hidden = true; beachMap.close();
   if (k === BEACH.key) return; addRecent(BEACH.key); try { localStorage.setItem("tc-beach", k); } catch {}
   if (LIVE_SITE) { location.href = PAGE(k); return; }
   const u = new URLSearchParams(location.search); u.set("beach", k); location.href = location.pathname + "?" + u; }
-$("finderList").addEventListener("click", e => { const b = e.target.closest("button"), d = b?.dataset; if (!d) return;
+const finderTap = e => { const b = e.target.closest("button"), d = b?.dataset; if (!d) return;
   if (d.beach) pickBeach(d.beach);
   else if (d.star) { const on = setFav(d.star);
     // In Favourites the row stays until you leave, so a star tapped by mistake can be tapped again.
     b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); if (!find.v && !$("finderInput").value.trim()) { listBeaches(); $("finderList").querySelector("[data-star]").focus(); } }
+  else if (d.find === "map") { const from = find.country ? find : null; findGo({ v: "map", from }); beachMap.open(from); }
   else if (d.find) { findGo({ v: d.find }); if (d.find === "near") findLocate(); }
   else if (d.country) findGo({ v: "place", country: d.country });
   else if (d.region) findGo({ ...find, region: d.region });
   else if ("clear" in d) { keep.set("tc-recent", []); listBeaches(); }
-  else if ("again" in d) { find.err = null; listBeaches(); findLocate(); } });
-$("finderBack").addEventListener("click", () => findGo(find.region ? { v: "place", country: find.country } : find.country ? { v: "place" } : { v: null }));
+  else if ("again" in d) { find.err = null; listBeaches(); findLocate(); } };
+$("finderList").addEventListener("click", finderTap); $("mapPick").addEventListener("click", finderTap);
+$("finderBack").addEventListener("click", () => findGo(find.from ? find.from : find.region ? { v: "place", country: find.country } : find.country ? { v: "place" } : { v: null }));
 // The page shows the chosen beach's name.
 $("placeName").textContent = BEACH.name; $("searchBtn").setAttribute("aria-label", `Location: ${BEACH.name}. Search for a beach`);
 $("scene").setAttribute("aria-label", "Sea at " + BEACH.place); document.title = "Tidal Compass · " + BEACH.name;
@@ -3552,10 +3557,114 @@ $("scene").setAttribute("aria-label", "Sea at " + BEACH.place); document.title =
 const loadFail = msg => { if (D) return; $("status").classList.add("fail"); $("statusText").textContent = msg; $("status").hidden = false; };
 setTimeout(() => loadFail("The forecast hasn't arrived. Check your signal and open the app again."), 60000);
 $("searchBtn").addEventListener("click", () => { $("finderInput").value = ""; $("finder").hidden = false; findGo({ v: null }); });   // no keyboard until the search box is tapped: it would cover the menu
-$("finderInput").addEventListener("input", listBeaches);
+$("finderInput").addEventListener("input", () => { listBeaches(); if (find.v === "map" && !$("finderInput").value.trim() && $("finderMap").hidden) beachMap.open(find.from); });
 LIST.ready.then(() => { if (!$("finder").hidden) listBeaches(); });
 $("finderClose").addEventListener("click", () => { $("finder").hidden = true; });
 $("finder").addEventListener("click", e => { if (e.target.id === "finder") $("finder").hidden = true; });
+
+// ---------- Map of beaches (William, 31 Dec 2026) ----------
+// For planning a trip: every beach with a forecast as a dot on a map to drag and zoom, opened from Find a beach. The app draws it from its
+// own outline (beaches/map.js, made by locations/finder-map/build.py), so no map service sees where anyone looks, and it works offline.
+// Positions are Web Mercator, the whole world = 2^20 units; view: { x, y } the middle of the map, k = screen pixels per unit.
+const MAP_WORLD = 2 ** 20, MAP_MAX = .35, MAP_TAP = 24;
+const mapXY = (lat, lon) => [(lon / 360 + .5) * MAP_WORLD, (.5 - Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) / (2 * Math.PI)) * MAP_WORLD];
+const beachMap = (() => {
+  const box = $("finderMap"), cv = $("mapCanvas"), g = cv.getContext("2d"), pick = $("mapPick");
+  let shapes = null, towns = [], dots = [], view = null, W = 0, H = 0, labels = [], sel = null, frame = 0, glide = 0, wait = null;
+  const script = src => new Promise((ok, no) => { const el = document.createElement("script"); el.src = src; el.onload = ok; el.onerror = () => { el.remove(); no(); }; document.head.append(el); });
+  // An outline is one string: each point as its step from the last, in the "polyline" way (5 bits a letter).
+  const AB = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_", AT = Object.fromEntries([...AB].map((c, i) => [c, i]));
+  const outline = s => { const path = new Path2D(); let i = 0, x = 0, y = 0, first = true, x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const num = () => { let n = 0, sh = 0, v; do { v = AT[s[i++]]; n |= (v & 31) << sh; sh += 5; } while (v & 32); return n & 1 ? ~(n >> 1) : n >> 1; };
+    while (i < s.length) { x += num(); y += num(); if (first) path.moveTo(x, y); else path.lineTo(x, y); first = false;
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    path.closePath(); return { path, x0, y0, x1, y1 }; };
+  const load = () => wait ??= (async () => { await LIST.ready; const v = document.querySelector('script[src*="app.js"]')?.src.match(/\?.*/)?.[0] ?? "";
+    await script("beaches/map.js" + v); const na = NA_KEYS.size ? await script("beaches/map-na.js" + v).then(() => window.TC_MAP_NA, () => null) : null, all = [window.TC_MAP, na].filter(Boolean);
+    shapes = [...(na ?? window.TC_MAP).far, ...window.TC_MAP.land].map(outline); towns = all.flatMap(m => m.towns.map(([name, x, y]) => ({ name, x, y })));
+  })().catch(e => { wait = null; throw e; });
+  // window.TC_MAP_KEYS: the iPhone app's own list of beaches (only the countries that are switched on).
+  const setDots = () => { const only = window.TC_MAP_KEYS && new Set(window.TC_MAP_KEYS);
+    dots = LIST.all.filter(b => !only || only.has(b.key)).map(b => { const [x, y] = mapXY(b.lat, b.lon); return { b, x, y, name: b.label.split(", ")[0] }; }); };
+  const px = p => [(p.x - view.x) * view.k + W / 2, (p.y - view.y) * view.k + H / 2];
+  // Zoomed right out it shows every beach and no further, and it can't be dragged far past the last beach on any side.
+  const ends = l => [Math.min(...l.map(d => d.x)), Math.min(...l.map(d => d.y)), Math.max(...l.map(d => d.x)), Math.max(...l.map(d => d.y))];
+  const fit = (l, max = .08) => { const [a, b, c, d] = ends(l), m = 34; return { x: (a + c) / 2, y: (b + d) / 2, k: Math.min(max, (W - 2 * m) / Math.max(c - a, 1), (H - 2 * m) / Math.max(d - b, 1)) }; };
+  const clamp = () => { const [a, b, c, d] = ends(dots); view.k = Math.min(MAP_MAX, Math.max(fit(dots).k, view.k)); 
+    const keepIn = (v, lo, hi, half) => { const m = 135 / view.k; lo += half / view.k - m; hi -= half / view.k - m; return lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v)); };
+    view.x = keepIn(view.x, a, c, W / 2); view.y = keepIn(view.y, b, d, H / 2); };
+  const draw = () => { frame = 0; if (box.hidden || !shapes || !view) return; clamp();
+    const r = Math.min(3, devicePixelRatio || 1), { k } = view, sea = WATER[1];
+    if (cv.width !== Math.round(W * r) || cv.height !== Math.round(H * r)) { cv.width = Math.round(W * r); cv.height = Math.round(H * r); }
+    g.setTransform(r, 0, 0, r, 0, 0); g.fillStyle = sea[1]; g.fillRect(0, 0, W, H);
+    const x0 = view.x - W / 2 / k, x1 = view.x + W / 2 / k, y0 = view.y - H / 2 / k, y1 = view.y + H / 2 / k, on = shapes.filter(s => s.x1 > x0 && s.x0 < x1 && s.y1 > y0 && s.y0 < y1);
+    // Lines first, sand on top: where two pieces of land meet, no line shows.
+    g.save(); g.translate(W / 2 - view.x * k, H / 2 - view.y * k); g.scale(k, k); g.lineJoin = "round"; g.strokeStyle = C.ink; g.lineWidth = 2 / k; g.fillStyle = C.sand;
+    for (const s of on) g.stroke(s.path); for (const s of on) g.fill(s.path); g.restore();
+    const R = k > .12 ? 7 : k > .025 ? 5 : k > .012 ? 4 : 3, seen = dots.map(d => [d, ...px(d)]).filter(([, x, y]) => x > -20 && x < W + 20 && y > -20 && y < H + 20), here = seen.find(s => s[0].b.key === BEACH.key), chosen = seen.find(s => s[0] === sel);
+    // White rims under all the dots, so beaches close together read as a line of dots and not a white band.
+    for (const [r, col] of [[R + 1.2, "#fff"], [R, C.swell]]) { g.fillStyle = col; for (const [, x, y] of seen) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } }
+    // The beach on screen in the app: yellow. The one tapped: larger, orange like a chosen star.
+    for (const [s, fill, big] of [[here, C.wind, 2], [chosen, "#F07800", 4]]) if (s) { g.beginPath(); g.arc(s[1], s[2], R + big, 0, 7); g.fillStyle = fill; g.fill(); g.lineWidth = 2.5; g.strokeStyle = C.swell; g.stroke(); }
+    // Names go in where there's room: the chosen beach, the beach on screen, towns while zoomed out, then beaches, then towns.
+    labels = []; const taken = [[W - 60, 0, W, 110], [W - 180, H - 20, W, H], ...(pick.hidden ? [] : [[0, H - 90, W, H]]), ...(seen.length < 60 ? seen.map(([, x, y]) => [x - R, y - R, x + R, y + R]) : [])];   // the buttons, the credit and the chosen beach's row
+    const free = q => q[0] > 2 && q[2] < W - 2 && q[1] > 2 && q[3] < H - 2 && !taken.some(t => q[0] < t[2] && q[2] > t[0] && q[1] < t[3] && q[3] > t[1]);
+    const name = (text, x, y, off, font, col, d) => { g.font = font; const w = g.measureText(text).width, h = 15;
+      const q = [[x + off, y - h / 2], [x - off - w, y - h / 2], [x - w / 2, y + off], [x - w / 2, y - off - h]].map(([a, b]) => [a, b, a + w, b + h]).find(free); if (!q) return false;
+      taken.push([q[0] - 3, q[1], q[2] + 3, q[3]]); g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = 3.5; g.strokeStyle = "#ffffffd9"; g.strokeText(text, q[0], q[1] + h / 2); g.fillStyle = col; g.fillText(text, q[0], q[1] + h / 2);
+      if (d) labels.push([q, d]); return true; };
+    const F = "-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif", bold = "700 13px " + F, beachNames = k > .02, said = new Set();
+    for (const s of [chosen, here]) if (s && !said.has(s[0].name)) { name(s[0].name, s[1], s[2], R + 7, bold, C.swell, s[0]); said.add(s[0].name); }
+    const town = max => { let n = 0; for (const t of towns) { if (n >= max) return; const [x, y] = px(t); if (x < 0 || x > W || y < 0 || y > H || said.has(t.name) || (beachNames && seen.some(s => s[0].name === t.name))) continue;
+      if (name(t.name, x, y, 5, "500 12px " + F, "#20243FB3")) { g.beginPath(); g.arc(x, y, 2, 0, 7); g.fillStyle = "#20243FB3"; g.fill(); said.add(t.name); n++; } } };
+    if (!beachNames) town(12); else town(3);
+    if (beachNames) for (const [d, x, y] of seen) if (!said.has(d.name) && name(d.name, x, y, R + 4, bold, C.swell, d)) said.add(d.name);
+    if (beachNames) town(10); };
+  const redraw = () => { frame ||= requestAnimationFrame(draw); };
+  const stop = () => { cancelAnimationFrame(glide); glide = 0; };
+  const zoom = (f, x = W / 2, y = H / 2) => { const k = Math.min(MAP_MAX, Math.max(fit(dots).k, view.k * f)), q = 1 / view.k - 1 / k; view = { x: view.x + (x - W / 2) * q, y: view.y + (y - H / 2) * q, k }; redraw(); };
+  const flyTo = to => { stop(); if (matchMedia("(prefers-reduced-motion: reduce)").matches) { view = to; redraw(); return; }
+    const from = { ...view }, t0 = performance.now(), step = t => { const u = Math.min(1, Math.max(0, (t - t0) / 350)), e = 1 - (1 - u) ** 3, k = from.k * (to.k / from.k) ** e, s = to.k === from.k ? e : (1 / from.k - 1 / k) / (1 / from.k - 1 / to.k);
+      view = { x: from.x + (to.x - from.x) * s, y: from.y + (to.y - from.y) * s, k }; redraw(); glide = u < 1 ? requestAnimationFrame(step) : 0; }; glide = requestAnimationFrame(step); };
+  const choose = d => { sel = d; pick.hidden = !d; pick.innerHTML = d ? beachRow(d.b, d.b.key === BEACH.key ? "Selected" : "See forecast") : ""; redraw();
+    if (d) { const under = px(d)[1] - (H - 125); if (under > 0) flyTo({ ...view, y: view.y + under / view.k }); } };   // its row covers the bottom of the map: move the beach clear of it
+  // A tap picks the beach under the finger. Where several share that spot, it zooms in on them first.
+  const tap = (x, y) => { const named = labels.find(([q]) => x > q[0] - 4 && x < q[2] + 4 && y > q[1] - 6 && y < q[3] + 6), near = dots.map(d => { const [a, b] = px(d); return [Math.hypot(a - x, b - y), d]; }).filter(n => n[0] < MAP_TAP).sort((a, b) => a[0] - b[0]);
+    if (named && !(near[0]?.[0] < 10)) return choose(named[1]);
+    if (!near.length) return choose(null);
+    if (near.length > 1 && near[1][0] - near[0][0] < 12 && view.k < MAP_MAX * .95) { const l = near.map(n => n[1]), to = fit(l, MAP_MAX); choose(null); return flyTo({ ...to, k: Math.min(MAP_MAX, Math.max(view.k * 2, Math.min(to.k, view.k * 5))) }); }
+    choose(near[0][1]); };
+  // One finger drags, two fingers zoom, a tap picks. down: each finger's place; trail: the last moves, for the glide when it's let go.
+  const down = new Map(); let start = null, trail = [];
+  const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.addEventListener("pointerdown", e => { if (!view || (e.pointerType === "mouse" && e.button)) return; stop(); try { cv.setPointerCapture(e.pointerId); } catch {} down.set(e.pointerId, at(e)); start = down.size === 1 ? at(e) : null; trail = []; });
+  cv.addEventListener("pointermove", e => { const was = down.get(e.pointerId); if (!was || !view) return; const now = at(e);
+    if (start && Math.hypot(now[0] - start[0], now[1] - start[1]) < 8) return;   // still a tap
+    start = null; const other = [...down].find(([id]) => id !== e.pointerId)?.[1]; down.set(e.pointerId, now);
+    view.x -= (now[0] - was[0]) / view.k / (other ? 2 : 1); view.y -= (now[1] - was[1]) / view.k / (other ? 2 : 1);
+    if (other) zoom(Math.hypot(now[0] - other[0], now[1] - other[1]) / Math.max(1, Math.hypot(was[0] - other[0], was[1] - other[1])), (now[0] + other[0]) / 2, (now[1] + other[1]) / 2);
+    else { trail.push([e.timeStamp, ...now]); trail = trail.slice(-5); }
+    redraw(); });
+  const up = e => { if (!down.delete(e.pointerId)) return; if (start && e.type === "pointerup") { tap(...start); start = null; return; } start = null;
+    const a = trail[0], b = trail.at(-1); trail = []; if (e.type !== "pointerup" || down.size || !a || b[0] - a[0] < 1 || e.timeStamp - b[0] > 60 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let vx = (b[1] - a[1]) / (b[0] - a[0]), vy = (b[2] - a[2]) / (b[0] - a[0]), t = performance.now();
+    const step = n => { const dt = Math.min(40, Math.max(0, n - t)); t = n; view.x -= vx * dt / view.k; view.y -= vy * dt / view.k; const f = Math.exp(-dt / 200); vx *= f; vy *= f; redraw(); glide = Math.hypot(vx, vy) > .02 ? requestAnimationFrame(step) : 0; };
+    glide = requestAnimationFrame(step); };
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  cv.addEventListener("wheel", e => { if (!view) return; e.preventDefault(); stop(); zoom(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) / 150), ...at(e)); }, { passive: false });
+  const step = f => { if (view) flyTo({ ...view, k: Math.min(MAP_MAX, Math.max(fit(dots).k, view.k * f)) }); };
+  $("mapIn").addEventListener("click", () => step(2)); $("mapOut").addEventListener("click", () => step(.5));
+  new ResizeObserver(() => { if (box.hidden) return; W = cv.clientWidth; H = cv.clientHeight; redraw(); }).observe(cv);
+  const remember = () => { try { if (view) sessionStorage.setItem("tc-map", JSON.stringify(view)); } catch {} };
+  return {
+    // place: a country, or a country and region, to start on; else where the map was left on this visit, else every beach (without the ones far away on their own).
+    async open(place) { box.hidden = false; choose(null); $("mapWait").textContent = "Drawing the map…"; $("mapWait").hidden = false;
+      try { await load(); } catch { $("mapWait").textContent = "The map hasn't arrived. Check your signal and try again."; return; }
+      if (box.hidden) return; $("mapWait").hidden = true; setDots(); W = cv.clientWidth; H = cv.clientHeight; stop();
+      const l = place ? dots.filter(d => { const w = whereIs(d.b); return w.country === place.country && (!place.region || w.region === place.region); }) : dots.filter(d => !["Spain", "USA", "Canada"].includes(whereIs(d.b).country));
+      let old = null; if (!place) try { old = JSON.parse(sessionStorage.getItem("tc-map")); } catch {}
+      view = [old?.x, old?.y, old?.k].every(Number.isFinite) ? old : fit(l.length ? l : dots); redraw(); },
+    close() { if (box.hidden) return; remember(); stop(); down.clear(); box.hidden = true; }, remember }; })();
 
 // ---------- Date and time picker: two dials, Date and Time, like a calendar ----------
 const ROW = 44;
@@ -3857,6 +3966,8 @@ if (window.webkit?.messageHandlers?.tc) window.tcApp = { time: t => { sel = t; r
     $("sheet").hidden = true; return { first: key, pages }; },
   // The water quality pop-up as the web shows it once the live reports are in: its title and the sheet's HTML.
   // The ☰ menu's pages (About, Data & safety, Feedback), opened in the app's own panel with the web's words and forms.
+  // Map of beaches, in the app's own beach finder: only the beaches the app lists (keys), starting on a country or region if there is one.
+  map: (keys, place) => { window.TC_MAP_KEYS = keys; $("finder").hidden = false; findGo({ v: "map", from: place ?? null }); beachMap.open(place); },
   menu: k => { if (k === "datasafety") showDataSafety(); else $("menu").querySelector(`[data-menu="${k}"]`)?.click(); },
   water: async () => { await loadWq(); openWater(); $("sheet").hidden = true; return { title: "Water quality", when: "", parts: [$("sheetBody").innerHTML], disc: null }; },
   // The share button: the same picture as the web's, handed to the app's own share sheet (William, 28 Dec 2026).
