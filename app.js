@@ -3589,7 +3589,9 @@ const beachMap = (() => {
   const px = p => [(p.x - view.x) * view.k + W / 2, (p.y - view.y) * view.k + H / 2];
   // Zoomed right out it shows every beach and no further, and it can't be dragged far past the last beach on any side.
   const ends = l => [Math.min(...l.map(d => d.x)), Math.min(...l.map(d => d.y)), Math.max(...l.map(d => d.x)), Math.max(...l.map(d => d.y))];
-  const fit = (l, max = .08) => { const [a, b, c, d] = ends(l), m = 34; return { x: (a + c) / 2, y: (b + d) / 2, k: Math.min(max, (W - 2 * m) / Math.max(c - a, 1), (H - 2 * m) / Math.max(d - b, 1)) }; };
+  const fit = (l, max = .08) => { const [a, b, c, d] = ends(l), m = 34, to = right => { const k = Math.min(max, (W - m - right) / Math.max(c - a, 1), (H - 2 * m) / Math.max(d - b, 1)); return { x: (a + c) / 2 + (right - m) / 2 / k, y: (b + d) / 2, k }; }, v = to(m);
+    // A beach would start behind the + and - buttons (Shetland, for Scotland): leave them their own strip.
+    return l.some(p => (p.x - v.x) * v.k + W / 2 > W - 64 && (p.y - v.y) * v.k + H / 2 < 116) ? to(76) : v; };
   const clamp = () => { const [a, b, c, d] = ends(dots); view.k = Math.min(MAP_MAX, Math.max(fit(dots).k, view.k)); 
     const keepIn = (v, lo, hi, half) => { const m = 135 / view.k; lo += half / view.k - m; hi -= half / view.k - m; return lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v)); };
     view.x = keepIn(view.x, a, c, W / 2); view.y = keepIn(view.y, b, d, H / 2); };
