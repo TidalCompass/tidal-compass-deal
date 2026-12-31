@@ -22,7 +22,6 @@ struct SeaOverviewCard: View {
             VStack(alignment: .leading, spacing: 6) {
                 if let h = o?.headline { Text(h).font(.system(size: 25, weight: .heavy)).tracking(-0.4).fixedSize(horizontal: false, vertical: true) }
                 if !text.isEmpty { Text(text).font(.system(size: 17)).lineSpacing(4).fixedSize(horizontal: false, vertical: true) }
-                if let d = o?.danger { (Text(d.title).bold() + Text(" " + d.text)).font(.system(size: 17)).lineSpacing(4).fixedSize(horizontal: false, vertical: true).padding(.top, 2) }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

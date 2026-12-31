@@ -237,7 +237,6 @@ html.timed { overflow: hidden; }
 .sea-overview h2 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--ink2); }
 .sea-text { min-height: 45px; margin-top: 4px; }
 .sea-text p { margin: 0; font-size: 17px; line-height: 1.45; text-wrap: pretty; }
-.sea-text .hidden-danger { margin-top: 8px; }
 .sea-text .big { font-size: 25px; line-height: 1.15; font-weight: 800; letter-spacing: -.4px; margin: 0 0 6px; text-wrap: balance; }
 @media (max-width: 400px) { .sea-text p { font-size: 16px; } }
 .plan-title { font-size: 22px; font-weight: 700; margin: 0 0 10px; }

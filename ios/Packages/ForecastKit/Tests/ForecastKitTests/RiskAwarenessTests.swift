@@ -77,7 +77,7 @@ final class RiskAwarenessTests: XCTestCase {
 
     /// The one template (William, 30 Dec 2026): tide headline, then streams, swell, wind strength, wind direction.
     func testSeaOverviewTemplate() throws {
-        func over(_ h: [String: Any]) throws -> (headline: String?, text: String, danger: (title: String, text: String)?) { try XCTUnwrap(try beach([h]).seaOverview(at: t0)) }
+        func over(_ h: [String: Any]) throws -> (headline: String?, text: String) { try XCTUnwrap(try beach([h]).seaOverview(at: t0)) }
         let f = try over(["windKmh": 20 * 1.852, "windFromDeg": 90, "waveMaxM": 1.0, "wavePeriodS": 7])
         XCTAssertTrue(f.headline?.hasPrefix("The tide's ") == true, f.headline ?? "nil")
         XCTAssertEqual(f.text, "The swell is chest-high and the waves are close together, so the sea's choppy. There's a fresh breeze, blowing onto the beach, which makes it rough.")   // no streams here
@@ -101,16 +101,15 @@ final class RiskAwarenessTests: XCTestCase {
         XCTAssertEqual(say(3, 9, 80, 8, 14, nil, nil), "The swell is powerful and overhead, so it's a big sea. There's just a gentle breeze, blowing along the beach.")
     }
 
-    func testHiddenDanger() {
-        func keys(_ F: Int, _ off: Double, _ ft: Int, _ p: Int, _ s: Forecast.Meets? = nil, fast: Bool = false) -> [String] {
-            Forecast.hiddenDanger(F: F, off: off, ft: ft, p: p, w: nil, s: s, fast: fast).map(\.key)
+    /// Hidden dangers are told inside the sentence on their cause (William, 31 Dec 2026).
+    func testHiddenDangers() {
+        func say(_ F: Int, _ off: Double, _ ft: Int, _ p: Int, _ s: Forecast.Meets? = nil) -> String {
+            Forecast.seaWords(F: F, kn: 14, off: off, ft: ft, p: p, power: p >= 12, w: nil, s: s).joined(separator: " ")
         }
-        XCTAssertEqual(keys(4, 150, 2, 6), ["wind"])
-        XCTAssertEqual(keys(3, 150, 2, 6), [])          // gentle: no line
-        XCTAssertEqual(keys(2, 80, 3, 12), ["swell"])
-        XCTAssertEqual(keys(2, 80, 7, 12), [])          // visibly a big sea
-        XCTAssertEqual(keys(2, 80, 4, 12, .against), []) // already rough
-        XCTAssertEqual(keys(5, 80, 6, 7, fast: true), ["stream"])
+        XCTAssertEqual(say(4, 150, 2, 15), "The swell is knee-high but powerful, with calm spells between sets of bigger waves. There's a moderate breeze, blowing off the land, which makes the sea look calm by the beach, but it's choppier further out and blows boards and inflatables out to sea.")
+        XCTAssertFalse(say(3, 150, 2, 6).contains("inflatables"))        // gentle: nothing
+        XCTAssertFalse(say(2, 80, 7, 12).contains("calm"))               // visibly a big sea
+        XCTAssertFalse(say(2, 80, 4, 12, .against).contains("calm"))     // already rough
     }
 
     /// The body words always go with the Swell badge's largest figure.
