@@ -2502,37 +2502,34 @@ function renderWarn(T, card) {
 // forecast); ft: the Swell badge's largest figure (null without waves); w, s: how the wind and the swell meet the streams, "against",
 // "soon" (against, once the streams have picked up), "with" or null (across, too weak, slack water, or no streams).
 function seaWords({ F, kn, off, ft, p, power, w, s }) {
+  // Short and sharp (William, 31 Dec 2026: "60% that length"): one short sentence on the swell, then one on the wind. It only explains the
+  // elements and how the sea looks; what they do to people (carried along, blown out to sea) belongs in Risk Awareness.
   const onshore = off != null && off <= 50, offshore = off != null && off >= 112, close = p != null && p <= 9, out = [];
   // What the swell makes of the sea: 2 rough, 1 choppy, 0 neither (long, high swell is lively or a big sea, never called calm).
   const sea = ft == null ? 0 : s === "against" ? (ft >= 4 ? 2 : 1) : close && ft >= 6 ? 2 : close && ft >= 4 ? 1 : 0;
-  // Hidden dangers, where the sea looks calm but is powerful, are told in the sentence on their cause (William, 31 Dec 2026: "stay in that
-  // natural explanation"). sets: long-period swell of 2 to 6ft when nothing makes the sea rough. looks: offshore wind of F4 or more with
-  // waves of 3ft or less and nothing against the streams. The third, the stream on strong springs, is in seaOverview.
-  const sets = p >= 12 && ft >= 2 && ft <= 6 && s !== "against" && !(F >= 5 && (w === "against" || onshore));
-  const looks = F >= 4 && offshore && ft != null && ft <= 3 && w !== "against" && s !== "against", spells = "with calm spells between sets of bigger waves";
-  if (ft != null) { const an = ft === 1 ? "An ankle-high" : ft > 9 ? "A huge" : ft > 6 ? "An overhead" : "A " + BODY[ft], S = `${power ? "A powerful, " + an.replace(/^An? /, "") : an} swell`;
-    const how = sea === 2 ? "the sea's rough" : sea ? "the sea's choppy" : ft > 6 ? "it's a big sea" : ft > 3 ? "the sea's lively" : "";
-    out.push(s === "against" ? `${S} is coming the other way, so they push against each other and the sea turns ${sea === 2 ? "rough" : ft <= 2 && !(F > 3) ? "a little choppy" : "choppy"}.`
-      : s === "soon" ? (sea ? `${S} is coming the other way. The waves are close together, so ${how}, and it'll get rougher as they push against each other.` : `${S} is coming the other way, so they'll push against each other and the sea will turn ${ft >= 4 ? "rough" : "choppy"}.${sets ? " For now there are calm spells between sets of bigger waves." : ""}`)
-      : s === "with" ? `${S} is going the same way${sets ? `, ${spells}` : sea ? `. The waves are close together, so ${how}` : how ? `, and ${how}` : ""}.`
-      : sets ? `The swell is ${ft <= 3 ? `${BODY[ft]} but powerful` : `powerful and ${BODY[ft]}`}, ${spells}.`
-      : `The swell is ${power ? "powerful and " : ""}${ft === 1 ? "only ankle-high" : ft > 9 ? "huge, well overhead" : ft > 6 ? "overhead" : BODY[ft]}${sea ? `${ft > 9 ? "," : ""} and the waves are close together` : ""}${how ? ", so " + how : ""}.`); }
-  if (F === 0) out.push(ft === 1 ? "There's no wind, so the sea's flat and calm." : "There's no wind.");
-  else if (F != null) { const dir = off == null ? "" : onshore ? "onto the beach" : offshore ? "off the land" : "along the beach", already = s === "soon" || w === "soon" ? "already " : "";
+  // Hidden dangers, where the sea looks calm but is powerful, are told in the sentence on their cause (William, 31 Dec 2026): long-period swell
+  // is always "powerful"; looks = offshore wind of F4 or more, waves of 3ft or less, nothing against the streams; strong springs = seaOverview.
+  const looks = F >= 4 && offshore && ft != null && ft <= 3 && w !== "against" && s !== "against";
+  if (ft != null) { const high = ft === 1 ? "only ankle-high" : ft > 9 ? "huge" : ft > 6 ? "overhead" : BODY[ft], S = `The swell's ${high}`, P = `${S}${power ? (ft <= 3 ? " but powerful" : " and powerful") : ""}`;
+    out.push(s === "against" ? `${S} and ${sea === 2 ? "rough" : ft <= 2 && !(F > 3) ? "a little choppy" : "choppy"} against the streams.`
+      : s === "soon" ? (sea ? `${S} and ${sea === 2 ? "rough" : "choppy"}, and will get rougher as the streams build against it.` : `${P}, and will turn ${ft >= 4 ? "rough" : "choppy"} as the streams build against it.`)
+      : sea ? `${S} and ${sea === 2 ? "rough" : "choppy"}.`
+      : ft > 6 && !power ? `${S}, so it's a big sea.` : ft > 3 && !power ? `${S} and lively.` : `${P}.`); }
+  if (F === 0 || F === 1) out.push(`There's ${F ? "only light air" : "no wind"}${ft === 1 ? ", so the sea's flat and calm" : ""}.`);
+  else if (F != null) { const dir = off == null ? "" : onshore ? " onto the beach" : offshore ? " off the land" : " along the beach";
+    const W = F === 12 ? "Hurricane-force wind" : `A ${BFT_NAME[F]}`, A = W + (onshore || offshore ? dir : ""), but = sea === 2 ? "even rougher" : "rough";
     // The wind makes the sea rough from F5, blowing onto the beach or against the streams. Along the beach it only makes it choppy.
-    const own = onshore && F >= 5 ? (sea === 2 ? "even rougher" : "rough") : onshore && kn >= 10 ? (F > 3 ? "messy" : "a little messy") : offshore || F < 4 ? "" : F >= 6 ? "very choppy" : sea ? "" : F === 4 ? "a little choppy" : "choppy";
-    const it = sea ? "it" : "the sea";
-    let end = "";
-    if (w === "against") end = `${onshore || offshore ? " and" : ""} against the streams${s === w ? " too" : ""}` + (F >= 5 ? (sea === 2 ? ", which makes it even rougher" : ", so the sea turns rough") : s === w ? "" : sea ? ", so it's choppier still" : ", so the sea turns choppy");
-    else if (w === "soon") end = `${onshore || offshore ? " and" : ""} against the streams${s === w ? " too" : ""}` + (onshore && F >= 5 ? `, so ${it}'s ${own}, and will get worse as they pick up` : s === w ? "" : sea === 2 ? ", so it'll get rougher as they pick up" : F >= 5 ? ", so the sea will turn rough as they pick up" : `, so the sea will ${F > 3 || sea ? "get choppier" : "turn choppy"} as they pick up`);
-    else { const further = offshore && F >= 4 ? `${sea === 2 || F >= 6 ? "rougher" : "choppier"} further out` : "";
-      if (w === "with") end = `${onshore || offshore ? " and" : ","} the same way as the streams` + (looks ? `. It makes the sea look calm by the beach, but it's ${further} and blows boards and inflatables out to sea` : own || further ? `. It ${own ? already : ""}makes ${it} ${own || further}` : "");
-      else if (own) end = onshore ? `, which ${already}makes ${it} ${own}` : `, so ${it}'s ${already}${own}`;
-      else if (looks) end = `, which makes the sea look calm by the beach, but it's ${further} and blows boards and inflatables out to sea`;
-      else if (further) end = sea ? `, so it's ${further}` : ft > 3 ? ", which tidies up the waves" : `, which flattens the sea by the beach, but it's ${further}`;
-      else if (F === 1 && ft === 1) end = ", so the sea's flat and calm";
-      else if (offshore && !s && !sea && ft != null && ft <= 3) end = ", so the sea's smooth by the beach"; }
-    out.push(`There's ${F === 1 ? "only light air" : F === 12 ? "hurricane-force wind" : (F <= 3 ? "just a " : "a ") + BFT_NAME[F]}${dir ? ", blowing " + dir + end : ""}.`); }
+    const own = onshore && F >= 5 ? but : onshore && kn >= 10 ? (F > 3 ? "messy" : "a little messy") : offshore || F < 4 || off == null ? "" : F >= 6 ? "very choppy" : sea ? "" : F === 4 ? "a little choppy" : "choppy";
+    const further = offshore && F >= 4 ? `${sea === 2 || F >= 6 ? "rougher" : "choppier"} further out` : "";
+    out.push(off == null ? `${W} is blowing.`
+      : w === "against" ? `${A}${onshore || offshore ? "," : ""} against the streams${onshore || offshore ? "," : ""} makes the sea ${F >= 5 ? but : sea ? "choppier" : "choppy"}.`
+      : w === "soon" && !(s === "soon" && F < 5) ? (onshore && F >= 5 ? `${A} makes the sea ${own}${s === "soon" ? "" : ", and worse as the streams build against it"}.` : `${A} will make the sea ${sea === 2 ? "rougher" : F >= 5 ? "rough" : F > 3 || sea ? "choppier" : "choppy"}${s === "soon" ? "" : " as the streams build against it"}.`)
+      : looks ? `${A} makes the sea look calmer than it is.`
+      : own ? `${W}${dir} makes the sea ${own}.`
+      : further ? `${A} ${!sea && ft > 3 && w !== "with" ? "tidies up the waves" : `makes the sea ${further}`}.`
+      : w === "with" ? `${W} is blowing${dir} with the streams.`
+      : offshore && !s && !sea && ft != null && ft <= 3 ? `${A} keeps the sea smooth by the beach.`
+      : `${W} is blowing${dir}.`); }
   return out;
 }
 function seaOverview(T) {
@@ -2540,7 +2537,7 @@ function seaOverview(T) {
   const tide = !td ? "" : !BEACH.bigTide ? "There's hardly any tide here" : td.next.t - T < 40 * 60000 ? `The tide's nearly ${td.rising ? "in" : "out"}` : `The tide's ${td.rising ? "coming in" : "going out"}`;
   // Hidden danger: the streams around max speed on strong springs, from about half a knot (the speed itself is never shown).
   const fast = g === 2 && coefOf(T) > 85 && sKmh(st) >= 0.93;
-  if (st) out.push(g === 0 ? "It's slack water, so the streams have almost stopped." : `The streams are flowing ${sDir(st.north)} ${g === 1 ? "and picking up" : g === 2 ? "at max speed" : "and slowing down"}${fast ? " on strong springs. They're hard to see from the beach, but they'll carry you along it" : ""}.`);
+  if (st) out.push(g === 0 ? "It's slack water, with hardly any stream." : `The streams are flowing ${sDir(st.north)} ${g === 1 ? "and picking up" : g === 2 ? "at max speed" : "and slowing down"}${fast ? " on strong springs" : ""}.`);
   if (hr) { const along = d => Math.cos((d - ROT) * Math.PI / 180), F = hr.k != null ? bft(hr.k) : null, hits = st ? collisions(hr, st) : [];
     // How each one meets the streams, by the rulebook: a running stream (S3) with 8kn of wind along the beach (X1) or largest waves of
     // 0.6m (X2), or a collision (X3). "soon": the stream is picking up and will be running by the middle of this run.

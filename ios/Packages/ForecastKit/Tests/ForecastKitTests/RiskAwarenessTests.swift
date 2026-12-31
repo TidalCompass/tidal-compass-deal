@@ -80,36 +80,29 @@ final class RiskAwarenessTests: XCTestCase {
         func over(_ h: [String: Any]) throws -> (headline: String?, text: String) { try XCTUnwrap(try beach([h]).seaOverview(at: t0)) }
         let f = try over(["windKmh": 20 * 1.852, "windFromDeg": 90, "waveMaxM": 1.0, "wavePeriodS": 7])
         XCTAssertTrue(f.headline?.hasPrefix("The tide's ") == true, f.headline ?? "nil")
-        XCTAssertEqual(f.text, "The swell is chest-high and the waves are close together, so the sea's choppy. There's a fresh breeze, blowing onto the beach, which makes it rough.")   // no streams here
-        XCTAssertEqual(try over(["windKmh": 0, "windFromDeg": 90, "waveMaxM": 0.1]).text, "The swell is only ankle-high. There's no wind, so the sea's flat and calm.")
-        XCTAssertEqual(try over(["windKmh": 3, "windFromDeg": 180, "waveMaxM": 0.5]).text, "The swell is knee-high. There's only light air, blowing along the beach.")
+        XCTAssertEqual(f.text, "The swell's chest-high and choppy. A fresh breeze onto the beach makes the sea rough.")   // no streams here
+        XCTAssertEqual(try over(["windKmh": 0, "windFromDeg": 90, "waveMaxM": 0.1]).text, "The swell's only ankle-high. There's no wind, so the sea's flat and calm.")
+        XCTAssertEqual(try over(["windKmh": 3, "windFromDeg": 180, "waveMaxM": 0.5]).text, "The swell's knee-high. There's only light air.")
         XCTAssertEqual(try over(["windKmh": 30 * 1.852, "windFromDeg": 270, "waveMaxM": 2.4, "wavePeriodS": 13]).text,
-                       "The swell is powerful and overhead, so it's a big sea. There's a near gale, blowing off the land, which tidies up the waves.")
+                       "The swell's overhead and powerful. A near gale off the land tidies up the waves.")
     }
 
-    /// Rough only from William's four causes (31 Dec 2026), each named; never "smoother" with the streams. The web's seaWords, word for word.
-    func testWhatMakesTheSeaRough() {
-        func say(_ F: Int, _ kn: Double, _ off: Double, _ ft: Int, _ p: Int, _ w: Forecast.Meets?, _ s: Forecast.Meets?) -> String {
+    /// Rough only from William's four causes (31 Dec 2026), each named; never "smoother" with the streams; short, and only about the
+    /// elements: what they do to people belongs in Risk Awareness. The web's seaWords, word for word.
+    func testSeaWords() {
+        func say(_ F: Int, _ kn: Double, _ off: Double, _ ft: Int, _ p: Int, _ w: Forecast.Meets? = nil, _ s: Forecast.Meets? = nil) -> String {
             Forecast.seaWords(F: F, kn: kn, off: off, ft: ft, p: p, power: p >= 12, w: w, s: s).joined(separator: " ")
         }
         // West Bay, 31 Dec 2026: 4-6ft at 9s, 14 knots along the beach with the streams, and really rough because of the swell.
-        XCTAssertEqual(say(4, 14, 80, 6, 9, .with, nil), "The swell is head-high and the waves are close together, so the sea's rough. There's a moderate breeze, blowing along the beach, the same way as the streams.")
-        XCTAssertEqual(say(5, 19, 20, 3, 10, nil, nil), "The swell is waist-high. There's a fresh breeze, blowing onto the beach, which makes the sea rough.")
-        XCTAssertEqual(say(5, 19, 80, 3, 10, .against, nil), "The swell is waist-high. There's a fresh breeze, blowing along the beach against the streams, so the sea turns rough.")
-        XCTAssertEqual(say(2, 5, 150, 4, 10, nil, .against), "A chest-high swell is coming the other way, so they push against each other and the sea turns rough. There's just a light breeze, blowing off the land.")
+        XCTAssertEqual(say(4, 14, 80, 6, 9, .with), "The swell's head-high and rough. A moderate breeze is blowing along the beach with the streams.")
+        XCTAssertEqual(say(5, 19, 20, 3, 10), "The swell's waist-high. A fresh breeze onto the beach makes the sea rough.")
+        XCTAssertEqual(say(5, 19, 80, 3, 10, .against), "The swell's waist-high. A fresh breeze against the streams makes the sea rough.")
+        XCTAssertEqual(say(2, 5, 150, 4, 10, nil, .against), "The swell's chest-high and rough against the streams. A light breeze is blowing off the land.")
         // Big, long-period swell isn't rough, and never sounds calm.
-        XCTAssertEqual(say(3, 9, 80, 8, 14, nil, nil), "The swell is powerful and overhead, so it's a big sea. There's just a gentle breeze, blowing along the beach.")
-    }
-
-    /// Hidden dangers are told inside the sentence on their cause (William, 31 Dec 2026).
-    func testHiddenDangers() {
-        func say(_ F: Int, _ off: Double, _ ft: Int, _ p: Int, _ s: Forecast.Meets? = nil) -> String {
-            Forecast.seaWords(F: F, kn: 14, off: off, ft: ft, p: p, power: p >= 12, w: nil, s: s).joined(separator: " ")
-        }
-        XCTAssertEqual(say(4, 150, 2, 15), "The swell is knee-high but powerful, with calm spells between sets of bigger waves. There's a moderate breeze, blowing off the land, which makes the sea look calm by the beach, but it's choppier further out and blows boards and inflatables out to sea.")
-        XCTAssertFalse(say(3, 150, 2, 6).contains("inflatables"))        // gentle: nothing
-        XCTAssertFalse(say(2, 80, 7, 12).contains("calm"))               // visibly a big sea
-        XCTAssertFalse(say(2, 80, 4, 12, .against).contains("calm"))     // already rough
+        XCTAssertEqual(say(3, 9, 80, 8, 14), "The swell's overhead and powerful. A gentle breeze is blowing along the beach.")
+        // Looks calm but is powerful.
+        XCTAssertEqual(say(4, 14, 150, 2, 15), "The swell's knee-high but powerful. A moderate breeze off the land makes the sea look calmer than it is.")
+        XCTAssertFalse(say(3, 9, 150, 2, 6).contains("calmer"))
     }
 
     /// The body words always go with the Swell badge's largest figure.
