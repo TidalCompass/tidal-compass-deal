@@ -404,8 +404,8 @@ public extension Forecast {
         let force = F ?? -1, size = ft ?? 0
         let onshore = off.map { $0 <= 50 } ?? false, offshore = off.map { $0 >= 112 } ?? false
         let clash = w == .against || s == .against, later = w == .soon || s == .soon, strong = force >= 6, rough = strong && !offshore
-        let messy = onshore && kn >= 10, blown = rough || messy || (force >= 4 && !offshore && w != .with)
-        let already = later ? "already " : "", than = size > 3 || force > 4 ? " than it would be" : ""
+        let messy = onshore && kn >= 10, blown = rough || messy || (force >= 4 && !offshore)
+        let already = later ? "already " : ""
         var out: [String] = []
         if let ft {
             let a = ft == 1 ? "ankle-high" : ft > 9 ? "huge" : ft > 6 ? "overhead" : body[ft]
@@ -413,10 +413,10 @@ public extension Forecast {
             switch s {
             case .against: out.append("\(S) is coming the other way, so they push against each other and the sea turns \(strong || ft > 6 ? "rough and choppy" : ft <= 2 && force <= 3 ? "a little choppy" : "choppy").")
             case .soon: out.append("\(S) is coming the other way, so they'll push against each other and the sea will \(strong || ft > 6 ? "get rougher" : "turn choppy").")
-            case .with: out.append("\(S) is going the same way" + (w == .against || blown ? "" : ft > 6 ? ", which smooths the waves, but it's still a big sea" : ", so the sea's smoother" + than) + ".")
+            case .with: out.append("\(S) is going the same way" + (ft > 6 ? ", and it's a big sea" : ft > 3 && !clash && !later && !blown ? ", and the sea's lively" : "") + ".")
             case nil:
                 out.append("The swell is " + (power ? "powerful and " : "") + (ft == 1 ? "only ankle-high" : ft > 9 ? "huge, well overhead" : ft > 6 ? "overhead" : body[ft])
-                    + (ft > 6 ? ", so it's a big sea" : ft > 3 && !clash && !later && !blown && w != .with ? ", so the sea's lively" : "") + ".")
+                    + (ft > 6 ? ", so it's a big sea" : ft > 3 && !clash && !later && !blown ? ", so the sea's lively" : "") + ".")
             }
         }
         guard let F else { return out }
@@ -425,6 +425,8 @@ public extension Forecast {
         if off != nil {
             let slant = onshore || offshore
             t += ", blowing " + (onshore ? "onto the beach" : offshore ? "off the land" : "along the beach")
+            // With the streams: only that they go the same way, never that it's smoother (William, 31 Dec 2026).
+            if w == .with { t += (slant ? " and" : ",") + " the same way as the streams" }
             if w == .against || w == .soon {
                 t += (slant ? " and" : "") + " against the streams" + (s == w ? " too" : "")
                 if s != .against {
@@ -434,19 +436,14 @@ public extension Forecast {
                             : ", so the sea will \(F > 3 ? "get choppier" : "turn choppy") as they pick up"
                     }
                 }
-            } else if w == .with {
-                t += (slant ? " and" : ",") + " the same way as the streams"
-                if clash || later {}
-                else if strong { t += ". That helps, but there's enough of it to make the sea rough" + (offshore ? " further out" : "") }
-                else if messy { t += ", but it makes the sea " + (F > 3 ? "messy" : "a little messy") }
-                else if s != .with { t += ", so the sea's smoother" + than }
             } else if clash {
             } else if rough { t += ", so the sea's \(already)rough" }
             else if messy { t += ", which \(already)makes the sea " + (F > 3 ? "messy" : "a little messy") }
+            else if offshore && F >= 4 && w == .with { t += ", so the sea's \(strong ? "rougher" : "choppier") further out" }
             else if offshore && F >= 4 { t += size > 3 ? ", which tidies up the waves" : ", which flattens the sea by the beach, but it's \(strong ? "rougher" : "choppier") further out" }
-            else if F >= 4 { t += ", so the sea's \(already)" + (F == 4 ? "a little choppy" : "choppy") }
+            else if F >= 4 { t += ", so the sea's \(already)" + (size > 5 ? "rough" : F == 4 && size <= 3 ? "a little choppy" : "choppy") }
             else if F == 1 && ft == 1 { t += ", so the sea's flat and calm" }
-            else if offshore && s == nil && ft != nil && size <= 3 { t += ", so the sea's smooth by the beach" }
+            else if offshore && s == nil && w == nil && ft != nil && size <= 3 { t += ", so the sea's smooth by the beach" }
         }
         out.append(t + ".")
         return out

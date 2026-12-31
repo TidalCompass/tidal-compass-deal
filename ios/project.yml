@@ -9,7 +9,7 @@ options:
 settings:
   base:
     MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "8"
+    CURRENT_PROJECT_VERSION: "9"
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: H4Q643388C   # Tidal Compass Ltd (Apple Developer Program, active 27 Dec 2026)
     CODE_SIGN_STYLE: Automatic

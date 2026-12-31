@@ -613,7 +613,6 @@ const seaState = (h, st) => { if (!h || h.k == null) return null;
   if (wy >= 10) return ["Messy", "Messy: onshore wind", 2];
   if (k < 6 && sw < 0.3) return ["Calm", "Flat calm", 0];
   if (wy <= -6 && sw < 1) return ["Clean", "Clean: offshore wind", 0];
-  if (wx * sx > 0 && Math.abs(wx) >= 8) return ["Smooth", "Smooth: wind with tide", 1];
   return sw >= 1 ? ["Lively", "Lively: swell running", 2] : ["Fair", "Fair: moderate sea", 1]; };
 // Sea colours from the horizon to the shallows (deep blue, turquoise, pale aqua), calm to rough: deeper, then greyer.
 const WATER = [["#2C7DB5", "#33B8C6", "#9BE6D6"], ["#2A72A8", "#2EA9BC", "#86DACF"], ["#24659A", "#2896AE", "#72C9C4"], ["#215A8A", "#25869E", "#62B6B6"], ["#3E5D73", "#4F8494", "#86A9AC"]];
@@ -1827,7 +1826,7 @@ const LESSONS = {
     ["What it is", "Wind pushes the surface of the sea and builds small, short waves on top of any swell."],
     ["How it shows here", "The round yellow badge gives the wind speed and gusts in knots (kn). Its arrowhead points the way the wind is blowing."],
     ["What to look out for", "An offshore wind (blowing out to sea) makes the shore look calm but blows paddleboards, kayaks, small boats and inflatables away from the beach. Swimmers are moved mostly by the tidal stream, not the wind. Read the gusts, not just the average."],
-    ["How it combines", "Wind against the tidal stream makes short, steep, choppy seas. Wind with the stream smooths them."]]],
+    ["How it combines", "Wind against the tidal stream makes short, steep, choppy seas. Wind with the stream doesn't mean a calm sea: strong wind or big waves still make it rough."]]],
   swell: ["Swell", [
     ["What it is", "Swell is waves made by wind far away, arriving as long, regular lines."],
     ["How it shows here", `The round navy badge gives two wave sizes, then the period in seconds. The first is the height official forecasts give: the average of the biggest third of the waves. The second is the largest you're likely to meet (the ${BEACH.streams || BEACH.uk ? "Met Office" : "Copernicus"} wave model's maximum wave height). Its arrowhead points the way the swell is travelling. Navy shadows on the sea show the swell lines: closer together for short periods, darker as they grow.`],
@@ -2494,31 +2493,33 @@ function renderWarn(T, card) {
 // ---------- Sea State Overview (William, 24 Dec 2026; template 30 Dec 2026) ----------
 // ONE TEMPLATE for every beach and hour (William, 30 Dec 2026): a bold headline on the tide, then streams (they belong to the
 // tide), swell in body heights, wind strength in Beaufort words, wind direction, with how they work together woven in, like a Tide
-// School guide explaining it: against the streams = choppy, with them = smoother. No streams at the beach: no streams sentence.
+// School guide explaining it: against the streams = choppy. With them the overview says only that they go the same way, never that it
+// makes the sea smoother, because on a rough day that reads as calm (William, 31 Dec 2026, West Bay): the wind and the waves then say
+// how the sea is, as they do without streams. No streams at the beach: no streams sentence.
 // Facts only, no advice; no numbers, times or stream speeds (P15).
 // The swell and wind sentences. F: Beaufort force, kn: average wind, off: the wind's angle from straight onshore (null without a wind
 // forecast); ft: the Swell badge's largest figure (null without waves); w, s: how the wind and the swell meet the streams, "against",
 // "soon" (against, once the streams have picked up), "with" or null (across, too weak, slack water, or no streams).
 function seaWords({ F, kn, off, ft, power, w, s }) {
   const onshore = off != null && off <= 50, offshore = off != null && off >= 112, clash = w === "against" || s === "against", later = w === "soon" || s === "soon", strong = F >= 6, rough = strong && !offshore;
-  const messy = onshore && kn >= 10, blown = rough || messy || (F >= 4 && !offshore && w !== "with"), out = [];
+  const messy = onshore && kn >= 10, blown = rough || messy || (F >= 4 && !offshore), out = [];
   if (ft != null) { const an = ft === 1 ? "An ankle-high" : ft > 9 ? "A huge" : ft > 6 ? "An overhead" : "A " + BODY[ft], S = `${power ? "A powerful, " + an.replace(/^An? /, "") : an} swell`;
     out.push(s === "against" ? `${S} is coming the other way, so they push against each other and the sea turns ${strong || ft > 6 ? "rough and choppy" : ft <= 2 && !(F > 3) ? "a little choppy" : "choppy"}.`
       : s === "soon" ? `${S} is coming the other way, so they'll push against each other and the sea will ${strong || ft > 6 ? "get rougher" : "turn choppy"}.`
-      : s === "with" ? `${S} is going the same way${w === "against" || blown ? "" : ft > 6 ? ", which smooths the waves, but it's still a big sea" : `, so the sea's smoother${ft > 3 || F > 4 ? " than it would be" : ""}`}.`
-      : `The swell is ${power ? "powerful and " : ""}${ft === 1 ? "only ankle-high" : ft > 9 ? "huge, well overhead" : ft > 6 ? "overhead" : BODY[ft]}${ft > 6 ? ", so it's a big sea" : ft > 3 && !clash && !later && !blown && w !== "with" ? ", so the sea's lively" : ""}.`); }
+      : s === "with" ? `${S} is going the same way${ft > 6 ? ", and it's a big sea" : ft > 3 && !clash && !later && !blown ? ", and the sea's lively" : ""}.`
+      : `The swell is ${power ? "powerful and " : ""}${ft === 1 ? "only ankle-high" : ft > 9 ? "huge, well overhead" : ft > 6 ? "overhead" : BODY[ft]}${ft > 6 ? ", so it's a big sea" : ft > 3 && !clash && !later && !blown ? ", so the sea's lively" : ""}.`); }
   if (F === 0) out.push(ft === 1 ? "There's no wind, so the sea's flat and calm." : "There's no wind.");
   else if (F != null) { const dir = off == null ? "" : onshore ? "onto the beach" : offshore ? "off the land" : "along the beach", link = onshore || offshore ? " and" : ",";
     let end = "";
     if (w === "against" || w === "soon") end = `${link.replace(",", "")} against the streams${s === w ? " too" : ""}` + (s === "against" ? "" : w === "soon" ? (s === "soon" ? "" : strong ? `, so the sea's rough${offshore ? " further out" : ""}, and will get rougher as they pick up` : `, so the sea will ${F > 3 ? "get choppier" : "turn choppy"} as they pick up`) : `, so the sea turns ${strong || ft > 6 ? "rough and choppy" : "choppy"}`);
-    else if (w === "with") end = `${link} the same way as the streams` + (clash || later ? "" : strong ? `. That helps, but there's enough of it to make the sea rough${offshore ? " further out" : ""}` : messy ? `, but it makes the sea ${F > 3 ? "messy" : "a little messy"}` : s === "with" ? "" : `, so the sea's smoother${ft > 3 || F > 4 ? " than it would be" : ""}`);
     else if (clash) end = "";
     else if (rough) end = `, so the sea's ${later ? "already " : ""}rough`;
     else if (messy) end = `, which ${later ? "already " : ""}makes the sea ${F > 3 ? "messy" : "a little messy"}`;
-    else if (offshore && F >= 4) end = ft > 3 ? ", which tidies up the waves" : ", which flattens the sea by the beach, but it's " + (strong ? "rougher" : "choppier") + " further out";
-    else if (F >= 4) end = `, so the sea's ${later ? "already " : ""}${F === 4 ? "a little choppy" : "choppy"}`;
+    else if (offshore && F >= 4) end = w === "with" ? `, so the sea's ${strong ? "rougher" : "choppier"} further out` : ft > 3 ? ", which tidies up the waves" : ", which flattens the sea by the beach, but it's " + (strong ? "rougher" : "choppier") + " further out";
+    else if (F >= 4) end = `, so the sea's ${later ? "already " : ""}${ft > 5 ? "rough" : F === 4 && !(ft > 3) ? "a little choppy" : "choppy"}`;
     else if (F === 1 && ft === 1) end = ", so the sea's flat and calm";
-    else if (offshore && !s && ft != null && ft <= 3) end = ", so the sea's smooth by the beach";
+    else if (offshore && !s && !w && ft != null && ft <= 3) end = ", so the sea's smooth by the beach";
+    if (w === "with") end = `${link} the same way as the streams${end}`;
     out.push(`There's ${F === 1 ? "only light air" : F === 12 ? "hurricane-force wind" : (F <= 3 ? "just a " : "a ") + BFT_NAME[F]}${dir ? ", blowing " + dir + end : ""}.`); }
   return out;
 }
