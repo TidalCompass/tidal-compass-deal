@@ -3228,7 +3228,8 @@ function renderCoach() {
   if (!COACH_PREVIEW) { $("coachCard").className = "coming-soon"; $("coachCard").innerHTML = COMING_SOON; return; }
   $("coachCard").className = "coach-list";
   if (coachLink) { const slug = n => n.toLowerCase().replace(/&/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    const l = SAMPLE_COACHES.find(x => slug(x.name) === coachLink); if (l || coachesMore) coachLink = null;
+    const l = SAMPLE_COACHES.find(x => slug(x.name) === coachLink || x.slug === coachLink);   // slug = the link a coach was sent before their page was renamed
+    if (l || coachesMore) coachLink = null;
     if (l) { coachOpen = l.id; renderCoach(); return; } }
   if (coachOpen) { const c = SAMPLE_COACHES.find(x => x.id === coachOpen), km = coachKm(c);
     const back = backStrip("coachBack", coachAt ? coachPlace().replace(/^C/, coachAt.near ? "c" : "C") : "Coach Finder"), away = coachAt?.near ? ` · ${kmText(km)} away` : "";
