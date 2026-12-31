@@ -128,6 +128,10 @@ final class RiskAwarenessTests: XCTestCase {
             (.swim, ["windKmh": 20 * 1.852, "windFromDeg": 90, "waveMaxM": 1.2, "wavePeriodS": 6, "waterC": 11, "isDay": 1],
              ["Waves up to 4ft: a risk of being knocked over, hard getting in and out; a rough sea to swim in", "Onshore wind, F5: rough and choppy, with waves breaking over your face"],
              ["Cold water, 11°C: without a wetsuit, cold water shock hits in the first minute, and arms and legs can weaken within 10 minutes (depending on the individual)"]),
+            // Along the beach the wind makes the sea choppy, not rough (William, 31 Dec 2026).
+            (.swim, ["windKmh": 20 * 1.852, "windFromDeg": 180, "waveMaxM": 0.2, "isDay": 1],
+             ["Cross-shore wind, F5: choppy, with waves breaking over your face"],
+             ["Waves up to 1ft: ankle-high at most"]),
             (.swim, ["windKmh": 5 * 1.852, "windFromDeg": 270, "waveMaxM": 0.2, "wavePeriodS": 4, "waterC": 16, "isDay": 1],
              [],
              ["Waves up to 1ft: ankle-high at most"]),

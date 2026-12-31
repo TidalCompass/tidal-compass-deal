@@ -2268,7 +2268,7 @@ function planAt(a, T) {
     // Onshore or cross-shore: F4 an i, F5+ a warning. Offshore: F5-F6 an i, F7+ a warning. F3 and below: nothing.
     const F = bft(hr.k), Rel = rel[0].toUpperCase() + rel.slice(1);
     if (rel === "offshore") { if (F >= 7) add(1, `Strong offshore wind, F${F}: flat by the beach, rough further out`); else if (F >= 5) add(0, `Offshore wind, F${F}: flat by the beach, rougher further out`, "i"); }
-    else if (F >= 5) add(1, `${Rel} wind, F${F}: rough and choppy, with waves breaking over your face`);
+    else if (F >= 5) add(1, `${Rel} wind, F${F}: ${rel === "onshore" ? "rough and choppy" : "choppy"}, with waves breaking over your face`);
     else if (F === 4) add(0, `${Rel} wind, F${F}: choppy`, "i");
     if (x != null && x >= 1.2) add(band(x, 1.5, 2.2) || 1, `Waves up to ${metres(x)}: a rough sea to swim in`);   // out in the water; getting in and out is rated above
     // Streams for swimming (William, 24 Dec 2026): only an i, never a warning, once the stream is strong enough to pull you along
