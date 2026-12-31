@@ -21,7 +21,7 @@ jobs:
   # 428 beaches (24 Dec 2026), so the work is split across 20 jobs (about 22 beaches, 20 minutes each) running side by side, each building every 8th beach.
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75   # most jobs take 32-37 min; at 45 two were stopped on 31 Dec and 48 beaches kept old waves
     strategy:
       fail-fast: false
       max-parallel: 10   # leave GitHub's free runners for the web app's Pages publishing (20 jobs ≈ 2 rounds, ~40 min)
