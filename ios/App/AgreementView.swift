@@ -6,7 +6,8 @@ import SwiftUI
 /// wording comes from the "Arrange US and Canada insurance cover" thread's guide, agreed by William and a solicitor.
 /// Age checks for US states that require them would sit here too (Apple's Declared Age Range), once the solicitor says which.
 enum Legal {
-    static let version = 1
+    /// 2 = the paid launch terms (legal pages thread, 30 Dec 2026): everyone agrees again.
+    static let version = 2
     /// Placeholder addresses until the documents are published (they must be live before App Review).
     static let terms = URL(string: "https://tidalcompass.github.io/tidal-compass-deal/terms.html")!
     static let privacy = URL(string: "https://tidalcompass.github.io/tidal-compass-deal/privacy.html")!
@@ -35,7 +36,7 @@ struct AgreementView: View {
                 Text("**You make your own decisions.** Always look at the sea yourself, and check local signs, flags and official warnings. You are responsible for your own safety and for anyone in your care.")
                 Text("The app describes conditions. It never recommends doing something or not doing it, and it isn't for navigation.")
                 Text("In an emergency, \(emergency).")
-                Text("By tapping **I agree**, you agree to the [Terms of use](\(Legal.terms.absoluteString)). The [Privacy policy](\(Legal.privacy.absoluteString)) explains how we use your information. The test version is for people aged 18 or over.")
+                Text("By tapping **I agree**, you agree to the [Terms of use](\(Legal.terms.absoluteString)). The [Privacy policy](\(Legal.privacy.absoluteString)) explains how we use your information. If you're under 18, ask a parent or guardian to read this and agree for you.")
             }
             .padding().padding(.top, 40)
         }

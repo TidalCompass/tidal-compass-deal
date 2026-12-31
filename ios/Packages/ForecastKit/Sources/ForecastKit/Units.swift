@@ -82,7 +82,7 @@ public enum Access {
 
     /// The subscription barrier. OFF for the beta: all 5 days are open to everyone (William, 27 Dec 2026: "for now make the
     /// 5-day forecast available, then when we're live we'll put up the payment barrier"). Set true for the App Store launch.
-    nonisolated(unsafe) public static var paywallOn = false
+    nonisolated(unsafe) public static var paywallOn = true   // ON for the App Store launch (William, 30 Dec 2026: paid from day one)
 
     public static func canView(_ date: Date, now: Date = Date(), subscribed: Bool) -> Bool {
         if subscribed || !paywallOn { return true }
