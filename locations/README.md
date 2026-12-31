@@ -17,6 +17,8 @@ people do 8 and 9. Progress: https://tidalcompass.github.io/tidal-compass-deal/l
 
 Pass marks are a first draft for William to agree. All tide work uses the last 28 days with the weather taken out, so the times are calm-weather times;
 wind can move slack water by up to an hour. The model cell is offshore: close in, the stream can turn earlier.
+The cell must also be in front of the beach: the nearest one can be on the other side of a spit or headland (Fortuneswell's was in Portland Harbour,
+not off Chesil, until 31 Dec 2026). If it isn't, give the beach a `stream_at` point in queue.json and use that cell.
 
 ## Files
 - `queue.json`: the beaches, in order. Change the order or add one here.
