@@ -155,9 +155,10 @@ public extension Forecast {
             if rel == "offshore" {
                 if F >= 7 { add(1, "Strong offshore wind, F\(F): flat by the beach, rough further out") }
                 else if F >= 5 { i("Offshore wind, F\(F): flat by the beach, rougher further out") }
+                else if F == 4 { i("Offshore wind, F4: flat by the beach, choppier further out") }
             } else if F >= 5 { add(1, "\(Rel) wind, F\(F): \(rel == "onshore" ? "rough and choppy" : "choppy"), with waves breaking over your face") }
             else if F == 4 { i("\(Rel) wind, F\(F): choppy") }
-            if let x, x >= 1.2 { add(x < 1.5 ? 1 : x < 2.2 ? 1 : 2, "Waves up to \(Units.waves(x)): a rough sea to swim in") }
+            if let x, x >= 1.2, seaRough(h, st, stg, at: date) { add(x < 1.5 ? 1 : x < 2.2 ? 1 : 2, "Waves up to \(Units.waves(x)): a rough sea to swim in") }
             if running, let S { i("\(cap(S)): it will carry you along the beach") }
         case .sup:
             if rel == "offshore" {
@@ -451,6 +452,39 @@ public extension Forecast {
         return out
     }
 
+    /// What seaWords needs, for one hour (web seaInputs).
+    private func seaInputs(_ h: HourlyConditions, _ st: StreamState?, _ g: StreamStage?, at date: Date)
+        -> (F: Int?, kn: Double, off: Double?, ft: Int?, p: Int?, power: Bool, w: Meets?, s: Meets?) {
+        let along = { (d: Double) -> Double in cos((d - (self.facesDeg - 90)) * .pi / 180) }
+        let hits = st != nil ? collisions(h, st) : [], run = st.map { g != .slack && $0.strength >= 0.4 } ?? false
+        // "soon": the stream is picking up and will be running by the middle of this run.
+        var soon = false
+        if let st, g == .speedingUp, !run, let a = streamStart(at: date) {
+            soon = (stream(at: a.addingTimeInterval(st.slackAt.timeIntervalSince(a) / 2))?.strength ?? 0) >= 0.4
+        }
+        func meet(_ k: String, _ push: Double) -> Meets? {
+            guard let st, g != .slack else { return nil }
+            if hits.contains(where: { $0.0 == k && $0.1 == "stream" }) { return .against }
+            let p = push * (st.towardsLeft ? -1 : 1)
+            return p < 0 ? (run ? .against : soon ? .soon : nil) : p > 0 && run ? .with : nil
+        }
+        let kn = (h.windKmh ?? 0) / 1.852, wx = h.windFromDeg.map { along($0) * kn } ?? 0
+        let sx = (h.waveMaxM ?? 0) >= 0.6 ? h.waveFromDeg.map(along) ?? 0 : 0
+        let F = h.windKmh.map { Units.beaufort(fromKmh: $0) }, off = h.windKmh != nil ? h.windFromDeg.map { windOff($0) } : nil
+        let ft = h.waveMaxM.map(Self.waveFt), p = h.wavePeriodS.map { Int($0.rounded()) }
+        let w = meet("wind", abs(wx) >= 8 ? wx : 0), s = meet("swell", abs(sx) > 0.25 ? sx : 0)
+        return (F: F, kn: kn, off: off, ft: ft, p: p, power: (h.wavePeriodS ?? 0) >= 12 && (h.waveMaxM ?? 0) >= 0.5, w: w, s: s)
+    }
+
+    /// Is the sea rough now? Only William's four causes (31 Dec 2026), with the same limits as seaWords (web seaRough): short period swell,
+    /// onshore wind, wind or swell against the streams.
+    private func seaRough(_ h: HourlyConditions, _ st: StreamState?, _ g: StreamStage?, at date: Date) -> Bool {
+        let v = seaInputs(h, st, g, at: date), F = v.F ?? 0, ft = v.ft ?? 0
+        if let p = v.p, p <= 9, ft >= 6 { return true }
+        if v.s == .against && ft >= 4 { return true }
+        return F >= 5 && (v.w == .against || (v.off ?? 180) <= 50)
+    }
+
     /// One template for every beach and hour (web seaOverview; William, 30 Dec 2026): a bold headline on the tide (nil without tide
     /// data), then streams, swell in body heights, wind strength in Beaufort words and wind direction, with how they work together to
     /// make the sea what it is woven in. Nil without anything to say.
@@ -474,26 +508,8 @@ public extension Forecast {
             }
         }
         if let h {
-            let along = { (d: Double) -> Double in cos((d - (self.facesDeg - 90)) * .pi / 180) }
-            let hits = st != nil ? collisions(h, st) : [], run = st.map { g != .slack && $0.strength >= 0.4 } ?? false
-            // "soon": the stream is picking up and will be running by the middle of this run.
-            var soon = false
-            if let st, g == .speedingUp, !run, let a = streamStart(at: date) {
-                soon = (stream(at: a.addingTimeInterval(st.slackAt.timeIntervalSince(a) / 2))?.strength ?? 0) >= 0.4
-            }
-            func meet(_ k: String, _ push: Double) -> Meets? {
-                guard let st, g != .slack else { return nil }
-                if hits.contains(where: { $0.0 == k && $0.1 == "stream" }) { return .against }
-                let p = push * (st.towardsLeft ? -1 : 1)
-                return p < 0 ? (run ? .against : soon ? .soon : nil) : p > 0 && run ? .with : nil
-            }
-            let kn = (h.windKmh ?? 0) / 1.852, wx = h.windFromDeg.map { along($0) * kn } ?? 0
-            let sx = (h.waveMaxM ?? 0) >= 0.6 ? h.waveFromDeg.map(along) ?? 0 : 0
-            let F = h.windKmh.map { Units.beaufort(fromKmh: $0) }, off = h.windKmh != nil ? h.windFromDeg.map { windOff($0) } : nil
-            let ft = h.waveMaxM.map(Self.waveFt), p = h.wavePeriodS.map { Int($0.rounded()) }
-            let w = meet("wind", abs(wx) >= 8 ? wx : 0), s = meet("swell", abs(sx) > 0.25 ? sx : 0)
-            out += Self.seaWords(F: F, kn: kn, off: off, ft: ft, p: p, power: (h.wavePeriodS ?? 0) >= 12 && (h.waveMaxM ?? 0) >= 0.5,
-                                 w: w, s: s)
+            let v = seaInputs(h, st, g, at: date)
+            out += Self.seaWords(F: v.F, kn: v.kn, off: v.off, ft: v.ft, p: v.p, power: v.power, w: v.w, s: v.s)
         }
         if tide == nil && out.isEmpty { return nil }
         let text: String = out.joined(separator: " ")

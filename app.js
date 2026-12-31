@@ -2265,12 +2265,13 @@ function planAt(a, T) {
     // In the water the wind barely moves you (the stream does); it changes the sea state.
     // Offshore wind keeps the water by the beach flat (William): easier for swimming; only a very strong one is a note of caution.
     // Wind for swimming (William, 24 Dec 2026): the same on every beach, by Beaufort force of the average wind (gusts not used here).
-    // Onshore or cross-shore: F4 an i, F5+ a warning. Offshore: F5-F6 an i, F7+ a warning. F3 and below: nothing.
+    // Onshore or cross-shore: F4 an i, F5+ a warning. Offshore: F4-F6 an i (F4 since 31 Dec 2026), F7+ a warning.
+    // F3 and below: nothing. Never mention inflatables here: swimmers have nothing to do with them (William, 31 Dec 2026).
     const F = bft(hr.k), Rel = rel[0].toUpperCase() + rel.slice(1);
-    if (rel === "offshore") { if (F >= 7) add(1, `Strong offshore wind, F${F}: flat by the beach, rough further out`); else if (F >= 5) add(0, `Offshore wind, F${F}: flat by the beach, rougher further out`, "i"); }
+    if (rel === "offshore") { if (F >= 7) add(1, `Strong offshore wind, F${F}: flat by the beach, rough further out`); else if (F >= 5) add(0, `Offshore wind, F${F}: flat by the beach, rougher further out`, "i"); else if (F === 4) add(0, `Offshore wind, F4: flat by the beach, choppier further out`, "i"); }
     else if (F >= 5) add(1, `${Rel} wind, F${F}: ${rel === "onshore" ? "rough and choppy" : "choppy"}, with waves breaking over your face`);
     else if (F === 4) add(0, `${Rel} wind, F${F}: choppy`, "i");
-    if (x != null && x >= 1.2) add(band(x, 1.5, 2.2) || 1, `Waves up to ${metres(x)}: a rough sea to swim in`);   // out in the water; getting in and out is rated above
+    if (x != null && x >= 1.2 && seaRough(seaInputs(hr, st, stg, T))) add(band(x, 1.5, 2.2) || 1, `Waves up to ${metres(x)}: a rough sea to swim in`);   // out in the water, only from the four causes of a rough sea (William, 31 Dec 2026); getting in and out is rated above
     // Streams for swimming (William, 24 Dec 2026): only an i, never a warning, once the stream is strong enough to pull you along
     // (about 0.5 knots, 0.93km/h); a warning only at a tide race, overfalls or whirlpools (none of the swimming beaches yet).
     if (S && stg !== 0 && sk >= 0.93) add(0, `${S[0].toUpperCase() + S.slice(1)}: it will carry you along the beach`, "i");
@@ -2532,21 +2533,28 @@ function seaWords({ F, kn, off, ft, p, power, w, s }) {
       : `${W} is blowing${dir}.`); }
   return out;
 }
+// What seaWords needs, for one hour.
+function seaInputs(hr, st, g, T) {
+  const along = d => Math.cos((d - ROT) * Math.PI / 180), F = hr.k != null ? bft(hr.k) : null, hits = st ? collisions(hr, st) : [];
+  // How each one meets the streams, by the rulebook: a running stream (S3) with 8kn of wind along the beach (X1) or largest waves of
+  // 0.6m (X2), or a collision (X3). "soon": the stream is picking up and will be running by the middle of this run.
+  const run = st && g !== 0 && st.v >= 0.4, soon = st && g === 1 && !run && (streamAt((streamStart(st, T) + st.turn) / 2)?.v ?? 0) >= 0.4;
+  const meet = (k, push) => { if (!st || g === 0) return null; if (hits.some(h => h[0] === k && h[1] === "stream")) return "against";
+    const p = push * (st.north ? -1 : 1); return p < 0 ? (run ? "against" : soon ? "soon" : null) : p > 0 && run ? "with" : null; };
+  const wx = hr.k != null && hr.from != null ? along(hr.from) * hr.k : 0, sx = hr.d != null && hr.x >= 0.6 ? along(hr.d) : 0;
+  return { F, kn: hr.k, off: F != null && hr.from != null ? Math.abs(((hr.from - BEACH_FACES + 540) % 360) - 180) : null, ft: hr.x != null ? waveFt(hr.x) : null,
+    p: hr.p != null ? Math.round(hr.p) : null, power: hr.p != null && hr.p >= 12 && hr.x >= 0.5, w: meet("wind", Math.abs(wx) >= 8 ? wx : 0), s: meet("swell", Math.abs(sx) > 0.25 ? sx : 0) };
+}
+// Is the sea rough now? Only William's four causes (31 Dec 2026), with the same limits as seaWords: short period swell, onshore wind, wind or
+// swell against the streams.
+const seaRough = ({ F, off, ft, p, w, s }) => (p != null && p <= 9 && ft >= 6) || (s === "against" && ft >= 4) || (F >= 5 && (w === "against" || (off != null && off <= 50)));
 function seaOverview(T) {
   const hr = hourAt(T), st = BEACH.streams ? streamAt(T) : null, td = tideAt(T), g = st ? streamStage(st, T) : null, out = [];
   const tide = !td ? "" : !BEACH.bigTide ? "There's hardly any tide here" : td.next.t - T < 40 * 60000 ? `The tide's nearly ${td.rising ? "in" : "out"}` : `The tide's ${td.rising ? "coming in" : "going out"}`;
   // Hidden danger: the streams around max speed on strong springs, from about half a knot (the speed itself is never shown).
   const fast = g === 2 && coefOf(T) > 85 && sKmh(st) >= 0.93;
   if (st) out.push(g === 0 ? "It's slack water, with hardly any stream." : `The streams are flowing ${sDir(st.north)} ${g === 1 ? "and picking up" : g === 2 ? "at max speed" : "and slowing down"}${fast ? " on strong springs" : ""}.`);
-  if (hr) { const along = d => Math.cos((d - ROT) * Math.PI / 180), F = hr.k != null ? bft(hr.k) : null, hits = st ? collisions(hr, st) : [];
-    // How each one meets the streams, by the rulebook: a running stream (S3) with 8kn of wind along the beach (X1) or largest waves of
-    // 0.6m (X2), or a collision (X3). "soon": the stream is picking up and will be running by the middle of this run.
-    const run = st && g !== 0 && st.v >= 0.4, soon = st && g === 1 && !run && (streamAt((streamStart(st, T) + st.turn) / 2)?.v ?? 0) >= 0.4;
-    const meet = (k, push) => { if (!st || g === 0) return null; if (hits.some(h => h[0] === k && h[1] === "stream")) return "against";
-      const p = push * (st.north ? -1 : 1); return p < 0 ? (run ? "against" : soon ? "soon" : null) : p > 0 && run ? "with" : null; };
-    const wx = hr.k != null && hr.from != null ? along(hr.from) * hr.k : 0, sx = hr.d != null && hr.x >= 0.6 ? along(hr.d) : 0;
-    out.push(...seaWords({ F, kn: hr.k, off: F != null && hr.from != null ? Math.abs(((hr.from - BEACH_FACES + 540) % 360) - 180) : null, ft: hr.x != null ? waveFt(hr.x) : null,
-      p: hr.p != null ? Math.round(hr.p) : null, power: hr.p != null && hr.p >= 12 && hr.x >= 0.5, w: meet("wind", Math.abs(wx) >= 8 ? wx : 0), s: meet("swell", Math.abs(sx) > 0.25 ? sx : 0) })); }
+  if (hr) out.push(...seaWords(seaInputs(hr, st, g, T)));
   return (tide ? `<p class="big">${tide}</p>` : "") + (out.length ? `<p>${out.join(" ")}</p>` : "");
 }
 function renderPlan(T) {
