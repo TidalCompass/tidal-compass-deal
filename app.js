@@ -3520,11 +3520,17 @@ function findLocate() {
   if (at?.length === 2 && at.every(isFinite)) return done(at);   // tests, as in floodStart
   if (!navigator.geolocation) return done(null, "none");
   navigator.geolocation.getCurrentPosition(p => done([p.coords.latitude, p.coords.longitude]), e => done(null, e.code === 1 ? "denied" : "none"), { maximumAge: 60000, timeout: 15000 }); }
+// Searching: hyphens, full stops and either kind of apostrophe don't matter ("robin hoods bay", "weston super mare").
+// beaches/also.json: other well-known names for a beach in the list (Fistral for Newquay). Only for searching; the list keeps its own names.
+const seek = s => plain(s).replace(/['\u2018\u2019.]/g, "").replace(/-/g, " ");
+let alsoNames = {}, alsoAsked = false;
+const alsoLoad = () => { if (alsoAsked) return; alsoAsked = true; fetch("beaches/also.json" + (document.querySelector('script[src*="app.js"]')?.src.match(/\?.*/)?.[0] ?? "")).then(r => (r.ok ? r.json() : Promise.reject()))
+  .then(j => { alsoNames = j; if (!$("finder").hidden && $("finderInput").value.trim()) listBeaches(); }).catch(() => { alsoAsked = false; }); };
 function listBeaches() {
   const q = plain($("finderInput").value.trim()), by = k => LIST.all.find(b => b.key === k), rows = l => l.map(b => beachRow(b)).join("");
   let title = "Find a beach", html = "", note = "", back = !q && find.v;
-  if (q) { const hits = LIST.all.filter(b => plain(`${b.label} ${b.place ?? ""} ${b.key} ${whereIs(b).country}`).includes(q));
-    html = rows(hits); note = hits.length ? "" : "That beach isn't in the app yet. More beaches are coming once they're checked."; }
+  if (q) { const s = seek(q), other = b => (alsoNames[b.key] ?? []).find(n => seek(n).includes(s)), named = b => seek(`${b.label} ${b.place ?? ""} ${b.key} ${whereIs(b).country}`).includes(s);
+    const hits = LIST.all.filter(b => named(b) || other(b)); html = hits.map(b => beachRow(b, named(b) ? undefined : esc(other(b)))).join("");   /* found by another name: say which */ note = hits.length ? "" : "That beach isn't in the app yet. More beaches are coming once they're checked."; }
   else if (!find.v) { const n = keep.get("tc-fav").filter(by).length, here = by(BEACH.key) ?? BEACH;
     html = beachRow(here) + menuRow('data-find="map"', "Map of beaches", "", "map") + menuRow('data-find="fav"', "Favourites", n || "", "fav") + menuRow('data-find="near"', "Closest beaches", "", "near")
       + menuRow('data-find="recent"', "Recent beaches", "", "recent") + menuRow('data-find="place"', "Country or region", "", "place"); }
@@ -3576,7 +3582,7 @@ $("scene").setAttribute("aria-label", "Sea at " + BEACH.place); document.title =
 // If nothing has arrived after a minute, say so instead of leaving "loading" on screen.
 const loadFail = msg => { if (D) return; $("status").classList.add("fail"); $("statusText").textContent = msg; $("status").hidden = false; };
 setTimeout(() => loadFail("The forecast hasn't arrived. Check your signal and open the app again."), 60000);
-$("searchBtn").addEventListener("click", () => { $("finderInput").value = ""; $("finder").hidden = false; findGo({ v: null }); });   // no keyboard until the search box is tapped: it would cover the menu
+$("searchBtn").addEventListener("click", () => { alsoLoad(); $("finderInput").value = ""; $("finder").hidden = false; findGo({ v: null }); });   // no keyboard until the search box is tapped: it would cover the menu
 $("finderInput").addEventListener("input", () => { listBeaches(); if (find.v === "map" && !$("finderInput").value.trim() && $("finderMap").hidden) beachMap.open(find.from); });
 LIST.ready.then(() => { if (!$("finder").hidden) listBeaches(); });
 $("finderClose").addEventListener("click", () => { $("finder").hidden = true; });

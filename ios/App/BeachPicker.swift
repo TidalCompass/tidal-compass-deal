@@ -20,13 +20,13 @@ struct BeachPicker: View {
         NavigationStack(path: $path) {
             screen("Find a beach") {
                 searchBox
-                let q = Self.plain(query.trimmingCharacters(in: .whitespaces))
+                let q = Self.seek(query.trimmingCharacters(in: .whitespaces))
                 if !q.isEmpty {
                     let shown = NearestBeach.list
                     // A beach in a country that is off appears only when its whole name is typed (William's Llançà).
-                    let hidden = NearestBeach.all.filter { b in Self.plain(b.name) == q && !shown.contains { $0.key == b.key } }
-                    let hits = shown.filter { Self.plain("\($0.label) \($0.key) \(Self.whereIs($0).country)").contains(q) } + hidden
-                    ForEach(hits) { row($0) }
+                    let hidden = NearestBeach.all.filter { b in Self.seek(b.name) == q && !shown.contains { $0.key == b.key } }
+                    let hits = shown.filter { Self.named($0, q) || Self.other($0, q) != nil } + hidden
+                    ForEach(hits) { row($0, note: Self.named($0, q) ? nil : Self.other($0, q)) }   // found by another name: say which
                     if hits.isEmpty { note("That beach isn't in the app yet. More beaches are coming once they're checked.") }
                 } else {
                     if let here = NearestBeach.all.first(where: { $0.key == current }) { row(here) }
@@ -179,6 +179,15 @@ struct BeachPicker: View {
         return (last == "ES" ? "Spain" : last, region)
     }
     static func plain(_ s: String) -> String { s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased() }
+    /// Searching (web seek): hyphens, full stops and either kind of apostrophe don't matter.
+    static func seek(_ s: String) -> String {
+        plain(s).filter { !"'\u{2018}\u{2019}.".contains($0) }.replacingOccurrences(of: "-", with: " ")
+    }
+    /// Other well-known names for a beach in the list, only for searching (web beaches/also.json, bundled with the web app).
+    static let also: [String: [String]] = (try? Data(contentsOf: SceneWebView.webRoot.appendingPathComponent("beaches/also.json")))
+        .flatMap { try? JSONDecoder().decode([String: [String]].self, from: $0) } ?? [:]
+    static func named(_ b: BeachListing, _ q: String) -> Bool { seek("\(b.label) \(b.key) \(whereIs(b).country)").contains(q) }
+    static func other(_ b: BeachListing, _ q: String) -> String? { also[b.key]?.first { seek($0).contains(q) } }
     static func count(_ n: Int) -> String { "\(n) " + (n == 1 ? "beach" : "beaches") }
 }
 

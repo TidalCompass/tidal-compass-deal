@@ -5,6 +5,7 @@ Each beach added since 24 December 2026 is one small file here, `<key>.js`, whic
 `list.js` is every beach in the app, clockwise round each island (key, label, position), for the finder and the nearest beach.
 The finder's Country or region lists come from the label: last part = country, the part before it = region. A new Scottish, Welsh or Northern Irish county must be added to `NATIONS` in app.js, or it shows under England.
 The first 17 beaches are still in `app.js`.
+`also.json` is other well-known names for beaches in the list, used only by the search (web and iPhone app). A name goes under the nearest beach in the list, within about 2.5km; the places in Great Britain were checked against OS Open Names.
 `map.js` (and `map-na.js` for the hidden US and Canada) is the land and town names for the finder's Map of beaches, built by `locations/finder-map/build.py`. The dots come from `list.js`, so a new beach appears by itself.
 
 What an entry holds, beyond the fields explained in `app.js`:
