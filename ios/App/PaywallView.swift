@@ -40,8 +40,9 @@ struct PaywallView: View {
                         Text("Premium isn't available right now. Please try again later.").foregroundStyle(.secondary)
                     } else {
                         VStack(spacing: 10) {
-                            if let y = yearly { planCard(y, title: "Annual", per: "a year", note: saving(y)) }
-                            if let m = monthly { planCard(m, title: "Monthly", per: "a month", note: nil) }
+                            // Annual first, ticked and marked Best value: it carries people through the winter (William, 31 Dec 2026).
+                            if let y = yearly { planCard(y, title: "Annual", per: "a year", note: saving(y), badge: "Best value") }
+                            if let m = monthly { planCard(m, title: "Monthly", per: "a month", note: nil, badge: nil) }
                         }
                         if let p = chosen {
                             // The button must make clear that tapping it means paying (UK rules): the amount sits in the button.
@@ -97,13 +98,19 @@ struct PaywallView: View {
         return "Save \(save.formatted(y.priceFormatStyle)) (\(pct)%) · about \((y.price / 12).formatted(y.priceFormatStyle)) a month"
     }
 
-    private func planCard(_ p: Product, title: String, per: String, note: String?) -> some View {
+    private func planCard(_ p: Product, title: String, per: String, note: String?, badge: String?) -> some View {
         let on = chosen?.id == p.id
         return Button { pick = p.id } label: {
             HStack(alignment: .center, spacing: 12) {
                 Image(systemName: on ? "largecircle.fill.circle" : "circle").font(.title2)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).bold()
+                    HStack(spacing: 8) {
+                        Text(title).bold()
+                        if let badge {
+                            Text(badge).font(.caption.bold()).padding(.horizontal, 8).padding(.vertical, 3)
+                                .background(Theme.navy, in: Capsule()).foregroundStyle(Theme.tideSchoolYellow)
+                        }
+                    }
                     if let note { Text(note).font(.footnote) }
                 }
                 Spacer()
