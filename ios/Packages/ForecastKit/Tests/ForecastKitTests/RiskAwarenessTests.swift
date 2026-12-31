@@ -56,7 +56,7 @@ final class RiskAwarenessTests: XCTestCase {
     }
 
     func testActivitiesAndSurf() throws {
-        XCTAssertEqual(try beach([]).activities, [.swim, .sup, .kayak, .sail, .dive, .walk, .fish, .surf])
+        XCTAssertEqual(try beach([]).activities, [.swim, .sup, .kayak, .sail, .dive, .walk, .fish])
         let p = try beach([], extra: ["acts": ["dive"], "notSurf": "Portland Bill is not a recognised surf beach."])
         XCTAssertEqual(p.activities, [.dive, .walk, .fish])
         XCTAssertEqual(p.surfLine, "Portland Bill is not a recognised surf beach.")

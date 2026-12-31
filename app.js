@@ -2216,9 +2216,9 @@ const WALK = new URLSearchParams(location.search).get("walk") !== "0";
 // Fishing (William, 20 Dec): LIVE for all (rulebook "Fishing"); ?fish=0 hides it.
 const FISH = new URLSearchParams(location.search).get("fish") !== "0";
 // No Boating (William, 24 Dec 2026): the app is for activities that launch from the beach.
-const ACTS_ALL = { swim: "Swimming", sup: "Paddleboarding", kayak: "Kayaking", sail: "Dinghy sailing", dive: "Diving", kite: "Kitesurfing", ...(WALK ? { walk: "Walking" } : {}), ...(FISH ? { fish: "Fishing" } : {}), surf: "Surfing" };
+const ACTS_ALL = { swim: "Swimming", sup: "Paddleboarding", kayak: "Kayaking", sail: "Dinghy sailing", dive: "Diving", kite: "Kitesurfing", ...(WALK ? { walk: "Walking" } : {}), ...(FISH ? { fish: "Fishing" } : {}) };   // no Surfing tab (William, 31 Dec 2026: "surfers can see for themselves what the conditions risk is and that's their decision")
 // A beach can list only the activities it's used for (BEACH.acts), in that order; otherwise all of them.
-const ACTS = BEACH.acts ? Object.fromEntries([...BEACH.acts, ...(WALK ? ["walk"] : []), ...(FISH ? ["fish"] : [])].map(k => [k, ACTS_ALL[k]])) : ACTS_ALL;   // Surfing last: it only works at some beaches
+const ACTS = BEACH.acts ? Object.fromEntries([...BEACH.acts.filter(k => ACTS_ALL[k]), ...(WALK ? ["walk"] : []), ...(FISH ? ["fish"] : [])].map(k => [k, ACTS_ALL[k]])) : ACTS_ALL;   // Surfing last: it only works at some beaches
 // Every beach lists kitesurfing, but we don't hold each council's rules, so the card says they exist.
 const KITE_NOTE = `<p class="disc">Some beaches have kitesurfing zones, seasonal limits or bans. This app doesn't show them.</p>`;
 const VERDICT = ["Easier", "Moderate", "Challenging"];   // describes the conditions, never a go / no-go (William's rule)
@@ -3053,7 +3053,7 @@ const COACH_PREVIEW = TAB_OPEN.coaches || tabPreview("coaches");   // false = "C
 const COMING_SOON = `<p>COMING SOON</p>`;
 // Kitesurfing is in Risk Awareness too since 26 Dec 2026; added again here for beaches with their own short list (Portland Bill).
 // No Walking or Fishing here (William, 24 Dec 2026: "you don't typically get coaches for these"); they stay in Kit Store and Risk Awareness.
-const COACH_ACTS = Object.fromEntries([...Object.entries(ACTS).filter(([k]) => k !== "walk" && k !== "fish"), ["kite", "Kitesurfing"]]);
+const COACH_ACTS = Object.fromEntries([...Object.entries(ACTS).filter(([k]) => k !== "walk" && k !== "fish"), ["kite", "Kitesurfing"], ["surf", "Surfing"]]);   // coaches still teach surfing
 // ?coach=<name-in-lower-case> opens that coach's profile, for the link in their email (same slug rule as ?brand=).
 let coachLink = TAB_OPEN.coaches ? new URLSearchParams(location.search).get("coach") : null;
 if (coachLink) document.head.insertAdjacentHTML("beforeend", `<meta name="robots" content="noindex">`);

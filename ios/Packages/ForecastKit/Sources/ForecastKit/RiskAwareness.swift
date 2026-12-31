@@ -55,9 +55,10 @@ public struct OptimumWindow: Sendable, Equatable {
 
 public extension Forecast {
     /// The activity tabs for this beach: its own list (Portland: Diving) plus Walking and Fishing, else all of them.
+    /// No Surfing tab (William, 31 Dec 2026: "surfers can see for themselves what the conditions risk is and that's their decision").
     var activities: [Activity] {
-        guard let a = acts else { return Activity.allCases }
-        var out = a.compactMap(Activity.init(rawValue:)).filter { $0 != .walk && $0 != .fish }
+        guard let a = acts else { return Activity.allCases.filter { $0 != .surf } }
+        var out = a.compactMap(Activity.init(rawValue:)).filter { $0 != .walk && $0 != .fish && $0 != .surf }
         out += [.walk, .fish]
         return out
     }
