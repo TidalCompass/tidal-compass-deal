@@ -40,7 +40,7 @@ struct BeachPicker: View {
             .navigationDestination(for: Page.self) { page in destination(page) }
         }
         .fullScreenCover(item: $map, onDismiss: { favs = Favourites.all }) { place in
-            BeachMap(current: current, place: place) { key in map = nil; Recent.add(current); pick(key); dismiss() }
+            BeachMapScreen(current: current, place: place) { key in map = nil; Recent.add(current); pick(key); dismiss() }
         }
         .tint(Theme.navy)
     }

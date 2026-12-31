@@ -12,7 +12,7 @@ struct MapPlace: Identifiable {
 /// "Map of beaches" (William, 31 Dec 2026): a dot for every beach with a forecast, for planning a trip. It is the web app's own map
 /// (app.js beachMap), drawn from the outline bundled in Web/beaches/map.js: no map service and no signal needed, and nothing
 /// about where someone looks leaves the phone. Only beaches in countries that are switched on are shown (NearestBeach.list).
-struct BeachMap: View {
+struct BeachMapScreen: View {
     @Environment(\.dismiss) private var dismiss
     let current: String
     let place: MapPlace
