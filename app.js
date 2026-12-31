@@ -3519,7 +3519,7 @@ function listBeaches() {
     else if (find.err) { html = '<li><button type="button" class="clear" data-again>Try again</button></li>';
       note = find.err === "denied" ? "Your phone isn't sharing its location with this app. On an iPhone, open Settings, Privacy & Security, Location Services, Safari Websites, and choose While Using the App." : "Your phone couldn't find its location. Try again, or choose a country or region instead."; }
     else note = "Finding the beaches closest to you…"; }
-  else if (find.v === "map") { title = "Map of beaches"; note = "Every dot is a beach with a forecast. Tap one to open it."; }
+  else if (find.v === "map") { title = "Map of beaches"; note = "Every dot is a beach forecast. Tap one for its name."; }
   else if (find.v === "place") { const all = LIST.all.map(b => ({ b, ...whereIs(b) })), count = l => l.length + (l.length === 1 ? " beach" : " beaches");
     if (!find.country) { title = "Country or region"; const has = [...new Set([...COUNTRIES, ...all.map(x => x.country)])].filter(c => all.some(x => x.country === c));
       html = has.map(c => menuRow(`data-country="${esc(c)}"`, c, count(all.filter(x => x.country === c)))).join(""); }
