@@ -24,7 +24,7 @@ struct PaywallView: View {
                     // Layout (William, 31 Dec 2026): big title, one bold line with the key benefit, the bullets with icons,
                     // a choice of monthly or annual (with the saving), one big Upgrade to Premium button.
                     Text("Upgrade to Premium").padding(.top, 40).font(.largeTitle.bold())
-                    Text("See exactly what the sea will be doing at your beach, every hour for the next 5 days.")
+                    Text("See what the sea is forecast to do at your beach, every hour for the next 5 days.")
                         .font(.title3.bold())
                     VStack(alignment: .leading, spacing: 10) {
                         Label("Step through every hour of the next 5 days", systemImage: "clock")
@@ -74,7 +74,7 @@ struct PaywallView: View {
             .foregroundStyle(Theme.navy)
             .tint(Theme.navy)
             .background(Theme.tideSchoolYellow.ignoresSafeArea())
-            .closeBox { dismiss() }
+            .closeBox(fill: Theme.tideSchoolYellow) { dismiss() }   // filled so content scrolling past never shows through
             .task { await store.loadProducts() }
             .manageSubscriptionsSheet(isPresented: $manage)
             .fullScreenCover(isPresented: $bought, onDismiss: { dismiss() }) { PremiumOnView() }
