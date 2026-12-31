@@ -2526,7 +2526,7 @@ function seaWords({ F, kn, off, ft, p, power, w, s }) {
     out.push(off == null ? `${W} is blowing.`
       : w === "against" ? `${A}${onshore || offshore ? "," : ""} against the streams${onshore || offshore ? "," : ""} makes the sea ${F >= 5 ? but : sea ? "choppier" : "choppy"}.`
       : w === "soon" && !(s === "soon" && F < 5) ? (onshore && F >= 5 && sea !== 2 ? `${A} makes the sea ${own}${s === "soon" ? "" : ", then rougher as the streams build against it"}.` : `${A} will make the sea ${sea === 2 ? "rougher" : F >= 5 ? "rough" : F > 3 || sea ? "choppier" : "choppy"}${s === "soon" ? "" : " as the streams build against it"}.`)
-      : looks ? `${A} makes the sea look calmer than it is.`
+      : looks ? `${A} makes the sea calm by the beach and choppier further out.`
       : own ? `${W}${dir} makes the sea ${own}.`
       : further ? `${A} makes the sea ${further}.`
       : w === "with" ? `${W} is blowing${dir} with the streams.`

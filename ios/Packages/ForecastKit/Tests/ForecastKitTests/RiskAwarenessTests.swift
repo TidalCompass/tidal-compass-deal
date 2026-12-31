@@ -101,8 +101,8 @@ final class RiskAwarenessTests: XCTestCase {
         // Big, long-period swell isn't rough, and never sounds calm.
         XCTAssertEqual(say(3, 9, 80, 8, 14), "The swell's overhead and powerful. A gentle breeze is blowing along the beach.")
         // Looks calm but is powerful.
-        XCTAssertEqual(say(4, 14, 150, 2, 15), "The swell's knee-high and powerful. A moderate breeze off the land makes the sea look calmer than it is.")
-        XCTAssertFalse(say(3, 9, 150, 2, 6).contains("calmer"))
+        XCTAssertEqual(say(4, 14, 150, 2, 15), "The swell's knee-high and powerful. A moderate breeze off the land makes the sea calm by the beach and choppier further out.")
+        XCTAssertFalse(say(3, 9, 150, 2, 6).contains("calm"))
     }
 
     /// The body words always go with the Swell badge's largest figure.
