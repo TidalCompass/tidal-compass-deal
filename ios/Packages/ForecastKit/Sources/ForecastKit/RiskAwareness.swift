@@ -442,7 +442,7 @@ public extension Forecast {
         } else if w == .soon && !(s == .soon && F < 5) {
             out.append(onshore && F >= 5 && sea != 2 ? "\(A) makes the sea \(own)" + (s == .soon ? "." : ", then rougher as the streams build against it.")
                 : "\(A) will make the sea \(sea == 2 ? "rougher" : F >= 5 ? "rough" : F > 3 || sea > 0 ? "choppier" : "choppy")" + (s == .soon ? "." : " as the streams build against it."))
-        } else if looks { out.append("\(A) makes the sea look calmer than it is.") }
+        } else if looks { out.append("\(A) makes the sea calm by the beach and choppier further out.") }
         else if !own.isEmpty { out.append("\(W)\(dir) makes the sea \(own).") }
         else if !further.isEmpty { out.append("\(A) makes the sea \(further).") }
         else if w == .with { out.append("\(W) is blowing\(dir) with the streams.") }
