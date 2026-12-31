@@ -67,6 +67,25 @@ button { font: inherit; color: inherit; }
 .star.on svg { fill: var(--fav); stroke: var(--fav); }
 .results .clear { justify-content: center; background: none; text-decoration: underline; }
 .results button:focus-visible, #finderBack:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+/* Map of beaches: fills the card between the search box and Close */
+#finder.map .sheet-card { height: 88vh; height: 88dvh; display: flex; flex-direction: column; }
+#finder.map .sheet-card > * { flex: none; }
+#finder.map #finderList, #finder.map #finderClose { display: none; }   /* the X closes it; the space goes to the map */
+#finder.map .x-close { align-self: flex-end; margin-bottom: -32px; }
+#finderMap { position: relative; border-radius: 14px; overflow: hidden; background: #2EA9BC; border: 1.5px solid #20243F33; margin-bottom: 10px; }
+#finder.map #finderMap { flex: 1 1 0; min-height: 220px; }
+#finderMap[hidden], #mapPick[hidden], #mapWait[hidden] { display: none; }
+#mapCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#mapWait { position: absolute; inset: 40% 20px auto; margin: 0; text-align: center; font-weight: 600; pointer-events: none; }
+.map-zoom { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 6px; }
+.map-zoom button { width: 44px; height: 44px; padding: 10px; border: 1.5px solid #20243F33; border-radius: 12px; background: #FFFFFFE6; cursor: pointer; }
+.map-zoom button:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.map-zoom svg { width: 21px; height: 21px; display: block; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+#mapPick { position: absolute; left: 8px; right: 8px; bottom: 24px; margin: 0; }
+#mapPick .beach-row { background: #fff; margin: 0; box-shadow: 0 3px 14px #20243F59; }
+#mapPick small { font-size: 14px; font-weight: 600; color: var(--accent); }
+.map-credit { position: absolute; right: 6px; bottom: 3px; font-size: 10px; color: var(--ink); background: #FFFFFFB3; border-radius: 4px; padding: 0 4px; pointer-events: none; }
+#finder.map #finderNote { margin: 0; text-align: center; }
 .wx { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 button.wx { flex: none; margin-left: auto; border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer; position: relative; }
 button.wx::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; border-bottom: 2px dotted #20243F99; }   /* one dotted line under the icon and the temperature (William, 30 Dec 2026) */
