@@ -20,26 +20,46 @@ struct PaywallView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text("Premium").padding(.top, 40).font(.largeTitle.bold())
-                    Text("Live conditions are free. Premium adds the next 5 days:")
-                    VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 18) {
+                    // Layout (William, 31 Dec 2026): big title, one bold line with the key benefit, the bullets with icons,
+                    // a choice of monthly or annual (with the saving), one big Upgrade to Premium button.
+                    Text("Upgrade to Premium").padding(.top, 40).font(.largeTitle.bold())
+                    Text("See what the sea is forecast to do at your beach, every hour for the next 5 days.")
+                        .font(.title3.bold())
+                    VStack(alignment: .leading, spacing: 10) {
                         Label("Step through every hour of the next 5 days", systemImage: "clock")
                         Label("Tides, tidal streams, wind and swell in the 3D view for any of those hours", systemImage: "water.waves")
                         Label("The ‹ › arrows on the large Home Screen widget", systemImage: "square.grid.2x2")
                     }
-                    .font(.subheadline)
+                    .font(.body)
+                    Text("Live conditions stay free.").font(.subheadline)
                     if !Access.paywallOn {
                         // Beta (William, 27 Dec 2026): everything is open, so no buy buttons.
                         Text("Everything in Premium is free during the beta.").font(.headline)
                     } else if store.products.isEmpty {
                         Text("Premium isn't available right now. Please try again later.").foregroundStyle(.secondary)
                     } else {
-                        // Section 2: in full, on the same screen, just above the buttons. Never behind a link or folded away.
+                        VStack(spacing: 10) {
+                            // Annual first, ticked and marked Best value: it carries people through the winter (William, 31 Dec 2026).
+                            if let y = yearly { planCard(y, title: "Annual", per: "a year", note: saving(y), badge: "Best value") }
+                            if let m = monthly { planCard(m, title: "Monthly", per: "a month", note: nil, badge: nil) }
+                        }
+                        if let p = chosen {
+                            // The button must make clear that tapping it means paying (UK rules): the amount sits in the button.
+                            Button {
+                                Task { busy = true; if (try? await store.buy(p)) == true { bought = true }; busy = false }
+                            } label: {
+                                VStack(spacing: 2) {
+                                    Text("Upgrade to Premium").font(.title3.bold())
+                                    Text("Pay \(p.displayPrice) \(per(p)), renews automatically").font(.footnote)
+                                }
+                                .frame(maxWidth: .infinity).padding(.vertical, 16)
+                                .background(Theme.navy, in: RoundedRectangle(cornerRadius: 14)).foregroundStyle(.white)
+                            }
+                            .disabled(busy)
+                        }
+                        // Section 2: in full, on the same screen as the button, never behind a link or folded away.
                         BeforeYouSubscribe(monthly: monthly, yearly: yearly)
-                        // Section 1: the amount charged is the biggest price; the button says that tapping it means paying.
-                        if let y = yearly { buyButton(y, name: "Premium Yearly", per: "a year", small: perMonth(y)) }
-                        if let m = monthly { buyButton(m, name: "Premium Monthly", per: "a month", small: nil) }
                         VStack(alignment: .leading, spacing: 10) {
                             Link("Full terms, including your right to cancel", destination: Legal.terms)
                             Link("Privacy policy", destination: Legal.privacy)
@@ -54,33 +74,53 @@ struct PaywallView: View {
             .foregroundStyle(Theme.navy)
             .tint(Theme.navy)
             .background(Theme.tideSchoolYellow.ignoresSafeArea())
-            .closeBox { dismiss() }
+            .closeBox(fill: Theme.tideSchoolYellow) { dismiss() }   // filled so content scrolling past never shows through
             .task { await store.loadProducts() }
             .manageSubscriptionsSheet(isPresented: $manage)
             .fullScreenCover(isPresented: $bought, onDismiss: { dismiss() }) { PremiumOnView() }
         }
     }
 
-    private func perMonth(_ p: Product) -> String {
-        "about " + (p.price / 12).formatted(p.priceFormatStyle) + " a month"
+    /// Annual is picked first (better value); tapping a card chooses it.
+    @State private var pick: String?
+    private var chosen: Product? {
+        if let id = pick, let p = store.products.first(where: { $0.id == id }) { return p }
+        return yearly ?? monthly
+    }
+    private func per(_ p: Product) -> String { p.subscription?.subscriptionPeriod.unit == .year ? "a year" : "a month" }
+
+    /// "Save £17.89 (37%) on 12 months of monthly" from Apple's own prices.
+    private func saving(_ y: Product) -> String? {
+        guard let m = monthly else { return nil }
+        let twelve = m.price * 12, save = twelve - y.price
+        guard save > 0 else { return nil }
+        let pct = Int((NSDecimalNumber(decimal: save / twelve).doubleValue * 100).rounded())
+        return "Save \(save.formatted(y.priceFormatStyle)) (\(pct)%) · about \((y.price / 12).formatted(y.priceFormatStyle)) a month"
     }
 
-    private func buyButton(_ product: Product, name: String, per: String, small: String?) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(name).bold()
+    private func planCard(_ p: Product, title: String, per: String, note: String?, badge: String?) -> some View {
+        let on = chosen?.id == p.id
+        return Button { pick = p.id } label: {
+            HStack(alignment: .center, spacing: 12) {
+                Image(systemName: on ? "largecircle.fill.circle" : "circle").font(.title2)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 8) {
+                        Text(title).bold()
+                        if let badge {
+                            Text(badge).font(.caption.bold()).padding(.horizontal, 8).padding(.vertical, 3)
+                                .background(Theme.navy, in: Capsule()).foregroundStyle(Theme.tideSchoolYellow)
+                        }
+                    }
+                    if let note { Text(note).font(.footnote) }
+                }
                 Spacer()
-                Text("\(product.displayPrice) \(per)").font(.title3.bold())
+                Text("\(p.displayPrice) \(per)").font(.title3.bold())
             }
-            if let small { Text(small).font(.footnote) }
-            Button {
-                Task { busy = true; if (try? await store.buy(product)) == true { bought = true }; busy = false }
-            } label: {
-                Text("Subscribe for \(product.displayPrice) \(per)").bold().frame(maxWidth: .infinity).padding(.vertical, 14)
-                    .background(Theme.navy, in: RoundedRectangle(cornerRadius: 12)).foregroundStyle(.white)
-            }
-            .disabled(busy)
+            .padding(14)
+            .background(on ? Color.white : Color.white.opacity(0.45), in: RoundedRectangle(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.navy, lineWidth: on ? 2.5 : 1))
         }
+        .buttonStyle(.plain)
     }
 }
 
@@ -112,7 +152,6 @@ struct BeforeYouSubscribe: View {
 /// The plain-text copy of the subscription that people can save or share (the law wants a copy they can keep).
 enum PremiumDetails {
     static let seller = "Tidal Compass Ltd, 32 The Beach, Walmer, Kent CT14 7HN, enquiries@tidalcompass.com"
-    // TODO before launch: add the phone number once William has chosen it (premium-screen-wording.md section 3).
 
     static func summary(_ plan: SubscriptionStore.Plan, price: String) -> [String] {
         let d = { (x: Date) in x.formatted(date: .long, time: .omitted) }
