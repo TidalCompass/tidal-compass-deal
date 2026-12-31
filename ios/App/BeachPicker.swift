@@ -12,6 +12,7 @@ struct BeachPicker: View {
     @State private var query = ""
     @State private var path: [Page] = []
     @State private var favs = Favourites.all
+    @State private var map: MapPlace?
 
     enum Page: Hashable { case favourites, closest, recent, countries, country(String), region(String, String) }
 
@@ -29,6 +30,7 @@ struct BeachPicker: View {
                     if hits.isEmpty { note("That beach isn't in the beta yet. More beaches are coming once they're checked.") }
                 } else {
                     if let here = NearestBeach.all.first(where: { $0.key == current }) { row(here) }
+                    mapRow("Map of beaches", MapPlace())
                     menuRow(.favourites, "Favourites", favs.filter { k in NearestBeach.list.contains { $0.key == k } }.count.nonZero, "star")
                     menuRow(.closest, "Closest beaches", "", "mappin")
                     menuRow(.recent, "Recent beaches", "", "clock")
@@ -36,6 +38,9 @@ struct BeachPicker: View {
                 }
             }
             .navigationDestination(for: Page.self) { page in destination(page) }
+        }
+        .fullScreenCover(item: $map, onDismiss: { favs = Favourites.all }) { place in
+            BeachMap(current: current, place: place) { key in map = nil; Recent.add(current); pick(key); dismiss() }
         }
         .tint(Theme.navy)
     }
@@ -64,12 +69,14 @@ struct BeachPicker: View {
             let l = NearestBeach.list.filter { Self.whereIs($0).country == c }
             let regions = l.map { Self.whereIs($0).region ?? "" }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
             screen(c) {
+                mapRow("See them on the map", MapPlace(country: c))
                 if regions.count < 2 { ForEach(l) { row($0) } }
                 else { ForEach(regions, id: \.self) { r in menuRow(.region(c, r), r, Self.count(l.filter { Self.whereIs($0).region == r }.count), nil) } }
                 note("Listed clockwise around the coast.")
             }
         case .region(let c, let r):
             screen(r) {
+                mapRow("See them on the map", MapPlace(country: c, region: r))
                 ForEach(NearestBeach.list.filter { let w = Self.whereIs($0); return w.country == c && w.region == r }) { row($0) }
                 note("Listed clockwise around the coast.")
             }
@@ -138,6 +145,20 @@ struct BeachPicker: View {
             }
             .padding(.horizontal, 12).frame(minHeight: 52)
             .background(Color.white.opacity(0x99 / 255.0), in: RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func mapRow(_ label: String, _ place: MapPlace) -> some View {
+        Button { map = place } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "map").font(.system(size: 20)).frame(width: 24)
+                Text(label).frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold))
+            }
+            .padding(.horizontal, 12).frame(minHeight: 52)
+            .background(Color.white.opacity(0x99 / 255.0), in: RoundedRectangle(cornerRadius: 12))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
