@@ -155,7 +155,6 @@ public extension Forecast {
             if rel == "offshore" {
                 if F >= 7 { add(1, "Strong offshore wind, F\(F): flat by the beach, rough further out") }
                 else if F >= 5 { i("Offshore wind, F\(F): flat by the beach, rougher further out") }
-                else if F == 4 { i("Offshore wind, F4: flat by the beach, choppier further out") }
             } else if F >= 5 { add(1, "\(Rel) wind, F\(F): \(rel == "onshore" ? "rough and choppy" : "choppy"), with waves breaking over your face") }
             else if F == 4 { i("\(Rel) wind, F\(F): choppy") }
             if let x, x >= 1.2, seaRough(h, st, stg, at: date) { add(x < 1.5 ? 1 : x < 2.2 ? 1 : 2, "Waves up to \(Units.waves(x)): a rough sea to swim in") }

@@ -2265,10 +2265,10 @@ function planAt(a, T) {
     // In the water the wind barely moves you (the stream does); it changes the sea state.
     // Offshore wind keeps the water by the beach flat (William): easier for swimming; only a very strong one is a note of caution.
     // Wind for swimming (William, 24 Dec 2026): the same on every beach, by Beaufort force of the average wind (gusts not used here).
-    // Onshore or cross-shore: F4 an i, F5+ a warning. Offshore: F4-F6 an i (F4 since 31 Dec 2026), F7+ a warning.
-    // F3 and below: nothing. Never mention inflatables here: swimmers have nothing to do with them (William, 31 Dec 2026).
+    // Onshore or cross-shore: F4 an i, F5+ a warning. Offshore: F5-F6 an i, F7+ a warning; nothing at F4, 11kn is too low (William, 31 Dec 2026:
+    // the sea is calm and you're not getting blown out). F3 and below: nothing. Never mention inflatables here: swimmers have nothing to do with them (William, 31 Dec 2026).
     const F = bft(hr.k), Rel = rel[0].toUpperCase() + rel.slice(1);
-    if (rel === "offshore") { if (F >= 7) add(1, `Strong offshore wind, F${F}: flat by the beach, rough further out`); else if (F >= 5) add(0, `Offshore wind, F${F}: flat by the beach, rougher further out`, "i"); else if (F === 4) add(0, `Offshore wind, F4: flat by the beach, choppier further out`, "i"); }
+    if (rel === "offshore") { if (F >= 7) add(1, `Strong offshore wind, F${F}: flat by the beach, rough further out`); else if (F >= 5) add(0, `Offshore wind, F${F}: flat by the beach, rougher further out`, "i"); }
     else if (F >= 5) add(1, `${Rel} wind, F${F}: ${rel === "onshore" ? "rough and choppy" : "choppy"}, with waves breaking over your face`);
     else if (F === 4) add(0, `${Rel} wind, F${F}: choppy`, "i");
     if (x != null && x >= 1.2 && seaRough(seaInputs(hr, st, stg, T))) add(band(x, 1.5, 2.2) || 1, `Waves up to ${metres(x)}: a rough sea to swim in`);   // out in the water, only from the four causes of a rough sea (William, 31 Dec 2026); getting in and out is rated above
