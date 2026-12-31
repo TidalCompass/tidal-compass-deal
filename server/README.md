@@ -11,10 +11,21 @@ python3 server/build_forecast.py              # all beaches -> forecast/v1/
 python3 server/build_forecast.py deal --out /tmp/fc
 ```
 
-## Where it runs (beta)
-GitHub Actions: full build every 6 hours (`.github/workflows/forecast-data.yml`), wind and weather for the next 2 days refreshed hourly (`forecast-weather.yml`, `--weather-only`), published on the `forecast-data` branch:
-`https://raw.githubusercontent.com/tidalcompass/tidal-compass-deal/forecast-data/v1/deal.json`.
-Free while the repo is public. Good enough for TestFlight; not for the paid launch (raw GitHub has no uptime promise).
+## Where it runs
+GitHub Actions builds the files: a full build every 6 hours (`.github/workflows/forecast-data.yml`), wind and weather for the next 2 days every hour (`forecast-weather.yml`, `--weather-only`). They are published in two places:
+
+1. **Our own host**, `https://data.tidalcompass.com/` (Cloudflare Pages, free plan), by `data-host.yml` after each refresh: `v1/` (forecasts, `countries.json`), `flood/`, `water/scotland.json`. The app asks here first.
+2. **GitHub**: the `forecast-data` and `water-live` branches and this site's `flood/` folder. Builds up to 1.0 (6) read only these, and newer builds use them when our own host is down or more than 4 hours out of date (`DataHost.swift`). Don't remove them.
+
+The address is on our own domain, so the host can change without an app update.
+
+### Setting up the host (once)
+1. Cloudflare account in the company's name. Token: Account API tokens > Create > Custom, permission Account / Cloudflare Pages / Edit.
+2. Repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+3. Run "Data host" once. It makes the project, claims the address, uploads, and prints the CNAME target as a notice.
+4. In Wix (which runs tidalcompass.com's DNS) add a CNAME: host `data`, value from step 3. Change nothing else there. This must come after step 3, or the address gives a 522 error.
+
+`server/host/gather.sh <folder>` collects the files; `npx wrangler@4 pages dev <folder>` serves them locally exactly as the host would.
 
 ## Before the paid launch
 - **Open-Meteo commercial plan** (from about $29/month): the free tier is non-commercial only, and shared cloud IPs
@@ -23,7 +34,6 @@ Free while the repo is public. Good enough for TestFlight; not for the paid laun
 - **Copernicus Marine**: the public WMTS works without a login. For production, switch to the Copernicus Marine
   Toolbox (`copernicusmarine subset`, one request per dataset instead of ~700 small ones) using William's account
   (secrets `COPERNICUSMARINE_SERVICE_USERNAME` / `COPERNICUSMARINE_SERVICE_PASSWORD`).
-- **Host**: Cloudflare R2 or AWS S3 + CDN, about £0–5/month at launch volumes.
 
 ## File format (schema 1)
 | Field | Meaning |

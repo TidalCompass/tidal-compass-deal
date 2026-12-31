@@ -1,0 +1,9 @@
+/*
+  Access-Control-Allow-Origin: *
+  X-Robots-Tag: noindex
+/v1/*
+  Cache-Control: public, max-age=300
+/water/*
+  Cache-Control: public, max-age=300
+/flood/*
+  Cache-Control: public, max-age=3600
