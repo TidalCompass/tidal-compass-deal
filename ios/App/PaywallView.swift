@@ -112,7 +112,6 @@ struct BeforeYouSubscribe: View {
 /// The plain-text copy of the subscription that people can save or share (the law wants a copy they can keep).
 enum PremiumDetails {
     static let seller = "Tidal Compass Ltd, 32 The Beach, Walmer, Kent CT14 7HN, enquiries@tidalcompass.com"
-    // TODO before launch: add the phone number once William has chosen it (premium-screen-wording.md section 3).
 
     static func summary(_ plan: SubscriptionStore.Plan, price: String) -> [String] {
         let d = { (x: Date) in x.formatted(date: .long, time: .omitted) }
