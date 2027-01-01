@@ -557,7 +557,13 @@ const dayWord = T => { const k = t => new Date(t).toLocaleDateString("en-GB", { 
   return k(T) === k(n) ? "Today's" : k(T) === k(n + DAY) ? "Tomorrow's" : new Date(T).toLocaleDateString("en-GB", { weekday: "long", timeZone: ZONE }) + "'s"; };
 
 // ---------- Rules (ported from the widget) ----------
-const hourAt = T => (D?.hours ?? []).filter(h => h.t <= T && T - h.t < 2 * HOUR).pop() ?? null;
+// Day or night (the sun or moon icon) comes from the sun's height at the minute shown: the forecast's own day flag is for the start of
+// the hour, so with a 08:01 sunrise it still said night at 08:50 (William, 1 Jan 2027).
+const hourAt = T => { const h = (D?.hours ?? []).filter(h => h.t <= T && T - h.t < 2 * HOUR).pop(); return h ? { ...h, day: sunHeight(T) >= -0.833 ? 1 : 0 } : null; };
+const sunHeight = T => SC.sunAlt(T, SPOT.lat, SPOT.lon) * 180 / Math.PI;
+// Dark = the sun more than 6° below the horizon (the end of civil twilight, about 35 minutes from sunrise or sunset at Deal in winter),
+// the same limit as "getting light" and "the light is fading" in the Weather pop-up.
+const isDark = T => sunHeight(T) < -6;
 const tidesOf = () => D?.moTides ?? D?.omTides ?? [];
 // The sea level now, from the hourly levels (relative, so chart datum does not matter).
 const levelAt = T => { const L = D?.level ?? []; const i = L.findIndex(p => p.t >= T); if (i < 1) return null; const a = L[i - 1], b = L[i]; return a.h + (b.h - a.h) * (T - a.t) / (b.t - a.t || 1); };
@@ -2390,7 +2396,7 @@ function planAt(a, T) {
   if (wvt && a !== "boat" && a !== "walk" && a !== "fish" && !hits.some(h => h[0] === "wind" && h[1] === "stream")) { if (SW) add(0, "Wind against the stream: a short, steep, choppy sea", "i"); else add(1, `Wind over tide: wind against the stream makes a short, steep, choppy sea`); }
   if (hr.vis != null) { const km = hr.vis / 1000; if (km < 1) add(2, "Fog: you can't see or be seen"); else if (km < 2) { if (SW || a === "walk" || a === "fish") add(0, `Poor visibility, ${seeing(hr.vis)}`, "i"); else add(1, `Poor visibility, ${seeing(hr.vis)}`); } }   // swimming 1-2km = i (William, 24 Dec 2026)
   { const rr = ripRisk(hr); if (rr && a !== "sail" && a !== "boat" && a !== "walk" && a !== "fish") add(rr === "likely" && a === "swim" ? 2 : 1, `Rip currents ${rr} with this swell`); }
-  if (hr.day === 0) add(SW || a === "boat" || a === "walk" || a === "fish" ? 1 : 2, SW ? "It's dark: you're hard to see, and it's hard to find your way back" : "It's dark");
+  if (isDark(T)) add(SW || a === "boat" || a === "walk" || a === "fish" ? 1 : 2, SW ? "It's dark: you're hard to see, and it's hard to find your way back" : "It's dark");
   // Cold water (21 Dec 2026): a warning below 10°C; 10-15°C is an i line (true all winter, so not counted as a warning). Was a warning below 15°C.
   // William (23 Dec): for diving, going in is the point, so say what divers usually wear at that temperature instead (a fact, not advice).
   const DIVE_WEAR = c => c < 10 ? "divers usually wear a drysuit with hood and gloves" : c < 15 ? "divers usually wear a drysuit, or a 7mm semi-dry with hood, gloves and boots"
@@ -2470,7 +2476,7 @@ function ticksAt(a, T) {
   const clear = hr.code != null && hr.code <= 1;
   if (clear && hr.day === 1 && !used.has("vis")) out.push("Clear skies");                                     // G4
   // G5 moonlight: night, the moon at least 5° up, at least 40% lit, and a clear or mainly clear sky.
-  if (clear && hr.day === 0) { const lit = (1 - Math.cos(2 * Math.PI * moonAge(T) / SYN)) / 2;
+  if (clear && isDark(T)) { const lit = (1 - Math.cos(2 * Math.PI * moonAge(T) / SYN)) / 2;
     if (lit >= 0.4 && SC.moonAlt(T, SPOT.lat, SPOT.lon) >= 5 * Math.PI / 180) out.push(lit >= 0.9 ? "Bright moonlight" : "Moonlight"); }
   return out;
 }
