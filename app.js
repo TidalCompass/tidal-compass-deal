@@ -2566,6 +2566,7 @@ function seaOverview(T) {
   return (tide ? `<p class="big">${tide}</p>` : "") + (out.length ? `<p>${out.join(" ")}</p>` : "");
 }
 function renderPlan(T) {
+  drawTube();   // the red triangle follows the time shown, like the warning below
   $("actChips").innerHTML = Object.entries(ACTS).map(([k, n]) => `<button type="button" class="chip${k === act ? " on" : ""}" data-act="${k}" aria-pressed="${k === act}">${n}</button>`).join("");
   const card = $("planCard");
   if (act === "surf" && !SURF_BEACH) { card.innerHTML = `<p class="nosurf">${NOT_SURF}</p>`; return; }
@@ -2895,34 +2896,41 @@ async function loadWq1() {
   if ((!WQ.us && !WQ_FEED[WQ.co]) || (wqLive && Date.now() - wqLive.at < 10 * 60000)) return;
   try { wqLive = await (WQ.us ? wqAdvisories : wqReleases)(Date.now()); }
   catch (e) { console.warn("water", e); wqLive = { at: Date.now() - 8 * 60000, err: true }; }   // try again in 2 minutes
-  drawTube(); if (D) renderPlan(viewAt());
+  if (D) renderPlan(viewAt()); else drawTube();
 }
 // Risk Awareness (William, 24 Dec 2026: "add it to all risk assessment warnings if there's a risk"): one line, the same words for every
 // activity and beach (rulebook Q5). A release nearby that is running, or ended under 48 hours before the time shown; an official swimming
 // advisory; or this beach's own rating being Poor. A neighbour's rating, no rating, Good or Sufficient never makes a warning.
-function wqRisk(T) {
+// wqShort is the short-term part only (a release or an advisory): it also puts the red triangle over the rating, so the two always agree.
+function wqShort(T) {
   if (!WQ_ON || !WQ) return null;
-  const now = Date.now(), poor = WQ.r === "Poor" ? `rated Poor in ${WQ.yr} (${WQ.at})` : null, ill = "germs in the water can make you ill";
-  let live = null;
+  const now = Date.now(); let live = null;
   if (wqLive?.list) {
     const on = wqLive.list.find(o => o.state === "now" && T >= (o.start ?? o.since ?? 0) && T - wqLive.at < WQ_RECENT);
     const past = wqLive.list.filter(o => o.state === "recent" && T >= (o.start ?? o.end) && T - o.end < WQ_RECENT).sort((a, b) => b.end - a.end)[0];
     live = on ? `Sewage ${T - now > HOUR ? "was " : ""}being released ${wqKm(on.km)} (storm overflow, reported ${T - now > HOUR ? wqWhen(wqLive.at) : clock(wqLive.at)})`
       : past ? `Sewage released ${wqKm(past.km)} until ${wqWhen(past.end)} (storm overflow)` : null;
   } else if (wqLive?.points) { const p = wqLive.points.find(x => x.on); if (p && T >= now - DAY) live = `Swimming advisory from the state for bacteria in the water, ${wqKm(p.km)}`; }
+  return live;
+}
+function wqRisk(T) {
+  if (!WQ_ON || !WQ) return null;
+  const live = wqShort(T), poor = WQ.r === "Poor" ? `rated Poor in ${WQ.yr} (${WQ.at})` : null, ill = "germs in the water can make you ill";
   if (live) return `${live}: ${ill}${poor ? `; the water here was also ${poor}` : ""}`;
   return poor ? `Water quality ${poor}: a higher risk of getting ill` : null;
 }
 const wqAlert = () => !!(wqLive?.list?.some(o => o.state === "now" || o.state === "recent") || wqLive?.points?.some(p => p.on));
 // The tube: water level = this beach's yearly rating; dashed glass = this beach has none (a nearby beach's rating fills it paler, and the
-// words name that beach); amber dot = a release nearby in the last 48 hours, or a swimming advisory.
+// words name that beach). Red triangle over the rating = a release nearby in the 48 hours before the time shown, or a swimming advisory
+// (William, 1 Jan 2027: "Good" on its own misled just after a release; it replaces the amber dot). Redrawn with Risk Awareness, for the same time.
+const WQ_TRI = `<svg class="wq-tri" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 2 22.5 20H1.5Z"/><path class="m" d="M12 8.2v5.4M12 16.9v.1"/></svg>`;
 function drawTube() {
   const b = $("tubeBtn"); b.hidden = !WQ_ON || !WQ; if (b.hidden) return;
-  const n = WQ.near, lv = WQ_LEVEL[WQ.r ?? n?.r], top = 5, bot = 20.2, y = lv ? bot - (bot - top - 1.5) * lv : 0, al = wqAlert();
-  const adv = WQ.us && wqLive?.points ? (al ? "Advisory" : "No advisory") : null;
-  b.innerHTML = `<span class="tube-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${lv ? `<clipPath id="tubeClip"><path d="M8.5 3v14a3.5 3.5 0 0 0 7 0V3z"/></clipPath><rect x="8" y="${y.toFixed(1)}" width="8" height="${(21 - y).toFixed(1)}" clip-path="url(#tubeClip)" class="tube-water${WQ.r ? "" : " pale"}"/>` : ""}<path d="M7 3h10M8.5 3v14a3.5 3.5 0 0 0 7 0V3"${WQ.r ? "" : ' stroke-dasharray="2.6 2.6"'}/></svg>${al ? `<i class="tube-dot"></i>` : ""}</span>` +
-    `<span class="tube-tx"><b>${WQ.r ?? (n ? `Nearby: ${n.r}` : adv ?? "No rating")}</b>${WQ.r ? `<small>${WQ.yr} rating</small>` : n ? `<small>${esc(n.at)}, ${n.km.toFixed(1)}km</small>` : adv && wqLive.tested ? `<small>tested ${F_DM.format(new Date(wqLive.tested))}</small>` : ""}</span>`;
-  b.setAttribute("aria-label", `Water quality: ${WQ.r ? `${WQ.r}, official ${WQ.yr} rating` : `no official rating here${n ? `; ${n.at}, ${n.km.toFixed(1)}km away, is rated ${n.r} (${n.yr})` : ""}${adv ? `; ${adv}` : ""}`}${al && !WQ.us ? ". Storm overflow release nearby in the last 48 hours" : ""}`);
+  const n = WQ.near, lv = WQ_LEVEL[WQ.r ?? n?.r], top = 5, bot = 20.2, y = lv ? bot - (bot - top - 1.5) * lv : 0, al = !!wqShort(viewAt());
+  const adv = WQ.us && wqLive?.points ? (wqAlert() ? "Advisory" : "No advisory") : null;
+  b.innerHTML = `<span class="tube-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${lv ? `<clipPath id="tubeClip"><path d="M8.5 3v14a3.5 3.5 0 0 0 7 0V3z"/></clipPath><rect x="8" y="${y.toFixed(1)}" width="8" height="${(21 - y).toFixed(1)}" clip-path="url(#tubeClip)" class="tube-water${WQ.r ? "" : " pale"}"/>` : ""}<path d="M7 3h10M8.5 3v14a3.5 3.5 0 0 0 7 0V3"${WQ.r ? "" : ' stroke-dasharray="2.6 2.6"'}/></svg></span>` +
+    `<span class="tube-tx">${al ? WQ_TRI : ""}<b>${WQ.r ?? (n ? `Nearby: ${n.r}` : adv ?? "No rating")}</b>${WQ.r ? `<small>${WQ.yr} rating</small>` : n ? `<small>${esc(n.at)}, ${n.km.toFixed(1)}km</small>` : adv && wqLive.tested ? `<small>tested ${F_DM.format(new Date(wqLive.tested))}</small>` : ""}</span>`;
+  b.setAttribute("aria-label", `Water quality: ${WQ.r ? `${WQ.r}, official ${WQ.yr} rating` : `no official rating here${n ? `; ${n.at}, ${n.km.toFixed(1)}km away, is rated ${n.r} (${n.yr})` : ""}${adv ? `; ${adv}` : ""}`}${al && !WQ.us ? ". Short-term warning: sewage released nearby" : ""}`);
 }
 const F_DM = fmt({ day: "numeric", month: "short" });
 const wqDay = t => F_DATE.format(new Date(t)), wqWhen = t => `${F_DAY.format(new Date(t))}, ${clock(t)}`, wqKm = k => k < 0.5 ? "less than 500m away" : `about ${k.toFixed(1)}km away`;
@@ -2953,6 +2961,11 @@ function wqAdvisoryHTML() {
 }
 // The key information at the top of the water quality pop-up: the rating, then what the live reports say (nothing if they can't tell).
 function wqLead() {
+  const short = wqShort(viewAt());
+  if (short) { const x = WQ.r ? WQ : WQ.near;   // the warning first, then what the rating does and doesn't mean (William, 1 Jan 2027)
+    return `<p class="warn wq-short">${WQ_TRI}<span><b>Short-term warning.</b> ${short}. Germs in the water can make you ill.</span></p>` +
+      (x ? `<p class="lead"><b>${x.r}</b> is the general rating for ${WQ.r ? "this beach" : `${esc(x.at)}, the nearest rated beach we have`}. It's from ${x.yr} and describes how clean the water usually is, so it doesn't include this ${WQ.us ? "advisory" : "release"}.</p>`
+        : WQ.us ? "" : `<p class="lead">There's <b>no official rating</b> for ${esc(BEACH.place)}.</p>`); }
   const n = WQ.near, L = wqLive?.list, P = wqLive?.points, by = s => L.find(x => x.state === s);
   const rate = WQ.r ? `The official ${WQ.yr} rating here is <b>${WQ.r}</b>.` : WQ.us ? "" : `There's <b>no official rating</b> for ${esc(BEACH.place)}${n ? `. The nearest rated beach we have, ${esc(n.at)}, is <b>${n.r}</b>` : ""}.`;
   const live = L ? (by("now") ? `A storm overflow ${wqKm(by("now").km)} is reported to be <b>releasing sewage now</b>.` : by("recent") ? `A storm overflow ${wqKm(by("recent").km)} is reported to have <b>released sewage in the last 48 hours</b>.`
