@@ -2929,8 +2929,9 @@ function drawTube() {
   const n = WQ.near, lv = WQ_LEVEL[WQ.r ?? n?.r], top = 5, bot = 20.2, y = lv ? bot - (bot - top - 1.5) * lv : 0, al = !!wqShort(viewAt());
   const adv = WQ.us && wqLive?.points ? (wqAlert() ? "Advisory" : "No advisory") : null;
   b.innerHTML = `<span class="tube-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${lv ? `<clipPath id="tubeClip"><path d="M8.5 3v14a3.5 3.5 0 0 0 7 0V3z"/></clipPath><rect x="8" y="${y.toFixed(1)}" width="8" height="${(21 - y).toFixed(1)}" clip-path="url(#tubeClip)" class="tube-water${WQ.r ? "" : " pale"}"/>` : ""}<path d="M7 3h10M8.5 3v14a3.5 3.5 0 0 0 7 0V3"${WQ.r ? "" : ' stroke-dasharray="2.6 2.6"'}/></svg>${al ? WQ_TRI : ""}</span>` +
-    `<span class="tube-tx"><b>${WQ.r ?? (n ? `Nearby: ${n.r}` : adv ?? "No rating")}</b>${WQ.r ? `<small>${WQ.yr} rating</small>` : n ? `<small>${esc(n.at)}, ${n.km.toFixed(1)}km</small>` : adv && wqLive.tested ? `<small>tested ${F_DM.format(new Date(wqLive.tested))}</small>` : ""}</span>`;
-  b.setAttribute("aria-label", `Water quality: ${WQ.r ? `${WQ.r}, official ${WQ.yr} rating` : `no official rating here${n ? `; ${n.at}, ${n.km.toFixed(1)}km away, is rated ${n.r} (${n.yr})` : ""}${adv ? `; ${adv}` : ""}`}${al && !WQ.us ? ". Short-term warning: sewage released nearby" : ""}`);
+    (al ? `<span class="tube-tx"><b>Warning!</b><small>${WQ.us ? "Swimming advisory" : "Sewage spill"}</small></span>`   // not the rating: "Good" beside a warning confused people; the pop-up explains it (William, 1 Jan 2027)
+    : `<span class="tube-tx"><b>${WQ.r ?? (n ? `Nearby: ${n.r}` : adv ?? "No rating")}</b>${WQ.r ? `<small>${WQ.yr} rating</small>` : n ? `<small>${esc(n.at)}, ${n.km.toFixed(1)}km</small>` : adv && wqLive.tested ? `<small>tested ${F_DM.format(new Date(wqLive.tested))}</small>` : ""}</span>`);
+  b.setAttribute("aria-label", `${al ? `Warning! ${WQ.us ? "Swimming advisory" : "Sewage spill"}. ` : ""}Water quality: ${WQ.r ? `${WQ.r}, official ${WQ.yr} rating` : `no official rating here${n ? `; ${n.at}, ${n.km.toFixed(1)}km away, is rated ${n.r} (${n.yr})` : ""}${adv ? `; ${adv}` : ""}`}`);
 }
 const F_DM = fmt({ day: "numeric", month: "short" });
 const wqDay = t => F_DATE.format(new Date(t)), wqWhen = t => `${F_DAY.format(new Date(t))}, ${clock(t)}`, wqKm = k => k < 0.5 ? "less than 500m away" : `about ${k.toFixed(1)}km away`;
