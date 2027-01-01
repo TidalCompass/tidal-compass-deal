@@ -26,13 +26,10 @@ struct InfoPagesView: View {
         _page = State(initialValue: pages.first)
     }
 
-    /// The Weather box is sky blue, as on the web, so its clouds and sun stand out (William, 1 Jan 2027). Same blue as style.css.
-    private var fill: Color { InfoPagesWeb.isSky(pages, page) ? InfoPagesWeb.sky : Theme.tideSchoolYellow }
-
     var body: some View {
         InfoPagesWeb(pages: pages, page: $page)
-            .background(fill.ignoresSafeArea())
-            .closeBox(fill: fill) { if page == pages.first { close() } else { page = pages.first } }
+            .background(Theme.tideSchoolYellow.ignoresSafeArea())
+            .closeBox(fill: Theme.tideSchoolYellow) { if page == pages.first { close() } else { page = pages.first } }
     }
 }
 
@@ -43,10 +40,7 @@ struct InfoPagesWeb: UIViewRepresentable {
 
     static let css = """
     body { padding: 0; } #card { padding: 20px; max-height: none; overflow: visible; border-radius: 0; } #card h2 { margin: 0 0 6px; padding-right: 50px; font-size: 22px; }
-    html:has(.wx-now), html:has(.wx-now) body { background: #62B8EE; }
     """
-    static let sky = Color(red: 98 / 255, green: 184 / 255, blue: 238 / 255)
-    static func isSky(_ p: InfoPages, _ page: String) -> Bool { p.pages[page]?.contains("wx-now") ?? false }
 
     /// Escapes every "/", so no page can end the script early.
     static func json(_ p: [String: String]) -> String { (try? JSONSerialization.data(withJSONObject: p)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}" }
@@ -75,20 +69,14 @@ struct InfoPagesWeb: UIViewRepresentable {
         cfg.userContentController.add(context.coordinator, name: "tc")
         let web = WKWebView(frame: .zero, configuration: cfg)
         web.isOpaque = false
-        paint(web)
+        web.backgroundColor = UIColor(Theme.tideSchoolYellow)
+        web.scrollView.backgroundColor = UIColor(Theme.tideSchoolYellow)
         web.navigationDelegate = context.coordinator
         web.loadHTMLString(html, baseURL: nil)
         return web
     }
 
-    /// Behind the page, where it bounces past its ends.
-    private func paint(_ web: WKWebView) {
-        let c = UIColor(Self.isSky(pages, page) ? Self.sky : Theme.tideSchoolYellow)
-        web.backgroundColor = c; web.scrollView.backgroundColor = c
-    }
-
     func updateUIView(_ web: WKWebView, context: Context) {
-        paint(web)
         context.coordinator.parent = self
         if context.coordinator.shown != pages.id {   // the same box for another time: new pages, same place
             context.coordinator.shown = pages.id

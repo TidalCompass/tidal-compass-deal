@@ -1521,22 +1521,22 @@ const ICON = {
   snow: '<path d="M7 15h10.5a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 15z" fill="#20243F"/><g fill="#20243F"><circle cx="8" cy="19" r="1.3"/><circle cx="12" cy="21" r="1.3"/><circle cx="16" cy="19" r="1.3"/></g>',
   storm: '<path d="M7 15h10.5a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 15z" fill="#20243F"/><path d="M12.5 15l-2.5 4h3l-2 4" fill="none" stroke="#20243F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
 };
-// The Weather pop-up's own icons, in colour on its blue background (William, 1 Jan 2027): yellow sun, pale moon, white cloud when it's dry
-// and dark cloud when it's raining, snowing or stormy.
+// The Weather pop-up's own icons, in colour with a navy outline so they're clear on yellow (William, 1 Jan 2027): orange sun, white moon,
+// white cloud when it's dry and dark cloud when it's raining, snowing or stormy.
 const SKY_ICON = (() => {
-  const SUN = "#FFD400", MOON = "#FFF3C4", WHITE = "#FFFFFF", GREY = "#C3CEDC", DARK = "#4A5573", DROP = "#1F5FD0";
-  const puff = (fill, at = "") => `<path d="M7 15h10.5a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 15z" fill="${fill}"${at ? ` transform="${at}"` : ""}/>`;
-  const falls = (c, d) => `<g stroke="${c}" stroke-width="2.1" stroke-linecap="round" fill="none">${d}</g>`;
+  const INK = "#20243F", SUN = "#FF8A00", WHITE = "#FFFFFF", GREY = "#B9C4D4", DARK = "#5C6886", DROP = "#1668D9", edge = `stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"`;
+  const puff = (fill, at) => `<path d="M7 15h10.5a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 15z" fill="${fill}" ${edge} transform="${at}"/>`;
+  const sticks = (c, w, d) => `<g fill="none" stroke-linecap="round"><path d="${d}" stroke="${INK}" stroke-width="${w + 1.9}"/><path d="${d}" stroke="${c}" stroke-width="${w}"/></g>`;
   return {
-    sun: `<circle cx="12" cy="12" r="5" fill="${SUN}"/><g stroke="${SUN}" stroke-width="2.2" stroke-linecap="round"><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"/></g>`,
-    moon: `<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="${MOON}"/>`,
+    sun: sticks(SUN, 1.7, "M12 1.9v2.2M12 19.9v2.2M1.9 12h2.2M19.9 12h2.2M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5") + `<circle cx="12" cy="12" r="5" fill="${SUN}" ${edge}/>`,
+    moon: `<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="${WHITE}" ${edge}/>`,
     cloud: puff(GREY, "translate(5.2 -0.6) scale(0.82)") + puff(WHITE, "translate(-1.6 5.2)"),
-    "cloud-sun": `<circle cx="9" cy="8.6" r="4.2" fill="${SUN}"/><g stroke="${SUN}" stroke-width="2" stroke-linecap="round"><path d="M9 1v1.4M1.4 8.6h1.4M3.6 3.2l1 1M14.4 3.2l-1 1"/></g>` + puff(WHITE, "translate(1 6)"),
-    "cloud-moon": `<path transform="translate(0.4 0.2) scale(0.88)" d="M17.5 10.5A7 7 0 0 1 8.9 1.9 7 7 0 1 0 17.5 10.5z" fill="${MOON}"/>` + puff(WHITE, "translate(2 7) scale(0.95)"),
-    fog: puff(WHITE, "translate(0 -2)") + falls(GREY, '<path d="M4 17h16M6 21h12"/>'),
-    rain: puff(DARK, "translate(0 -1)") + falls(DROP, '<path d="M8 17.5l-1.2 3.6M12.4 17.5l-1.2 3.6M16.8 17.5l-1.2 3.6"/>'),
-    snow: puff(DARK, "translate(0 -1)") + `<g fill="${WHITE}"><circle cx="7.5" cy="18" r="1.6"/><circle cx="12" cy="20.8" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/></g>`,
-    storm: puff(DARK, "translate(0 -1)") + `<path d="M13.4 12.5l-4.2 5.4h3.2l-1.6 4.9 5-6.4h-3.3l2-3.9z" fill="${SUN}"/>`,
+    "cloud-sun": sticks(SUN, 1.5, "M9 1.2v1.2M1.5 8.6h1.2M3.7 3.3l.9.9M14.3 3.3l-.9.9") + `<circle cx="9" cy="8.6" r="4.2" fill="${SUN}" ${edge}/>` + puff(WHITE, "translate(1 6)"),
+    "cloud-moon": `<path d="M17.5 10.5A7 7 0 0 1 8.9 1.9 7 7 0 1 0 17.5 10.5z" fill="${WHITE}" ${edge} transform="translate(0.4 0.2) scale(0.88)"/>` + puff(WHITE, "translate(2 7) scale(0.95)"),
+    fog: puff(WHITE, "translate(0 -2)") + sticks(GREY, 1.7, "M4 17h16M6 21h12"),
+    rain: sticks(DROP, 1.7, "M8 17.9l-1 2.9M12.4 17.9l-1 2.9M16.8 17.9l-1 2.9") + puff(DARK, "translate(0 -1)"),
+    snow: puff(DARK, "translate(0 -1)") + `<g fill="${WHITE}" ${edge}><circle cx="7.5" cy="18.2" r="1.7"/><circle cx="12" cy="20.9" r="1.7"/><circle cx="16.5" cy="18.2" r="1.7"/></g>`,
+    storm: puff(DARK, "translate(0 -1)") + `<path d="M13.4 12.5l-4.2 5.4h3.2l-1.6 4.9 5-6.4h-3.3l2-3.9z" fill="#FFB300" stroke="${INK}" stroke-linejoin="round"/>`,
   };
 })();
 const weather = h => { const c = h?.code; if (c == null) return ["cloud", "Weather"];
@@ -1653,7 +1653,7 @@ function skyChart(T) {
   // Words on the sky: white at night, navy by day, with a soft edge in the other colour.
   const on = (x, y, t, more, at) => { const dark = sunDeg(timeAt(x)) < -4; return `<text x="${f(x)}" y="${f(y)}" text-anchor="${at ?? "middle"}" fill="${dark ? "#FFFFFF" : C.ink}" stroke="${dark ? "#27335F" : "#FFFFFF"}" stroke-opacity="0.55" stroke-width="3" paint-order="stroke" ${more}>${t}</text>`; };
   // An icon every 3 hours, with the times under them, as under the graph (William, 30 Dec 2026).
-  const icons = [3, 6, 9, 12, 15, 18, 21].map(k => { const x = k / 24 * W, h = hs.find(q => Math.abs(X(q.t) - x) < 4); return h?.code == null ? "" : `<svg x="${f(x - 14)}" y="0" width="28" height="28" viewBox="0 0 24 24">${skyIcon(h)}</svg>`; }).join("") + chHours(top - 9);
+  const icons = [3, 6, 9, 12, 15, 18, 21].map(k => { const x = k / 24 * W, h = hs.find(q => Math.abs(X(q.t) - x) < 4); return h?.code == null ? "" : `<svg x="${f(x - 14)}" y="1.5" width="28" height="28" overflow="visible" viewBox="0 0 24 24">${skyIcon(h)}</svg>`; }).join("") + chHours(top - 9);
   const stars = Array.from({ length: 46 }, (_, n) => [(n * 83.7 + 11) % W, top + 6 + (n * 47.3) % (hor - top - 16), 0.7 + (n % 3) * 0.35]).filter(([x]) => sunDeg(timeAt(x)) < -9).map(([x, y, r]) => `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="#FFFFFF" opacity="0.6"/>`).join("");
   // "Night" and "Day" over each stretch that has room for the word.
   const spans = []; for (let n = 0; n < 96; n++) { const a = sunDeg(t0 + (t1 - t0) * (n + 0.5) / 96), k = a > 0 ? "Day" : a < -6 ? "Night" : "", last = spans[spans.length - 1]; if (last && last.k === k) last.b = n + 1; else spans.push({ k, a: n, b: n + 1 }); }
