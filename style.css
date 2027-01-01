@@ -507,3 +507,5 @@ img.coach-pic { aspect-ratio: 4 / 3; object-fit: cover; }
 .site-bar { display: flex; align-items: center; gap: 6px; padding: calc(env(safe-area-inset-top) + 9px) calc(env(safe-area-inset-right) + 16px) 9px calc(env(safe-area-inset-left) + 16px); background: var(--ink); color: var(--ground); font-weight: 700; font-size: 15px; text-decoration: none; }
 .site-bar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .has-site-bar #app, .has-site-bar .app-view { padding-top: 10px; }
+/* The Weather pop-up is blue, so white and dark clouds and a yellow sun stand out (William, 1 Jan 2027) */
+.sheet-card:has(.wx-now) { background: var(--wx, #6FC3F2); }

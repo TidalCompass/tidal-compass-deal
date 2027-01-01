@@ -1521,6 +1521,24 @@ const ICON = {
   snow: '<path d="M7 15h10.5a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 15z" fill="#20243F"/><g fill="#20243F"><circle cx="8" cy="19" r="1.3"/><circle cx="12" cy="21" r="1.3"/><circle cx="16" cy="19" r="1.3"/></g>',
   storm: '<path d="M7 15h10.5a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 15z" fill="#20243F"/><path d="M12.5 15l-2.5 4h3l-2 4" fill="none" stroke="#20243F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
 };
+// The Weather pop-up's own icons, in colour on its blue background (William, 1 Jan 2027): yellow sun, pale moon, white cloud when it's dry
+// and dark cloud when it's raining, snowing or stormy.
+const SKY_ICON = (() => {
+  const SUN = "#FFD400", MOON = "#FFF3C4", WHITE = "#FFFFFF", GREY = "#C3CEDC", DARK = "var(--wx-dark, #4A5573)", DROP = "var(--wx-drop, #1F5FD0)";
+  const puff = (fill, at = "") => `<path d="M7 15h10.5a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 15z" style="fill:${fill}"${at ? ` transform="${at}"` : ""}/>`;
+  const falls = (c, d) => `<g style="stroke:${c}" stroke-width="2.1" stroke-linecap="round" fill="none">${d}</g>`;
+  return {
+    sun: `<circle cx="12" cy="12" r="5" fill="${SUN}"/><g stroke="${SUN}" stroke-width="2.2" stroke-linecap="round"><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"/></g>`,
+    moon: `<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="${MOON}"/>`,
+    cloud: puff(GREY, "translate(5.2 -0.6) scale(0.82)") + puff(WHITE, "translate(-1.6 5.2)"),
+    "cloud-sun": `<circle cx="9" cy="8.6" r="4.2" fill="${SUN}"/><g stroke="${SUN}" stroke-width="2" stroke-linecap="round"><path d="M9 1v1.4M1.4 8.6h1.4M3.6 3.2l1 1M14.4 3.2l-1 1"/></g>` + puff(WHITE, "translate(1 6)"),
+    "cloud-moon": `<path transform="translate(0.4 0.2) scale(0.88)" d="M17.5 10.5A7 7 0 0 1 8.9 1.9 7 7 0 1 0 17.5 10.5z" fill="${MOON}"/>` + puff(WHITE, "translate(2 7) scale(0.95)"),
+    fog: puff(WHITE, "translate(0 -2)") + falls(GREY, '<path d="M4 17h16M6 21h12"/>'),
+    rain: puff(DARK, "translate(0 -1)") + falls(DROP, '<path d="M8 17.5l-1.2 3.6M12.4 17.5l-1.2 3.6M16.8 17.5l-1.2 3.6"/>'),
+    snow: puff(DARK, "translate(0 -1)") + `<g fill="${WHITE}"><circle cx="7.5" cy="18" r="1.6"/><circle cx="12" cy="20.8" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/></g>`,
+    storm: puff(DARK, "translate(0 -1)") + `<path d="M13.4 12.5l-4.2 5.4h3.2l-1.6 4.9 5-6.4h-3.3l2-3.9z" fill="${SUN}"/>`,
+  };
+})();
 const weather = h => { const c = h?.code; if (c == null) return ["cloud", "Weather"];
   if (c <= 1) return h.day === 0 ? ["moon", "Clear"] : ["sun", "Sunny"];
   if (c === 2) return h.day === 0 ? ["cloud", "Part cloud"] : ["cloud-sun", "Part cloud"];
@@ -1530,6 +1548,7 @@ const weather = h => { const c = h?.code; if (c == null) return ["cloud", "Weath
   if (c < 80 || c === 85 || c === 86) return ["snow", "Snow"];
   return c < 90 ? ["rain", "Showers"] : ["storm", "Storm"]; };
 // The same codes in full, for the Weather pop-up (WMO codes, as Open-Meteo gives them).
+const skyIcon = h => SKY_ICON[h?.code === 2 && h.day === 0 ? "cloud-moon" : weather(h)[0]];
 const SKY_WORD = { 45: "Fog", 48: "Freezing fog", 51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle", 56: "Freezing drizzle", 57: "Freezing drizzle", 61: "Light rain", 63: "Rain", 65: "Heavy rain",
   66: "Freezing rain", 67: "Freezing rain", 71: "Light snow", 73: "Snow", 75: "Heavy snow", 77: "Snow grains", 80: "Light showers", 81: "Showers", 82: "Heavy showers", 85: "Snow showers", 86: "Heavy snow showers", 95: "Thunderstorms", 96: "Thunderstorms with hail", 99: "Thunderstorms with hail" };
 const skyWord = h => { const c = h?.code; return c == null ? null : c === 0 ? (h.day === 0 ? "Clear" : "Sunny") : c === 1 ? (h.day === 0 ? "Mostly clear" : "Mostly sunny") : c === 2 ? "Partly cloudy" : c === 3 ? "Cloudy" : SKY_WORD[c] ?? weather(h)[1]; };
@@ -1634,7 +1653,7 @@ function skyChart(T) {
   // Words on the sky: white at night, navy by day, with a soft edge in the other colour.
   const on = (x, y, t, more, at) => { const dark = sunDeg(timeAt(x)) < -4; return `<text x="${f(x)}" y="${f(y)}" text-anchor="${at ?? "middle"}" fill="${dark ? "#FFFFFF" : C.ink}" stroke="${dark ? "#27335F" : "#FFFFFF"}" stroke-opacity="0.55" stroke-width="3" paint-order="stroke" ${more}>${t}</text>`; };
   // An icon every 3 hours, with the times under them, as under the graph (William, 30 Dec 2026).
-  const icons = [3, 6, 9, 12, 15, 18, 21].map(k => { const x = k / 24 * W, h = hs.find(q => Math.abs(X(q.t) - x) < 4); return h?.code == null ? "" : `<svg x="${f(x - 14)}" y="0" width="28" height="28" viewBox="0 0 24 24">${ICON[weather(h)[0]]}</svg>`; }).join("") + chHours(top - 9);
+  const icons = [3, 6, 9, 12, 15, 18, 21].map(k => { const x = k / 24 * W, h = hs.find(q => Math.abs(X(q.t) - x) < 4); return h?.code == null ? "" : `<svg x="${f(x - 14)}" y="0" width="28" height="28" viewBox="0 0 24 24">${skyIcon(h)}</svg>`; }).join("") + `<g class="wx-hrs">${chHours(top - 9)}</g>`;
   const stars = Array.from({ length: 46 }, (_, n) => [(n * 83.7 + 11) % W, top + 6 + (n * 47.3) % (hor - top - 16), 0.7 + (n % 3) * 0.35]).filter(([x]) => sunDeg(timeAt(x)) < -9).map(([x, y, r]) => `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="#FFFFFF" opacity="0.6"/>`).join("");
   // "Night" and "Day" over each stretch that has room for the word.
   const spans = []; for (let n = 0; n < 96; n++) { const a = sunDeg(t0 + (t1 - t0) * (n + 0.5) / 96), k = a > 0 ? "Day" : a < -6 ? "Night" : "", last = spans[spans.length - 1]; if (last && last.k === k) last.b = n + 1; else spans.push({ k, a: n, b: n + 1 }); }
@@ -1653,12 +1672,12 @@ function skyChart(T) {
   const suns = !sun ? [] : [["Sunrise", s.rise], ["Sunset", s.set]].filter(([, t]) => t >= t0 && t <= t1).map(([name, t]) => [name, t, Math.max(26, Math.min(W - 26, X(t)))]);
   const sunText = suns.map(([name, t, x]) => `<rect x="${f(x - 24)}" y="${top + 4}" width="48" height="32" rx="8" fill="#FFFFFF" opacity="0.92"/>` + chText(x, top + 17, name, 'font-size="12"') + chText(x, top + 31, clock(t), 'font-size="13" font-weight="700"')).join("");
   const names = spans.filter(p => p.k && (p.b - p.a) / 96 * W > 30).map(p => [(p.a + p.b) / 192 * W, p.k]).filter(([x]) => suns.every(q => Math.abs(q[2] - x) > 42)).map(([x, k]) => on(x, top + 24, k, 'font-size="13" font-weight="700"')).join("");
-  const rainy = hs.filter(h => wet(h)), what = snowy(rainy[0]) ? "Snow" : "Rain", key = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`;
+  const rainy = hs.filter(h => wet(h)), what = snowy(rainy[0]) ? "Snow" : "Rain", key = (c, t) => `<span><i style="background:${c};box-shadow:0 0 0 1.2px #FFFFFF"></i>${t}</span>`;
   return `<svg class="tide-chart" viewBox="0 0 ${W} ${base + 20}" role="img" aria-label="Weather through the day: warmest ${deg(max)} around ${clock(warm.t)}, coldest ${deg(min)} around ${clock(cold.t)}, ${rainy.length ? what.toLowerCase() + " forecast around " + clock(rainy[0].t) : "no rain forecast"}. ${sun ? `Sunrise ${clock(s.rise)}, sunset ${clock(s.set)}` : "No sunrise or sunset"}${m.rise != null ? `, moonrise ${clock(m.rise)}` : ""}${m.set != null ? `, moonset ${clock(m.set)}` : ""}."><defs>${shade}<clipPath id="skyB"><rect y="${top}" width="${W}" height="${base - top}" rx="12"/></clipPath><clipPath id="skyC"><rect y="${top}" width="${W}" height="${hor - top}"/></clipPath></defs>${icons}` +
     `<g clip-path="url(#skyB)"><rect y="${top}" width="${W}" height="${base - top}" fill="url(#skyA)"/>${stars}${bars}<g fill="none" clip-path="url(#skyC)"><path d="${arc}" stroke="${C.ink}" stroke-width="4.5" opacity="0.25"/><path d="${arc}" stroke="#FFFFFF" stroke-width="2.5"/></g>` +
     `<path d="M${f(xT)} ${top + 38}V${hor}" stroke="${sunDeg(T) < -4 ? "#FFFFFF" : C.ink}" stroke-width="1.5" stroke-dasharray="2 3"/><g clip-path="url(#skyC)">${mx == null ? "" : `<g transform="translate(${f(mx)} ${f(yA(M(timeAt(mx))))}) scale(0.68)">${moonSVG(moonTrue(T))}</g>`}</g>` +
     `<path d="${line}" fill="none" stroke="#FFFFFF" stroke-width="5.5" opacity="0.75"/><path d="${line}" fill="none" stroke="#D9402A" stroke-width="3" stroke-linecap="round"/><rect y="${hor}" width="${W}" height="${base - hor}" fill="#A9E3EE"/><path d="M0 ${hor}H${W}" stroke="${C.ink}" stroke-width="1.5"/></g>` +
-    names + sunText + lab(warm, true) + (deg(max) === deg(min) ? "" : lab(cold, false)) + (y == null ? "" : chDot(xT, y)) + mark(m.rise, "Moonrise") + mark(m.set, "Moonset") + chHours(base + 15) + "</svg>" +
+    names + sunText + lab(warm, true) + (deg(max) === deg(min) ? "" : lab(cold, false)) + (y == null ? "" : chDot(xT, y)) + mark(m.rise, "Moonrise") + mark(m.set, "Moonset") + `<g class="wx-hrs">${chHours(base + 15)}</g>` + "</svg>" +
     `<p class="chart-note">${key("#D9402A", "Temperature")}${key("#3D8FEA", what)}${key("#FFFFFF", "Moon")}</p>`;
 }
 const chHours = y => [6, 12, 18].map(k => chText(k / 24 * CH.w, y, String(k).padStart(2, "0") + ":00", 'font-size="12" opacity="0.75"')).join("");
@@ -2023,8 +2042,8 @@ const FACT_READ = {
     // The summary: the sky, temperature and light at the chosen time, then when the rain starts or stops.
     const ahead = next.length < 3 ? "" : wet(h) ? (turn ? `The ${what} is forecast to stop around <b>${clock(turn.t)}</b>.` : `The ${what} carries on until at least <b>${clock(last.t)}</b>.`)
       : turn ? `${skyWord(turn)} ${/s$/.test(skyWord(turn)) ? "are" : "is"} forecast from around <b>${clock(turn.t)}</b>.` : `No rain is forecast before <b>${clock(last.t)}</b>.`;
-    return [`<div class="wx-now"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[weather(h)[0]]}</svg><div><b>${word}</b><span>${deg(h.c)}${h.feels != null && deg(h.feels) !== deg(h.c) ? `, feels like ${deg(h.feels)}` : ""}</span></div></div>`,
-      `<p>${falls && h.rain > 0 ? `${rainAmt(h.rain)} of ${what} in the hour. ` : ""}${ahead} ${lightRead(T, h).short}</p>`,
+    return [`<div class="wx-now"><svg viewBox="0 0 24 24" aria-hidden="true">${skyIcon(h)}</svg><div><b>${word}</b><span>${deg(h.c)}${h.feels != null && deg(h.feels) !== deg(h.c) ? `, feels like ${deg(h.feels)}` : ""}</span></div></div>`,
+      `<p>${falls && h.rain > 0 ? `${rainAmt(h.rain).replace("under", "Under")} of ${what} in the hour. ` : ""}${ahead} ${lightRead(T, h).short}</p>`,
       storm ? `<p class="warn"><b>Thunderstorms</b> are forecast ${storm === h ? atP() : "around " + clock(storm.t)}. Lightning tends to strike the highest point around, and on open water or an open beach that can be you.</p>` : "",
       skyChart(T), boxes(a), boxes(b),
       '<p class="when disc-note">Showers are hard to time exactly, and the coast can differ from a mile inland. "Feels like" is for dry skin: when you\'re wet, it can feel colder still.</p>'].filter(Boolean); },
