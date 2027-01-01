@@ -1524,9 +1524,9 @@ const ICON = {
 // The Weather pop-up's own icons, in colour on its blue background (William, 1 Jan 2027): yellow sun, pale moon, white cloud when it's dry
 // and dark cloud when it's raining, snowing or stormy.
 const SKY_ICON = (() => {
-  const SUN = "#FFD400", MOON = "#FFF3C4", WHITE = "#FFFFFF", GREY = "#C3CEDC", DARK = "var(--wx-dark, #4A5573)", DROP = "var(--wx-drop, #1F5FD0)";
-  const puff = (fill, at = "") => `<path d="M7 15h10.5a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 15z" style="fill:${fill}"${at ? ` transform="${at}"` : ""}/>`;
-  const falls = (c, d) => `<g style="stroke:${c}" stroke-width="2.1" stroke-linecap="round" fill="none">${d}</g>`;
+  const SUN = "#FFD400", MOON = "#FFF3C4", WHITE = "#FFFFFF", GREY = "#C3CEDC", DARK = "#4A5573", DROP = "#1F5FD0";
+  const puff = (fill, at = "") => `<path d="M7 15h10.5a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 15z" fill="${fill}"${at ? ` transform="${at}"` : ""}/>`;
+  const falls = (c, d) => `<g stroke="${c}" stroke-width="2.1" stroke-linecap="round" fill="none">${d}</g>`;
   return {
     sun: `<circle cx="12" cy="12" r="5" fill="${SUN}"/><g stroke="${SUN}" stroke-width="2.2" stroke-linecap="round"><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"/></g>`,
     moon: `<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="${MOON}"/>`,
@@ -1653,7 +1653,7 @@ function skyChart(T) {
   // Words on the sky: white at night, navy by day, with a soft edge in the other colour.
   const on = (x, y, t, more, at) => { const dark = sunDeg(timeAt(x)) < -4; return `<text x="${f(x)}" y="${f(y)}" text-anchor="${at ?? "middle"}" fill="${dark ? "#FFFFFF" : C.ink}" stroke="${dark ? "#27335F" : "#FFFFFF"}" stroke-opacity="0.55" stroke-width="3" paint-order="stroke" ${more}>${t}</text>`; };
   // An icon every 3 hours, with the times under them, as under the graph (William, 30 Dec 2026).
-  const icons = [3, 6, 9, 12, 15, 18, 21].map(k => { const x = k / 24 * W, h = hs.find(q => Math.abs(X(q.t) - x) < 4); return h?.code == null ? "" : `<svg x="${f(x - 14)}" y="0" width="28" height="28" viewBox="0 0 24 24">${skyIcon(h)}</svg>`; }).join("") + `<g class="wx-hrs">${chHours(top - 9)}</g>`;
+  const icons = [3, 6, 9, 12, 15, 18, 21].map(k => { const x = k / 24 * W, h = hs.find(q => Math.abs(X(q.t) - x) < 4); return h?.code == null ? "" : `<svg x="${f(x - 14)}" y="0" width="28" height="28" viewBox="0 0 24 24">${skyIcon(h)}</svg>`; }).join("") + chHours(top - 9);
   const stars = Array.from({ length: 46 }, (_, n) => [(n * 83.7 + 11) % W, top + 6 + (n * 47.3) % (hor - top - 16), 0.7 + (n % 3) * 0.35]).filter(([x]) => sunDeg(timeAt(x)) < -9).map(([x, y, r]) => `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="#FFFFFF" opacity="0.6"/>`).join("");
   // "Night" and "Day" over each stretch that has room for the word.
   const spans = []; for (let n = 0; n < 96; n++) { const a = sunDeg(t0 + (t1 - t0) * (n + 0.5) / 96), k = a > 0 ? "Day" : a < -6 ? "Night" : "", last = spans[spans.length - 1]; if (last && last.k === k) last.b = n + 1; else spans.push({ k, a: n, b: n + 1 }); }
@@ -1677,7 +1677,7 @@ function skyChart(T) {
     `<g clip-path="url(#skyB)"><rect y="${top}" width="${W}" height="${base - top}" fill="url(#skyA)"/>${stars}${bars}<g fill="none" clip-path="url(#skyC)"><path d="${arc}" stroke="${C.ink}" stroke-width="4.5" opacity="0.25"/><path d="${arc}" stroke="#FFFFFF" stroke-width="2.5"/></g>` +
     `<path d="M${f(xT)} ${top + 38}V${hor}" stroke="${sunDeg(T) < -4 ? "#FFFFFF" : C.ink}" stroke-width="1.5" stroke-dasharray="2 3"/><g clip-path="url(#skyC)">${mx == null ? "" : `<g transform="translate(${f(mx)} ${f(yA(M(timeAt(mx))))}) scale(0.68)">${moonSVG(moonTrue(T))}</g>`}</g>` +
     `<path d="${line}" fill="none" stroke="#FFFFFF" stroke-width="5.5" opacity="0.75"/><path d="${line}" fill="none" stroke="#D9402A" stroke-width="3" stroke-linecap="round"/><rect y="${hor}" width="${W}" height="${base - hor}" fill="#A9E3EE"/><path d="M0 ${hor}H${W}" stroke="${C.ink}" stroke-width="1.5"/></g>` +
-    names + sunText + lab(warm, true) + (deg(max) === deg(min) ? "" : lab(cold, false)) + (y == null ? "" : chDot(xT, y)) + mark(m.rise, "Moonrise") + mark(m.set, "Moonset") + `<g class="wx-hrs">${chHours(base + 15)}</g>` + "</svg>" +
+    names + sunText + lab(warm, true) + (deg(max) === deg(min) ? "" : lab(cold, false)) + (y == null ? "" : chDot(xT, y)) + mark(m.rise, "Moonrise") + mark(m.set, "Moonset") + chHours(base + 15) + "</svg>" +
     `<p class="chart-note">${key("#D9402A", "Temperature")}${key("#3D8FEA", what)}${key("#FFFFFF", "Moon")}</p>`;
 }
 const chHours = y => [6, 12, 18].map(k => chText(k / 24 * CH.w, y, String(k).padStart(2, "0") + ":00", 'font-size="12" opacity="0.75"')).join("");
