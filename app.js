@@ -2921,15 +2921,15 @@ function wqRisk(T) {
 }
 const wqAlert = () => !!(wqLive?.list?.some(o => o.state === "now" || o.state === "recent") || wqLive?.points?.some(p => p.on));
 // The tube: water level = this beach's yearly rating; dashed glass = this beach has none (a nearby beach's rating fills it paler, and the
-// words name that beach). Red triangle over the rating = a release nearby in the 48 hours before the time shown, or a swimming advisory
+// words name that beach). Red triangle over the top right of the tube (William, 1 Jan 2027) = a release nearby in the 48 hours before the time shown, or a swimming advisory
 // (William, 1 Jan 2027: "Good" on its own misled just after a release; it replaces the amber dot). Redrawn with Risk Awareness, for the same time.
 const WQ_TRI = `<svg class="wq-tri" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 2 22.5 20H1.5Z"/><path class="m" d="M12 8.2v5.4M12 16.9v.1"/></svg>`;
 function drawTube() {
   const b = $("tubeBtn"); b.hidden = !WQ_ON || !WQ; if (b.hidden) return;
   const n = WQ.near, lv = WQ_LEVEL[WQ.r ?? n?.r], top = 5, bot = 20.2, y = lv ? bot - (bot - top - 1.5) * lv : 0, al = !!wqShort(viewAt());
   const adv = WQ.us && wqLive?.points ? (wqAlert() ? "Advisory" : "No advisory") : null;
-  b.innerHTML = `<span class="tube-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${lv ? `<clipPath id="tubeClip"><path d="M8.5 3v14a3.5 3.5 0 0 0 7 0V3z"/></clipPath><rect x="8" y="${y.toFixed(1)}" width="8" height="${(21 - y).toFixed(1)}" clip-path="url(#tubeClip)" class="tube-water${WQ.r ? "" : " pale"}"/>` : ""}<path d="M7 3h10M8.5 3v14a3.5 3.5 0 0 0 7 0V3"${WQ.r ? "" : ' stroke-dasharray="2.6 2.6"'}/></svg></span>` +
-    `<span class="tube-tx">${al ? WQ_TRI : ""}<b>${WQ.r ?? (n ? `Nearby: ${n.r}` : adv ?? "No rating")}</b>${WQ.r ? `<small>${WQ.yr} rating</small>` : n ? `<small>${esc(n.at)}, ${n.km.toFixed(1)}km</small>` : adv && wqLive.tested ? `<small>tested ${F_DM.format(new Date(wqLive.tested))}</small>` : ""}</span>`;
+  b.innerHTML = `<span class="tube-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${lv ? `<clipPath id="tubeClip"><path d="M8.5 3v14a3.5 3.5 0 0 0 7 0V3z"/></clipPath><rect x="8" y="${y.toFixed(1)}" width="8" height="${(21 - y).toFixed(1)}" clip-path="url(#tubeClip)" class="tube-water${WQ.r ? "" : " pale"}"/>` : ""}<path d="M7 3h10M8.5 3v14a3.5 3.5 0 0 0 7 0V3"${WQ.r ? "" : ' stroke-dasharray="2.6 2.6"'}/></svg>${al ? WQ_TRI : ""}</span>` +
+    `<span class="tube-tx"><b>${WQ.r ?? (n ? `Nearby: ${n.r}` : adv ?? "No rating")}</b>${WQ.r ? `<small>${WQ.yr} rating</small>` : n ? `<small>${esc(n.at)}, ${n.km.toFixed(1)}km</small>` : adv && wqLive.tested ? `<small>tested ${F_DM.format(new Date(wqLive.tested))}</small>` : ""}</span>`;
   b.setAttribute("aria-label", `Water quality: ${WQ.r ? `${WQ.r}, official ${WQ.yr} rating` : `no official rating here${n ? `; ${n.at}, ${n.km.toFixed(1)}km away, is rated ${n.r} (${n.yr})` : ""}${adv ? `; ${adv}` : ""}`}${al && !WQ.us ? ". Short-term warning: sewage released nearby" : ""}`);
 }
 const F_DM = fmt({ day: "numeric", month: "short" });
@@ -2942,8 +2942,8 @@ function wqOverflowHTML() {
   if (!wqLive) return `<p>Checking ${f[0]}'s live reports…</p>`;
   if (wqLive.err) return `<p>${f[0]}'s live reports can't be reached right now, so we can't say whether there has been a release.</p>`;
   const L = wqLive.list, by = s => L.filter(x => x.state === s), out = [];
-  for (const x of by("now")) out.push(`<p class="warn"><b>Releasing now</b>, ${wqKm(x.km)}${x.start ? `, since ${wqWhen(x.start)}` : ""}.</p>`);
-  for (const x of by("recent")) out.push(`<p class="warn"><b>Released in the last 48 hours</b>, ${wqKm(x.km)}. It ended ${wqWhen(x.end)}.</p>`);
+  for (const x of by("now")) out.push(`<p class="warn wq-rel">${WQ_TRI}<span><b>Releasing now</b>, ${wqKm(x.km)}${x.start ? `, since ${wqWhen(x.start)}` : ""}.</span></p>`);
+  for (const x of by("recent")) out.push(`<p class="warn wq-rel">${WQ_TRI}<span><b>Released in the last 48 hours</b>, ${wqKm(x.km)}. It ended ${wqWhen(x.end)}.</span></p>`);
   const quiet = by("none").length, off = by("offline").length;
   if (!L.length) out.push(`<p>${f[0]} lists no storm overflows within ${WQ_KM}km of this beach.</p>`);
   else if (quiet) out.push(`<p>${out.length ? `${quiet} other overflow${quiet > 1 ? "s" : ""}` : quiet > 1 ? `${quiet} overflows` : "1 overflow"} within ${WQ_KM}km: no release reported in the last 48 hours.</p>`);
@@ -2956,7 +2956,7 @@ function wqAdvisoryHTML() {
   if (!L) return `<p>Checking the state's results…</p>` + src;
   if (L.err) return `<p>The state's results can't be reached right now, so we can't say whether there is an advisory.</p>` + src;
   const on = L.points.filter(p => p.on), n = L.points.length;
-  return (on.length ? on.map(p => `<p class="warn"><b>${p.st === "Advisory" ? "Swimming advisory" : esc(p.st)}</b> at a test point ${wqKm(p.km)}.</p>`).join("") : `<p><b>No advisory</b> at the ${n} ocean test point${n > 1 ? "s" : ""} within ${WQ_KM}km.</p>`)
+  return (on.length ? on.map(p => `<p class="warn wq-rel">${WQ_TRI}<span><b>${p.st === "Advisory" ? "Swimming advisory" : esc(p.st)}</b> at a test point ${wqKm(p.km)}.</span></p>`).join("") : `<p><b>No advisory</b> at the ${n} ocean test point${n > 1 ? "s" : ""} within ${WQ_KM}km.</p>`)
     + (L.tested ? `<p>The latest test was on ${wqDay(L.tested)}. The water can change between tests.</p>` : "") + src;
 }
 // The key information at the top of the water quality pop-up: the rating, then what the live reports say (nothing if they can't tell).
