@@ -458,7 +458,13 @@ html.timed { overflow: hidden; }
 .scene .tube-btn .tube-water { fill: #3FA9D6; stroke: none; }
 .scene .tube-btn .tube-water.pale { opacity: .45; }
 .tube-tx small { max-width: 150px; }
-.tube-dot { position: absolute; right: -3px; top: -1px; width: 12px; height: 12px; border-radius: 50%; background: #E0A100; border: 2px solid #fff; }
+/* red triangle over the rating: a short-term warning is in place (William, 1 Jan 2027) */
+.tube-tx { position: relative; }
+.scene .tube-btn .wq-tri { position: absolute; left: 0; bottom: 100%; width: 21px; height: 19px; transform: none; margin-bottom: 1px; }
+.scene .tube-btn .wq-tri, .wq-tri { fill: #D0021B; stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; overflow: visible; }
+.wq-tri .m { fill: none; stroke-width: 2.6; }
+.sheet-card .wq-short { display: flex; gap: 10px; align-items: flex-start; font-size: 19px; line-height: 1.4; margin: 0 0 14px; padding: 10px 12px; background: #FFFFFF80; border-left: 4px solid #D0021B; border-radius: 0 8px 8px 0; }
+.sheet-card .wq-short .wq-tri { flex: none; width: 30px; height: 27px; margin-top: 1px; }
 .tube-tx { display: flex; flex-direction: column; line-height: 1.2; font-size: 13px; }
 .tube-tx b { text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .tube-tx small { font-size: 11px; margin-top: 2px; }
